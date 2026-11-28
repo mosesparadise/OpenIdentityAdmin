@@ -1,6 +1,6 @@
-using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;

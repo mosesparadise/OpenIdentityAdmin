@@ -94,20 +94,9 @@ public sealed class KeyedWebTransportTests(AssertionSigningFixture fixture) : IC
     [InlineData(WebReceiptState.OriginAdded, false)]
     public async Task Given_NativeSignedWebProof_When_RegistrationRechecked_Then_OnlyOriginalReceiptCanAuthorizeCodeExchange(WebReceiptState state, bool expected)
     {
-        var payload = AssertionSigningFixture.Payload.Replace(AdministratorProtocolIdentity.ClientId, Client, StringComparison.Ordinal);
-        var validation = await fixture.ContextAsync(payload);
-        Assert.True(validation.TokenValidationResult!.IsValid);
-        var transaction = validation.Transaction;
-        transaction.EndpointType = OpenIddictServerEndpointType.Token;
-        transaction.Options = new()
-        {
-            Issuer = new Uri(AssertionSigningFixture.Issuer),
-            TimeProvider = new ReceiptClock()
-        };
         var http = new DefaultHttpContext();
-        var context = await ExtractAsync(http, transaction, WebCodeForm.Valid, validation.Token);
-        Assert.False(context.IsRejected);
-        transaction.Request = Request(validation.Token);
+        var validation = await ExtractSignedRequestAsync(http);
+        var transaction = validation.Transaction;
         await using var storage = new StorageRequestProbe();
         var request = new ProtocolStorageRequest(storage.Clock, TestContext.Current.CancellationToken);
         var actual = await request.RunAsync(storage.Factory, async (_, _) =>
@@ -120,6 +109,25 @@ public sealed class KeyedWebTransportTests(AssertionSigningFixture fixture) : IC
             return NativeTokenTransport.MatchesRegistration(transaction, Registration(state));
         });
         Assert.Equal(expected, actual);
+    }
+
+    /// <summary>Verifies the signature and extracts the original HTTPS form into the native server transaction.</summary>
+    private async Task<OpenIddictServerEvents.ValidateTokenContext> ExtractSignedRequestAsync(DefaultHttpContext http)
+    {
+        var payload = AssertionSigningFixture.Payload.Replace(AdministratorProtocolIdentity.ClientId, Client, StringComparison.Ordinal);
+        var validation = await fixture.ContextAsync(payload);
+        Assert.True(validation.TokenValidationResult!.IsValid);
+        var transaction = validation.Transaction;
+        transaction.EndpointType = OpenIddictServerEndpointType.Token;
+        transaction.Options = new()
+        {
+            Issuer = new Uri(AssertionSigningFixture.Issuer),
+            TimeProvider = new ReceiptClock()
+        };
+        var context = await ExtractAsync(http, transaction, WebCodeForm.Valid, validation.Token);
+        Assert.False(context.IsRejected);
+        transaction.Request = Request(validation.Token);
+        return validation;
     }
 
     /// <summary>Claims the native signature result and binds the synthetic persisted observation to this request.</summary>

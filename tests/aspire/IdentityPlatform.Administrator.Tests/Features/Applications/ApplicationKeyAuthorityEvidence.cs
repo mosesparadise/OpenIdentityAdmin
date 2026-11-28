@@ -3,10 +3,10 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Applications;
+using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using IdentityPlatform.Infrastructure.Persistence;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 

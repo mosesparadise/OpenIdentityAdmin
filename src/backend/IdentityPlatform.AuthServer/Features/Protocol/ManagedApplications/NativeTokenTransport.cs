@@ -1,5 +1,5 @@
-using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
 using IdentityPlatform.AuthServer.Features.Protocol.ClientAssertions;
+using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using Microsoft.AspNetCore;

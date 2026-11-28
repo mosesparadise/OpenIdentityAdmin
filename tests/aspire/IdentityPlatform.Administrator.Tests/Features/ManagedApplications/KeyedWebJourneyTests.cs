@@ -7,7 +7,6 @@ using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Persistence.Tests.Features.ProtocolStorage;
-using IdentityPlatform.Testing;
 using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
