@@ -184,3 +184,27 @@ browser. CI655 did not record when its deferred script ran.
 ### Public browser registration delivered
 
 PR146 reached `main` at `f551d6bd` after CI683 passed all 149 jobs. PostgreSQL and SQL Server exercised the public client’s S256 exchange and origin checks. Independent Chromium sessions also registered and reread the browser profile on both providers. This completes T002. The remaining profiles, key credentials and documentation keep T003–T007 open on `main`. [Verification](verification.md#public-browser-registration) · [Integration guide](quickstart.md#public-browser-client)
+
+
+### Confidential machine registration in T003 and T006
+
+The protected registration editor, versioned BFF/API contracts, client-credentials
+exchange and service integration example are in verification. Both provider
+journeys exercise a signed access token against the shipped orders API. The local
+sample substitutes the test issuer address and its discovered public keys.
+[Service integration guide](quickstart.md#confidential-machine-client)
+
+CI668 measured 6,098 of 7,668 authorization-server branch outcomes, 37 short of
+the required 80% floor. Fifty additional Host cases exercise the prepared machine
+identity, token generation, credential deadline and backchannel scope form. The
+source principal and the prepared access token are distinct in these checks.
+The hosted coverage gate remains part of T003 acceptance.
+[CI668](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46092831818)
+
+The service exchanged its credential separately for signed orders and invoices
+tokens. Each token carried exactly its expected audience and scope. A combined
+request returned HTTP 400 with `invalid_scope`. After secret rotation, the old
+secret returned HTTP 401 and the new secret worked. Removing the scope assignment
+left the original scope referenced in the protected catalogue details. Restoring
+the assignment before disabling the service isolated the disablement check.
+Both PostgreSQL and SQL Server passed. Original TRX SHA-256 was `736c4eea29668b386f6fe1c1fa183f46d64bd606b1d09736f6f9f8869052e357`.
