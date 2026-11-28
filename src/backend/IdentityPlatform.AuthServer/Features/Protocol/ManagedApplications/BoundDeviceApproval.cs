@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
-using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
 
@@ -29,6 +28,14 @@ internal sealed class BoundDeviceApproval(ProtocolStorageOwner owner) : IOpenIdd
             return;
         }
         var (storage, user) = RequireVerification(context, owner);
+        var device = RequirePreparedDevice(context, user);
+        var deadline = await DevicePollAdmission.ApprovalDeadlineLockedAsync(storage.Scope, user, device.GetScopes(), context.CancellationToken);
+        storage.Request.RestrictPublication(BoundExpiry(device, deadline));
+    }
+
+    /// <summary>Requires the approved subject, presenter, authorization and device entry from the original user code.</summary>
+    internal static ClaimsPrincipal RequirePreparedDevice(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal user)
+    {
         if (context.DeviceCodePrincipal is not { } device || context.Principal is not { Identity.IsAuthenticated: true } principal ||
             principal.GetClaim(OpenIddictConstants.Claims.Subject) is not { Length: > 0 } subject ||
             device.GetClaim(OpenIddictConstants.Claims.Subject) != subject || device.GetAuthorizationId() != user.GetAuthorizationId() ||
@@ -37,14 +44,19 @@ internal sealed class BoundDeviceApproval(ProtocolStorageOwner owner) : IOpenIdd
         {
             throw ProtocolStorageOwner.Unavailable();
         }
-        var deadline = await DevicePollAdmission.ApprovalDeadlineLockedAsync(storage.Scope, user, device.GetScopes(), context.CancellationToken);
+        return device;
+    }
+
+    /// <summary>Caps the prepared device code at the earlier native or original expiry before publishing the decision.</summary>
+    internal static DateTimeOffset BoundExpiry(ClaimsPrincipal device, DateTimeOffset deadline)
+    {
         if (device.GetCreationDate() is not { } created || created >= deadline || device.GetExpirationDate() is not { } prepared || prepared <= created)
         {
             throw ProtocolStorageOwner.Unavailable();
         }
         var expires = prepared < deadline ? prepared : deadline;
         device.SetExpirationDate(expires);
-        storage.Request.RestrictPublication(expires);
+        return expires;
     }
 
     /// <summary>Requires the completed native user-code authentication and the original owned write scope for both stages of approval.</summary>

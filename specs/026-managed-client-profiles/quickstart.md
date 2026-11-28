@@ -93,6 +93,25 @@ At the limit the issuer refuses new issuance. Services should reuse a token for
 its authorized audience and scopes during its advertised lifetime. This increment
 provides no scheduled cleanup of expired machine tokens.
 
+## Register and verify a public device
+
+In **Applications**, choose **Create application**, select **Public device application** and enter a permanent client ID and a display name users will recognize at consent. Open **Client integration settings** on the saved registration to see the device grant and client ID. Assign any additional scopes the device needs before asking users to approve them.
+
+An API client acting for an administrator with fresh MFA and `applications.write` can send the same registration to `POST /api/v1/applications/device-registrations` with the following JSON.
+
+```json
+{"clientId":"meeting-room-display","displayName":"Meeting room display"}
+```
+
+The response is `201 Created` with application details and an `ETag`. Use the current version for subsequent edits. To rename a device, send the new `displayName` and an empty `redirectUris` array to `PUT /api/v1/applications/{id}` with `If-Match`. The device authenticates at the token endpoint with method `none`. Disabling the registration stops issuance. Permanent retirement also reserves its client ID and retains the revocation job and application history.
+
+The managed issuer advertises its device authorization endpoint in discovery. A device with an enabled public device registration starts the flow by posting a URL-encoded form to `/connect/device` with its `client_id` and a space-separated `scope` that includes `openid`. It may request the email and API scopes assigned to that registration.
+
+1. Display the returned `verification_uri` and `user_code`. Keep the separate `device_code` on the device.
+2. The user opens the verification address, enters the displayed code, and signs in with their password and a fresh authenticator code. The consent page shows the registered application name, client ID, matching code and requested access. Approval and cancellation both finish on the issuer.
+3. Post `client_id`, `device_code` and `grant_type=urn:ietf:params:oauth:grant-type:device_code` to `/connect/token`. Wait for the advertised interval before polling, or five seconds when the response omits it. Continue on `authorization_pending`. On `slow_down`, increase the interval by five seconds for all subsequent polls.
+4. An approved device can redeem once within the original ten-minute lifetime. Stop on `access_denied`, `expired_token` or `invalid_grant`. To try again, request a new code pair. Use the access token as a bearer credential for the granted resource or the issuer’s UserInfo endpoint.
+
 ## Machine client with a public authentication key
 
 In **Applications**, choose **Create application** and **Machine client with a
@@ -142,3 +161,28 @@ a new `publicKey`, a future `credentialExpiresAt`, and `confirm` set to
 old key stops authenticating at commit. Use a fresh assertion identifier after
 rotation. Previously issued access tokens may remain usable at offline APIs
 until their expiry.
+
+## Confidential web application with a public key
+
+Choose **Confidential web application with a public key** in the application editor.
+Enter the client ID, display name, exact HTTPS callback URLs, credential expiry and
+public RSA signing JWK. For the administrator API, use
+`POST /api/v1/applications/web-key-registrations` with the same public key envelope
+as the machine example and a `redirectUris` array inside `application`. Assign
+the API scopes the application needs. Keep the private key in the web application's
+server-side key store.
+
+Configure the OIDC library to use authorization code, PKCE S256 and
+`private_key_jwt`. At authorization, use the registered client ID and callback,
+a fresh state and nonce, and the S256 challenge. The issuer asks the user to sign
+in, complete MFA and approve the requested scopes. After verifying state at the
+callback, exchange the returned code at the discovered token endpoint from the
+web application's server.
+
+Send the seven form fields `grant_type=authorization_code`, `client_id`, `code`,
+`redirect_uri`, `code_verifier`, `client_assertion_type` and `client_assertion`.
+Use the original callback and verifier and a fresh RS256 assertion with the
+issuer audience, lifetime, type and identifier described in the machine example.
+Validate the returned ID token, nonce, issuer and audience through the OIDC library.
+Use the access token at the resource for the granted scope. Rotate the public
+key through the same versioned key-replacement endpoint.

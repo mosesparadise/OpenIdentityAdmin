@@ -70,6 +70,13 @@ internal sealed class ManagedAssertionReceipt(OpenIddictServerEvents.ProcessAuth
     internal static ManagedAssertionReceipt? Find(OpenIddictServerTransaction transaction) =>
         transaction.GetProperty<ManagedAssertionReceipt>(typeof(ManagedAssertionReceipt).FullName!);
 
+    /// <summary>Requires the accepted assertion's exact registered key and revisions at native code validation, redemption and issuance.</summary>
+    internal bool MatchesWeb(OpenIddictServerTransaction transaction, ManagedRegistration registration) =>
+        registration.Profile == ApplicationKeyApproval.WebProfile && IsCurrent(transaction) &&
+        authentication.ClientId == registration.ClientId && stored.ApplicationId == registration.ApplicationId && stored.Revision == registration.Revision &&
+        stored.CredentialRevision == registration.CredentialRevision && stored.CredentialExpiresAt == registration.CredentialExpiresAt &&
+        stored.Fingerprint == registration.KeyFingerprint && stored.Allows(authentication.Options.TimeProvider, registration.ObservedAt);
+
     /// <summary>Requires the same native transaction, compact proof, principal, client and unexpired original evidence.</summary>
     internal bool IsCurrent(OpenIddictServerTransaction transaction) => ReferenceEquals(transaction, authentication.Transaction) &&
         ReferenceEquals(transaction.Request, request) && ReferenceEquals(authentication.Request, request) &&

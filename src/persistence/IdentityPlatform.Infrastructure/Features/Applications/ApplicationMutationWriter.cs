@@ -26,7 +26,7 @@ internal static class ApplicationMutationWriter
             return await ManagedKeyReplacement.StageAsync(scope, command, token);
         }
         var manager = scope.Services.GetRequiredService<IOpenIddictApplicationManager>();
-        if (command.Kind is ApplicationMutationKind.Create or ApplicationMutationKind.CreateNative or ApplicationMutationKind.CreateBrowser or ApplicationMutationKind.CreateMachine or ApplicationMutationKind.CreateWebKey or ApplicationMutationKind.CreateMachineKey)
+        if (command.Kind is ApplicationMutationKind.Create or ApplicationMutationKind.CreateNative or ApplicationMutationKind.CreateBrowser or ApplicationMutationKind.CreateMachine or ApplicationMutationKind.CreateDevice or ApplicationMutationKind.CreateWebKey or ApplicationMutationKind.CreateMachineKey)
         {
             return await ApplicationCreation.StageAsync(scope, manager, command, null, token);
         }
@@ -41,20 +41,21 @@ internal static class ApplicationMutationWriter
         await RequireMutableAsync(scope, command.ApplicationId!, descriptor.ClientId!, token);
         var policy = await scope.Owner.RunAsync(async current => await ((PlatformDbContext)scope.Owner.Database).Set<ApplicationPolicy>()
             .SingleOrDefaultAsync(row => row.ApplicationId == command.ApplicationId, current), token);
-        if (policy is null || policy.ApplicationId != command.ApplicationId || !(ManagedApplicationProfile.MatchesProfile(policy.Profile, descriptor) ||
-            command.Kind is ApplicationMutationKind.AssignScopes or ApplicationMutationKind.Disable or ApplicationMutationKind.Enable &&
-            ManagedApplicationProfile.MatchesKeyProfile(policy.Profile, descriptor)))
+        if (policy is null || policy.ApplicationId != command.ApplicationId || !SupportsMutation(policy.Profile, descriptor, command.Kind))
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
         }
-        if ((policy.Profile is ApplicationEditorRules.NativeProfile or ApplicationEditorRules.BrowserProfile &&
+        if (command.Kind == ApplicationMutationKind.Edit && (policy.Profile is ApplicationEditorRules.DeviceProfile or MachineClientRules.Profile) != command.Redirects.IsEmpty)
+        {
+            throw new ApplicationMutationRejected(policy.Profile == ApplicationEditorRules.DeviceProfile ? ApplicationMutationFailure.InvalidEdit : ApplicationMutationFailure.Unsupported);
+        }
+        if ((policy.Profile is ApplicationEditorRules.NativeProfile or ApplicationEditorRules.BrowserProfile or ApplicationEditorRules.DeviceProfile &&
             command.Kind is ApplicationMutationKind.Replace or ApplicationMutationKind.Clone) ||
             (policy.Profile == ApplicationEditorRules.NativeProfile && command.Kind == ApplicationMutationKind.Edit && !command.Redirects.All(ApplicationEditorRules.IsNativeRedirect)))
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
         }
-        if (policy.Profile == MachineClientRules.Profile && command.Kind == ApplicationMutationKind.Clone ||
-            command.Kind == ApplicationMutationKind.Edit && (policy.Profile == MachineClientRules.Profile) != command.Redirects.IsEmpty)
+        if (policy.Profile == MachineClientRules.Profile && command.Kind == ApplicationMutationKind.Clone)
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
         }
@@ -74,6 +75,13 @@ internal static class ApplicationMutationWriter
         var origins = await ApplicationBrowserOrigin.SnapshotAsync(scope, policy, token);
         return await UpdateAsync(scope, manager, application, descriptor, policy, command, origins, token);
     }
+
+    /// <summary>Allows a keyed web client to edit its callbacks and preserves each keyed profile's credential and lifecycle operations.</summary>
+    private static bool SupportsMutation(string profile, OpenIddictApplicationDescriptor descriptor, ApplicationMutationKind kind) =>
+        ManagedApplicationProfile.MatchesProfile(profile, descriptor) ||
+        ManagedApplicationProfile.MatchesKeyProfile(profile, descriptor) &&
+        (kind is ApplicationMutationKind.AssignScopes or ApplicationMutationKind.Disable or ApplicationMutationKind.Enable ||
+            kind == ApplicationMutationKind.Edit && profile == ApplicationKeyApproval.WebProfile);
 
     /// <summary>Advances one aggregate revision; only explicit replacement changes the secret and credential lifecycle.</summary>
     private static async Task<ApplicationWriteState> UpdateAsync(ProtocolStorageScope scope, IOpenIddictApplicationManager manager, object application,

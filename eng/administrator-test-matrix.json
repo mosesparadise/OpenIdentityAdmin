@@ -1137,6 +1137,7 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithCachedRequestAndCode_When_CallbackIsEditedOverHttps_Then_OldConfigurationFailsAndNewIdentityOnlyJourneySucceeds(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithIssuedCode_When_SecretIsReplacedOverHttps_Then_OldCodeAndSecretFailIndependentlyAndNewCredentialsSucceed(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationConsentBrowserTests.Given_UiCreatedAndEditedRegistration_When_BrowserConsentIsCancelled_Then_NoCredentialsOrNewAuthorityAreIssued(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_OneTimeApplicationOutput_When_HistoryOrVisibilityChanges_Then_SecretIsErasedWithoutPersistence(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_PendingApplicationWrite_When_LifecycleSessionOrOriginalDeadlineEnds_Then_LateOutputCannotReturn(provider: \"PostgreSql\")",
@@ -1510,8 +1511,10 @@
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"PostgreSql\", boundary: \"expiry\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"PostgreSql\", boundary: \"generation\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.BrowserClientJourneyTests.Given_SeparateCallbacksAndOrigins_When_RedeemingAndReadingUserInfo_Then_OnlyTheAuthorizedBrowserCanRead(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.MachineClientJourneyTests.Given_ConfidentialMachine_When_ExchangingAssignedScope_Then_OnlyItsApiAcceptsTheServiceIdentity(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"SqlServer\")",
@@ -2755,6 +2758,7 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithCachedRequestAndCode_When_CallbackIsEditedOverHttps_Then_OldConfigurationFailsAndNewIdentityOnlyJourneySucceeds(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithIssuedCode_When_SecretIsReplacedOverHttps_Then_OldCodeAndSecretFailIndependentlyAndNewCredentialsSucceed(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationConsentBrowserTests.Given_UiCreatedAndEditedRegistration_When_BrowserConsentIsCancelled_Then_NoCredentialsOrNewAuthorityAreIssued(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_OneTimeApplicationOutput_When_HistoryOrVisibilityChanges_Then_SecretIsErasedWithoutPersistence(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_PendingApplicationWrite_When_LifecycleSessionOrOriginalDeadlineEnds_Then_LateOutputCannotReturn(provider: \"SqlServer\")",
@@ -3128,8 +3132,10 @@
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"SqlServer\", boundary: \"expiry\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"SqlServer\", boundary: \"generation\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.BrowserClientJourneyTests.Given_SeparateCallbacksAndOrigins_When_RedeemingAndReadingUserInfo_Then_OnlyTheAuthorizedBrowserCanRead(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.MachineClientJourneyTests.Given_ConfidentialMachine_When_ExchangingAssignedScope_Then_OnlyItsApiAcceptsTheServiceIdentity(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"PostgreSql\")": {
@@ -51853,12 +51859,66 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ApplicationEditorBrowserTests",
+        "methodName": "Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(provider: \"SqlServer\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
         "typeName": "ApplicationEditorBrowserTests",
         "methodName": "Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ApplicationEditorBrowserTests",
+        "methodName": "Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [
@@ -67238,6 +67298,44 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "PublicDeviceJourneyTests",
+        "methodName": "Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "PublicDeviceJourneyTests",
+        "methodName": "Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.MachineClientJourneyTests.Given_ConfidentialMachine_When_ExchangingAssignedScope_Then_OnlyItsApiAcceptsTheServiceIdentity(provider: \"PostgreSql\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -67295,12 +67393,50 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "KeyedWebJourneyTests",
+        "methodName": "Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"SqlServer\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
         "typeName": "KeyedMachineJourneyTests",
         "methodName": "Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "KeyedWebJourneyTests",
+        "methodName": "Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

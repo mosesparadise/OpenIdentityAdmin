@@ -15,16 +15,13 @@ namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 [Collection("administrator-bootstrap")]
 public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
 {
-    private const string Slash = "/";
     private const string Client = "keyed-orders-indexer";
     private const string Display = "Order indexing service";
     private const string Registration = "/bff/api/v1/applications/machine-key-registrations";
-    private const string Replacements = "/key-replacements";
     private const string TokenEndpoint = "/connect/token";
     private const string KeyProfile = "managed-machine-key-v1";
     private const string Access = "access_token";
     private const string Error = "error";
-    private const int AssignedRevision = 2;
 
     /// <summary>Registers and rotates using the protected API, redeems two independent proofs and validates an access token at the sample API.</summary>
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
@@ -35,7 +32,7 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         using var initial = new NativeAssertionMaterial();
         using var replacement = new NativeAssertionMaterial();
         var expiry = http.Now.AddDays(1).ToString(ApplicationEditorRules.ExpiryFormat, CultureInfo.InvariantCulture);
-        var create = new ApplicationKeyMachineCreate(new(Client, Display, expiry), PublicKey(initial));
+        var create = new ApplicationKeyMachineCreate(new(Client, Display, expiry), KeyedApplicationTest.PublicKey(initial));
         using var created = await http.CatalogueAsync(HttpMethod.Post, Registration, JsonSerializer.Serialize(create, JsonSerializerOptions.Web),
             direct: false, csrf: await http.TokenAsync());
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
@@ -48,7 +45,7 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         var signed = Sign(http, initial, id);
         await RequireIssuedAsync(http, signed, application.Id);
         await RequireInvalidAsync(http, signed);
-        await RotateAsync(http, application, replacement, expiry);
+        await KeyedApplicationTest.RotateAsync(http, application, replacement, expiry);
         await RequireInvalidAsync(http, Sign(http, initial));
         await RequireInvalidAsync(http, Sign(http, replacement, id));
         await RequireIssuedAsync(http, Sign(http, replacement), application.Id);
@@ -58,30 +55,6 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         Assert.True(boundary.Advanced);
         await ManagedRetirementRaceTests.RetireAsync(test);
         await RequireInvalidAsync(http, Sign(http, replacement));
-    }
-
-    /// <summary>Recovers the current version from protected application details and compares the BFF read before rotating the key.</summary>
-    private static async Task RotateAsync(ApplicationHttpFixture http, ApplicationDetails application, NativeAssertionMaterial replacement, string expiry)
-    {
-        var path = ApplicationHttpFixture.ApiCollection + Slash + Uri.EscapeDataString(application.Id);
-        using var details = await http.CatalogueAsync(HttpMethod.Get, path);
-        Assert.Equal(HttpStatusCode.OK, details.StatusCode);
-        Assert.Equal(ApplicationVersion.Create(application.Id, AssignedRevision), details.Headers.ETag?.Tag);
-        using var browserDetails = await http.Browser.GetAsync(ApplicationHttpFixture.Collection + Slash + Uri.EscapeDataString(application.Id), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, browserDetails.StatusCode);
-        using var assigned = await http.CatalogueAsync(HttpMethod.Get, ApplicationScopeHttpTests.Path(application.Id, direct: true));
-        Assert.Equal(HttpStatusCode.OK, assigned.StatusCode);
-        var rotate = new ApplicationKeyReplacement(PublicKey(replacement), expiry, true);
-        using var rotated = await http.CatalogueAsync(HttpMethod.Post, ApplicationHttpFixture.Collection + Slash + Uri.EscapeDataString(application.Id) + Replacements,
-            JsonSerializer.Serialize(rotate, JsonSerializerOptions.Web), details.Headers.ETag!.Tag, direct: false, csrf: await http.TokenAsync());
-        Assert.Equal(HttpStatusCode.OK, rotated.StatusCode);
-    }
-
-    /// <summary>Exports only the client's public key and signs bounded independent assertions against the actual configured issuer.</summary>
-    private static ApplicationPublicKey PublicKey(NativeAssertionMaterial material)
-    {
-        var key = material.Policy.Key.CreateNativeKey();
-        return new(key.Kty, key.Kid, key.Alg, key.Use, key.N, key.E);
     }
 
     /// <summary>Uses the current fixture time, the real canonical issuer and an optional retained request identifier.</summary>

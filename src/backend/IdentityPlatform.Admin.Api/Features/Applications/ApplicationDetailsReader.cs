@@ -49,13 +49,13 @@ internal static class ApplicationDetailsReader
         {
             return new(new(row.Id, row.ClientId, row.DisplayName, [], null, false, null, expiry), null, null);
         }
-        var machine = policy.Profile is MachineClientRules.Profile or ApplicationKeyApproval.MachineProfile;
-        if (policy.Revision < 1 || policy.ObservedAt < 0 || !row.NativeProfile || row.Redirects?.Length > NativeJsonBytes || row.Redirects is null && !machine ||
-            row.Permissions is null || row.Permissions.Length > NativeNamesLength || row.Requirements?.Length > NativeNamesLength || row.Requirements is null && !machine)
+        var withoutCallbacks = policy.Profile is ApplicationEditorRules.DeviceProfile or MachineClientRules.Profile or MachineClientRules.KeyProfile;
+        if (policy.Revision < 1 || policy.ObservedAt < 0 || !row.NativeProfile || (!withoutCallbacks && row.Redirects is null) || row.Redirects?.Length > NativeJsonBytes ||
+            row.Permissions is null || row.Permissions.Length > NativeNamesLength || (!withoutCallbacks && row.Requirements is null) || row.Requirements?.Length > NativeNamesLength)
         {
             throw new InvalidDataException();
         }
-        var descriptor = Descriptor(row);
+        var descriptor = Descriptor(row, withoutCallbacks);
         string[]? origins = null;
         if (policy.Profile == ApplicationEditorRules.BrowserProfile)
         {
@@ -110,7 +110,7 @@ internal static class ApplicationDetailsReader
     /// <summary>Requires matching profile, credential kind and native capabilities without retrieving a stored secret.</summary>
     private static ApplicationCredentialMetadata? Credential(ApplicationPolicy policy, Row row, OpenIddictApplicationDescriptor descriptor, bool keyed)
     {
-        if (policy.Profile is ApplicationEditorRules.NativeProfile or ApplicationEditorRules.BrowserProfile && row.NoSecret && ManagedApplicationProfile.MatchesProfile(policy.Profile, descriptor) &&
+        if (policy.Profile is ApplicationEditorRules.NativeProfile or ApplicationEditorRules.BrowserProfile or ApplicationEditorRules.DeviceProfile && row.NoSecret && ManagedApplicationProfile.MatchesProfile(policy.Profile, descriptor) &&
             policy.CredentialRevision == 0 && policy.CredentialIssuedAt is null && policy.CredentialExpiresAt is null)
         {
             return null;
@@ -142,12 +142,12 @@ internal static class ApplicationDetailsReader
         (row.DisplayNames == null || row.DisplayNames == EmptyObject)));
 
     /// <summary>Reconstructs only finite public profile fields and rejects duplicate native array entries or invalid callback text.</summary>
-    private static OpenIddictApplicationDescriptor Descriptor(Row row)
+    private static OpenIddictApplicationDescriptor Descriptor(Row row, bool withoutCallbacks)
     {
         var redirects = JsonSerializer.Deserialize<string[]>(row.Redirects ?? EmptyArray, ApplicationJson.Options) ?? throw new InvalidDataException();
         var permissions = JsonSerializer.Deserialize<string[]>(row.Permissions!, ApplicationJson.Options) ?? throw new InvalidDataException();
         var requirements = JsonSerializer.Deserialize<string[]>(row.Requirements ?? EmptyArray, ApplicationJson.Options) ?? throw new InvalidDataException();
-        if (redirects.Length > ApplicationEditorRules.MaximumRedirects || redirects.Any(value => !ApplicationEditorRules.IsRedirect(value)) ||
+        if ((withoutCallbacks ? redirects.Length != 0 : redirects.Length is < 1 or > ApplicationEditorRules.MaximumRedirects) || redirects.Any(value => !ApplicationEditorRules.IsRedirect(value)) ||
             redirects.Distinct(StringComparer.Ordinal).Count() != redirects.Length || permissions.Distinct(StringComparer.Ordinal).Count() != permissions.Length ||
             requirements.Distinct(StringComparer.Ordinal).Count() != requirements.Length)
         {

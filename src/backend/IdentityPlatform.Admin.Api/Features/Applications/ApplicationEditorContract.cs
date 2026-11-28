@@ -63,8 +63,10 @@ internal sealed class ApplicationEditorContract : IOpenApiDocumentTransformer
         Apply(document, Collection + ApplicationEditorRules.NativeRegistrationSuffix, HttpMethod.Post, ApplicationNativeCreateEndpoint.Operation);
         Apply(document, Collection + ApplicationEditorRules.BrowserRegistrationSuffix, HttpMethod.Post, ApplicationNativeCreateEndpoint.BrowserOperation);
         Apply(document, Collection + MachineClientRules.Suffix, HttpMethod.Post, ApplicationCreateEndpoint.MachineOperation);
+        Apply(document, Collection + ApplicationKeyEndpoint.Web, HttpMethod.Post, ApplicationKeyEndpoint.RegisterWeb);
         Apply(document, Collection + ApplicationKeyEndpoint.Machines, HttpMethod.Post, ApplicationKeyEndpoint.RegisterMachine);
         Apply(document, Details + ApplicationKeyEndpoint.Replacements, HttpMethod.Post, ApplicationKeyEndpoint.Replace);
+        Apply(document, Collection + ApplicationEditorRules.DeviceRegistrationSuffix, HttpMethod.Post, ApplicationNativeCreateEndpoint.DeviceOperation);
         Apply(document, Clone, HttpMethod.Post, CloneOperation);
         Apply(document, Details, HttpMethod.Get, DetailsOperation);
         Apply(document, Details, HttpMethod.Put, EditOperation);
@@ -114,8 +116,8 @@ internal sealed class ApplicationEditorContract : IOpenApiDocumentTransformer
         {
             return;
         }
-        var registerKey = name == ApplicationKeyEndpoint.RegisterMachine;
-        var create = registerKey || path == Collection || path == Collection + ApplicationEditorRules.NativeRegistrationSuffix || path == Collection + ApplicationEditorRules.BrowserRegistrationSuffix || path == Collection + MachineClientRules.Suffix;
+        var registerKey = name is ApplicationKeyEndpoint.RegisterMachine or ApplicationKeyEndpoint.RegisterWeb;
+        var create = registerKey || path == Collection || path == Collection + ApplicationEditorRules.NativeRegistrationSuffix || path == Collection + ApplicationEditorRules.BrowserRegistrationSuffix || path == Collection + MachineClientRules.Suffix || path == Collection + ApplicationEditorRules.DeviceRegistrationSuffix;
         var read = method == HttpMethod.Get;
         operation.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(Scheme, document)] = [] }];
         operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();

@@ -11,6 +11,7 @@ using IdentityPlatform.Persistence.Tests.Features.ProtocolStorage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
@@ -43,6 +44,7 @@ internal static class ManagedKeyAssertionEvidence
     /// <summary>Resolves the persisted native key, verifies the signed JWT and observes one accepted use across two fresh scopes.</summary>
     internal static async Task RequireAsync(ManagedSchemaFixture fixture)
     {
+        _ = fixture.Services.GetRequiredService<IOptionsMonitor<OpenIddictServerOptions>>().CurrentValue;
         var factory = fixture.Services.GetRequiredService<IServiceScopeFactory>();
         using var key = new NativeAssertionMaterial();
         var now = fixture.Services.GetRequiredService<TimeProvider>().GetUtcNow().ToUnixTimeSeconds();

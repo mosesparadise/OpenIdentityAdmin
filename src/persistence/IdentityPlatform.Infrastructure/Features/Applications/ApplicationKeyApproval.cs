@@ -11,7 +11,7 @@ namespace IdentityPlatform.Infrastructure.Features.Applications;
 internal sealed class ApplicationKeyApproval
 {
     internal const string MachineProfile = MachineClientRules.KeyProfile;
-    internal const string WebProfile = "managed-web-key-v1";
+    internal const string WebProfile = ApplicationEditorRules.WebKeyProfile;
     private const int FingerprintLength = 64;
     private const string RevisionCheck = "CK_ApplicationKeyApproval_Revision";
     private const string PositiveRevision = @"""CredentialRevision"" > 0";

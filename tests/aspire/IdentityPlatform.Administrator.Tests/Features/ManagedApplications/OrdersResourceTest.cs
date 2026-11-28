@@ -13,8 +13,8 @@ using OpenIddict.Validation;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 
-/// <summary>Sends the issuer's real signed service credential through the shipped orders resource server's HTTP and authentication pipeline.</summary>
-internal static class MachineResourceTest
+/// <summary>Sends the issuer's real signed access token through the shipped orders resource server's HTTP and authentication pipeline.</summary>
+internal static class OrdersResourceTest
 {
     private const string Resource = "https://orders.dev.localhost:17447/";
     private const string Path = "orders";
@@ -25,13 +25,19 @@ internal static class MachineResourceTest
     private const string Bearer = "Bearer";
 
     /// <summary>Supplies the actual test issuer and its discovered public keys to the sample without copying private material.</summary>
-    internal static async Task RequireAsync(string token, string issuer, IList<SecurityKey> signingKeys)
+    internal static async Task RequireAsync(string token, string issuer, IList<SecurityKey> signingKeys, TimeProvider? clock = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Development });
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { [Enabled] = True });
         builder.WebHost.UseTestServer();
         builder.Services.PostConfigure<OpenIddictValidationOptions>(options =>
         {
+            if (clock is not null)
+            {
+                options.TimeProvider = clock;
+                options.TokenValidationParameters.LifetimeValidator = (from, to, _, _) =>
+                    (from is null || from <= clock.GetUtcNow().UtcDateTime) && to > clock.GetUtcNow().UtcDateTime;
+            }
             options.Issuer = new Uri(issuer);
             options.TokenValidationParameters.ValidIssuers = [issuer];
             options.Configuration = new OpenIddictConfiguration { Issuer = options.Issuer };

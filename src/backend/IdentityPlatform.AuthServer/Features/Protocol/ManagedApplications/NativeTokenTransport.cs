@@ -1,6 +1,7 @@
 using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
 using IdentityPlatform.AuthServer.Features.Protocol.ClientAssertions;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Net.Http.Headers;
@@ -46,7 +47,7 @@ internal sealed class NativeTokenTransport(string clientId)
             }
             else
             {
-                context.Transaction.SetProperty(typeof(ManagedAssertionTransport).FullName!, new ManagedAssertionTransport(client[0]!));
+                ManagedAssertionTransport.Bind(context.Transaction, client[0]!, form[OpenIddictConstants.Parameters.GrantType][0]!);
             }
             return true;
         }
@@ -69,10 +70,21 @@ internal sealed class NativeTokenTransport(string clientId)
         transaction.GetProperty<NativeTokenTransport>(typeof(NativeTokenTransport).FullName!) is { } receipt && receipt.MatchesClient(client);
 
     /// <summary>Binds the public code transport to the current registration and any supplied cross-origin authority before redemption.</summary>
-    internal static bool MatchesRegistration(OpenIddictServerTransaction transaction, IdentityPlatform.Infrastructure.Features.Applications.ManagedRegistration registration)
+    internal static bool MatchesRegistration(OpenIddictServerTransaction transaction, ManagedRegistration registration)
     {
         var publicCode = Matches(transaction, registration.ClientId);
         var request = transaction.GetHttpRequest();
+        var receipt = ManagedAssertionReceipt.Find(transaction);
+        if (registration.Profile == ApplicationKeyApproval.WebProfile)
+        {
+            return !publicCode && request is not null && request.Headers.Authorization.Count == 0 && request.Headers.Origin.Count == 0 &&
+                ManagedAssertionTransport.MatchesGrant(transaction, registration.ClientId, OpenIddictConstants.GrantTypes.AuthorizationCode) &&
+                receipt is not null && receipt.MatchesWeb(transaction, registration);
+        }
+        if (receipt is not null || transaction.Request?.ClientAssertion is not null || ManagedAssertionTransport.Matches(transaction, registration.ClientId))
+        {
+            return false;
+        }
         if (registration.Profile == ApplicationEditorRules.BrowserProfile)
         {
             return publicCode && request is not null && ManagedBrowserCors.Allowed(request, registration);

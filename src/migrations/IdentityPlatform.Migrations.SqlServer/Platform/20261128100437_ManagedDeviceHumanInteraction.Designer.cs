@@ -3,17 +3,17 @@ using System;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace IdentityPlatform.Migrations.PostgreSql.Platform
+namespace IdentityPlatform.Migrations.SqlServer.Platform
 {
     [DbContext(typeof(PlatformDbContext))]
-    [Migration("20261128013521_ManagedKeyAuditRevision")]
-    partial class ManagedKeyAuditRevision
+    [Migration("20261128100437_ManagedDeviceHumanInteraction")]
+    partial class ManagedDeviceHumanInteraction
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -22,28 +22,30 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
             modelBuilder
                 .HasDefaultSchema("platform")
                 .HasAnnotation("ProductVersion", "10.0.14")
-                .HasAnnotation("Relational:MaxIdentifierLength", 63);
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.ApplicationGrantApproval", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Action")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("ActorId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ApplicationId")
                         .IsRequired()
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ApplicationRevision")
                         .HasColumnType("bigint");
@@ -52,16 +54,16 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasColumnType("bigint");
 
                     b.Property<Guid>("AuditId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("FactorVerifiedAt")
                         .HasColumnType("bigint");
 
                     b.Property<Guid>("JobId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Reason")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("ReplayUntil")
                         .HasColumnType("bigint");
@@ -69,15 +71,17 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("RequestHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("RequestKey")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ScopedKeyHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -91,19 +95,19 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationGrantApproval", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationGrantApproval_Intent", "\"Action\" IN (1, 2) AND \"Reason\" IN (1, 2, 3) AND \"ApplicationRevision\" > 0");
+                            t.HasCheckConstraint("CK_ApplicationGrantApproval_Intent", "[Action] IN (1, 2) AND [Reason] IN (1, 2, 3) AND [ApplicationRevision] > 0");
 
-                            t.HasCheckConstraint("CK_ApplicationGrantApproval_Time", "\"FactorVerifiedAt\" >= 0 AND \"ApprovedAt\" >= \"FactorVerifiedAt\" AND \"ReplayUntil\" > \"ApprovedAt\"");
+                            t.HasCheckConstraint("CK_ApplicationGrantApproval_Time", "[FactorVerifiedAt] >= 0 AND [ApprovedAt] >= [FactorVerifiedAt] AND [ReplayUntil] > [ApprovedAt]");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.ApplicationGrantAudit", b =>
                 {
                     b.Property<Guid>("AuditId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ApprovalId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("AuthorizationCount")
                         .HasColumnType("bigint");
@@ -112,16 +116,16 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasColumnType("bigint");
 
                     b.Property<int>("Failure")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<Guid>("JobId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("JobRevision")
                         .HasColumnType("bigint");
 
                     b.Property<int>("State")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("TokenCount")
                         .HasColumnType("bigint");
@@ -138,11 +142,11 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationGrantAudit", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationGrantAudit_Count", "\"AuthorizationCount\" >= 0 AND \"TokenCount\" >= 0");
+                            t.HasCheckConstraint("CK_ApplicationGrantAudit_Count", "[AuthorizationCount] >= 0 AND [TokenCount] >= 0");
 
-                            t.HasCheckConstraint("CK_ApplicationGrantAudit_Delta", "\"JobRevision\" > 0 AND \"AuthorizationDelta\" >= 0 AND \"TokenDelta\" >= 0 AND \"AuthorizationDelta\" <= \"AuthorizationCount\" AND \"TokenDelta\" <= \"TokenCount\"");
+                            t.HasCheckConstraint("CK_ApplicationGrantAudit_Delta", "[JobRevision] > 0 AND [AuthorizationDelta] >= 0 AND [TokenDelta] >= 0 AND [AuthorizationDelta] <= [AuthorizationCount] AND [TokenDelta] <= [TokenCount]");
 
-                            t.HasCheckConstraint("CK_ApplicationGrantAudit_State", "\"State\" IN (1, 2, 3, 4) AND \"Failure\" IN (0, 1, 2, 3, 4) AND ((\"State\" = 3 AND \"Failure\" <> 0) OR (\"State\" <> 3 AND \"Failure\" = 0))");
+                            t.HasCheckConstraint("CK_ApplicationGrantAudit_State", "[State] IN (1, 2, 3, 4) AND [Failure] IN (0, 1, 2, 3, 4) AND (([State] = 3 AND [Failure] <> 0) OR ([State] <> 3 AND [Failure] = 0))");
                         });
                 });
 
@@ -150,12 +154,13 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApplicationId")
                         .IsRequired()
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ApplicationRevision")
                         .HasColumnType("bigint");
@@ -167,10 +172,10 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasColumnType("bigint");
 
                     b.Property<Guid>("EffectiveApprovalId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Failure")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("ObservedAt")
                         .HasColumnType("bigint");
@@ -180,7 +185,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasColumnType("bigint");
 
                     b.Property<int>("State")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("TokenCount")
                         .HasColumnType("bigint");
@@ -193,13 +198,13 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationGrantJob", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationGrantJob_Count", "\"AuthorizationCount\" >= 0 AND \"TokenCount\" >= 0");
+                            t.HasCheckConstraint("CK_ApplicationGrantJob_Count", "[AuthorizationCount] >= 0 AND [TokenCount] >= 0");
 
-                            t.HasCheckConstraint("CK_ApplicationGrantJob_Revision", "\"Revision\" > 0 AND \"ApplicationRevision\" > 0");
+                            t.HasCheckConstraint("CK_ApplicationGrantJob_Revision", "[Revision] > 0 AND [ApplicationRevision] > 0");
 
-                            t.HasCheckConstraint("CK_ApplicationGrantJob_State", "\"State\" IN (1, 2, 3, 4) AND \"Failure\" IN (0, 1, 2, 3, 4) AND ((\"State\" = 3 AND \"Failure\" <> 0) OR (\"State\" <> 3 AND \"Failure\" = 0))");
+                            t.HasCheckConstraint("CK_ApplicationGrantJob_State", "[State] IN (1, 2, 3, 4) AND [Failure] IN (0, 1, 2, 3, 4) AND (([State] = 3 AND [Failure] <> 0) OR ([State] <> 3 AND [Failure] = 0))");
 
-                            t.HasCheckConstraint("CK_ApplicationGrantJob_Time", "\"CreatedAt\" >= 0 AND \"ObservedAt\" >= \"CreatedAt\"");
+                            t.HasCheckConstraint("CK_ApplicationGrantJob_Time", "[CreatedAt] >= 0 AND [ObservedAt] >= [CreatedAt]");
                         });
                 });
 
@@ -207,12 +212,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("ApplicationId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Digest")
                         .HasMaxLength(64)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("CredentialRevision")
                         .HasColumnType("bigint");
@@ -226,7 +233,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationAssertionUse", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationAssertionUse_Time", "\"CredentialRevision\" > 0 AND \"RetainUntil\" > 0");
+                            t.HasCheckConstraint("CK_ApplicationAssertionUse_Time", "[CredentialRevision] > 0 AND [RetainUntil] > 0");
                         });
                 });
 
@@ -234,15 +241,17 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("ApplicationId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<int>("Slot")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("Origin")
                         .IsRequired()
                         .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
+                        .HasColumnType("nvarchar(300)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("ApplicationId", "Slot");
 
@@ -251,24 +260,26 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationBrowserOrigin", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationBrowserOrigin_Slot", "\"Slot\" >= 0 AND \"Slot\" < 10");
+                            t.HasCheckConstraint("CK_ApplicationBrowserOrigin_Slot", "[Slot] >= 0 AND [Slot] < 10");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationCloneAuditDetail", b =>
                 {
                     b.Property<Guid>("AuditId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("SourceApplicationId")
                         .IsRequired()
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("SourceVersion")
                         .IsRequired()
                         .HasMaxLength(86)
-                        .HasColumnType("character varying(86)");
+                        .HasColumnType("nvarchar(86)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("AuditId");
 
@@ -279,7 +290,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("ApplicationId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("CredentialRevision")
                         .IsConcurrencyToken()
@@ -289,61 +301,37 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Thumbprint")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(64)
                         .IsUnicode(false)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("varchar(64)");
 
                     b.HasKey("ApplicationId");
 
                     b.ToTable("ApplicationKeyApproval", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationKeyApproval_Revision", "\"CredentialRevision\" > 0");
-                        });
-                });
-
-            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationKeyAuditDetail", b =>
-                {
-                    b.Property<Guid>("AuditId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("CredentialRevision")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Fingerprint")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .IsUnicode(false)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<long>("PreviousRevision")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("AuditId");
-
-                    b.ToTable("ApplicationKeyAuditDetail", "platform", t =>
-                        {
-                            t.HasCheckConstraint("CK_ApplicationKeyAuditDetail_Revision", "\"PreviousRevision\" >= 0 AND \"CredentialRevision\" > \"PreviousRevision\" AND \"CredentialRevision\" - \"PreviousRevision\" = 1");
+                            t.HasCheckConstraint("CK_ApplicationKeyApproval_Revision", "[CredentialRevision] > 0");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationLifecycleAuditDetail", b =>
                 {
                     b.Property<Guid>("AuditId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("ReasonCode")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.HasKey("AuditId");
 
                     b.ToTable("ApplicationLifecycleAuditDetail", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationLifecycleAuditDetail_Reason", "\"ReasonCode\" IN (1, 2, 3)");
+                            t.HasCheckConstraint("CK_ApplicationLifecycleAuditDetail_Reason", "[ReasonCode] IN (1, 2, 3)");
                         });
                 });
 
@@ -351,7 +339,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("ApplicationId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long?>("CredentialExpiresAt")
                         .HasColumnType("bigint");
@@ -366,7 +355,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<bool>("Enabled")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
+                        .HasColumnType("bit")
                         .HasDefaultValue(true);
 
                     b.Property<long>("ObservedAt")
@@ -376,12 +365,13 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("Profile")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<bool>("Retired")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
+                        .HasColumnType("bit")
                         .HasDefaultValue(false);
 
                     b.Property<long>("Revision")
@@ -394,13 +384,13 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationPolicy", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationPolicy_Profile", "RIGHT(\"Profile\", 1) = '1' AND (\"Profile\" IN ('managed-web-v1', 'managed-web-key-v1', 'managed-machine-v1', 'managed-machine-key-v1') OR \"Profile\" IN ('managed-native-v1', 'managed-browser-v1', 'managed-device-v1'))");
+                            t.HasCheckConstraint("CK_ApplicationPolicy_Profile", "RIGHT([Profile], 1) = '1' AND ([Profile] IN ('managed-web-v1', 'managed-web-key-v1', 'managed-machine-v1', 'managed-machine-key-v1') OR [Profile] IN ('managed-native-v1', 'managed-browser-v1', 'managed-device-v1'))");
 
-                            t.HasCheckConstraint("CK_ApplicationPolicy_Retirement", "CAST(\"Retired\" AS INTEGER) + CAST(\"Enabled\" AS INTEGER) <= 1");
+                            t.HasCheckConstraint("CK_ApplicationPolicy_Retirement", "CAST([Retired] AS INTEGER) + CAST([Enabled] AS INTEGER) <= 1");
 
-                            t.HasCheckConstraint("CK_ApplicationPolicy_Revision", "\"Revision\" >= 1 AND \"Revision\" >= \"CredentialRevision\" AND ((\"Profile\" IN ('managed-web-v1', 'managed-web-key-v1', 'managed-machine-v1', 'managed-machine-key-v1') AND \"CredentialRevision\" > 0) OR (\"Profile\" IN ('managed-native-v1', 'managed-browser-v1', 'managed-device-v1') AND \"CredentialRevision\" = 0))");
+                            t.HasCheckConstraint("CK_ApplicationPolicy_Revision", "[Revision] >= 1 AND [Revision] >= [CredentialRevision] AND (([Profile] IN ('managed-web-v1', 'managed-web-key-v1', 'managed-machine-v1', 'managed-machine-key-v1') AND [CredentialRevision] > 0) OR ([Profile] IN ('managed-native-v1', 'managed-browser-v1', 'managed-device-v1') AND [CredentialRevision] = 0))");
 
-                            t.HasCheckConstraint("CK_ApplicationPolicy_Time", "\"ObservedAt\" >= 0 AND ((\"Profile\" IN ('managed-web-v1', 'managed-web-key-v1', 'managed-machine-v1', 'managed-machine-key-v1') AND \"CredentialIssuedAt\" IS NOT NULL AND \"CredentialExpiresAt\" IS NOT NULL AND \"CredentialIssuedAt\" >= 0 AND \"CredentialExpiresAt\" > \"CredentialIssuedAt\" AND \"ObservedAt\" >= \"CredentialIssuedAt\") OR (\"Profile\" IN ('managed-native-v1', 'managed-browser-v1', 'managed-device-v1') AND \"CredentialIssuedAt\" IS NULL AND \"CredentialExpiresAt\" IS NULL))");
+                            t.HasCheckConstraint("CK_ApplicationPolicy_Time", "[ObservedAt] >= 0 AND (([Profile] IN ('managed-web-v1', 'managed-web-key-v1', 'managed-machine-v1', 'managed-machine-key-v1') AND [CredentialIssuedAt] IS NOT NULL AND [CredentialExpiresAt] IS NOT NULL AND [CredentialIssuedAt] >= 0 AND [CredentialExpiresAt] > [CredentialIssuedAt] AND [ObservedAt] >= [CredentialIssuedAt]) OR ([Profile] IN ('managed-native-v1', 'managed-browser-v1', 'managed-device-v1') AND [CredentialIssuedAt] IS NULL AND [CredentialExpiresAt] IS NULL))");
                         });
                 });
 
@@ -408,27 +398,29 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("ApplicationId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ActorId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("AuditId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("GrantApprovalId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("GrantJobId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("OriginalRevision")
                         .HasColumnType("bigint");
 
                     b.Property<int>("Reason")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("ReplayUntil")
                         .HasColumnType("bigint");
@@ -436,10 +428,11 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("RequestHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("RequestKey")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("RetiredAt")
                         .HasColumnType("bigint");
@@ -450,7 +443,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("ScopedKeyHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("ApplicationId");
 
@@ -468,11 +462,11 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationRetirement", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationRetirement_Reason", "\"Reason\" IN (1, 2, 3)");
+                            t.HasCheckConstraint("CK_ApplicationRetirement_Reason", "[Reason] IN (1, 2, 3)");
 
-                            t.HasCheckConstraint("CK_ApplicationRetirement_Revision", "\"OriginalRevision\" > 0 AND \"RetiredRevision\" - \"OriginalRevision\" = 1");
+                            t.HasCheckConstraint("CK_ApplicationRetirement_Revision", "[OriginalRevision] > 0 AND [RetiredRevision] - [OriginalRevision] = 1");
 
-                            t.HasCheckConstraint("CK_ApplicationRetirement_Time", "\"RetiredAt\" >= 0 AND \"ReplayUntil\" > \"RetiredAt\" AND \"ReplayUntil\" - \"RetiredAt\" = 86400");
+                            t.HasCheckConstraint("CK_ApplicationRetirement_Time", "[RetiredAt] >= 0 AND [ReplayUntil] > [RetiredAt] AND [ReplayUntil] - [RetiredAt] = 86400");
                         });
                 });
 
@@ -480,12 +474,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Digest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ApplicationId")
                         .IsRequired()
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ApplicationRevision")
                         .HasColumnType("bigint");
@@ -498,7 +494,15 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.Property<int>("IntervalSeconds")
                         .IsConcurrencyToken()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
+
+                    b.Property<long?>("LastCleanupAttempt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NativeAuthorizationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("NextPollAt")
                         .IsConcurrencyToken()
@@ -516,9 +520,9 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("DevicePollingWindow", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_DevicePollingWindow_Cadence", "\"ApplicationRevision\" > 0 AND \"IntervalSeconds\" BETWEEN 5 AND 600");
+                            t.HasCheckConstraint("CK_DevicePollingWindow_Cadence", "[ApplicationRevision] > 0 AND [IntervalSeconds] BETWEEN 5 AND 600");
 
-                            t.HasCheckConstraint("CK_DevicePollingWindow_Time", "\"CreatedAt\" >= 0 AND \"CreatedAt\" <= \"ObservedAt\" AND \"ObservedAt\" <= \"NextPollAt\" AND \"NextPollAt\" <= \"ExpiresAt\" AND \"ExpiresAt\" - \"CreatedAt\" = 600");
+                            t.HasCheckConstraint("CK_DevicePollingWindow_Time", "[CreatedAt] >= 0 AND [CreatedAt] <= [ObservedAt] AND [ObservedAt] <= [NextPollAt] AND [NextPollAt] <= [ExpiresAt] AND [ExpiresAt] - [CreatedAt] = 600");
                         });
                 });
 
@@ -526,25 +530,27 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<bool>("Enabled")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("Owner")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Resource")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("Revision")
                         .IsConcurrencyToken()
@@ -557,7 +563,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApiAudience", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApiAudience_Revision", "\"Revision\" > 0");
+                            t.HasCheckConstraint("CK_ApiAudience_Revision", "[Revision] > 0");
                         });
                 });
 
@@ -565,15 +571,16 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ActorId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("AdmissionAuditId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("ApprovalUntil")
                         .HasColumnType("bigint");
@@ -582,7 +589,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasColumnType("bigint");
 
                     b.Property<Guid?>("CompletionAuditId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("bigint");
@@ -597,12 +604,13 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasColumnType("bigint");
 
                     b.Property<int>("Failure")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(8)
-                        .HasColumnType("character varying(8)");
+                        .HasColumnType("nvarchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ObservedAt")
                         .HasColumnType("bigint");
@@ -610,10 +618,11 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("RequestHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("RequestKey")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("Revision")
                         .IsConcurrencyToken()
@@ -622,20 +631,23 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("ScopedKeyHash")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<int>("State")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("TargetId")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("TargetRevision")
                         .HasColumnType("bigint");
@@ -646,7 +658,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .IsUnique();
 
                     b.HasIndex("CompletionAuditId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[CompletionAuditId] IS NOT NULL");
 
                     b.HasIndex("ScopedKeyHash")
                         .IsUnique();
@@ -657,38 +670,40 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("CatalogueDeletion", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_CatalogueDeletion_Authority", "\"AuthenticationGeneration\" > 0 AND \"FactorGeneration\" > 0 AND \"EnrollmentRevision\" >= 0");
+                            t.HasCheckConstraint("CK_CatalogueDeletion_Authority", "[AuthenticationGeneration] > 0 AND [FactorGeneration] > 0 AND [EnrollmentRevision] >= 0");
 
-                            t.HasCheckConstraint("CK_CatalogueDeletion_State", "\"State\" IN (1, 2, 3) AND \"Failure\" IN (0, 1, 2, 3, 4, 5) AND ((\"State\" = 3 AND \"Failure\" <> 0) OR (\"State\" <> 3 AND \"Failure\" = 0)) AND ((\"State\" = 1 AND \"CompletionAuditId\" IS NULL) OR (\"State\" <> 1 AND \"CompletionAuditId\" IS NOT NULL)) AND (\"CompletionAuditId\" IS NULL OR \"CompletionAuditId\" <> \"AdmissionAuditId\")");
+                            t.HasCheckConstraint("CK_CatalogueDeletion_State", "[State] IN (1, 2, 3) AND [Failure] IN (0, 1, 2, 3, 4, 5) AND (([State] = 3 AND [Failure] <> 0) OR ([State] <> 3 AND [Failure] = 0)) AND (([State] = 1 AND [CompletionAuditId] IS NULL) OR ([State] <> 1 AND [CompletionAuditId] IS NOT NULL)) AND ([CompletionAuditId] IS NULL OR [CompletionAuditId] <> [AdmissionAuditId])");
 
-                            t.HasCheckConstraint("CK_CatalogueDeletion_Target", "\"Kind\" IN ('scope', 'audience') AND \"Revision\" > 0 AND \"TargetRevision\" > 0");
+                            t.HasCheckConstraint("CK_CatalogueDeletion_Target", "[Kind] IN ('scope', 'audience') AND [Revision] > 0 AND [TargetRevision] > 0");
 
-                            t.HasCheckConstraint("CK_CatalogueDeletion_Time", "\"FactorVerifiedAt\" >= 0 AND \"CreatedAt\" >= \"FactorVerifiedAt\" AND \"ObservedAt\" >= \"CreatedAt\" AND \"ApprovalUntil\" > \"CreatedAt\" AND \"ApprovalUntil\" - \"FactorVerifiedAt\" <= 300");
+                            t.HasCheckConstraint("CK_CatalogueDeletion_Time", "[FactorVerifiedAt] >= 0 AND [CreatedAt] >= [FactorVerifiedAt] AND [ObservedAt] >= [CreatedAt] AND [ApprovalUntil] > [CreatedAt] AND [ApprovalUntil] - [FactorVerifiedAt] <= 300");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Catalogue.ScopePolicy", b =>
                 {
                     b.Property<string>("ScopeId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ConsentText")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Disclosure")
                         .IsRequired()
                         .HasMaxLength(5)
-                        .HasColumnType("character varying(5)");
+                        .HasColumnType("nvarchar(5)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<bool>("Enabled")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(8)
-                        .HasColumnType("character varying(8)");
+                        .HasColumnType("nvarchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("Revision")
                         .IsConcurrencyToken()
@@ -698,9 +713,9 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ScopePolicy", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ScopePolicy_Disclosure", "\"Kind\" IN ('identity', 'api') AND \"Disclosure\" IN ('none', 'email') AND (\"Kind\" = 'identity' OR \"Disclosure\" = 'none')");
+                            t.HasCheckConstraint("CK_ScopePolicy_Disclosure", "[Kind] IN ('identity', 'api') AND [Disclosure] IN ('none', 'email') AND ([Kind] = 'identity' OR [Disclosure] = 'none')");
 
-                            t.HasCheckConstraint("CK_ScopePolicy_Revision", "\"Revision\" > 0");
+                            t.HasCheckConstraint("CK_ScopePolicy_Revision", "[Revision] > 0");
                         });
                 });
 
@@ -708,28 +723,33 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("IntentDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BrowserBudgetId")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BrowserDigest")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ClientId")
                         .IsRequired()
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("CompletionDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid>("CorrelationId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("bigint");
@@ -739,18 +759,21 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.Property<string>("InteractionBrowserDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("InteractionId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ObservedAt")
                         .HasColumnType("bigint");
 
                     b.Property<string>("RequestId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("RetainUntil")
                         .HasColumnType("bigint");
@@ -764,37 +787,43 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.Property<string>("SessionId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("State")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("IntentDigest");
 
                     b.HasIndex("BrowserDigest");
 
                     b.HasIndex("CompletionDigest")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[CompletionDigest] IS NOT NULL");
 
                     b.HasIndex("InteractionId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[InteractionId] IS NOT NULL");
 
                     b.HasIndex("RequestId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[RequestId] IS NOT NULL");
 
                     b.HasIndex("RetainUntil");
 
                     b.ToTable("AdministratorIssuerContinuation", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorIssuerContinuation_Revision", "\"Revision\" > 0");
+                            t.HasCheckConstraint("CK_AdministratorIssuerContinuation_Revision", "[Revision] > 0");
 
-                            t.HasCheckConstraint("CK_AdministratorIssuerContinuation_Time", "\"CreatedAt\" > 0 AND \"ExpiresAt\" > \"CreatedAt\" AND \"RetainUntil\" >= \"ExpiresAt\"");
+                            t.HasCheckConstraint("CK_AdministratorIssuerContinuation_Time", "[CreatedAt] > 0 AND [ExpiresAt] > [CreatedAt] AND [RetainUntil] >= [ExpiresAt]");
                         });
                 });
 
@@ -802,12 +831,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("SelectorDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ApplicationId")
                         .IsRequired()
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ApplicationRevision")
                         .HasColumnType("bigint");
@@ -817,33 +848,38 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.Property<string>("AuthorizationId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BrowserBudgetId")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BrowserDigest")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("CeremonyBrowserDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<Guid?>("CeremonyId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CodeId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long?>("ConsentVerifiedAt")
                         .HasColumnType("bigint");
 
                     b.Property<Guid>("CorrelationId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("bigint");
@@ -851,7 +887,13 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("DemandDigest")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("DeviceEntryId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long?>("EnrollmentRevision")
                         .HasColumnType("bigint");
@@ -880,18 +922,20 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.Property<string>("PolicyDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("PolicySnapshot")
                         .HasMaxLength(16384)
-                        .HasColumnType("character varying(16384)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<long?>("RequestExpiresAt")
                         .HasColumnType("bigint");
 
                     b.Property<string>("RequestId")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("RetainUntil")
                         .HasColumnType("bigint");
@@ -902,28 +946,38 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.Property<string>("SecurityStamp")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<int>("State")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("UserId")
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("SelectorDigest");
 
                     b.HasIndex("AuthorizationId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[AuthorizationId] IS NOT NULL");
 
                     b.HasIndex("CeremonyId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[CeremonyId] IS NOT NULL");
 
                     b.HasIndex("CodeId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[CodeId] IS NOT NULL");
+
+                    b.HasIndex("DeviceEntryId")
+                        .IsUnique()
+                        .HasFilter("[DeviceEntryId] IS NOT NULL");
 
                     b.HasIndex("RequestId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[RequestId] IS NOT NULL");
 
                     b.HasIndex("RetainUntil");
 
@@ -935,19 +989,19 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ManagedLoginInteraction", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Code", "(\"State\" = 5 AND \"AuthorizationId\" IS NOT NULL AND \"CodeId\" IS NOT NULL) OR (\"State\" <> 5 AND \"AuthorizationId\" IS NULL AND \"CodeId\" IS NULL)");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Code", "([DeviceEntryId] IS NULL AND (([State] = 5 AND [AuthorizationId] IS NOT NULL AND [CodeId] IS NOT NULL) OR ([State] <> 5 AND [AuthorizationId] IS NULL AND [CodeId] IS NULL))) OR ([DeviceEntryId] IS NOT NULL AND [State] <> 5 AND [RequestId] IS NOT NULL AND [AuthorizationId] IS NOT NULL AND [CodeId] IS NULL)");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Native", "(\"RequestId\" IS NULL AND \"RequestExpiresAt\" IS NULL AND \"NativeDependencyCreatedAt\" IS NULL AND \"NativeDependencyExpiresAt\" IS NULL) OR (\"RequestId\" IS NOT NULL AND \"RequestExpiresAt\" IS NOT NULL AND \"NativeDependencyCreatedAt\" IS NOT NULL AND \"NativeDependencyExpiresAt\" IS NOT NULL AND \"RequestExpiresAt\" >= \"ExpiresAt\" AND \"NativeDependencyCreatedAt\" >= \"CreatedAt\" AND \"NativeDependencyExpiresAt\" >= \"RequestExpiresAt\" AND \"NativeDependencyExpiresAt\" > \"NativeDependencyCreatedAt\" AND \"RetainUntil\" >= \"NativeDependencyExpiresAt\")");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Native", "([RequestId] IS NULL AND [RequestExpiresAt] IS NULL AND [NativeDependencyCreatedAt] IS NULL AND [NativeDependencyExpiresAt] IS NULL) OR ([RequestId] IS NOT NULL AND [RequestExpiresAt] IS NOT NULL AND [NativeDependencyCreatedAt] IS NOT NULL AND [NativeDependencyExpiresAt] IS NOT NULL AND [RequestExpiresAt] >= [ExpiresAt] AND (([DeviceEntryId] IS NULL AND [NativeDependencyCreatedAt] >= [CreatedAt]) OR ([DeviceEntryId] IS NOT NULL AND [NativeDependencyCreatedAt] <= [CreatedAt])) AND [NativeDependencyExpiresAt] >= [RequestExpiresAt] AND [NativeDependencyExpiresAt] > [NativeDependencyCreatedAt] AND [RetainUntil] >= [NativeDependencyExpiresAt])");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Policy", "(\"PolicySnapshot\" IS NULL AND \"PolicyDigest\" IS NULL) OR (\"PolicySnapshot\" IS NOT NULL AND \"PolicyDigest\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Policy", "([PolicySnapshot] IS NULL AND [PolicyDigest] IS NULL) OR ([PolicySnapshot] IS NOT NULL AND [PolicyDigest] IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Proof", "\"State\" IN (6, 7) OR (\"State\" = 1 AND \"CeremonyId\" IS NULL AND \"CeremonyBrowserDigest\" IS NULL AND \"BrowserBudgetId\" IS NULL AND \"UserId\" IS NULL AND \"SecurityStamp\" IS NULL AND \"AuthenticationGeneration\" IS NULL AND \"FactorGeneration\" IS NULL AND \"EnrollmentRevision\" IS NULL AND \"PasswordVerifiedAt\" IS NULL AND \"MfaVerifiedAt\" IS NULL AND \"ConsentVerifiedAt\" IS NULL) OR (\"RequestId\" IS NOT NULL AND \"CeremonyId\" IS NOT NULL AND \"CeremonyBrowserDigest\" IS NOT NULL AND \"BrowserBudgetId\" IS NOT NULL AND \"UserId\" IS NOT NULL AND \"SecurityStamp\" IS NOT NULL AND \"AuthenticationGeneration\" IS NOT NULL AND \"AuthenticationGeneration\" > 0 AND \"FactorGeneration\" IS NOT NULL AND \"FactorGeneration\" > 0 AND \"EnrollmentRevision\" IS NOT NULL AND \"EnrollmentRevision\" >= 0 AND \"PasswordVerifiedAt\" IS NOT NULL AND \"PasswordVerifiedAt\" >= \"CreatedAt\" AND \"PasswordVerifiedAt\" < \"ExpiresAt\" AND ((\"State\" = 2 AND \"MfaVerifiedAt\" IS NULL AND \"ConsentVerifiedAt\" IS NULL) OR (\"State\" = 3 AND \"MfaVerifiedAt\" IS NOT NULL AND \"MfaVerifiedAt\" >= \"PasswordVerifiedAt\" AND \"MfaVerifiedAt\" < \"ExpiresAt\" AND \"ConsentVerifiedAt\" IS NULL) OR (\"State\" IN (4, 5) AND \"MfaVerifiedAt\" IS NOT NULL AND \"MfaVerifiedAt\" >= \"PasswordVerifiedAt\" AND \"MfaVerifiedAt\" < \"ExpiresAt\" AND \"ConsentVerifiedAt\" IS NOT NULL AND \"ConsentVerifiedAt\" >= \"MfaVerifiedAt\" AND \"ConsentVerifiedAt\" < \"ExpiresAt\")))");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Proof", "[State] IN (6, 7) OR ([State] = 1 AND [CeremonyId] IS NULL AND [CeremonyBrowserDigest] IS NULL AND [BrowserBudgetId] IS NULL AND [UserId] IS NULL AND [SecurityStamp] IS NULL AND [AuthenticationGeneration] IS NULL AND [FactorGeneration] IS NULL AND [EnrollmentRevision] IS NULL AND [PasswordVerifiedAt] IS NULL AND [MfaVerifiedAt] IS NULL AND [ConsentVerifiedAt] IS NULL) OR ([RequestId] IS NOT NULL AND [CeremonyId] IS NOT NULL AND [CeremonyBrowserDigest] IS NOT NULL AND [BrowserBudgetId] IS NOT NULL AND [UserId] IS NOT NULL AND [SecurityStamp] IS NOT NULL AND [AuthenticationGeneration] IS NOT NULL AND [AuthenticationGeneration] > 0 AND [FactorGeneration] IS NOT NULL AND [FactorGeneration] > 0 AND [EnrollmentRevision] IS NOT NULL AND [EnrollmentRevision] >= 0 AND [PasswordVerifiedAt] IS NOT NULL AND [PasswordVerifiedAt] >= [CreatedAt] AND [PasswordVerifiedAt] < [ExpiresAt] AND (([State] = 2 AND [MfaVerifiedAt] IS NULL AND [ConsentVerifiedAt] IS NULL) OR ([State] = 3 AND [MfaVerifiedAt] IS NOT NULL AND [MfaVerifiedAt] >= [PasswordVerifiedAt] AND [MfaVerifiedAt] < [ExpiresAt] AND [ConsentVerifiedAt] IS NULL) OR ([State] IN (4, 5, 8) AND [MfaVerifiedAt] IS NOT NULL AND [MfaVerifiedAt] >= [PasswordVerifiedAt] AND [MfaVerifiedAt] < [ExpiresAt] AND [ConsentVerifiedAt] IS NOT NULL AND [ConsentVerifiedAt] >= [MfaVerifiedAt] AND [ConsentVerifiedAt] < [ExpiresAt])))");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Revision", "\"Revision\" > 0 AND \"ApplicationRevision\" > 0");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Revision", "[Revision] > 0 AND [ApplicationRevision] > 0");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_State", "\"State\" IN (1, 2, 3, 4, 5, 6, 7)");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_State", "[State] IN (1, 2, 3, 4, 5, 6, 7, 8) AND ([State] <> 8 OR [DeviceEntryId] IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Time", "\"CreatedAt\" >= 0 AND \"ExpiresAt\" > \"CreatedAt\" AND \"ExpiresAt\" - \"CreatedAt\" <= 300 AND \"ObservedAt\" >= \"CreatedAt\" AND \"RetainUntil\" >= \"ExpiresAt\"");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Time", "[CreatedAt] >= 0 AND [ExpiresAt] > [CreatedAt] AND [ExpiresAt] - [CreatedAt] <= 300 AND [ObservedAt] >= [CreatedAt] AND [RetainUntil] >= [ExpiresAt]");
                         });
                 });
 
@@ -955,14 +1009,16 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("SelectorDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ScopeId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("AudienceId")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("SelectorDigest", "ScopeId");
 
@@ -976,7 +1032,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorAdmission", b =>
                 {
                     b.Property<int>("Id")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("Revision")
                         .HasColumnType("bigint");
@@ -985,7 +1041,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorAdmission", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorAdmission_Singleton", "\"Id\" = 1 AND \"Revision\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorAdmission_Singleton", "[Id] = 1 AND [Revision] >= 0");
                         });
 
                     b.HasData(
@@ -1000,10 +1056,11 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("UserId")
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<int>("Failures")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("Generation")
                         .HasColumnType("bigint");
@@ -1024,41 +1081,43 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorAuthentication", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorAuthentication_FactorAllocator", "\"LastAllocatedFactorGeneration\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorAuthentication_FactorAllocator", "[LastAllocatedFactorGeneration] >= 0");
 
-                            t.HasCheckConstraint("CK_AdministratorAuthentication_State", "\"Generation\" > 0 AND \"Revision\" >= 0 AND \"Failures\" >= 0 AND \"Failures\" <= 5");
+                            t.HasCheckConstraint("CK_AdministratorAuthentication_State", "[Generation] > 0 AND [Revision] >= 0 AND [Failures] >= 0 AND [Failures] <= 5");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorBootstrapReceipt", b =>
                 {
                     b.Property<int>("Id")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<int>("BundleVersion")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("CompletedAt")
                         .HasColumnType("bigint");
 
                     b.Property<Guid>("OperationId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("OriginalNormalizedUserName")
                         .IsRequired()
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
                     b.ToTable("AdministratorBootstrapReceipt", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorBootstrapReceipt_Singleton", "\"Id\" = 1");
+                            t.HasCheckConstraint("CK_AdministratorBootstrapReceipt_Singleton", "[Id] = 1");
                         });
                 });
 
@@ -1066,7 +1125,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ExpiresAt")
                         .HasColumnType("bigint");
@@ -1080,7 +1140,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorBrowserBudget", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorBrowserBudget_State", "\"Revision\" >= 0 AND \"ExpiresAt\" > 0");
+                            t.HasCheckConstraint("CK_AdministratorBrowserBudget_State", "[Revision] >= 0 AND [ExpiresAt] > 0");
                         });
                 });
 
@@ -1088,7 +1148,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("UserId")
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("FactorGeneration")
                         .HasColumnType("bigint");
@@ -1102,25 +1163,26 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("State")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<bool>("Suspended")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.HasKey("UserId");
 
                     b.ToTable("AdministratorEnrollment", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorEnrollment_Generations", "\"FactorGeneration\" >= 0 AND \"RecoveryGeneration\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorEnrollment_Generations", "[FactorGeneration] >= 0 AND [RecoveryGeneration] >= 0");
 
-                            t.HasCheckConstraint("CK_AdministratorEnrollment_Revision", "\"Revision\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorEnrollment_Revision", "[Revision] >= 0");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorFactor", b =>
                 {
                     b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("Generation")
                         .HasColumnType("bigint");
@@ -1128,12 +1190,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("ProtectedSeed")
                         .IsRequired()
                         .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
+                        .HasColumnType("nvarchar(2048)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1142,20 +1206,20 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorFactor", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorFactor_Generation", "\"Generation\" > 0");
+                            t.HasCheckConstraint("CK_AdministratorFactor_Generation", "[Generation] > 0");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorGovernance", b =>
                 {
                     b.Property<int>("Id")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<long>("AuthorityRevision")
                         .HasColumnType("bigint");
 
                     b.Property<bool>("BootstrapConsumed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<long>("Revision")
                         .HasColumnType("bigint");
@@ -1164,11 +1228,11 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorGovernance", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorGovernance_AuthorityRevision", "\"AuthorityRevision\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorGovernance_AuthorityRevision", "[AuthorityRevision] >= 0");
 
-                            t.HasCheckConstraint("CK_AdministratorGovernance_Revision", "\"Revision\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorGovernance_Revision", "[Revision] >= 0");
 
-                            t.HasCheckConstraint("CK_AdministratorGovernance_Singleton", "\"Id\" = 1");
+                            t.HasCheckConstraint("CK_AdministratorGovernance_Singleton", "[Id] = 1");
                         });
 
                     b.HasData(
@@ -1184,14 +1248,15 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorInteraction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Attempts")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("AuthorizationKind")
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long?>("AuthorizationVerifiedAt")
                         .HasColumnType("bigint");
@@ -1199,16 +1264,19 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("BrowserBudgetId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BrowserDigest")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BrowserIntentDigest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("bigint");
@@ -1231,12 +1299,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("PublicId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Purpose")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("Revision")
                         .HasColumnType("bigint");
@@ -1244,28 +1314,33 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("SessionPublicId")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long?>("SourceFactorGeneration")
                         .HasColumnType("bigint");
 
                     b.Property<string>("StagedSeed")
                         .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
+                        .HasColumnType("nvarchar(2048)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("State")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1280,18 +1355,18 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorInteraction", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorInteraction_Authorization", "(\"AuthorizationKind\" IS NULL AND \"AuthorizationVerifiedAt\" IS NULL AND \"SourceFactorGeneration\" IS NULL) OR (\"AuthorizationKind\" IS NOT NULL AND \"AuthorizationVerifiedAt\" IS NOT NULL AND \"SourceFactorGeneration\" IS NOT NULL AND \"AuthorizationVerifiedAt\" >= \"PasswordVerifiedAt\" AND \"SourceFactorGeneration\" > 0)");
+                            t.HasCheckConstraint("CK_AdministratorInteraction_Authorization", "([AuthorizationKind] IS NULL AND [AuthorizationVerifiedAt] IS NULL AND [SourceFactorGeneration] IS NULL) OR ([AuthorizationKind] IS NOT NULL AND [AuthorizationVerifiedAt] IS NOT NULL AND [SourceFactorGeneration] IS NOT NULL AND [AuthorizationVerifiedAt] >= [PasswordVerifiedAt] AND [SourceFactorGeneration] > 0)");
 
-                            t.HasCheckConstraint("CK_AdministratorInteraction_EnrollmentRevision", "\"ExpectedEnrollmentRevision\" IS NULL OR \"ExpectedEnrollmentRevision\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorInteraction_EnrollmentRevision", "[ExpectedEnrollmentRevision] IS NULL OR [ExpectedEnrollmentRevision] >= 0");
 
-                            t.HasCheckConstraint("CK_AdministratorInteraction_State", "\"Generation\" > 0 AND \"DestinationGeneration\" > 0 AND \"Revision\" >= 0 AND \"Attempts\" >= 0 AND \"Attempts\" <= 5 AND \"CreatedAt\" >= 0 AND \"ExpiresAt\" > \"CreatedAt\"");
+                            t.HasCheckConstraint("CK_AdministratorInteraction_State", "[Generation] > 0 AND [DestinationGeneration] > 0 AND [Revision] >= 0 AND [Attempts] >= 0 AND [Attempts] <= 5 AND [CreatedAt] >= 0 AND [ExpiresAt] > [CreatedAt]");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorRecoveryCode", b =>
                 {
                     b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("Generation")
                         .HasColumnType("bigint");
@@ -1302,12 +1377,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Verifier")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1316,14 +1393,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorRecoveryCode", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorRecoveryCode_State", "\"Generation\" > 0 AND (\"RedeemedAt\" IS NULL OR \"RedeemedAt\" >= 0)");
+                            t.HasCheckConstraint("CK_AdministratorRecoveryCode_State", "[Generation] > 0 AND ([RedeemedAt] IS NULL OR [RedeemedAt] >= 0)");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorReplay", b =>
                 {
                     b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<long>("AcceptedAt")
                         .HasColumnType("bigint");
@@ -1337,12 +1414,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("ProtectedCode")
                         .IsRequired()
                         .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
+                        .HasColumnType("nvarchar(2048)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1352,19 +1431,20 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorReplay", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorReplay_State", "\"Generation\" > 0 AND \"AcceptedAt\" >= 0 AND \"ExpiresAt\" > \"AcceptedAt\"");
+                            t.HasCheckConstraint("CK_AdministratorReplay_State", "[Generation] > 0 AND [AcceptedAt] >= 0 AND [ExpiresAt] > [AcceptedAt]");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorSession", b =>
                 {
                     b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AuthenticationMethods")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("bigint");
@@ -1390,23 +1470,26 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("PublicId")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("Revision")
                         .HasColumnType("bigint");
 
                     b.Property<bool>("Revoked")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1419,9 +1502,9 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorSession", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorSession_MethodLength", "octet_length(\"AuthenticationMethods\") = 7");
+                            t.HasCheckConstraint("CK_AdministratorSession_MethodLength", "DATALENGTH([AuthenticationMethods]) = 14");
 
-                            t.HasCheckConstraint("CK_AdministratorSession_State", "\"Generation\" > 0 AND \"FactorGeneration\" > 0 AND \"Revision\" >= 0 AND \"CreatedAt\" >= 0 AND \"LastActivityAt\" >= \"CreatedAt\" AND \"ExpiresAt\" > \"LastActivityAt\" AND \"AuthenticationMethods\" = 'pwd otp' AND \"PasswordVerifiedAt\" >= 0 AND \"FactorVerifiedAt\" >= 0 AND \"PasswordVerifiedAt\" <= \"FactorVerifiedAt\" AND \"FactorVerifiedAt\" <= \"CreatedAt\"");
+                            t.HasCheckConstraint("CK_AdministratorSession_State", "[Generation] > 0 AND [FactorGeneration] > 0 AND [Revision] >= 0 AND [CreatedAt] >= 0 AND [LastActivityAt] >= [CreatedAt] AND [ExpiresAt] > [LastActivityAt] AND [AuthenticationMethods] = 'pwd otp' AND [PasswordVerifiedAt] >= 0 AND [FactorVerifiedAt] >= 0 AND [PasswordVerifiedAt] <= [FactorVerifiedAt] AND [FactorVerifiedAt] <= [CreatedAt]");
                         });
                 });
 
@@ -1429,7 +1512,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(43)
-                        .HasColumnType("character varying(43)");
+                        .HasColumnType("nvarchar(43)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("AuthenticatedAt")
                         .HasColumnType("bigint");
@@ -1438,17 +1522,19 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasColumnType("bigint");
 
                     b.Property<bool>("Revoked")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1463,7 +1549,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("ExpiresAt")
                         .HasColumnType("bigint");
@@ -1482,32 +1569,38 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(43)
-                        .HasColumnType("character varying(43)");
+                        .HasColumnType("nvarchar(43)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BrowserDigest")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("BudgetId")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ClientId")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("CompletedSessionId")
                         .HasMaxLength(43)
-                        .HasColumnType("character varying(43)");
+                        .HasColumnType("nvarchar(43)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("CompletedUserId")
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<bool>("Consumed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("bigint");
@@ -1518,12 +1611,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("RequestTokenId")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("RequestUri")
                         .IsRequired()
                         .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1541,32 +1636,38 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ApplicationId")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("RedirectUri")
                         .IsRequired()
                         .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
+                        .HasColumnType("nvarchar(512)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ScopeId")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("nvarchar(128)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1577,7 +1678,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
@@ -1593,60 +1695,60 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.PlatformUser", b =>
                 {
                     b.Property<string>("Id")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("AccessFailedCount")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsEnabled")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
+                        .HasColumnType("bit")
                         .HasDefaultValue(true);
 
                     b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("NormalizedUserName")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("PasswordHash")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("SecurityStamp")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
 
@@ -1655,7 +1757,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
-                        .HasDatabaseName("UserNameIndex");
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", "platform");
                 });
@@ -1664,24 +1767,24 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ActorId")
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ActorType")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<Guid>("CorrelationId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Event")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<long>("OccurredAt")
                         .HasColumnType("bigint");
@@ -1689,19 +1792,19 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("Outcome")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<Guid?>("RelatedCorrelationId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TargetId")
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("TargetType")
                         .IsRequired()
                         .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                        .HasColumnType("nvarchar(32)");
 
                     b.HasKey("Id");
 
@@ -1714,8 +1817,8 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Digest")
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .UseCollation("C");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("CreatedAt")
                         .HasColumnType("bigint");
@@ -1732,23 +1835,23 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("AdministratorClientAssertionUse", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorClientAssertionUse_Lifetime", "\"CreatedAt\" >= 0 AND \"ExpiresAt\" > \"CreatedAt\" AND \"RetainUntil\" = \"ExpiresAt\" + 30");
+                            t.HasCheckConstraint("CK_AdministratorClientAssertionUse_Lifetime", "[CreatedAt] >= 0 AND [ExpiresAt] > [CreatedAt] AND [RetainUntil] = [ExpiresAt] + 30");
                         });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator.AdministratorProtocolProfile", b =>
                 {
                     b.Property<int>("Id")
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
                     b.Property<string>("ApplicationId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)")
-                        .UseCollation("C");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<bool>("Enabled")
-                        .HasColumnType("boolean");
+                        .HasColumnType("bit");
 
                     b.Property<long>("LockRevision")
                         .HasColumnType("bigint");
@@ -1759,14 +1862,14 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("PublicKeyFingerprint")
                         .IsRequired()
                         .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .UseCollation("C");
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("RedirectUri")
                         .IsRequired()
                         .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)")
-                        .UseCollation("C");
+                        .HasColumnType("nvarchar(2048)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<long>("Revision")
                         .IsConcurrencyToken()
@@ -1775,39 +1878,40 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.Property<string>("ScopeId")
                         .IsRequired()
                         .HasMaxLength(450)
-                        .HasColumnType("character varying(450)")
-                        .UseCollation("C");
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.HasKey("Id");
 
                     b.ToTable("AdministratorProtocolProfile", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_AdministratorProtocolProfile_State", "\"Id\" = 1 AND \"Revision\" > 0 AND \"LockRevision\" >= 0 AND \"ObservedAt\" >= 0");
+                            t.HasCheckConstraint("CK_AdministratorProtocolProfile_State", "[Id] = 1 AND [Revision] > 0 AND [LockRevision] >= 0 AND [ObservedAt] >= 0");
                         });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("NormalizedName")
                         .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedName")
                         .IsUnique()
-                        .HasDatabaseName("RoleNameIndex");
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", "platform");
                 });
@@ -1816,19 +1920,19 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ClaimType")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ClaimValue")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RoleId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
@@ -1841,19 +1945,19 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("int");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ClaimType")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ClaimValue")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
@@ -1866,18 +1970,18 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("LoginProvider")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("ProviderKey")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("ProviderDisplayName")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("LoginProvider", "ProviderKey");
 
@@ -1890,11 +1994,11 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<byte[]>("CredentialId")
                         .HasMaxLength(1024)
-                        .HasColumnType("bytea");
+                        .HasColumnType("varbinary(1024)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("CredentialId");
 
@@ -1906,10 +2010,10 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
                 {
                     b.Property<string>("UserId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("RoleId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("UserId", "RoleId");
 
@@ -1921,18 +2025,18 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
                     b.Property<string>("UserId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("LoginProvider")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("Name")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("Value")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
@@ -1943,63 +2047,65 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ApplicationType")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ClientId")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ClientSecret")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ClientType")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ConcurrencyToken")
                         .IsConcurrencyToken()
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ConsentType")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("DisplayName")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DisplayNames")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("JsonWebKeySet")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Permissions")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PostLogoutRedirectUris")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Properties")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RedirectUris")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Requirements")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Settings")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ClientId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[ClientId] IS NOT NULL");
 
                     b.ToTable("OpenIddictApplications", "platform");
                 });
@@ -2008,36 +2114,36 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ApplicationId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ConcurrencyToken")
                         .IsConcurrencyToken()
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Properties")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Scopes")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Subject")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)");
 
                     b.Property<string>("Type")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
 
@@ -2050,39 +2156,41 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ConcurrencyToken")
                         .IsConcurrencyToken()
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Description")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Descriptions")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DisplayName")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DisplayNames")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("nvarchar(200)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("Properties")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Resources")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Name] IS NOT NULL");
 
                     b.ToTable("OpenIddictScopes", "platform");
                 });
@@ -2091,56 +2199,57 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                 {
                     b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ApplicationId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("AuthorizationId")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ConcurrencyToken")
                         .IsConcurrencyToken()
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("CreationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("ExpirationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Payload")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Properties")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("RedemptionDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("ReferenceId")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Status")
                         .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Subject")
                         .HasMaxLength(400)
-                        .HasColumnType("character varying(400)");
+                        .HasColumnType("nvarchar(400)");
 
                     b.Property<string>("Type")
                         .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
+                        .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorizationId");
 
                     b.HasIndex("ReferenceId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[ReferenceId] IS NOT NULL");
 
                     b.HasIndex("ApplicationId", "Status", "Subject", "Type");
 
@@ -2225,15 +2334,6 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .WithMany()
                         .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationKeyAuditDetail", b =>
-                {
-                    b.HasOne("IdentityPlatform.Infrastructure.Features.Identity.Persistence.SecurityAuditIntent", null)
-                        .WithOne()
-                        .HasForeignKey("IdentityPlatform.Infrastructure.Features.Applications.ApplicationKeyAuditDetail", "AuditId")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -2461,7 +2561,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                             b1
                                 .ToJson("Data")
-                                .HasColumnType("jsonb");
+                                .HasColumnType("nvarchar(max)");
 
                             b1.WithOwner()
                                 .HasForeignKey("IdentityUserPasskeyCredentialId");

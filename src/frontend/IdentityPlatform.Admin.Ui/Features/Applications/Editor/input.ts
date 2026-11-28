@@ -2,12 +2,18 @@ import type { components } from "../../../../IdentityPlatform.Admin.Contracts/ge
 export type CloneInput = components["schemas"]["ApplicationClone"];
 export type CloneDraft = { confirmed: boolean; clientId: string; displayName: string; credentialExpiresAt: string };
 export type CreateInput = components["schemas"]["ApplicationCreate"];
-export type RegistrationType = "web" | "native" | "browser" | "machine" | "keyed-machine";
+export type RegistrationType = "web" | "native" | "browser" | "device" | "machine" | "keyed-machine" | "keyed-web";
+export const deviceProfile = "managed-device-v1";
+export type DeviceInput = components["schemas"]["ApplicationDeviceCreate"];
 export type MachineInput = components["schemas"]["ApplicationMachineCreate"];
 export const keyedMachineProfile = "managed-machine-key-v1";
+export const keyedWebProfile = "managed-web-key-v1";
+/** Identifies registrations that authenticate with a public key and never receive a shared secret. */
+export function isKeyedProfile(profile: unknown): boolean { return profile === keyedMachineProfile || profile === keyedWebProfile; }
 export const machineProfile = "managed-machine-v1";
 export type PublicKey = components["schemas"]["ApplicationPublicKey"];
 export type KeyRegistration = components["schemas"]["ApplicationKeyMachineCreate"];
+export type WebKeyRegistration = components["schemas"]["ApplicationKeyWebCreate"];
 export type KeyReplacement = components["schemas"]["ApplicationKeyReplacement"];
 export type KeyFields = { kid?: string; modulus?: string; exponent?: string };
 export type BrowserInput = components["schemas"]["ApplicationBrowserCreate"];
@@ -73,21 +79,29 @@ export function validate(draft: Draft, now: number): { input?: CreateInput; erro
 export function addressable(id: string): boolean { return text(id, 400) && id !== "." && id !== ".." && id.toLowerCase() !== "antiforgery"; }
 
 /** Validates only mutable presentation fields; neither identity nor credential lifecycle can enter PUT input. */
-export function validateEdit(draft: EditDraft, native = false, machine = false): { input?: EditInput; errors: Errors } {
+export function validateEdit(draft: EditDraft, profile: string | null = null): { input?: EditInput; errors: Errors } {
   const errors: Errors = {};
   if (!text(draft.displayName, 200)) errors.displayName = "Enter a name of 1–200 characters without control characters.";
+  if (profile === deviceProfile) return Object.keys(errors).length ? { errors } : { errors, input: { displayName: draft.displayName, redirectUris: [] } };
+  const machine = profile === machineProfile;
   const redirectUris = machine && !draft.redirectUris ? [] : draft.redirectUris.split(/\r?\n/);
   if (redirectUris.length > 10 || redirectUris.some(value => !callback(value)) || new Set(redirectUris).size !== redirectUris.length)
     errors.redirectUris = "Enter 1–10 different, exact HTTPS callbacks, one per line, without spaces, credentials or fragments.";
   if (machine && redirectUris.length) errors.redirectUris = "Machine clients cannot register callback URLs.";
-  if (native && !redirectUris.every(nativeCallback)) errors.redirectUris = "Use an exact HTTPS callback on a DNS name associated with your native application.";
+  if (profile === nativeProfile && !redirectUris.every(nativeCallback)) errors.redirectUris = "Use an exact HTTPS callback on a DNS name associated with your native application.";
   const input = { displayName: draft.displayName, redirectUris };
   if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = "The change exceeds the 32 KiB request limit.";
   return Object.keys(errors).length ? { errors } : { errors, input };
 }
+/** Sends the permanent device ID and the name a user will recognize at consent. */
+export function validateDevice(draft: Draft): { input?: DeviceInput; errors: Errors } {
+  const { errors } = validateEdit(draft, deviceProfile);
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
+  return Object.keys(errors).length ? { errors } : { errors, input: { clientId: draft.clientId, displayName: draft.displayName } };
+}
 /** Constructs the secretless registration body without an expiry or any credential fields. */
 export function validateNative(draft: Draft): { input?: NativeInput; errors: Errors } {
-  const { errors, input: edit } = validateEdit(draft, true);
+  const { errors, input: edit } = validateEdit(draft, nativeProfile);
   if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
   if (!edit || Object.keys(errors).length) return { errors };
   const input = { clientId: draft.clientId, ...edit };

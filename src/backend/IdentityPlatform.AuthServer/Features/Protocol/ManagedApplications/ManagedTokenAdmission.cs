@@ -75,7 +75,7 @@ internal sealed class ManagedTokenAdmission
     {
         var assertion = ManagedAssertionReceipt.Find(transaction);
         if (transaction.Request is not { } request || (request.ClientAssertion is not null || assertion is not null) &&
-            (assertion is null || !ManagedAssertionTransport.Matches(transaction, request.ClientId) || !assertion.IsCurrent(transaction)))
+            (assertion is null || !ManagedAssertionTransport.MatchesGrant(transaction, request.ClientId, OpenIddictConstants.GrantTypes.ClientCredentials) || !assertion.IsCurrent(transaction)))
         {
             return ValueTask.FromResult<(MachineGrant?, string?)>((null, OpenIddictConstants.Errors.InvalidClient));
         }

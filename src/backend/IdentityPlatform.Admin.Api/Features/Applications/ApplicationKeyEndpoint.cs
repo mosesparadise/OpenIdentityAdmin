@@ -10,6 +10,9 @@ namespace IdentityPlatform.Admin.Api.Features.Applications;
 internal static class ApplicationKeyEndpoint
 {
     internal const string Machines = MachineClientRules.KeyRegistrationSuffix;
+    internal const string Web = ApplicationEditorRules.WebKeyRegistrationSuffix;
+    internal const string RegisterWeb = "RegisterKeyedWebApplication";
+    private const string WebSummary = "Register a confidential web application with exact callbacks and a public RSA key";
     internal const string Replacements = MachineClientRules.KeyReplacementSuffix;
     internal const string RegisterMachine = "RegisterKeyedMachineApplication";
     internal const string Replace = "ReplaceApplicationPublicKey";
@@ -26,6 +29,8 @@ internal static class ApplicationKeyEndpoint
         Describe(group.MapPost(Collection + Machines, (Func<HttpContext, Task>)(http => HandleAsync(http, Machines))), RegisterMachine,
             RegistrationSummary).Accepts<ApplicationKeyMachineCreate>(JsonType)
             .Produces<ApplicationDetails>(StatusCodes.Status201Created);
+        Describe(group.MapPost(Collection + Web, (Func<HttpContext, Task>)(http => HandleAsync(http, Web))), RegisterWeb,
+            WebSummary).Accepts<ApplicationKeyWebCreate>(JsonType).Produces<ApplicationDetails>(StatusCodes.Status201Created);
         Describe(group.MapPost(Details + Replacements, (HttpContext http, string id) => HandleAsync(http, Replacements, id)), Replace,
             ReplacementSummary).Accepts<ApplicationKeyReplacement>(JsonType)
             .Produces<ApplicationDetails>().ProducesProblem(StatusCodes.Status404NotFound)
@@ -69,6 +74,8 @@ internal static class ApplicationKeyEndpoint
             {
                 Machines when ApplicationJson.Parse<ApplicationKeyMachineCreate>(bytes) is { Application: { } machine, PublicKey: { } key } =>
                     ApplicationMutationCommand.CreateWithKey(machine, JsonSerializer.Serialize(key, ApplicationJson.Options), now),
+                Web when ApplicationJson.Parse<ApplicationKeyWebCreate>(bytes) is { Application: { } web, PublicKey: { } key } =>
+                    ApplicationMutationCommand.CreateWithKey(web, JsonSerializer.Serialize(key, ApplicationJson.Options), now),
                 Replacements when ApplicationJson.Parse<ApplicationKeyReplacement>(bytes) is { PublicKey: { } key } input =>
                     ApplicationMutationCommand.ReplaceKey(id!, version!, JsonSerializer.Serialize(key, ApplicationJson.Options), input.CredentialExpiresAt, input.Confirm, now),
                 _ => null
