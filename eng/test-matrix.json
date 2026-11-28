@@ -28,28 +28,28 @@
   "profiles": {
     "unit": {
       "Core": 94,
-      "Host": 2135,
+      "Host": 2391,
       "Architecture": 5,
       "AppHost": 118
     },
     "PostgreSql": {
-      "Persistence": 43,
+      "Persistence": 44,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
-      "Administrator": 1431
+      "Administrator": 1436
     },
     "SqlServer": {
-      "Persistence": 43,
+      "Persistence": 44,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,
-      "Administrator": 1536
+      "Administrator": 1541
     }
   },
   "browser": {
     "Issuer": 30,
-    "Administrator": 78
+    "Administrator": 80
   },
   "lifecycle_stories": {
     "Restart": {
@@ -119,12 +119,12 @@
       "SqlServer": 27
     },
     "Applications": {
-      "PostgreSql": 179,
-      "SqlServer": 179
+      "PostgreSql": 180,
+      "SqlServer": 180
     },
     "ManagedApplications": {
-      "PostgreSql": 152,
-      "SqlServer": 152
+      "PostgreSql": 156,
+      "SqlServer": 156
     },
     "ApplicationGrants": {
       "PostgreSql": 94,
@@ -139,7 +139,7 @@
     "Accounts": 8,
     "Security": 5,
     "BrowserSessions": 13,
-    "BrowserProtection": 38,
+    "BrowserProtection": 40,
     "BrowserLogin": 9,
     "ApplicationEditor": 1,
     "ApplicationAuthority": 1,
@@ -364,37 +364,41 @@
         "ManagedLifecycleJourneyTests",
         "ManagedLifecyclePublicationTests",
         "ManagedLifecycleRaceTests",
+        "PublicDeviceJourneyTests",
         "ManagedTokenAtomicityTests",
         "ManagedTokenCapacityTests",
-        "ManagedTokenClaimTests",
         "ManagedTokenDriftTests",
         "ManagedTokenFailureTests",
         "ManagedTokenHttpTests",
-        "ManagedTokenPublicationTests",
         "ManagedTokenRaceTests",
         "ManagedTokenReplayTests",
         "ManagedUpdateJourneyTests",
         "ManagedScopeAssignmentTests",
         "ManagedScopeLegacyTests",
         "ManagedRetirementRaceTests",
-        "NativeClientJourneyTests",
-        "BrowserClientJourneyTests"
+        "MachineClientJourneyTests",
+        "KeyedMachineJourneyTests",
+        "KeyedWebJourneyTests"
       ],
       "counts": {
-        "PostgreSql": 73,
-        "SqlServer": 73
+        "PostgreSql": 63,
+        "SqlServer": 63
       }
     },
     "Disclosure": {
       "classes": [
         "ManagedConsentHttpTests",
+        "ManagedTokenClaimTests",
+        "ManagedTokenPublicationTests",
         "ManagedUserInfoDenialTests",
         "ManagedUserInfoPublicationTests",
-        "ManagedUserInfoTransportTests"
+        "ManagedUserInfoTransportTests",
+        "NativeClientJourneyTests",
+        "BrowserClientJourneyTests"
       ],
       "counts": {
-        "PostgreSql": 16,
-        "SqlServer": 16
+        "PostgreSql": 30,
+        "SqlServer": 30
       }
     }
   },
@@ -488,11 +492,12 @@
         "ApplicationPresentationBrowserTests",
         "ApplicationProxyBrowserTests",
         "ApplicationScopeBrowserTests",
-        "CatalogueBrowserTests"
+        "CatalogueBrowserTests",
+        "ProtectedViewerBrowserTests"
       ],
       "counts": {
-        "PostgreSql": 21,
-        "SqlServer": 21
+        "PostgreSql": 23,
+        "SqlServer": 23
       }
     },
     "Retirement": {
@@ -541,11 +546,12 @@
         "ApplicationScopeTests",
         "ApplicationTransportTests",
         "ApplicationUpdateTests",
-        "ApplicationWorkspaceTests"
+        "ApplicationWorkspaceTests",
+        "ProtectedDocumentHttpTests"
       ],
       "counts": {
-        "PostgreSql": 140,
-        "SqlServer": 140
+        "PostgreSql": 141,
+        "SqlServer": 141
       }
     },
     "Retirement": {

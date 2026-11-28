@@ -1,5 +1,7 @@
+using IdentityPlatform.AuthServer.Features.Protocol.ClientAssertions;
 using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Net.Http.Headers;
@@ -32,8 +34,24 @@ internal sealed class NativeTokenTransport(string clientId)
             return false;
         }
         if (!request.IsHttps || request.PathBase.HasValue || request.Path != ProtocolOptions.TokenPath || request.QueryString.HasValue ||
-            request.HttpContext.Features.Get<IHttpRequestFeature>()?.RawTarget != ProtocolOptions.TokenPath || request.Headers.ContentEncoding.Count != 0 ||
-            form.Count != FieldCount || form.Files.Count != 0 || form.Any(pair => !Allowed(pair.Key) || pair.Value.Count != 1 ||
+            request.HttpContext.Features.Get<IHttpRequestFeature>()?.RawTarget != ProtocolOptions.TokenPath || request.Headers.ContentEncoding.Count != 0)
+        {
+            context.Reject(OpenIddictConstants.Errors.InvalidRequest);
+            return true;
+        }
+        if (form.ContainsKey(OpenIddictConstants.Parameters.ClientAssertion))
+        {
+            if (request.Headers.Origin.Count != 0 || !ManagedAssertionTransport.Valid(form))
+            {
+                context.Reject(OpenIddictConstants.Errors.InvalidRequest);
+            }
+            else
+            {
+                ManagedAssertionTransport.Bind(context.Transaction, client[0]!, form[OpenIddictConstants.Parameters.GrantType][0]!);
+            }
+            return true;
+        }
+        if (form.Count != FieldCount || form.Files.Count != 0 || form.Any(pair => !Allowed(pair.Key) || pair.Value.Count != 1 ||
                 pair.Value[0] is not { Length: > 0 and <= MaximumFieldLength }) ||
             form[OpenIddictConstants.Parameters.GrantType] != OpenIddictConstants.GrantTypes.AuthorizationCode ||
             !(request.Headers.Origin.Count == 0 ? ApplicationEditorRules.IsNativeRedirect(form[OpenIddictConstants.Parameters.RedirectUri]) :
@@ -52,10 +70,21 @@ internal sealed class NativeTokenTransport(string clientId)
         transaction.GetProperty<NativeTokenTransport>(typeof(NativeTokenTransport).FullName!) is { } receipt && receipt.MatchesClient(client);
 
     /// <summary>Binds the public code transport to the current registration and any supplied cross-origin authority before redemption.</summary>
-    internal static bool MatchesRegistration(OpenIddictServerTransaction transaction, IdentityPlatform.Infrastructure.Features.Applications.ManagedRegistration registration)
+    internal static bool MatchesRegistration(OpenIddictServerTransaction transaction, ManagedRegistration registration)
     {
         var publicCode = Matches(transaction, registration.ClientId);
         var request = transaction.GetHttpRequest();
+        var receipt = ManagedAssertionReceipt.Find(transaction);
+        if (registration.Profile == ApplicationKeyApproval.WebProfile)
+        {
+            return !publicCode && request is not null && request.Headers.Authorization.Count == 0 && request.Headers.Origin.Count == 0 &&
+                ManagedAssertionTransport.MatchesGrant(transaction, registration.ClientId, OpenIddictConstants.GrantTypes.AuthorizationCode) &&
+                receipt is not null && receipt.MatchesWeb(transaction, registration);
+        }
+        if (receipt is not null || transaction.Request?.ClientAssertion is not null || ManagedAssertionTransport.Matches(transaction, registration.ClientId))
+        {
+            return false;
+        }
         if (registration.Profile == ApplicationEditorRules.BrowserProfile)
         {
             return publicCode && request is not null && ManagedBrowserCors.Allowed(request, registration);

@@ -38,7 +38,7 @@ internal static class Setup
     }
 
     /// <summary>Keep local assets, nonce, no credentials and disabled interaction while applying safely rendered text.</summary>
-    private static void MapScalar(WebApplication app, DocumentationOptions settings) => app.MapScalarApiReference(DocumentationPolicy.ScalarRoute, options =>
+    internal static void MapScalar(IEndpointRouteBuilder app, DocumentationOptions settings) => app.MapScalarApiReference(DocumentationPolicy.ScalarRoute, options =>
     {
         options.PersistentAuthentication = false;
         options.WithTitle(DocumentationAssets.ScalarTitle(settings.PageTitle))
@@ -49,7 +49,7 @@ internal static class Setup
     });
 
     /// <summary>Serve a fresh encoded template for each request and preserve disabled credential persistence and submit methods.</summary>
-    private static void MapSwagger(WebApplication app, DocumentationOptions settings) => app.UseSwaggerUI(options =>
+    internal static void MapSwagger(IApplicationBuilder app, DocumentationOptions settings) => app.UseSwaggerUI(options =>
     {
         options.RoutePrefix = DocumentationPolicy.SwaggerRoute;
         options.IndexStream = () => DocumentationAssets.RenderSwagger(settings);
@@ -58,7 +58,7 @@ internal static class Setup
     });
 
     /// <summary>Expose only the fixed embedded scripts and stylesheet, excluding assets from the API contract.</summary>
-    private static void MapAssets(WebApplication app)
+    internal static void MapAssets(IEndpointRouteBuilder app)
     {
         app.MapGet(DocumentationPolicy.ScalarAsset, () => Results.Content(DocumentationAssets.Read(DocumentationAssets.ScalarBootstrap), DocumentationPolicy.ScriptMediaType)).ExcludeFromDescription();
         app.MapGet(DocumentationPolicy.SwaggerAsset, () => Results.Content(DocumentationAssets.Read(DocumentationAssets.SwaggerBootstrap), DocumentationPolicy.ScriptMediaType)).ExcludeFromDescription();

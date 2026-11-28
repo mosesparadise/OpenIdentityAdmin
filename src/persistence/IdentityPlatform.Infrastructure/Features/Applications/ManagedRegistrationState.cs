@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
+using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
@@ -70,6 +71,10 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
         {
             return await ReadNativeAsync(manager, application, policy, id!, clientId, token);
         }
+        if (policy?.Profile == ApplicationKeyApproval.WebProfile)
+        {
+            return await ReadKeyedWebAsync(scope, manager, application, policy, id!, clientId, token);
+        }
         if (policy is null || policy.Retired || !policy.Enabled || policy.ApplicationId != id || policy.Profile != ApplicationEditorRules.Profile ||
             policy.Revision <= 0 || policy.CredentialRevision <= 0 || policy.CredentialIssuedAt is not { } issuedAt || issuedAt > policy.ObservedAt ||
             policy.CredentialExpiresAt is not { } expiresAt || expiresAt <= ManagedLoginRules.Observe(scope.Owner.Clock, policy.ObservedAt))
@@ -113,7 +118,8 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
             .Where(row => row.ApplicationId == original.ApplicationId && !row.Retired && row.Enabled && row.Revision == original.Revision && row.CredentialRevision == original.CredentialRevision &&
                 row.ObservedAt == original.ObservedAt && row.Profile == original.Profile && row.CredentialExpiresAt == original.CredentialExpiresAt)
             .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.ObservedAt, now), current)), token, write: true);
-        var actual = await ManagedRegistration.ReadAsync(scope, original.ClientId, token);
+        var actual = original.Profile == DevicePollingWindow.Profile ? (await DeviceClientRegistration.ReadLockedAsync(scope, original.ClientId, token))?.State.Registration :
+            await ManagedRegistration.ReadAsync(scope, original.ClientId, token);
         if (changed != 1 || !original.Matches(actual) || actual!.ObservedAt != now)
         {
             throw ProtocolStorageOwner.Unavailable();
@@ -121,4 +127,36 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
         return actual;
     }
 
+
+    /// <summary>Reads a confidential code client only while its locally registered native key and current credential approval agree.</summary>
+    private static async ValueTask<ManagedRegistrationState?> ReadKeyedWebAsync(ProtocolStorageScope scope, IOpenIddictApplicationManager manager,
+        object application, ApplicationPolicy policy, string id, string clientId, CancellationToken token)
+    {
+        if (policy.ApplicationId != id || !policy.Enabled || policy.Retired || policy.CredentialRevision <= 0 ||
+            policy.Revision < policy.CredentialRevision || policy.CredentialIssuedAt is not { } issued || issued < 0 ||
+            issued > policy.ObservedAt || policy.CredentialExpiresAt is not { } expires)
+        {
+            return null;
+        }
+        var descriptor = new OpenIddictApplicationDescriptor();
+        await manager.PopulateAsync(descriptor, application, token);
+        if (descriptor.ClientId != clientId || !ManagedApplicationProfile.MatchesKeyProfile(policy.Profile, descriptor) ||
+            AdministratorPublicKey.FromNative(descriptor.JsonWebKeySet) is not { } key)
+        {
+            return null;
+        }
+        var approval = await scope.Owner.RunAsync(current => new ValueTask<ApplicationKeyApproval?>(scope.Owner.Database.Set<ApplicationKeyApproval>()
+            .AsNoTracking().SingleOrDefaultAsync(row => row.ApplicationId == id, current)), token);
+        if (approval?.Matches(policy, key, key.KeyId, ApplicationKeyApproval.Material(key), ManagedLoginRules.Observe(scope.Owner.Clock, policy.ObservedAt)) != true)
+        {
+            return null;
+        }
+        var registration = new ManagedRegistration(id, clientId, policy.Revision, policy.CredentialRevision, expires, policy.ObservedAt,
+            descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToArray(), policy.Profile)
+        {
+            KeyFingerprint = key.Fingerprint
+        };
+        var permissions = descriptor.Permissions.Order(StringComparer.Ordinal).ToImmutableArray();
+        return new(registration, permissions, !permissions.Any(value => value.StartsWith(OpenIddictConstants.Permissions.Prefixes.Scope, StringComparison.Ordinal)));
+    }
 }

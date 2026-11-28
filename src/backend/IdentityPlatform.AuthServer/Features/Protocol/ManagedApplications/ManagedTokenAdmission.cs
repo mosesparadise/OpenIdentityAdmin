@@ -1,3 +1,6 @@
+using IdentityPlatform.AuthServer.Features.Protocol.ClientAssertions;
+using IdentityPlatform.AuthServer.Features.Protocol.Denials;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using Microsoft.AspNetCore;
 using OpenIddict.Abstractions;
@@ -12,6 +15,10 @@ internal sealed class ManagedTokenAdmission
     private readonly string binding;
     private OpenIddictServerEvents.HandleTokenRequestContext? handoff;
 
+    internal MachineGrant? Machine
+    {
+        get; private set;
+    }
     internal ManagedEndpointParent? Parent
     {
         get; private set;
@@ -35,12 +42,44 @@ internal sealed class ManagedTokenAdmission
         {
             return;
         }
-        if (!context.Request.IsAuthorizationCodeGrantType() || !ManagedDemand.Candidate(context.ClientId) || Find(context.Transaction) is not null)
+        if (!(context.Request.IsAuthorizationCodeGrantType() || context.Request.IsClientCredentialsGrantType()) || !ManagedDemand.Candidate(context.ClientId) || Find(context.Transaction) is not null)
         {
             context.Reject(OpenIddictConstants.Errors.InvalidRequest);
             return;
         }
-        context.Transaction.SetProperty(typeof(ManagedTokenAdmission).FullName!, new ManagedTokenAdmission(context));
+        var admission = new ManagedTokenAdmission(context);
+        if (context.Request.IsClientCredentialsGrantType())
+        {
+            var factory = context.Transaction.GetHttpRequest()!.HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>();
+            var result = await ProtocolStorageChild.RunAsync(factory, async (scope, token) =>
+            {
+                await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
+                NativeErrorOrigin.RecordPhase(context.Transaction, scope.Owner);
+                await ManagedRegistration.LockAsync(scope, token);
+                var grant = await ReadMachineAsync(scope, context.Transaction, token);
+                await transaction.CommitAsync(token);
+                return grant;
+            });
+            admission.Machine = result.Grant;
+            if (result.Error is { } error)
+            {
+                context.Reject(error);
+                return;
+            }
+        }
+        context.Transaction.SetProperty(typeof(ManagedTokenAdmission).FullName!, admission);
+    }
+
+    /// <summary>Admits the original Basic request or its current native signed assertion under the same registration lock.</summary>
+    internal static ValueTask<(MachineGrant? Grant, string? Error)> ReadMachineAsync(ProtocolStorageScope scope, OpenIddictServerTransaction transaction, CancellationToken token)
+    {
+        var assertion = ManagedAssertionReceipt.Find(transaction);
+        if (transaction.Request is not { } request || (request.ClientAssertion is not null || assertion is not null) &&
+            (assertion is null || !ManagedAssertionTransport.MatchesGrant(transaction, request.ClientId, OpenIddictConstants.GrantTypes.ClientCredentials) || !assertion.IsCurrent(transaction)))
+        {
+            return ValueTask.FromResult<(MachineGrant?, string?)>((null, OpenIddictConstants.Errors.InvalidClient));
+        }
+        return MachineGrant.ReadAsync(scope, request, token, assertion?.Stored);
     }
 
     /// <summary>Requires normal return from the installed native passthrough; manually setting skipped never satisfies this receipt.</summary>
@@ -62,7 +101,8 @@ internal sealed class ManagedTokenAdmission
     }
 
     /// <summary>Requires original validated request identity and unchanged native parameters through eventual publication.</summary>
-    internal bool Current() => !validation.IsRejected && !validation.IsRequestHandled && !validation.IsRequestSkipped &&
+    internal bool Current() => (validation.Request.ClientAssertion is null || ManagedAssertionReceipt.Find(validation.Transaction)?.IsCurrent(validation.Transaction) == true) &&
+        !validation.IsRejected && !validation.IsRequestHandled && !validation.IsRequestSkipped &&
         handoff is { IsRequestSkipped: true, IsRejected: false, IsRequestHandled: false } &&
         ReferenceEquals(validation.Request, handoff.Request) && binding == ManagedConsumption.Parameters(validation.Request) &&
         ReferenceEquals(validation, validation.Transaction.GetProperty<OpenIddictServerEvents.ValidateTokenRequestContext>(typeof(OpenIddictServerEvents.ValidateTokenRequestContext).FullName!));

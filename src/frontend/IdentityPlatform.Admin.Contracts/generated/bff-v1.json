@@ -1,6 +1,6 @@
 {
   "info": {
-    "description": "Contract foundation. No production management operations are implemented.",
+    "description": "Version 1 browser API for the administrator application using its same-origin session cookie.",
     "title": "IdentityPlatform Admin BFF browser API",
     "version": "1"
   },

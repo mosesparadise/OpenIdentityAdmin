@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Catalogue;
+using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 
 namespace IdentityPlatform.Infrastructure.Features.Applications;
 
@@ -40,8 +41,20 @@ internal sealed class ApplicationMutationCommand
         get;
     }
 
+    internal AdministratorPublicKey? PublicKey
+    {
+        get; private init;
+    }
     internal ImmutableArray<string> Origins { get; private init; } = [];
     internal ImmutableArray<string> Scopes { get; private init; } = [];
+
+    /// <summary>Freezes one explicitly confirmed public JWK, exact target version and future credential expiry.</summary>
+    internal static ApplicationMutationCommand? ReplaceKey(string id, string version, string publicKeyJson, string expires, bool confirmed, DateTimeOffset now) =>
+        confirmed && Target(id, version) && ApplicationEditorRules.TryReadExpiry(expires, now, out var expiry) &&
+        AdministratorPublicKey.Parse(publicKeyJson) is { } key ? new(ApplicationMutationKind.ReplaceKey, id, version, null, null, [], expiry)
+        {
+            PublicKey = key
+        } : null;
 
     /// <summary>Captures only already validated immutable values; no caller-supplied permissions or plaintext credentials are accepted.</summary>
     private ApplicationMutationCommand(ApplicationMutationKind kind, string? id, string? version, string? clientId,
@@ -67,6 +80,27 @@ internal sealed class ApplicationMutationCommand
         return ApplicationEditorRules.Validate(frozen, now).Count == 0 && ApplicationEditorRules.TryReadExpiry(frozen.CredentialExpiresAt, now, out var expiry)
             ? new(ApplicationMutationKind.Create, null, null, frozen.ClientId, frozen.DisplayName, frozen.RedirectUris, expiry) : null;
     }
+
+    /// <summary>Freezes an approved service identity and credential deadline without creating interactive grant capabilities.</summary>
+    internal static ApplicationMutationCommand? CreateMachine(ApplicationMachineCreate input, DateTimeOffset now) =>
+        MachineClientRules.IsValid(input, now) && ApplicationEditorRules.TryReadExpiry(input.CredentialExpiresAt, now, out var expiry)
+            ? new(ApplicationMutationKind.CreateMachine, null, null, input.ClientId, input.DisplayName, [], expiry) : null;
+
+    /// <summary>Freezes a confidential machine registration with a local public key and a bounded credential lifetime.</summary>
+    internal static ApplicationMutationCommand? CreateWithKey(ApplicationMachineCreate input, string publicKeyJson, DateTimeOffset now) =>
+        Keyed(CreateMachine(input, now), publicKeyJson, ApplicationMutationKind.CreateMachineKey);
+
+    /// <summary>Freezes a confidential code client with exact S256 callbacks and a local public authentication key.</summary>
+    internal static ApplicationMutationCommand? CreateWithKey(ApplicationCreate input, string publicKeyJson, DateTimeOffset now) =>
+        Keyed(Create(input, now), publicKeyJson, ApplicationMutationKind.CreateWebKey);
+
+    /// <summary>Uses only the validated original registration and the parsed public key for a new keyed application.</summary>
+    private static ApplicationMutationCommand? Keyed(ApplicationMutationCommand? original, string json, ApplicationMutationKind kind) =>
+        original is not null && AdministratorPublicKey.Parse(json) is { } key
+            ? new(kind, null, null, original.ClientId, original.DisplayName, original.Redirects, original.CredentialExpiry)
+            {
+                PublicKey = key
+            } : null;
 
     /// <summary>Snapshots a public client without accepting a credential or arbitrary protocol settings.</summary>
     internal static ApplicationMutationCommand? CreateNative(ApplicationNativeCreate input)
@@ -94,6 +128,10 @@ internal sealed class ApplicationMutationCommand
             } : null;
     }
 
+    /// <summary>Admits only public device identity and consent presentation before selecting the fixed native descriptor.</summary>
+    internal static ApplicationMutationCommand? CreateDevice(ApplicationDeviceCreate input) =>
+        ApplicationEditorRules.Validate(input).Count == 0 ? new(ApplicationMutationKind.CreateDevice, null, null, input.ClientId, input.DisplayName, [], null) : null;
+
     /// <summary>Binds confirmed new identity and expiry to an exact source version; reusable configuration is observed only under ownership.</summary>
     internal static ApplicationMutationCommand? Clone(string id, string version, ApplicationClone input, DateTimeOffset now) =>
         Target(id, version) && ApplicationCloneRules.IsValid(input, now) &&
@@ -107,7 +145,7 @@ internal sealed class ApplicationMutationCommand
         {
             RedirectUris = input.RedirectUris?.ToArray()!
         };
-        return Target(id, version) && ApplicationEditorRules.Validate(frozen).Count == 0
+        return Target(id, version) && (ApplicationEditorRules.IsDisplayOnlyEdit(frozen) || ApplicationEditorRules.Validate(frozen).Count == 0)
             ? new(ApplicationMutationKind.Edit, id, version, null, frozen.DisplayName, frozen.RedirectUris, null) : null;
     }
 
@@ -138,7 +176,7 @@ internal sealed class ApplicationMutationCommand
 
 internal enum ApplicationMutationKind
 {
-    Create, Edit, Replace, Disable, Enable, AssignScopes, Clone, CreateNative, CreateBrowser
+    Create, Edit, Replace, Disable, Enable, AssignScopes, Clone, CreateNative, CreateBrowser, CreateMachine, CreateDevice, ReplaceKey, CreateWebKey, CreateMachineKey
 }
 
 /// <summary>Reports only a finite rejection reason without exposing request values or native validation details.</summary>
@@ -149,5 +187,5 @@ internal sealed class ApplicationMutationRejected(ApplicationMutationFailure fai
 
 internal enum ApplicationMutationFailure
 {
-    Forbidden, Missing, Duplicate, Stale, Expired, Unsupported, SameState
+    Forbidden, Missing, Duplicate, Stale, Expired, Unsupported, SameState, InvalidEdit
 }

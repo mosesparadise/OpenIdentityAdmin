@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
+using IdentityPlatform.Admin.Bff.Features.Documentation;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
 using Microsoft.AspNetCore.WebUtilities;
@@ -96,7 +97,7 @@ internal sealed class ApplicationProxyTransport : IDisposable
         {
             return new((int)response.StatusCode, null, null, null);
         }
-        var expected = mutation.Action is ApplicationProxyAction.Create or ApplicationProxyAction.CreateNative or ApplicationProxyAction.CreateBrowser or ApplicationProxyAction.Clone ? HttpStatusCode.Created : HttpStatusCode.OK;
+        var expected = ApplicationMutationRequest.IsRegistration(mutation.Action) || mutation.Action == ApplicationProxyAction.Clone ? HttpStatusCode.Created : HttpStatusCode.OK;
         if (response.StatusCode != expected || response.Content.Headers.ContentType?.MediaType != JsonType || response.Content.Headers.ContentEncoding.Count != 0 ||
             response.Content.Headers.ContentLength > ApplicationProjection.MaximumResponseBytes || response.Headers.ETag?.ToString() is not { } tag || !ApplicationVersion.IsCanonical(tag))
         {
@@ -127,6 +128,10 @@ internal sealed class ApplicationProxyTransport : IDisposable
         var bytes = await ApplicationJson.ReadAsync(stream, ApplicationProjection.MaximumResponseBytes, token);
         return ApplicationProxyResult.ParseDetails(bytes, id, response.Headers.ETag?.ToString());
     }
+
+    /// <summary>Reads documentation authority only through the fixed HTTPS origin and server-held bearer.</summary>
+    internal Task<DocumentationResult> DocumentAsync(BrowserAccessCredential access, CancellationToken token) =>
+        DocumentationTransport.ReadAsync(client, target, access, token);
 
     /// <summary>Shares the fixed redirect-free transport owner with the finite catalogue feature, never a caller-selected destination.</summary>
     internal Task<CatalogueProxyResult> CatalogueAsync(BrowserAccessCredential access, CatalogueProxyRequest input, CancellationToken token) =>

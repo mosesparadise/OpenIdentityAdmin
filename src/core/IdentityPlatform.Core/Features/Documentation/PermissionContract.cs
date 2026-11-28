@@ -1,6 +1,7 @@
+using System.Collections.Frozen;
 using System.Text.Json.Nodes;
 
-namespace IdentityPlatform.Admin.Api.Features.Documentation;
+namespace IdentityPlatform.Core.Features.Documentation;
 
 /// <summary>Projects one authoritative document for an exact current grant set without mutating the native contract.</summary>
 internal static class PermissionContract
@@ -28,7 +29,7 @@ internal static class PermissionContract
             var path = new JsonObject();
             foreach (var (verb, operation) in item?.AsObject() ?? throw new InvalidDataException())
             {
-                if (Methods.Contains(verb, StringComparer.Ordinal) && operation is JsonObject value && Allows(value, permissions))
+                if (Methods.Contains(verb, StringComparer.Ordinal) && operation is JsonObject value && Requirements(value) is { } required && permissions.IsSupersetOf(required))
                 {
                     inheritsSecurity |= !value.ContainsKey(Security);
                     path.Add(verb, value.DeepClone());
@@ -63,19 +64,47 @@ internal static class PermissionContract
         return document;
     }
 
-    /// <summary>Requires the scalar grant and every declared conjunctive grant. Malformed metadata cannot turn into public visibility.</summary>
-    private static bool Allows(JsonObject operation, HashSet<string> permissions)
+    /// <summary>Recovers only grants attested by classified operations in the trusted downstream reader document.</summary>
+    internal static FrozenSet<string> VisiblePermissions(JsonObject document)
     {
-        if (operation[Required] is not JsonValue requirement || !requirement.TryGetValue<string>(out var permission) ||
-            string.IsNullOrWhiteSpace(permission) || !permissions.Contains(permission))
+        var grants = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var path in document[Paths]?.AsObject() ?? throw new InvalidDataException())
         {
-            return false;
+            foreach (var (method, operation) in path.Value?.AsObject() ?? throw new InvalidDataException())
+            {
+                if (Methods.Contains(method, StringComparer.Ordinal))
+                {
+                    grants.UnionWith(operation is JsonObject value && Requirements(value) is { } required ? required : throw new InvalidDataException());
+                }
+            }
         }
+        return grants.ToFrozenSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>Reads the scalar grant and every conjunctive grant. Missing or malformed metadata has no public interpretation.</summary>
+    private static HashSet<string>? Requirements(JsonObject operation)
+    {
+        if (operation[Required] is not JsonValue requirement || !requirement.TryGetValue<string>(out var permission) || string.IsNullOrWhiteSpace(permission))
+        {
+            return null;
+        }
+        var grants = new HashSet<string>(StringComparer.Ordinal) { permission };
         if (!operation.ContainsKey(RequiredTogether))
         {
-            return true;
+            return grants;
         }
-        return operation[RequiredTogether] is JsonArray { Count: > 0 } all && all.All(value =>
-            value is JsonValue scalar && scalar.TryGetValue<string>(out var grant) && !string.IsNullOrWhiteSpace(grant) && permissions.Contains(grant));
+        if (operation[RequiredTogether] is not JsonArray { Count: > 0 } all)
+        {
+            return null;
+        }
+        foreach (var value in all)
+        {
+            if (value is not JsonValue scalar || !scalar.TryGetValue<string>(out var grant) || string.IsNullOrWhiteSpace(grant))
+            {
+                return null;
+            }
+            grants.Add(grant);
+        }
+        return grants;
     }
 }

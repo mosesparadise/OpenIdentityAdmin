@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 using System.Text.Json.Nodes;
-using IdentityPlatform.Admin.Api.Features.Documentation;
+using IdentityPlatform.Core.Features.Documentation;
 
 namespace IdentityPlatform.Api.Contracts.Tests.Features.Generation;
 
@@ -22,6 +22,25 @@ internal static class PermissionContractAssertions
     private const string Retire = "/{id}/retirement";
     private const string Antiforgery = "/antiforgery";
     private const string Credential = "ApplicationCredentialOutput";
+
+    private const string Credentials = "applications.credentials";
+    private const string Reference = "$ref";
+    private const string SchemaPrefix = "#/components/schemas/";
+    private const string RequestBody = "requestBody";
+    private const string Content = "content";
+    private const string MediaType = "application/json";
+    private const string Schema = "schema";
+    private static readonly (string Suffix, string Body, bool Writer, bool Operator)[] ManagedOperations =
+    [
+        (string.Empty, "ApplicationCreate", true, false),
+        ("/native-registrations", "ApplicationNativeCreate", true, false),
+        ("/browser-registrations", "ApplicationBrowserCreate", true, false),
+        ("/device-registrations", "ApplicationDeviceCreate", true, false),
+        ("/machine-registrations", "ApplicationMachineCreate", true, false),
+        ("/web-key-registrations", "ApplicationKeyWebCreate", true, true),
+        ("/machine-key-registrations", "ApplicationKeyMachineCreate", true, true),
+        ("/{id}/key-replacements", "ApplicationKeyReplacement", false, true)
+    ];
 
     /// <summary>Verifies distinct read and write surfaces, conjunctive permission checks, component pruning and source immutability.</summary>
     internal static void Require(JsonObject original, bool browser)
@@ -45,8 +64,28 @@ internal static class PermissionContractAssertions
             Assert.Null(read[Paths]?[path + Antiforgery]);
         }
         Assert.Equal(source, original.ToJsonString());
+        RequireProfiles(read, path, writer: false, credentialOperator: false);
+        RequireProfiles(write, path, writer: true, credentialOperator: false);
+        RequireProfiles(Project(original, Credentials), path, writer: false, credentialOperator: true);
+        RequireProfiles(Project(original, Write, Credentials), path, writer: true, credentialOperator: true);
         RequireRecursiveSchemas(original, path);
         RequireLiteralAndInheritedSecurity(original, path);
+    }
+
+    /// <summary>Checks each profile's registration or replacement operation and its request schema for four independently chosen reader roles.</summary>
+    private static void RequireProfiles(JsonObject document, string collection, bool writer, bool credentialOperator)
+    {
+        foreach (var (suffix, body, needsWrite, needsCredential) in ManagedOperations)
+        {
+            var visible = (!needsWrite || writer) && (!needsCredential || credentialOperator);
+            var operation = document[Paths]?[collection + suffix]?[Post];
+            Assert.Equal(visible, operation is not null);
+            Assert.Equal(visible, document[Components]?[Schemas]?[body] is not null);
+            if (visible)
+            {
+                Assert.Equal(SchemaPrefix + body, operation![RequestBody]![Content]![MediaType]![Schema]![Reference]!.GetValue<string>());
+            }
+        }
     }
 
     /// <summary>Verifies shared and recursive references, ordinary schema property names, and rejection of unresolved or remote references.</summary>

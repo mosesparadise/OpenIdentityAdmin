@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 using System.Text.Json.Nodes;
-using IdentityPlatform.Admin.Api.Features.Documentation;
+using IdentityPlatform.Core.Features.Documentation;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -40,7 +40,7 @@ internal static class ApiCurrentAccess
     }
 
     /// <summary>Projects the native contract within the live reader transaction and the earliest current token or source deadline.</summary>
-    internal static async Task<JsonObject?> ProjectAsync(IServiceProvider services, PlatformDbContext database, CeremonyTransaction transaction,
+    internal static async Task<ReaderDocument?> ProjectAsync(IServiceProvider services, PlatformDbContext database, CeremonyTransaction transaction,
         ApiIdentity identity, string callback, TimeProvider clock, JsonObject document)
     {
         transaction.RequireApiRead(database, identity.Subject);
@@ -65,8 +65,10 @@ internal static class ApiCurrentAccess
         var filtered = PermissionContract.Create(document, current.Grants);
         var finished = clock.GetUtcNow();
         transaction.RequireApiRead(database, identity.Subject);
-        return finished >= started && finished.ToUnixTimeSeconds() < deadline ? filtered : null;
+        return finished >= started && finished.ToUnixTimeSeconds() < deadline ? new(filtered, deadline) : null;
     }
+
+    internal sealed record ReaderDocument(JsonObject Document, long ExpiresAt);
 
     private sealed record GrantObservation(FrozenSet<string> Grants, long ExpiresAt);
 

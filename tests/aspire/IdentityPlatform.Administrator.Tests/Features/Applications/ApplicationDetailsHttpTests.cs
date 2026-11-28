@@ -13,6 +13,8 @@ namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 [Collection("administrator-bootstrap")]
 public sealed class ApplicationDetailsHttpTests(BootstrapFixture fixture)
 {
+    private const string CredentialField = "credential";
+    private static readonly string[] CredentialFields = ["expiresAt", "issuedAt"];
     private const string LegacyId = "CaseDetails";
     private const string LegacyClient = "legacy-details-client";
     private const string LegacyName = "Legacy details";
@@ -101,6 +103,7 @@ public sealed class ApplicationDetailsHttpTests(BootstrapFixture fixture)
             await ApplicationHttpTests.ProblemAsync(malformed, HttpStatusCode.ServiceUnavailable);
         }
         Assert.Equal((1, 1), await ApplicationHttpTests.CountsAsync(test));
+        await ApplicationKeyHttpEvidence.RequireVersionAndDetailsAsync(test);
     }
 
     /// <summary>A valid exact-limit native JSON array succeeds, so the valid padded overflow negative isolates byte bounds rather than malformed syntax.</summary>
@@ -139,14 +142,18 @@ public sealed class ApplicationDetailsHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>Independently enumerates every ordinary detail field and prohibits a private native sentinel without logging response bodies.</summary>
-    private static async Task<ApplicationDetails> ReadAsync(HttpResponseMessage response)
+    internal static async Task<ApplicationDetails> ReadAsync(HttpResponseMessage response, HttpStatusCode expected = HttpStatusCode.OK)
     {
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(expected, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore == true);
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.False(body.Contains(Private, StringComparison.Ordinal));
         using var json = JsonDocument.Parse(body);
         Assert.Equal(DetailFields, json.RootElement.EnumerateObject().Select(value => value.Name).Order().ToArray());
+        if (json.RootElement.GetProperty(CredentialField) is { ValueKind: JsonValueKind.Object } metadata)
+        {
+            Assert.Equal(CredentialFields, metadata.EnumerateObject().Select(value => value.Name).Order().ToArray());
+        }
         return JsonSerializer.Deserialize<ApplicationDetails>(body, JsonSerializerOptions.Web)!;
     }
 }

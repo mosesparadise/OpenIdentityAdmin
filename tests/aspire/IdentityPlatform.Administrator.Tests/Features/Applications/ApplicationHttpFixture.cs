@@ -20,6 +20,7 @@ internal sealed class ApplicationHttpFixture(BrowserHttpsFixture environment, Ht
 {
     internal const string Collection = "/bff/api/v1/applications";
     internal const string ApiCollection = "/api/v1/applications";
+    private const string MachineSuffix = "/machine-registrations";
     private const string BrowserSuffix = "/browser-registrations";
 
     private const string NativeSuffix = "/native-registrations";
@@ -55,9 +56,9 @@ internal sealed class ApplicationHttpFixture(BrowserHttpsFixture environment, Ht
 
     /// <summary>Owns actual three-host TLS composition and runs the real ceremony before obtaining any protected API credential.</summary>
     internal static async Task<ApplicationHttpFixture> CreateAsync(BootstrapFixture fixture, string provider, ApplicationWriteFault? fault = null, bool managed = false,
-        Action<IServiceCollection>? configureIssuer = null, bool workspace = false, Action<IServiceCollection>? configureApi = null, FactorClock? clock = null)
+        Action<IServiceCollection>? configureIssuer = null, bool workspace = false, Action<IServiceCollection>? configureApi = null, FactorClock? clock = null, bool protectedDocuments = false)
     {
-        var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: workspace, applications: true, managed: managed, clock: clock, configureIssuer: configureIssuer, configureApi: services =>
+        var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: workspace, applications: true, managed: managed, protectedDocuments: protectedDocuments, clock: clock, configureIssuer: configureIssuer, configureApi: services =>
         {
             if (fault is not null)
             {
@@ -121,9 +122,9 @@ internal sealed class ApplicationHttpFixture(BrowserHttpsFixture environment, Ht
     }
 
     /// <summary>Sends one explicit JSON mutation with genuine CSRF or actual server bearer; generated secrets never become request input.</summary>
-    internal async Task<HttpResponseMessage> CreateAsync(string body, bool direct = false, bool authenticated = true, bool native = false, bool browserProfile = false)
+    internal async Task<HttpResponseMessage> CreateAsync(string body, bool direct = false, bool authenticated = true, bool native = false, bool browserProfile = false, bool machine = false)
     {
-        var path = (direct ? ApiCollection : Collection) + (browserProfile ? BrowserSuffix : native ? NativeSuffix : string.Empty);
+        var path = (direct ? ApiCollection : Collection) + (machine ? MachineSuffix : browserProfile ? BrowserSuffix : native ? NativeSuffix : string.Empty);
         using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(body, Encoding.UTF8, Media) };
         if (direct)
         {

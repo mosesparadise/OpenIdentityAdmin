@@ -348,6 +348,28 @@ class FailureReceiptTests(unittest.TestCase):
         self.assertFalse(result['stack_match'])
         self.assertEqual(['GateArrived', {'alter': 'ProviderError', 'probe': 'Absent', 'provider_code': -2}], result['checkpoints'])
 
+    def test_Given_TestStackFrame_When_Projected_Then_OnlyItsBoundedSourceLineIsRetained(self):
+        """The diagnostic identifies the selected test call without retaining paths, arguments or messages."""
+        prefix = 'at ' + METHOD + '(String privateArgument) in '
+        cases = [(prefix + '/privatePath/DecisionTests.cs:line 37', 37),
+                 (prefix + r'C:\privatePath\DecisionTests.cs:line 18', 18),
+                 (prefix + '/privatePath/OtherTests.cs:line 37', None),
+                 (prefix + '/privatePath/DecisionTests.cs:line 100000', None),
+                 (prefix + '/privatePath/DecisionTests.cs:line 37 privateText', None),
+                 ('at Other.Method() in /privatePath/DecisionTests.cs:line 37', None)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'result.trx'
+            for frame, expected in cases:
+                with self.subTest(frame=frame):
+                    root = report()
+                    root.find('.//Message').text = 'privateText'
+                    root.find('.//StackTrace').text = frame
+                    ET.ElementTree(root).write(path)
+                    result = verifier.report_observation(path, {'marker': MARKER, 'method': METHOD})
+                    self.assertEqual(expected, result.get('test_source_line'))
+                    self.assertFalse(result['marker_match'])
+                    self.assertNotIn('private', json.dumps(result))
+
     def test_Given_AbsentMalformedOrOversizedReport_When_Observed_Then_NoSuccessIsInvented(self):
         """Unavailable and rejected reports preserve an explicit unknown instead of parsing unbounded input."""
         cases = [(None, 'missing'), (b'<broken>', 'unreadable'),

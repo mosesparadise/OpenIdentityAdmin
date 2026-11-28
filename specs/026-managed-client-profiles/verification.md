@@ -120,6 +120,201 @@ this change. Their TRX SHA-256 was `6d2bc492b07461dbb48fc66dea4bf79413aabd5c947a
 The four local navigation diagnostic controls also passed with system Chromium
 151. Their TRX SHA-256 was `b9f021b80adff04ef0883858ace93e76da490b99f726e577557801b86e099b7a`.
 
+## Confidential machine clients
+
+PR149 delivered the shared-secret machine-client profile for T003, the M04-B and M07-A client-credentials subset, and the machine integration example in T006. CI712 tested source `3b83527326ecae994a81b2071a1f3dd0f76160a9` at merge `806047dd4832c67a78da3204b77a7eb56152035b`. The squash commit `ff315aa73a115d11cc22b7f6c8aed4ded1c5ad70` has the same tree, `731ae9ce9739d7e63a7fd3b042424d54eef2e7ea`. All 149 jobs passed on the first attempt. [Implementation](https://github.com/mosesparadise/OpenIdentityAdmin/pull/149) · [CI712](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46169958824) · [Service integration guide](quickstart.md#confidential-machine-client)
+
+The original PostgreSQL and SQL Server reports show the complete service journey. The protected BFF registered the client with a one-time credential. Unassigned scopes and incorrect credentials failed. After assignment, the service obtained separate signed orders and invoices tokens, each carrying the registered machine subject, its requested scope and one audience. The shipped orders API accepted the orders token. A request spanning both audiences failed. Credential replacement cut off new exchanges using the old secret, and disablement stopped new issuance. Offline resource validation can accept a previously issued token until it expires. [PostgreSQL journey](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46169958824/artifacts/15274601635) · [SQL Server journey](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46169958824/artifacts/15274264559)
+
+In a separate Chromium 151.0.7922.173 run, an administrator signed in with MFA and used the shipped machine-client editor on each database. An expired date focused the validation error and sent zero application POSTs. Correcting it submitted one registration with the antiforgery header and returned HTTP 201. The administrator copied the one-time secret using the keyboard and cleared its display. A fresh read retained the profile, expiry and empty callback list, and returned no secret. Integration settings showed the client-credentials grant, HTTP Basic authentication and a secret placeholder. Native TRX SHA-256 `8397ca9b451114261b20d63ac54901e7ff82ef3a0c093cbeeed42952c8556742`.
+
+An initial SQL Server probe stopped during Playwright inspection after registration returned HTTP 201. That run did not reach the secret-display or reread checks. Its sanitized exception did not identify the individual inspection call. The completed run inspected the visible output and used an authenticated GET to reread the registration. The earlier PostgreSQL run also passed.
+
+Independent review matched all 143 original archives to GitHub's hashes. All 6,669 ordinary native cases passed across 123 reports. These retain the 6,617 test identities from CI683 and add 50 Host cases and two provider journeys. All 152 UI cases and 47 Node contract cases passed. The 25 mutation receipts recorded all 161 designated outcomes, with passing baseline and restoration controls. [Verification run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46169958824)
+
+CI668 measured 6,098 of 7,668 authorization-server branch outcomes. CI712 covered 6,147 of the same 7,668 outcomes, or 80.1643%, clearing the 80% floor by 12 outcomes. The 49 additional outcomes cover the machine token's identity, issuance bounds and backchannel form. Independent recalculation from all 120 original coverage inputs reproduced the floors for all 17 required modules, with 19 modules observed. Coverage receipt SHA-256 `34a9c7590d15588a90b1d71ca6d68532f4cb4ba43bfb3b2236f8613180711ff5`. [CI668](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46092831818) · [CI712 coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46169958824/job/141078271957)
+
+## Device polling and managed key storage
+
+Four local migration cases passed, covering PostgreSQL and SQL Server. They
+exercised conflicting writes to the same device window, early and on-time polls,
+rollback of the clock, exact expiry, old key rejection after replacement,
+same-key relabeling, and repeated assertion IDs across revisions. SQL Server
+was tested with a 400-character application ID. Both guard a populated
+downgrade and preserve predecessor data across an empty round trip.
+These tests exercise storage directly, outside of public protocol endpoints.
+
+Two additional provider cases created a real OpenIddict public device application,
+an anonymous native authorization, and linked user and device code entries. The
+polling store matched the managed and native application, the original scope set,
+the two native token types and their common authorization. A poll through the
+native reference ID committed a five-second interval increase. A fresh scope saw
+that increase and refused the disabled registration. The fixture used a fixed
+protocol clock for interval boundaries. Public verification and redemption are
+still pending. PostgreSQL and SQL Server TRX SHA-256 was `8e9ecbf6ff10d90e6e91ed548b5c7166d096fa4bb527ef9865a58642094afd91`.
+
+The original client ID, presenter and request scopes are also checked against the
+user-code principal. The persisted code entries must be anonymous, and assigned
+catalogue scopes are read under the same lock. Both provider cases passed these
+checks. TRX SHA-256 was `eac5b93437ef66308eb3dcfd567aae4a39048fd19d3573cdcc56234c4ec98afb`.
+
+### Device authorization code generation
+
+OpenIddict 7.7.2 generated the anonymous device and user codes, their shared authorization, the opaque client references and the verification URI using its installed sign-in dispatcher. PostgreSQL and SQL Server both persisted the original pair under the same transaction as the polling window. The first early poll used the actual returned device code and the committed slow-down was observed through a fresh database scope. Disabling the registration then refused another poll. The fixture captures the native response before HTTP formatting. Human approval and single redemption remain open. Both provider cases passed. Original local TRX SHA-256 `75da3741e1629c664e7bef0af012507bcfb5123e22b2f4521a803c261211e939`.
+
+A further two-provider run used the actual emitted device code in a paced native token request and received `authorization_pending`. A separate native verification request resolved the emitted human code. OpenIddict then committed the refusal, and the next paced token request returned `access_denied`. The cadence transaction and native authentication each had their own database scope under the original poll request. This component check exercises no browser approval or token delivery. Both cases passed with zero skips. Original local TRX SHA-256 `bfe6725a6ee1d32343e8ed8a774e630307cb8b748b993b69ff3d5570202487f6`.
+
+### Native device approval and redemption
+
+Two further tests approved actual emitted user codes after a synthetic account decision. The managed verification handler acquires the governance lock before native user-code redemption and rechecks the stored registration revision, assigned scopes, native code pair and retained window before OpenIddict protects the approved device payload. Approval at 30 seconds retained the original ten-minute expiry. An unrelated advance to the registration observation time left the pending device request usable.
+
+A fresh database scope read each committed device entry and independently checked the original native identity, authorization, authenticated subject, approved status and exact expiry. The linked user entry was redeemed. A paced first exchange produced an access token for that subject. Reuse produced the native token error response `invalid_grant` with no access token. A second approved code was held until its original expiry and obtained the expired polling decision. Once expiry is observed, rolling the clock backwards cannot reopen that window.
+
+The PostgreSQL and SQL Server component cases passed with zero skips. The test boundary begins with a synthetic authenticated subject and ends at the native response. At this component checkpoint, public device enrollment and the HTTPS human verification journey were still outstanding. Original local TRX SHA-256 `b9de9cdb9e9435ffe79f916ea0671bbe8337f2408a7f4c425fb662222363d68b`.
+
+Both cases passed again with the native end-user-verification filter on each approval handler. Other endpoint types do not instantiate the device handlers. Original local TRX SHA-256 `436ce34c5fe3ba9414c5e02cadf127ea37451e992fda48408f1b826e88dc4b3c`.
+
+### Device storage acceptance on CI693
+
+Both hosted persistence jobs and static analysis passed. The PostgreSQL email-consent mutation stopped at an equality assertion after enrollment. The report identified the selected method and omitted the failing source line. The required marker was absent. Its ordinary PostgreSQL case passed in 5.872 seconds, and all eight unmodified consent cases passed locally on PostgreSQL and SQL Server (TRX SHA-256 `2a103862cc2986a42cf653535d1a0a13c703ef11e9e674c0bf62775bbba69901`). The same mutation passed on SQL Server and on PostgreSQL in CI683 and CI696. The diagnostic receipt now retains a bounded line number when the stack identifies the selected test in its own source file. [PostgreSQL mutation job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46156024584/job/141012944030)
+
+The PostgreSQL/WebKit clone case reached the sample’s profile endpoint. The sample logged entry and completion about 82 milliseconds apart. The browser then timed out waiting for “Current profile received.” The original report does not establish the response status or what the browser rendered. The ordinary sample passed. The clone also passed on the same database and browser in CI683 and CI696. The resource check now observes the response to the keyboard-submitted profile form, records its HTTP status, and verifies the visible result. [Clone job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46156024584/job/141012945008)
+
+Seven local Chromium controls with synthetic form responses verified that the check accepts a successful main-frame submission, including after an earlier denial. It rejected HTTP 401, denial results, an unrelated origin and an iframe submission. The controls used the sample’s form and result markup. Original TRX SHA-256 `a0f3bbca3c5dcf0873a51295a49fe0f3bc9a2c0db5ea58723710cebf84651b7a`.
+
+The SQL Server managed-issuance partition reached its 660-second deadline. Its partial stream contained 70 of 73 expected case identities and no final report. The same partition had taken 632 seconds in CI683. The disclosure partition took 196 seconds. The token-claim and token-publication classes and the native and browser UserInfo journeys now run in the disclosure partition. Per database, issuance runs 59 cases and disclosure runs 30. Together they retain the same 89 case identities, once each. Both partitions retain their original deadline. [SQL Server issuance job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46156024584/job/141012945113)
+
+## Public device verification
+
+Feature 026 T004 covers the device verification portion of FR-02 and roadmap item M07-B. The public entry is `/connect/verify`. The user types the displayed code on the issuer, completes password and MFA, and sees the application name, client ID and scope disclosure before approval or cancellation. The issuer never sends the decision to an application callback. The device uses an independent HTTPS client and retains its original ten-minute code deadline.
+
+`PublicDeviceJourneyTests` starts from a device registration created through the real OpenIddict manager and managed policy. It exercises the shipped Razor forms, rejection, pacing, real token issuance, replay and UserInfo. This earlier run prepared the device registration directly. The administrator enrollment journey below supersedes that setup. The independent browser run used Chromium 151.0.7922.173 and synthetic accounts. Hosted checks, broader browser coverage and release acceptance remain separate milestones.
+
+The Release selection combining `PublicDeviceJourneyTests`, `ManagedJourneyTests` and `BrowserClientJourneyTests` passed 10/10 with PostgreSQL 18 and SQL Server 2022. The device tests exercised identity-only and assigned `email orders.read` requests, verified both token signatures against public discovery keys, checked the resource audience and email destinations, and read the expected subject and consented email from UserInfo. Approved devices redeemed after the five-minute human deadline. The separate device received `access_denied` after cancellation and `invalid_grant` on a second redemption. Original TRX SHA-256 `c1eca96a77b4a5f83fb1577610e5fe185081dbdcaf4cbb042e207c9e5513b77c`.
+
+Four provider upgrade and retention cases passed. They verified the exact predecessor schema, populated downgrade protection, the fourteen-day retention floor and eventual cleanup past a full page of held windows. Both provider models matched their migrations. Original TRX SHA-256 `1f5209a72413fa724622611f15a84ff4ea0d7063e9a493c9875c143c171b91e0`. All 2,135 host tests and 93 selection controls passed. Native test discovery matched all 3,125 reviewed administrator identities. The scenario, documentation, size and literal checks passed. Host TRX SHA-256 `cdee5b8da6da4c1620a44f97622918848bf78bd5cc125f3e25778d451e72898d`.
+
+Independent browser review reproduced an HTTP 400 on both databases when the initial page suppressed the browser’s Origin header. The entry form now uses `strict-origin` and verifies a genuine issuer-origin POST. The corrected Chromium run covered the visible password, MFA and consent pages and one-use redemption from a separate device client. The WebKit binary was unavailable locally after its download returned HTTP 403.
+
+The final scoped public-device HTTPS run passed on both databases, including re-entering the same code in the original browser at consent. Original TRX SHA-256 `c5411d949062c46185d7a3dd0e0a482b17d583e6c3a16e88135124ca586ee586`. The independent browser receipt records the two provider cases, tested source, Chromium version and original TRX digest. The later missing-native-ID guard precedes the lookup and leaves the successful browser path unchanged. [Chromium receipt](evidence/public-device-chromium.json)
+
+## Administrator device enrollment
+
+Feature 026 T004 and T006 cover FR-02, FR-03 and FR-09 through the application editor, the protected v1 endpoints and the issuer. The Release `PublicDeviceJourneyTests` passed on PostgreSQL 18 and SQL Server 2022. Each case created the device through the authenticated BFF, assigned the email and API scopes through the administrator API, renamed it, and used its registered identity for password, fresh MFA, approval, cancellation and one-use redemption. The approved requests verified discovery signatures, audience and UserInfo. The tests also observed rejection of a missing CSRF header, a duplicate client ID, a device callback edit and a stale version.
+
+Disabling the device stopped issuance and enabling it allowed a new sign-in. A second device obtained a pending code pair before permanent retirement. The API retained its application details and job and reserved its ID. The issuer denied further issuance and redemption. The production worker revoked the original user-code entry, device-code entry and authorization on each provider. Original provider TRX SHA-256 `adc815c0ff4af1054f17242a296c181130fde6b23e97b1b63d69a719ac6c446c`.
+
+The 44 .NET contract checks verified the closed two-field registration schema, response details, ETag, access policy, browser CSRF and cache headers. Both production hosts regenerated their default inventories with zero network effects. The generated browser contract and TypeScript passed regeneration, and the contract comparison with the parent reported zero breaking changes. All 47 frontend contract tests, 152 UI tests, 94 core tests and 2,135 host tests passed. Both providers passed the four migration-history checks after the previous draft’s device-verification migration was added to the expected history. This increment requires no schema change.
+
+
+Four existing callback-profile edit scenarios passed through the bearer API and browser BFF on both providers. The 93 test-selection controls passed, and the native administrator inventory matched all 3,127 reviewed cases, including both device editor browser cases. The repository code-quality checks passed.
+
+
+The tracked Chromium editor cases passed 2/2 on PostgreSQL and SQL Server. They switched from a callback profile to a device, checked keyboard validation and focus, inspected the actual CSRF-protected create request, and opened the saved client’s device integration settings. They used Debian Chromium 151.0.7922.173 with the local fixture certificate trusted. The tests bind the administrator sign-in to one fixture instant and synchronize the observation clock with the browser before opening the editor. Earlier attempts encountered local certificate trust and timing failures during administrator sign-in. Browser TRX SHA-256 `854d869f6e0613623e40d817fc66181f49c025edf903c004a7f7160f97e86b0a`.
+
+## Integrated device authorization
+
+PR152 combines T004 storage, human verification, polling and administrator enrollment with the machine profile delivered by PR149. The device requests a fresh pair and polls after exactly 600 seconds on the issuer fixture clock. The test requires the OAuth `expired_token` response. A separate, approved device calls the shipped orders API using its signed `orders.read` token. The machine and device journeys use the same resource validation. [Two-provider device journey](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/ManagedApplications/PublicDeviceJourneyTests.cs) · [Resource verification](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/ManagedApplications/OrdersResourceTest.cs)
+
+On the integrated implementation, both provider device journeys passed with the original expiry, one-use redemption and orders resource checks. The covered four-case run also passed the SQL Server machine journey. The PostgreSQL machine case lost its connection at administrator sign-in. Its original report records three passes and one failure, SHA-256 `cc8fbbad569cf46b3e674f82b9a7e9b56330708abc1a354a04d6201b7765b4fc`. The preceding four-case run passed all four before the device validation helpers were extracted.
+
+All 130 native device tests passed, including the original authentication receipt, frozen form, prepared claims, and exact response returned to the device. TRX SHA-256 `f69c1547c8cafdc6834f2186e8f6d0dd2055cd2ddea3a9c78f0961070f6466ef`. The 44 core contract tests, 47 frontend contract tests, 153 UI tests and 93 matrix-selection controls passed. The browser contract regenerated cleanly and the compatibility check compared five contracts with main at `37ec8497`.
+
+### T004 acceptance on main
+
+PR152 delivered T004 for FR-02 and the device portion of FR-09, M04-B and M07-B. CI719 tested source `85cc24f6ec393a6ad54c848cea574b3147bd3bb6` at merge `ec1b0cff98759e3b64865a9990b34928b98e8a8b`. The squash commit `41fff253be0919c252ac5e7a8208109183f22bd7` has the same tree, `a07921d0ecaa4ff731c2bb83991c33c71b2f4382`. All 149 jobs passed on the first attempt. [PR #152](https://github.com/mosesparadise/OpenIdentityAdmin/pull/152) · [CI719 acceptance](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46188609526/job/141125671818)
+
+Both provider issuance reports contain the complete device journey and the existing machine journey. The device used its administrator-issued registration for password, fresh MFA, consent, refusal, polling, expiry, one-time redemption, UserInfo, the orders API and retirement. All four hosted device editor cases passed across Chromium and WebKit. The PostgreSQL/WebKit sample clone that timed out on CI711 passed on CI719 with its existing navigation deadline. CI711's timeout cause remains undetermined. [PostgreSQL issuance](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46188609526/artifacts/15280813616) · [SQL Server issuance](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46188609526/artifacts/15281835541) · [WebKit sample](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46188609526/artifacts/15280218666)
+
+Independent review verified 143 original archive digests, all 6,807 ordinary cases in 123 native reports, and all 161 expected mutation outcomes in 25 receipts. Each mutation also passed its baseline and restored controls. The native and mutation review receipt has SHA-256 `355a288c7197a89d5f77a81da91ed260956d67f740d3f5ed7cb9431a98510807`. All 6,669 prior ordinary executions were retained. The 138 additions comprise 130 host cases, two provider upgrades, two device journeys and four device editor cases. All 17 required modules met their coverage floors. The authorization server covered 8,181 of 8,753 lines and 6,640 of 8,240 conservative branch outcomes (80.58%). Recalculation from 120 original coverage inputs reproduced the hosted bounds, SHA-256 `7e421907bebe8ec6197744978baac92669f3ca58fdda68095a553068f09d28e6`. [Hosted coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46188609526/job/141123570977)
+
+Two isolated local runs on the integrated binaries passed all four device and machine journeys, including the earlier PostgreSQL administrator sign-in. The ordinary TRX SHA-256 was `e8a7c3caeb8dd8253974b330a0acf329957290a71e0fe8320eef0ab2b268f075`, and the instrumented TRX SHA-256 was `27dab90353473e91c017d9f66755bfa685b74fb91ca9feec82b1d3ebaba19937`. Independent Chromium 151 verification exercised both the administrator editor and human code-entry, MFA and consent on each database. The initial SQL Server editor case timed out at administrator sign-in. Its isolated repeat passed with the same binaries. Both providers served the checked-in browser script. The sanitized browser receipt SHA-256 is `ac3b8ce556d5a39e74c4cc177b2c64bcfd64d15f170d19df21ce3b8c3dc9bce6`.
+
+## Native managed client assertion consumption
+
+PostgreSQL and SQL Server each accepted exactly one of two concurrent native
+authentication requests carrying the same signed client assertion. Each test
+created a local RSA public-key registration with the real application manager,
+used its private key only in the test client, and dispatched native token-endpoint
+authentication. The losing request received `invalid_client`. Independent
+operations also verified the signed bytes against the registered public key and
+checked the persisted receipt, fingerprint, time bounds and sequential duplicate.
+Both provider cases passed. Original TRX SHA-256 was `504cdfd8237941a9a256486a04cc55c237639fdb74e1b968dfce6703499e72d4`.
+The composed provider test covers authentication. The key-management HTTP surface
+and authorization of the resulting access-token response remain separate work.
+
+The internal management operations now register confidential web and machine
+clients directly with a public key. They generate no shared secret. The API
+operation requires current write and credential permissions and recent MFA on
+registration. Replacement requires credential permission, recent MFA, confirmation
+and the current application version. The provider authority cases passed. They
+checked stale versions, loss of credential permission and the MFA expiry boundary.
+The operations have no versioned HTTP, BFF or editor entry point yet.
+
+Both databases retained an audit detail for each registration and replacement.
+The committed detail links its audit ID to the previous and resulting credential
+revisions and the public-key fingerprint. The old signing key and a spent
+assertion ID under the replacement key were refused. A fresh signed assertion
+succeeded. The replay store reclaimed expired entries for the same client and
+accepted fresh proof after the retention cutoff. Downgrade protects populated
+key audit history. Eight provider migration and compatibility cases passed.
+
+| Local evidence | Original TRX SHA-256 |
+| --- | --- |
+| PostgreSQL and SQL Server API mutation authority | `824ea13fce2f81dd4720c8ec981c02c4ad9ae5f5085e366a56621dea5052fe0e` |
+| Committed rotation history and credential use | `070fc3f19fa4201d418426de6496e1a3ec1116b008f5c80c7c0f2a2cf8f66891` |
+| Provider migration and compatibility cases | `be431df7c76926178979db1937dff94952215ef162f771151a5b4943134e9430` |
+
+### Keyed machine registration and token issuance
+
+Separate real HTTPS runs registered a synthetic service through the versioned bearer API and through the cookie-authenticated BFF. Both PostgreSQL and SQL Server accepted a signed client assertion, issued only the assigned machine token, and served the Orders sample with that token. Both routes recovered the current ETag via GET. Rotation refused the previous key and refused a previously consumed identifier under the replacement. The replacement could sign a fresh request. Permanent retirement accepted the keyed application, retained its native configuration and linked revocation job, and prevented fresh issuance.
+
+A scoped test advanced the clock by 61 seconds while the original HTTP parent disposed, after the native token was committed. Both providers withheld the response at the assertion deadline. The independent token and registration lifetimes still exceeded that deadline. The test used the real dispatcher, credential storage, response transfer and sample API.
+
+All 44 non-browser contract cases, 47 Node contract tooling cases, 152 UI cases and 93 test selection cases passed. The generated browser contract documents cookie authentication, antiforgery and a strong ETag for rotation. Key registration requires both grants and recent persisted MFA. The editor handles only public RSA parameters and uses key-specific integration settings.
+
+Original local reports
+
+- `keyed-machine-retirement.trx` — SHA-256 `5ed6b3e346a213ffb7ef2500c65640fb9e509585e897d47fd812216373c3cb0d`.
+- `keyed-machine-browser-lifecycle.trx` — SHA-256 `010129ee70b83853994f02371982b15b89a451c85305a3584c373b8850f60c62`.
+- `key-browser-contracts.trx` — SHA-256 `88c8c1ad5bf67762d5e67481da6cadba0d13faef74354ce2886cb67babe2d602`.
+
+### Public key registration in the browser editor
+
+An independent real-browser run covered PostgreSQL and SQL Server with system Chromium 151.0.7922.173 and Playwright .NET 1.63.0. On each provider the administrator completed password and MFA sign-in, focused the validation summary for a missing key expiry, registered a public RSA-3072 key, confirmed replacement, and reopened the saved application. Both mutations included the session antiforgery value and only public key material. Replacement supplied the original strong ETag and returned revision two. Details showed the new expiry and the service's RS256 authentication settings.
+
+An initial observation failed after both registrations returned 201 when the probe tried to inspect a no-store response. The second run observed the rendered editor, submitted request headers and persisted details. Both provider cases passed without skips. The tested application and administrator fixture sources matched commit `19fbe1bf`. Original passing TRX SHA-256 `16a5dfd6e6822f4bd7b5d5af6b9d3fc7c503c0722d06bb89c9c259a74d4120d9`. Independent receipt SHA-256 `d84661e3015ee8fdd53f7d4505ef17eb660b8baf0d674dc38686964bc57ca623`.
+
+### Integrated machine and confidential web key verification
+
+PR150 covers FR-02, FR-03 and the machine and web portions of FR-09. The administrator registers a public RSA key through the application editor or versioned API. The confidential web registration also requires its HTTPS callbacks. The test client retains the private key. Changing the key requires both management permissions, fresh MFA and the current application version.
+
+Four HTTPS journeys passed on PostgreSQL and SQL Server. The machine clients used signed assertions to obtain a service token for the sample orders API. The web clients used password, MFA, consent, S256 and their registered callbacks. The tests verified the signed ID token, UserInfo and access to the orders API before and after rotation. They also checked that an old key, a previously consumed assertion identity and a redeemed authorization code could not complete a new exchange. The original TRX SHA-256 is `74eb9927ea86d5a4cc70554169653195330ae6f671476f778b9c24ce26986be4`.
+
+Six local persistence cases passed across both providers, covering the populated device migration predecessor, audit history and native assertion consumption. The upgrade TRX SHA-256 is `7f46d3a03f47a22b3def026a5f930213e7885cef7c7b4d57b1c9b827ddf24dc6`. The history TRX SHA-256 is `220cfb354e051716c175d172bd4e65f16e4ce2f15dabfd55713cf9b2f5e5a204`. The four editor failures on CI718 shared a changed heading during secret replacement. The editor now preserves “Replacing secret…” and identifies public-key rotation separately.
+
+The 155 UI tests, 44 native core contract cases, 47 contract tooling cases and 93 test-selection controls passed. All five generated contract documents passed compatibility comparison with main at `b10bff89`. An independent comparison of the compiled Administrator discovery output matched all 3,133 checked-in test identities and traits. Its PostgreSQL and SQL Server nonbrowser partitions contain 1,435 and 1,540 cases respectively. [Integration guide](quickstart.md#confidential-web-application-with-a-public-key) · [PR #150](https://github.com/mosesparadise/OpenIdentityAdmin/pull/150)
+
+The first integrated Chromium run on both databases completed machine registration, rotation and readback. It completed the same steps for web registrations, then returned HTTP 409 when saving a changed callback. The writer admitted key registration and rotation but omitted ordinary callback edits for the keyed web profile. The correction uses the existing versioned edit path and verifies the approved public key and credential revision after saving. The permanent provider journey now exchanges its second authorization code through the newly saved callback. The original browser TRX SHA-256 is `aa503fb1d580893360a1be6e95435c410a576b16bae1aa78ddfa9086311319fa`.
+
+The corrected editor passed on Chromium 151.0.7922.173 with Playwright .NET 1.63 on PostgreSQL and SQL Server. Each browser completed two registrations and two rotations through the authenticated BFF, saved the web client's new callbacks and display name, then reopened the saved registrations. The version was 2 for the machine client and 3 for the web client. Both browsers served the checked-in script with SHA-256 `a097094eccd085b2cbc3a8d1b0603640572a5e09153f0556450cd348a707f2fa`. The corrected Chromium TRX SHA-256 is `5ed19807df0a46638990bec9e84bf4798551e4324b800a21473afef1b282cddc`. The sanitized receipt SHA-256 is `a24dd29124f13c89bde801ac2f637a9584104b9c5c6a23d4bda8f25c6fa7b58a`.
+
+Ordinary and instrumented native runs each passed all four integrated web and machine journeys on both providers. Ordinary TRX SHA-256 `cb8f24c6675c926d750a278da0404e6472113f012df43a3f22a08ecfa2ec88b8`. The web journey used the newly edited callback for a successful second code exchange with the replacement key, verified its signed tokens, called UserInfo and accessed the orders API. TRX SHA-256 `3a48dce319240d6b71ae9b3aaa873840bf13e4d7e5dcfeae6405d94f9199c090`. The full unit partition passed 2,608 cases, including all 2,391 Host cases. The 33 added keyed web transport cases cover the signed form, original native proof and registration recheck. The Host TRX SHA-256 is `1a3a5aba65f6995c3cb399d932df44bb60cfb5cff15defb1fdd5744b77a91aad`.
+
+CI723 reported six import-order diagnostics and one unused import in static analysis. The revised source corrects all seven. [CI723 static analysis](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46194808924/job/141133540038)
+
+The revised solution built with zero warnings and errors, passed the formatting and code-quality gates, and rejected all three seeded static-analysis controls. Four existing versioned Admin API cases passed on PostgreSQL and SQL Server with additional checks for missing or mismatched registration fields, key replacement preconditions, exact credential metadata and disagreement with the stored key approval. TRX SHA-256 `7f0f5674b8c14ddb0171ba3c9f9ae2b6c2de3e6898029d99b352cbf9dcc0e35d`.
+
+### T005 acceptance on main
+
+PR150 delivered the public-key portions of FR-02, FR-03 and FR-09 for confidential web and machine clients. CI724 tested source `638a2131dbf8f698ac1f711155670c6ee83f6d3f` at merge `ddab0376ea86ab135e8ea6af191f9393b278ed3e`. The squash commit `1f79cb7d5ea12b39fa10bd362f4d58cb70a23ed8` has the same tree, `f46af4c20826ef9435650412c8f4e310494c3526`. All 149 hosted jobs passed on the first attempt. [PR #150](https://github.com/mosesparadise/OpenIdentityAdmin/pull/150) · [Verification acceptance](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46196544766/job/141149733980)
+
+The PostgreSQL and SQL Server reports each contain one keyed machine journey and one keyed confidential web journey. Both clients obtained tokens accepted by the orders API. The web journey used user MFA, consent and S256, validated the signed ID token and UserInfo, then completed another exchange through its edited callback after key rotation. The issuer refused retired keys and previously consumed assertion identifiers. All six earlier CI718 regressions passed under their original test identities, including both browser engines for the editor, the SQL Server device/key upgrade and the PostgreSQL AppHost restart. [PostgreSQL issuance](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46196544766/job/141140331365) · [SQL Server issuance](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46196544766/job/141140331443)
+
+Independent review verified 143 original archives against their hosted hashes. The 123 native reports contain 6,887 passing executions, retaining all 6,807 from CI719 and adding 76 Host cases and four provider journeys. The UI passed 155 tests. The contract reports passed 44 native core cases, seven cases on each of Chromium and WebKit and 47 Node cases. All five exported OpenAPI documents matched the hosted originals. The public-key request envelopes and JWK schemas specify closed objects. The two reused nested application input schemas omit that constraint in OpenAPI, although the runtime rejects unknown fields. Across 25 mutation receipts, all 161 mutations had the expected failing control and passing original and restored controls. The hosted producer retains sanitized mutation receipts. The native and mutation review receipt SHA-256 is `fac621bffbc6717ecc739b799c66456fa7e3700271515ddd35dc6da5abfb2903`. [Hosted evidence](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46196544766)
+
+All 17 required modules met their existing line and branch thresholds. Independent recalculation from 120 source-bound original reports reproduced the hosted results, including 6,808 of 8,446 conservative branch outcomes in AuthServer and 1,366 of 1,673 in Admin.Api. The coverage reconciliation receipt SHA-256 is `dcca54f195a9f434072792a75e3c2a25394df572d04a10ea6d143d9e71f6df02`. The direct keyed editor journeys on both databases used Chromium as recorded above. The next task is the remaining permission-aware documentation and integration work in T006. [Hosted coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46196544766/job/141148880279) · [Task register](tasks.md)
+
 ## Permission-filtered contract generation
 
 The projection uses the current source session, credential deadline and persisted
@@ -153,3 +348,11 @@ CI663 ended cancelled with 138 successful jobs, nine cancelled jobs, the Postgre
 ### Contract visibility across the five profile drafts
 
 A local integration checkout combined this projection from `ce49ebde` with the profile implementations at `7097a8c`. Both the real versioned Admin API and the cookie-authenticated BFF generated their contracts in the test. A reader could see none of the four protected registration/rotation operations. An application writer could see the browser and shared-secret machine registrations. A credential operator could see rotation. Key enrollment and its request schema were visible only with both write and credential permissions. Both API and BFF cases passed. The additional cross-branch assertions were local to the verification checkout. Original local TRX SHA-256 `816a46b80b88632a0223f221ef34c55de136fad4510dffd42466f113d945ea87`.
+
+## T006 contract and HTTP verification
+
+The integration guide and editor cover seven registrations. Web clients support a shared secret or a signing key. Browser, native and device clients are public. Machine clients support a shared secret or a signing key. The editor build, type check and generated asset check passed, and all 155 editor tests passed.
+
+The native Admin API and browser BFF generators now describe the same field restrictions that the registration handlers enforce. Regression tests failed on both generators before the nested web and machine schemas rejected additional properties. Regeneration added the restrictions to the enabled browser contract and preserved its TypeScript types. On both PostgreSQL and SQL Server, sending a nested unrecognized field returned HTTP 400 and preserved the stored registrations and audit count. SQL Server passed in the first run. PostgreSQL completed on the same source after its first database initialization exhausted temporary disk space. Original TRX SHA-256 values are `b63ffd781211d8abadc9d6e7564ac9c2be1bf28a243222a933481bd120d0a5d8` for the first run and `a57976386c46ad0ad016a453108b4134f9b4079e609aceb88a3658ed79d1c8f6` for the PostgreSQL rerun.
+
+A native generator probe reproduced missing versioned services on fixed document routes. Applying the versioned document convention to the exact route in each host made the API and BFF outputs match their respective native generators. The 56 core contract cases then passed on the integrated source, alongside 47 Node cases, the type-generation comparison and all five compatibility comparisons against main at `2b5251d0`. The core TRX SHA-256 was `c022956c74a7f22d7e9cd132004c80595c1eebf5047d7e21a18799f61fd2bfdd`. This checkpoint preceded the renderer package upgrades.

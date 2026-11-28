@@ -122,6 +122,7 @@ public sealed class ApplicationHttpTests(BootstrapFixture fixture)
             using var malformed = await test.CreateAsync(body, direct: true);
             await ProblemAsync(malformed, HttpStatusCode.BadRequest);
         }
+        await ApplicationKeyHttpEvidence.RequireInvalidRegistrationsAsync(test);
         Assert.Equal((0, 0), await CountsAsync(test));
     }
 

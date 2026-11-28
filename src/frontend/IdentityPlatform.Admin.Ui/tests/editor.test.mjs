@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
-import { validate, validateBrowser, browserOrigin, validateNative, validateClone, validateEdit, validateReplacement, text, callback, utc, addressable } from './input.mjs';
+import { validate, validatePublicKey, validateDevice, validateBrowser, browserOrigin, validateNative, validateClone, validateEdit, validateReplacement, text, callback, utc, addressable, validateMachine } from './input.mjs';
 import { retired } from './retirement.mjs';
-import { observe, created, cloned, edited, replaced, lifecycleChanged, reason } from './observation.mjs';
+import { observe, created, cloned, edited, replaced, keyReplaced, lifecycleChanged, reason } from './observation.mjs';
 import { EditorController } from './controller.mjs';
 import { editorClient } from './client.mjs';
 import { bindLifecycle } from './lifecycle.mjs';
@@ -160,8 +160,31 @@ test('Given_generated_transport_When_operations_run_Then_paths_proofs_and_creden
   await client.createBrowser(browser, proof.value.requestToken, signal);
   assert.equal(requests[4].url, 'https://bff.example.test/bff/api/v1/applications/browser-registrations');
   assert.deepEqual(await requests[4].json(), browser);
+  const device = validateDevice(draft).input;
+  await client.createDevice(device, proof.value.requestToken, signal);
+  assert.equal(requests[5].url, 'https://bff.example.test/bff/api/v1/applications/device-registrations');
+  assert.deepEqual(await requests[5].json(), { clientId: draft.clientId, displayName: draft.displayName });
+  const machine = validateMachine(draft, now).input;
+  await client.createMachine(machine, proof.value.requestToken, signal);
+  assert.equal(requests[6].url, 'https://bff.example.test/bff/api/v1/applications/machine-registrations');
+  assert.equal(requests[6].headers.get('X-CSRF-TOKEN'), proof.value.requestToken);
+  assert.deepEqual(await requests[6].json(), machine);
+  const publicKey={kty:'RSA',kid:'orders',alg:'RS256',use:'sig',n:Buffer.alloc(384,191).toString('base64url'),e:'AQAB'};
+  const registerKey={application:machine,publicKey};
+  await client.createMachineKey(registerKey,proof.value.requestToken,signal);
+  assert.equal(requests[7].url,'https://bff.example.test/bff/api/v1/applications/machine-key-registrations');
+  assert.deepEqual(await requests[7].json(),registerKey);
+  const rotation={publicKey,credentialExpiresAt:machine.credentialExpiresAt,confirm:true};
+  await client.replaceKey('opaque /?id',read.etag,rotation,proof.value.requestToken,signal);
+  assert.ok(requests[8].url.endsWith('/opaque%20%2F%3Fid/key-replacements'));assert.equal(requests[8].headers.get('If-Match'),read.etag);
+  assert.equal(requests[8].headers.get('X-CSRF-TOKEN'),proof.value.requestToken);assert.deepEqual(await requests[8].json(),rotation);
+
+  await client.createWebKey({application:input,publicKey},proof.value.requestToken,signal);
+  assert.equal(requests[9].url,'https://bff.example.test/bff/api/v1/applications/web-key-registrations');
+  assert.equal(requests[9].headers.get('X-CSRF-TOKEN'),proof.value.requestToken);
+  assert.deepEqual(await requests[9].json(),{application:input,publicKey});
   for(const request of requests){assert.equal(request.credentials,'same-origin');assert.equal(request.cache,'no-store');assert.equal(request.redirect,'error');assert.equal(request.headers.has('authorization'),false)}
-  await assert.rejects(()=>client.details('AnTiFoRgErY',signal));assert.equal(requests.length,5);
+  await assert.rejects(()=>client.details('AnTiFoRgErY',signal));assert.equal(requests.length,10);
  }finally{globalThis.fetch=original;delete globalThis.window;}
 });
 
@@ -388,7 +411,7 @@ test('Given_update_views_When_rendered_Then_confirmation_immutable_identity_and_
 
 
 test('Given_completed_replacement_When_secret_is_dismissed_then_page_hidden_Then_recovery_preserves_known_commit_and_recent_MFA_guidance',async t=>{
- const {owner,states}=await updateSetup(t,'replace');await owner.replace(replacementDraft);owner.dismiss();owner.suspend();
+ const {owner,states}=await updateSetup(t,'replace');await owner.replace(replacementDraft);assert.ok(states.some(state => state.kind === 'working' && state.operation === 'replace'));owner.dismiss();owner.suspend();
  assert.equal(states.at(-1).outcome,'replaced');assert.equal('secret' in states.at(-1),false);
  const hidden=renderToStaticMarkup(createElement(ProblemView,{state:states.at(-1)}));assert.ok(hidden.includes('secret was replaced'));assert.equal(hidden.includes('No secret replacement request'),false);
  const forbidden=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason:'forbidden',outcome:'unknown',target:{id:details.id,action:'replace'}}}));
@@ -699,10 +722,176 @@ test('Given_a_browser_registration_When_created_Then_separate_origins_and_callba
  owner.newForm(); await owner.create(browserDraft,'browser');
  const base=states.at(-1);assert.equal(base.kind,'details');
  const html=renderToStaticMarkup(createElement(DetailsView,{details:base.details,dismiss(){}}));
+ assert.match(html,/allowed browser origins shown above and omit cookies/);
  assert.ok(html.includes(origin) && html.includes(draft.redirectUris) && html.includes('S256'));
  assert.doesNotMatch(html,/client_secret|Replace secret|Clone application/);
  assert.equal(await observe({...result,value:{...application,origins:['https://different.example']}},null,now,body),null);
  const different={status:200,value:{...application,displayName:'New',origins:['https://different.example']},etag:read.etag.replace('-1"','-2"')};
  assert.equal(await edited(different,base,{displayName:'New',redirectUris:application.redirectUris},now),null);
  owner.suspend();assert.equal(states.at(-1).outcome,'browser-created');
+});
+
+test('Given_a_public_device_When_registered_and_renamed_Then_only_its_identifier_and_display_name_are_used', async t => {
+ const fields = { clientId: draft.clientId, displayName: draft.displayName };
+ const deviceDraft = { ...draft, origins: 'https://portal.example' };
+ assert.deepEqual(validateDevice(deviceDraft).input, fields);
+ assert.ok(validateDevice({ ...deviceDraft, displayName: '' }).errors.displayName);
+ assert.deepEqual(validateEdit(deviceDraft, 'managed-device-v1').input, { displayName: fields.displayName, redirectUris: [] });
+ const application = { ...details, profile: 'managed-device-v1', credential: null, redirectUris: [] };
+ const result = { status: 201, value: application, etag: read.etag };
+ const { owner, states } = setup(t, { createDevice: async input => { assert.deepEqual(input, fields); return result; } });
+ owner.newForm();
+ await owner.create(deviceDraft, 'device');
+ const saved = states.at(-1);
+ assert.equal(saved.kind, 'details');
+ const html = renderToStaticMarkup(createElement(DetailsView, { details: saved.details, dismiss() {} }));
+ assert.match(html, /urn:ietf:params:oauth:grant-type:device_code/);
+ assert.match(html, /On slow_down, add five seconds to the interval/);
+ assert.doesNotMatch(html, /S256|Replace secret|Clone application/);
+ for (const change of [{ credential: details.credential }, { redirectUris: input.redirectUris }, { origins: [] }, { clientSecret: secret }, { profile: 'managed-native-v1' }]) {
+   assert.equal(await observe({ ...result, value: { ...application, ...change } }, null, now, fields), null);
+ }
+ owner.suspend();
+ assert.equal(states.at(-1).outcome, 'device-created');
+});
+
+test('Given_a_machine_registration_When_created_Then_the_service_receives_one_secret_and_no_callbacks', async t => {
+ const service = { ...draft, redirectUris: '', clientId: 'indexer' };
+ const body = validateMachine(service, now).input;
+ assert.deepEqual(body, {clientId:service.clientId, displayName:draft.displayName, credentialExpiresAt:draft.credentialExpiresAt});
+ for (const [key,value] of Object.entries({clientId:'bad id',displayName:'',credentialExpiresAt:'2000-01-01T00:00:00Z'}))
+   assert.ok(validateMachine({...service,[key]:value}, now).errors[key]);
+ assert.deepEqual(validateEdit(service,'managed-machine-v1').input.redirectUris, []);
+ assert.ok(validateEdit(draft,'managed-machine-v1').errors.redirectUris);
+ const application = {...details,clientId:service.clientId,profile:'managed-machine-v1',redirectUris:[]};
+ const response = {...success,value:{application,clientSecret:secret}};
+ const {owner,states} = setup(t,{createMachine:async input => {assert.deepEqual(input,body);return response;}});
+ owner.newForm(); await owner.create(service,'machine');
+ const base=states.at(-1); assert.equal(base.kind,'created'); assert.equal(base.secret,secret);
+ const html=renderToStaticMarkup(createElement(DetailsView,{details:base.details,dismiss(){}}));
+ assert.match(html,/client_credentials/); assert.match(html,/client_secret_basic/);
+ const keyed = {...application,profile:'managed-machine-key-v1'};
+ const keyedPage = renderToStaticMarkup(createElement(DetailsView,{details:keyed,dismiss(){}}));
+ assert.match(keyedPage,/private_key_jwt/); assert.match(keyedPage,/RS256/); assert.match(keyedPage,/Retire application/);
+ assert.doesNotMatch(keyedPage,/Replace secret|Edit application|client_secret_basic|client_secret&quot;/);
+ assert.match(keyedPage,/Replace public key/);
+ assert.match(keyedPage,/one API audience at a time/);
+ assert.match(keyedPage,/fresh assertion identifier/);
+ const publicFields = {kid:'orders-signing',modulus:Buffer.alloc(384,191).toString('base64url'),exponent:'AQAB'};
+ const material = {kty:'RSA',kid:publicFields.kid,alg:'RS256',use:'sig',n:publicFields.modulus,e:'AQAB'};
+ assert.deepEqual(validatePublicKey(publicFields).key,material);
+ for (const invalid of [{kid:''},{modulus:'AQ'},{exponent:'='},{exponent:'AB'},{exponent:'AA'},{exponent:'A'}])
+   assert.equal(validatePublicKey({...publicFields,...invalid}).key,undefined);
+ const generated = {status:201,value:keyed,etag:success.etag};
+ let sawRotation = false;
+ const keys = setup(t,{createMachineKey:async (input,csrf) => {
+   assert.deepEqual(input,{application:body,publicKey:material});assert.equal(csrf,proof.value.requestToken);return generated;
+ },replaceKey:async (id,version,input,csrf) => {
+   assert.equal(id,keyed.id);assert.equal(version,generated.etag);assert.equal(csrf,proof.value.requestToken);
+   assert.deepEqual(input,{publicKey:{...material,kid:'replacement'},credentialExpiresAt:body.credentialExpiresAt,confirm:true});
+   sawRotation=true;return {status:200,value:keyed,etag:version.replace('-1"','-2"')};
+ }});
+ keys.owner.newForm();
+ assert.ok((await keys.owner.create(service,'keyed-machine')).modulus);
+ await keys.owner.create({...service,...publicFields},'keyed-machine');
+ assert.equal(keys.states.at(-1).kind,'details');assert.equal(keys.states.at(-1).secret,undefined);
+ keys.owner.open('replace');
+ assert.ok((await keys.owner.replace({credentialExpiresAt:body.credentialExpiresAt,confirmed:false})).confirmed);
+ await keys.owner.replace({...publicFields,kid:'replacement',credentialExpiresAt:body.credentialExpiresAt,confirmed:true});
+ assert.equal(sawRotation,true);assert.ok(keys.states.some(state => state.kind === 'working' && state.operation === 'replace-key'));assert.equal(keys.states.at(-1).kind,'updated');assert.equal(keys.states.at(-1).secret,undefined);
+ const lost=setup(t,{createMachineKey:async()=>({status:503})});
+ lost.owner.newForm();await lost.owner.create({...service,...publicFields},'keyed-machine');
+ assert.equal(lost.states.at(-1).outcome,'key-unknown');
+ const problem=renderToStaticMarkup(createElement(ProblemView,{state:lost.states.at(-1)}));
+ assert.doesNotMatch(problem,/undisplayed secret/);
+
+
+
+ assert.doesNotMatch(html,/HTTPS callbacks|Clone application|S256/);
+ for (const changed of [{profile:'managed-web-v1'},{redirectUris:[draft.redirectUris]},{credential:null}])
+   assert.equal(await created({...response,value:{application:{...application,...changed},clientSecret:secret}},body,now),null);
+ owner.suspend(); assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);
+});
+
+const webKeyFields = { kid: 'web-signing', modulus: Buffer.alloc(384, 193).toString('base64url'), exponent: 'AQAB' };
+const keyedWeb = { ...details, profile: 'managed-web-key-v1' };
+const keyedWebCreated = { status: 201, value: keyedWeb, etag: read.etag };
+
+test('Given_a_keyed_web_client_When_registered_and_edited_Then_exact_callbacks_and_S256_settings_are_preserved', async t => {
+  const redirects = ['https://client.example/after-edit'];
+  const next = { ...keyedWeb, displayName: 'Revised', redirectUris: redirects };
+  const { owner, states, calls } = setup(t, {
+    createWebKey: async (body, csrf) => {
+      assert.deepEqual(body, { application: input, publicKey: validatePublicKey(webKeyFields).key });
+      assert.equal(csrf, proof.value.requestToken);
+      return keyedWebCreated;
+    },
+    edit: async (id, version, changes, csrf) => {
+      assert.equal(id, details.id);
+      assert.equal(version, read.etag);
+      assert.equal(csrf, proof.value.requestToken);
+      assert.deepEqual(changes, { displayName: next.displayName, redirectUris: redirects });
+      return { status: 200, value: next, etag: version.replace('-1"', '-2"') };
+    }
+  });
+  owner.newForm();
+  assert.ok((await owner.create({ ...draft, ...webKeyFields, redirectUris: '' }, 'keyed-web')).redirectUris);
+  assert.ok((await owner.create(draft, 'keyed-web')).modulus);
+  assert.equal(calls.token, 0);
+  await owner.create({ ...draft, ...webKeyFields }, 'keyed-web');
+  const saved = states.at(-1);
+  assert.equal(saved.kind, 'details');
+  assert.equal(saved.secret, undefined);
+  assert.deepEqual(saved.details, keyedWeb);
+  assert.equal(calls.create, 0);
+  const page = renderToStaticMarkup(createElement(DetailsView, { details: saved.details, dismiss() {} }));
+  for (const label of ['Edit application', 'Replace public key', 'Retire application', 'private_key_jwt', 'RS256', 'S256', draft.redirectUris]) assert.ok(page.includes(label));
+  assert.doesNotMatch(page, /client_secret|Replace secret|Clone application|client_credentials|shared client secret/);
+  const edit = renderToStaticMarkup(createElement(UpdateForm, { details: saved.details, action: 'edit' }));
+  assert.match(edit, /editor-redirectUris/);
+  assert.doesNotMatch(edit, /editor-modulus|editor-kid|editor-credentialExpiresAt/);
+  await owner.openClone();
+  assert.equal(states.at(-1), saved);
+  owner.open('edit');
+  await owner.edit({ displayName: next.displayName, redirectUris: redirects[0] });
+  assert.equal(states.at(-1).kind, 'updated');
+  assert.deepEqual(states.at(-1).details.redirectUris, redirects);
+  for (const change of [{ profile: 'managed-web-v1' }, { profile: 'managed-machine-key-v1' }, { redirectUris: [] }, { clientSecret: secret }]) {
+    assert.equal(await observe({ ...keyedWebCreated, value: { ...keyedWeb, ...change } }, null, now, input, true), null);
+  }
+});
+
+test('Given_keyed_web_rotation_When_the_version_or_callbacks_change_Then_only_the_confirmed_successor_is_displayed', async t => {
+  const expiry = '2031-01-01T00:00:00Z';
+  const rotated = { ...keyedWeb, credential: { ...keyedWeb.credential, expiresAt: expiry } };
+  const result = { status: 200, value: rotated, etag: read.etag.replace('-1"', '-2"') };
+  const { owner, states } = setup(t, {
+    details: async () => ({ ...read, value: keyedWeb }),
+    replaceKey: async (id, version, body, csrf) => {
+      assert.equal(id, keyedWeb.id);
+      assert.equal(version, read.etag);
+      assert.equal(csrf, proof.value.requestToken);
+      assert.deepEqual(body, { publicKey: validatePublicKey(webKeyFields).key, confirm: true, credentialExpiresAt: expiry });
+      return result;
+    }
+  });
+  await owner.details(keyedWeb.id);
+  const original = states.at(-1);
+  owner.open('replace');
+  const form = renderToStaticMarkup(createElement(UpdateForm, { details: keyedWeb, action: 'replace' }));
+  assert.match(form, /Key expiry \(UTC\)/);
+  assert.match(form, /editor-confirmed/);
+  assert.doesNotMatch(form, /editor-redirectUris|Replace secret/);
+  assert.ok((await owner.replace({ ...webKeyFields, credentialExpiresAt: expiry, confirmed: false })).confirmed);
+  await owner.replace({ ...webKeyFields, credentialExpiresAt: expiry, confirmed: true });
+  assert.equal(states.at(-1).kind, 'updated');
+  assert.equal(states.at(-1).secret, undefined);
+  assert.deepEqual(states.at(-1).details, rotated);
+  assert.ok(states.some(state => state.kind === 'working' && state.operation === 'replace-key'));
+  for (const drift of [
+    { ...result, etag: original.etag },
+    { ...result, value: { ...rotated, redirectUris: ['https://client.example/different'] } },
+    { ...result, value: { ...rotated, profile: 'managed-web-v1' } },
+    { ...result, value: { ...rotated, clientSecret: secret } }
+  ]) assert.equal(await keyReplaced(drift, original, expiry, now), null);
 });

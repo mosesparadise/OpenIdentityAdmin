@@ -61,7 +61,13 @@ internal static class Setup
                 options.AddProtocolHosting();
                 if (profiles.Managed)
                 {
-                    options.AddManagedApplications().AddManagedUserInfo();
+                    options.AllowClientCredentialsFlow();
+                    options.AddManagedAssertions().AddManagedApplications().AddManagedUserInfo();
+                    options.SetDeviceAuthorizationEndpointUris(Devices.DeviceNative.AuthorizationPath)
+                        .SetEndUserVerificationEndpointUris(Devices.DeviceNative.VerificationPath).AllowDeviceAuthorizationFlow()
+                        .SetDeviceCodeLifetime(TimeSpan.FromSeconds(IdentityPlatform.Infrastructure.Features.Applications.DevicePollingWindow.LifetimeSeconds))
+                        .SetUserCodeLifetime(TimeSpan.FromSeconds(IdentityPlatform.Infrastructure.Features.Applications.DevicePollingWindow.LifetimeSeconds));
+                    Devices.DeviceNative.Configure(options);
                 }
             }
             options.UseAspNetCore().EnableAuthorizationEndpointPassthrough().EnableTokenEndpointPassthrough();

@@ -2,7 +2,20 @@ import type { components } from "../../../../IdentityPlatform.Admin.Contracts/ge
 export type CloneInput = components["schemas"]["ApplicationClone"];
 export type CloneDraft = { confirmed: boolean; clientId: string; displayName: string; credentialExpiresAt: string };
 export type CreateInput = components["schemas"]["ApplicationCreate"];
-export type RegistrationType = "web" | "native" | "browser";
+export type RegistrationType = "web" | "native" | "browser" | "device" | "machine" | "keyed-machine" | "keyed-web";
+export const deviceProfile = "managed-device-v1";
+export type DeviceInput = components["schemas"]["ApplicationDeviceCreate"];
+export type MachineInput = components["schemas"]["ApplicationMachineCreate"];
+export const keyedMachineProfile = "managed-machine-key-v1";
+export const keyedWebProfile = "managed-web-key-v1";
+/** Identifies registrations that authenticate with a public key and never receive a shared secret. */
+export function isKeyedProfile(profile: unknown): boolean { return profile === keyedMachineProfile || profile === keyedWebProfile; }
+export const machineProfile = "managed-machine-v1";
+export type PublicKey = components["schemas"]["ApplicationPublicKey"];
+export type KeyRegistration = components["schemas"]["ApplicationKeyMachineCreate"];
+export type WebKeyRegistration = components["schemas"]["ApplicationKeyWebCreate"];
+export type KeyReplacement = components["schemas"]["ApplicationKeyReplacement"];
+export type KeyFields = { kid?: string; modulus?: string; exponent?: string };
 export type BrowserInput = components["schemas"]["ApplicationBrowserCreate"];
 export const browserProfile = "managed-browser-v1";
 export const nativeProfile = "managed-native-v1";
@@ -12,8 +25,8 @@ export type LifecycleDraft = { reason: string; confirm: boolean };
 export type LifecycleInput = components["schemas"]["ApplicationLifecycle"];
 export type ReplacementInput = components["schemas"]["ApplicationSecretReplacement"];
 export type EditDraft = Pick<Draft, "displayName" | "redirectUris">;
-export type ReplacementDraft = { confirmed: boolean; credentialExpiresAt: string };
-export type Draft = { origins?: string; clientId: string; displayName: string; redirectUris: string; credentialExpiresAt: string };
+export type ReplacementDraft = KeyFields & { confirmed: boolean; credentialExpiresAt: string };
+export type Draft = KeyFields & { origins?: string; clientId: string; displayName: string; redirectUris: string; credentialExpiresAt: string };
 export type Errors = Partial<Record<keyof Draft | "confirmed" | "reason", string>>;
 export const emptyDraft: Draft = { origins: "", clientId: "", displayName: "", redirectUris: "", credentialExpiresAt: "" };
 const whitespace = /[\s\u0085]/u;
@@ -66,26 +79,62 @@ export function validate(draft: Draft, now: number): { input?: CreateInput; erro
 export function addressable(id: string): boolean { return text(id, 400) && id !== "." && id !== ".." && id.toLowerCase() !== "antiforgery"; }
 
 /** Validates only mutable presentation fields; neither identity nor credential lifecycle can enter PUT input. */
-export function validateEdit(draft: EditDraft, native = false): { input?: EditInput; errors: Errors } {
+export function validateEdit(draft: EditDraft, profile: string | null = null): { input?: EditInput; errors: Errors } {
   const errors: Errors = {};
   if (!text(draft.displayName, 200)) errors.displayName = "Enter a name of 1–200 characters without control characters.";
-  const redirectUris = draft.redirectUris.split(/\r?\n/);
+  if (profile === deviceProfile) return Object.keys(errors).length ? { errors } : { errors, input: { displayName: draft.displayName, redirectUris: [] } };
+  const machine = profile === machineProfile;
+  const redirectUris = machine && !draft.redirectUris ? [] : draft.redirectUris.split(/\r?\n/);
   if (redirectUris.length > 10 || redirectUris.some(value => !callback(value)) || new Set(redirectUris).size !== redirectUris.length)
     errors.redirectUris = "Enter 1–10 different, exact HTTPS callbacks, one per line, without spaces, credentials or fragments.";
-  if (native && !redirectUris.every(nativeCallback)) errors.redirectUris = "Use an exact HTTPS callback on a DNS name associated with your native application.";
+  if (machine && redirectUris.length) errors.redirectUris = "Machine clients cannot register callback URLs.";
+  if (profile === nativeProfile && !redirectUris.every(nativeCallback)) errors.redirectUris = "Use an exact HTTPS callback on a DNS name associated with your native application.";
   const input = { displayName: draft.displayName, redirectUris };
   if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = "The change exceeds the 32 KiB request limit.";
   return Object.keys(errors).length ? { errors } : { errors, input };
 }
+/** Sends the permanent device ID and the name a user will recognize at consent. */
+export function validateDevice(draft: Draft): { input?: DeviceInput; errors: Errors } {
+  const { errors } = validateEdit(draft, deviceProfile);
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
+  return Object.keys(errors).length ? { errors } : { errors, input: { clientId: draft.clientId, displayName: draft.displayName } };
+}
 /** Constructs the secretless registration body without an expiry or any credential fields. */
 export function validateNative(draft: Draft): { input?: NativeInput; errors: Errors } {
-  const { errors, input: edit } = validateEdit(draft, true);
+  const { errors, input: edit } = validateEdit(draft, nativeProfile);
   if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
   if (!edit || Object.keys(errors).length) return { errors };
   const input = { clientId: draft.clientId, ...edit };
   if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) return { errors: { redirectUris: "The registration exceeds the 32 KiB request limit." } };
   return { input, errors };
 }
+/** Builds service credentials without callbacks, user login or browser origin policy. */
+export function validateMachine(draft: Draft, now: number): { input?: MachineInput; errors: Errors } {
+  const errors: Errors = {};
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
+  if (!text(draft.displayName, 200)) errors.displayName = "Enter a name of 1–200 characters without control characters.";
+  if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = "Enter a future UTC date and time as YYYY-MM-DDTHH:mm:ssZ.";
+  const input = { clientId: draft.clientId, displayName: draft.displayName, credentialExpiresAt: draft.credentialExpiresAt };
+  return Object.keys(errors).length ? { errors } : { input, errors };
+}
+/** Accepts only public JWK parameters, retaining their exact unpadded unsigned encoding. */
+export function validatePublicKey(fields: KeyFields): { key?: PublicKey; errors: Errors } {
+  const errors: Errors = {};
+  const { kid = "", modulus = "", exponent = "" } = fields;
+  if (!/^[\x20-\x7e]{1,128}$/.test(kid)) errors.kid = "Enter a public key ID of 1–128 ASCII characters.";
+  const unsigned = (value: string) => {
+    if (!/^[A-Za-z0-9_-]{1,8192}$/.test(value)) return null;
+    try {
+      const bytes = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
+      return bytes.charCodeAt(0) !== 0 && btoa(bytes).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_") === value ? bytes : null;
+    } catch { return null; }
+  };
+  const bytes = unsigned(modulus);
+  if (!bytes || bytes.length * 8 - Math.clz32(bytes.charCodeAt(0)) + 24 < 3072) errors.modulus = "Enter the public modulus of an RSA key of at least 3072 bits.";
+  if (!unsigned(exponent)) errors.exponent = "Enter the unpadded base64url public exponent.";
+  return Object.keys(errors).length ? { errors } : { errors, key: { kty: "RSA", kid, alg: "RS256", use: "sig", n: modulus, e: exponent } };
+}
+
 /** Matches the canonical Origin header sent by the browser for a credential-free HTTPS fetch. */
 export function browserOrigin(value: unknown): value is string {
   if (!text(value, 300) || /[^!-~]|[*%]/.test(value)) return false;

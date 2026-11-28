@@ -2,6 +2,7 @@ using IdentityPlatform.Admin.Api.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
+using IdentityPlatform.Admin.Api.Features.Documentation;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using Microsoft.AspNetCore.Builder;
@@ -25,7 +26,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
     internal IServiceProvider Services => host.Services;
 
     /// <summary>Uses native HTTPS and real provider stores without issuer signing keys, cookies or authentication substitutes.</summary>
-    internal static async Task<ApplicationApiHost> CreateAsync(JourneyScenario scenario, string provider, Uri issuer, string callback, ApplicationProxyProbe? probe = null, ApplicationMutationProbe? mutationProbe = null, Action<IServiceCollection>? configure = null)
+    internal static async Task<ApplicationApiHost> CreateAsync(JourneyScenario scenario, string provider, Uri issuer, string callback, ApplicationProxyProbe? probe = null, ApplicationMutationProbe? mutationProbe = null, Action<IServiceCollection>? configure = null, bool protectedDocuments = false)
     {
         var endpoint = new BrowserHttpsEndpoint();
         IHost? host = null;
@@ -60,7 +61,14 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
                         app.Use(mutationProbe.InvokeAsync);
                     }
                     app.UseRouting();
-                    app.UseEndpoints(routes => routes.MapApplications().MapGrantRevocations().MapCatalogue());
+                    app.UseEndpoints(routes =>
+                    {
+                        routes.MapApplications().MapGrantRevocations().MapCatalogue();
+                        if (protectedDocuments)
+                        {
+                            routes.MapProtectedApiDocument();
+                        }
+                    });
                 });
             }).Build();
             await host.StartAsync(TestContext.Current.CancellationToken);

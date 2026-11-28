@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace IdentityPlatform.Admin.Api.Features.Documentation;
+namespace IdentityPlatform.Core.Features.Documentation;
 
 /// <summary>Retains only transitive local schema references and named security schemes used by visible operations.</summary>
 internal static class ContractComponents

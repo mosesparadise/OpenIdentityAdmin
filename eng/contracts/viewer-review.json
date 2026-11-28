@@ -1,14 +1,17 @@
 {
   "scope": "Documentation remains dormant in default and opt-in local-demo hosts. Known candidate findings are archived, not declared clean. Production documentation activation/public release remains blocked.",
   "configurationHashes": {
-    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Setup.cs": "a9c2f7f310c14efc2c2b0ee46dd7df90dd4611d4b3404b65c195d7aa0125d0ae",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Setup.cs": "bfe3ed5e2caaa2d6ac680e8fcafe6edc83998eb9d0ec24d48a2304c4f0dff9ed",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/swagger.js": "c97036cbc88ad336f5a5c72bea74f2f719e4c627f1b5c3c5a94e7732a6ccab00",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/scalar-bootstrap.js": "24ed8102d492d7844141207f68c2564972da9a443e3a61327d37ad2644938795",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationPolicy.cs": "d87dd51b11eafa9b3c4dc2ea317cfd28ddbbb229cc9fdc62f07bc12cabe0af14",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationAssets.cs": "44c7c9cbfe901c6a4dd864b85a580a2fd487f0dfced61d48070ff707c01d9260",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationOptions.cs": "b4babe3c2a25ca7c7ae1d0e33e4e60ed96201fc3e26d340a4026a246589577bc",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/index.html": "ef86fe0bec3a4da2a7f08e1c7f01c2cb398d83e24ef2b98124fb256f73f08133",
-    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/theme.css": "e35b6eee1de81df70384586d0bd90dec1610eb11694dc4cf5360cb6d69be16e5"
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/theme.css": "e35b6eee1de81df70384586d0bd90dec1610eb11694dc4cf5360cb6d69be16e5",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedViewer.cs": "cb68f0299d8527a923d909e075067ba46ac9be7c7022cd5f8eca96c9b24fa84a",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedDocumentEndpoint.cs": "e63855da312c4b8f8a85fe0ae839587847ae183361af2b928801c9625f0aebfa",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationTransport.cs": "8e49ae5ff16a8c956114bd6d25f483bd18c97d8847a3c523e02b1b06ae228455"
   },
   "requestSha256": "a1bfb2660c41d6e70af6e1a18572671e3c49d5988aad2f1dbc7d95d4e470f51d",
   "responseSha256": "fee478013509915cc5b39932381816b84adb0615935fd0034e61b250fbebffa1",
@@ -18,5 +21,7 @@
   "localDemoConfigurationAssessment": "vendor/configuration-review-2026-10-26.json",
   "packageUpgradeAssessment": "vendor/package-upgrade-2026-10-27.json",
   "nativeLinkConfigurationAssessment": "vendor/configuration-review-2026-10-27.json",
-  "latestAdvisoryAssessment": "vendor/advisory-review-2026-11-21.json"
+  "latestAdvisoryAssessment": "vendor/advisory-review-2026-11-21.json",
+  "protectedCompositionAssessment": "vendor/protected-composition-review-2026-11-28.json",
+  "selectedPackagesAssessment": "vendor/activation-review-2026-11-28.json"
 }

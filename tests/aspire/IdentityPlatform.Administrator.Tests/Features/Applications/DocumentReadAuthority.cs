@@ -56,7 +56,7 @@ internal static class DocumentReadAuthority
         await using (transaction)
         {
             await services.GetRequiredService<ProtocolStorageSelection>().SelectApiReadAsync(transaction, database, test.Identity.Subject);
-            result = await ApiCurrentAccess.ProjectAsync(services, database, transaction, test.Identity, callback, test.Clock, document);
+            result = (await ApiCurrentAccess.ProjectAsync(services, database, transaction, test.Identity, callback, test.Clock, document))?.Document;
         }
         await Assert.ThrowsAsync<FactorUnavailableException>(() => ApiCurrentAccess.ProjectAsync(services, database, transaction, test.Identity, callback, test.Clock, document));
         return result;
