@@ -3,7 +3,7 @@
 - [x] T001 Provide managed web integration settings from the authorized registration with a credential placeholder. Verify rendering, callback binding and read-only/terminal exclusions.
 - [x] T002 Add browser and native registration and authorization-code journeys, including exact redirect, separate browser origin policy, S256, and lifecycle regression tests.
 - [x] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
-- [ ] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
+- [x] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
 - [ ] T005 Implement asymmetric public-key registration, replacement and replay-resistant native client authentication with provider upgrade, concurrency and audit coverage.
 - [ ] T006 Extend application integration settings, examples and generated versioned contracts for each delivered profile. Implement permission-aware documentation after resolving viewer activation dependencies.
 - [ ] T007 Run required provider, browser, contract, mutation, coverage and supply-chain checks. Independently review the original evidence and record accepted scope in the roadmap.
@@ -217,8 +217,8 @@ public RSA key approvals, and a per-client assertion replay key. A device poll
 is bound to a live public device policy and its original revision. The RSA
 approval binds both descriptor metadata and the underlying public key material.
 Changing the key identifier alone cannot count as a rotation. The replay key
-persists across credential revisions. The API registration, verification page
-and issuer handlers for these profiles still require integration.
+persists across credential revisions. PR152 integrated the device registration, verification page and issuer.
+T005 tracks the key-authenticated profiles.
 
 T004 now verifies the installed OpenIddict device and user code generators on PostgreSQL and SQL Server, including the native verification URI, early polling, paced pending responses, human-code resolution and refusal on the next poll. A synthetic account decision now drives actual native approval, an access token and rejection on a second exchange. Both databases preserve the original expiry after approval. At that component checkpoint, public device enrollment and the HTTPS human verification journey were still open. [Device generation evidence](verification.md#device-authorization-code-generation)
 
@@ -231,4 +231,4 @@ The issuer now accepts the displayed user code, checks the registered device, an
 
 The versioned API and browser editor now register a public device from its client ID and display name. The same registration drives scope assignment, password/MFA consent and token exchange. Administrators can rename, disable, enable and permanently retire it. Retirement preserves its ID, history and revocation job. The generated BFF contract and integration settings cover the device profile. T007 tracks hosted acceptance and the remaining verification across profiles. [Integration guide](quickstart.md#register-and-verify-a-public-device) · [Verification](verification.md#administrator-device-enrollment)
 
-PR152 combines the storage, issuer, and administrator enrollment changes against the accepted machine client. T004 awaits hosted acceptance on the integrated change. [Integrated verification](verification.md#integrated-device-authorization)
+PR152 completed T004 on `main` at `41fff253`. The original reports verify the public expiry response at 600 seconds, a successful orders API call after consent, and preservation of the shared-secret machine journey on both databases. All 149 hosted jobs passed on the first attempt. [Integrated verification](verification.md#integrated-device-authorization)
