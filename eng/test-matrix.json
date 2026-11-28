@@ -367,35 +367,35 @@
         "PublicDeviceJourneyTests",
         "ManagedTokenAtomicityTests",
         "ManagedTokenCapacityTests",
-        "ManagedTokenClaimTests",
         "ManagedTokenDriftTests",
         "ManagedTokenFailureTests",
         "ManagedTokenHttpTests",
-        "ManagedTokenPublicationTests",
         "ManagedTokenRaceTests",
         "ManagedTokenReplayTests",
         "ManagedUpdateJourneyTests",
         "ManagedScopeAssignmentTests",
         "ManagedScopeLegacyTests",
-        "ManagedRetirementRaceTests",
-        "NativeClientJourneyTests",
-        "BrowserClientJourneyTests"
+        "ManagedRetirementRaceTests"
       ],
       "counts": {
-        "PostgreSql": 74,
-        "SqlServer": 74
+        "PostgreSql": 60,
+        "SqlServer": 60
       }
     },
     "Disclosure": {
       "classes": [
         "ManagedConsentHttpTests",
+        "ManagedTokenClaimTests",
+        "ManagedTokenPublicationTests",
         "ManagedUserInfoDenialTests",
         "ManagedUserInfoPublicationTests",
-        "ManagedUserInfoTransportTests"
+        "ManagedUserInfoTransportTests",
+        "NativeClientJourneyTests",
+        "BrowserClientJourneyTests"
       ],
       "counts": {
-        "PostgreSql": 16,
-        "SqlServer": 16
+        "PostgreSql": 30,
+        "SqlServer": 30
       }
     }
   },
