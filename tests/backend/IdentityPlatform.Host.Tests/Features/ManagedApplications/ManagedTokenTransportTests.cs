@@ -22,6 +22,8 @@ public sealed class ManagedTokenTransportTests
     private const string VerifierField = "&code_verifier=synthetic";
     private const string Https = "https";
     private const string Http = "http";
+    private const string MachineOrigin = "https://client.example.test";
+    private const string MachineGrantField = "grant_type=client_credentials&";
     private const string AliasPath = "/connect/%74oken";
 
     /// <summary>Rejects multipart, extra/duplicate form fields, raw path aliases and cleartext even when form parsing could normalize them.</summary>
@@ -50,6 +52,40 @@ public sealed class ManagedTokenTransportTests
         Assert.True(ManagedTokenTransport.Candidate(context));
         await ManagedTokenTransport.ValidateAsync(context);
         Assert.Equal(defect != ManagedTokenFraming.Valid, context.IsRejected);
+    }
+
+    /// <summary>Machine clients submit one explicit API scope field with their Basic-authenticated form. Interactive origins and alternate fields are refused.</summary>
+    [Theory]
+    [InlineData("scope=orders.read", false, true)]
+    [InlineData("scope=orders.read", true, false)]
+    [InlineData("scope=orders.read&scope=orders.write", false, false)]
+    [InlineData("scope=orders.read&client_secret=extra", false, false)]
+    [InlineData("client_id=orders-indexer", false, false)]
+    [InlineData("scope=email", false, false)]
+    [InlineData("scope=", false, false)]
+    public async Task Given_MachineTokenForm_When_TransportIsValidated_Then_OnlyExplicitBackchannelScopesAreAccepted(string fields, bool hasOrigin, bool expected)
+    {
+        var http = new DefaultHttpContext();
+        http.Request.Scheme = Https;
+        http.Request.Method = HttpMethods.Post;
+        http.Request.Path = TokenPath;
+        http.Features.Get<IHttpRequestFeature>()!.RawTarget = TokenPath;
+        http.Request.ContentType = Form;
+        http.Request.Headers.Authorization = Basic;
+        if (hasOrigin)
+        {
+            http.Request.Headers.Origin = MachineOrigin;
+        }
+        using var body = new MemoryStream(Encoding.UTF8.GetBytes(MachineGrantField + fields));
+        http.Request.Body = body;
+        http.Request.ContentLength = body.Length;
+        var transaction = new OpenIddictServerTransaction { EndpointType = OpenIddictServerEndpointType.Token };
+        transaction.Properties[typeof(HttpRequest).FullName!] = new WeakReference<HttpRequest>(http.Request);
+        var context = new OpenIddictServerEvents.ProcessRequestContext(transaction);
+        Assert.True(ManagedTokenTransport.Candidate(context));
+        await ManagedTokenTransport.ValidateAsync(context);
+        Assert.Equal(!expected, context.IsRejected);
+        Assert.Equal(expected ? null : OpenIddict.Abstractions.OpenIddictConstants.Errors.InvalidRequest, context.Error);
     }
 
     /// <summary>A complete public-client form binds only its submitted client ID; a missing verifier rejects the request without issuing a transport receipt.</summary>
