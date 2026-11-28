@@ -25,7 +25,7 @@ internal static class DeviceEndpoint
     {
         if (endpoint == OpenIddictServerEndpointType.EndUserVerification)
         {
-            if (HttpMethods.IsGet(http.Request.Method) && Exact(http, DeviceNative.VerificationPath))
+            if (HttpMethods.IsGet(http.Request.Method) && MatchesTarget(http, DeviceNative.VerificationPath))
             {
                 http.Response.Redirect(Accounts.Devices.IndexModel.Path);
             }
@@ -52,8 +52,8 @@ internal static class DeviceEndpoint
         var request = poll ? new OpenIddictRequest { GrantType = OpenIddictConstants.GrantTypes.DeviceCode } : new OpenIddictRequest();
         scope.Services.GetRequiredService<ProtocolStorageSelection>().Select(ProtocolStorageMode.Owned);
         var native = await DeviceNative.CreateAsync(scope, endpoint, request, http);
-        if (!Exact(http, path) || http.Request.Headers.Origin.Count != 0 || http.Request.Headers.Authorization.Count != 0 ||
-            !Read(form, request, poll))
+        if (!MatchesTarget(http, path) || http.Request.Headers.Origin.Count != 0 || http.Request.Headers.Authorization.Count != 0 ||
+            !TryReadForm(form, request, poll))
         {
             await DeviceProtocol.ErrorAsync(scope, native, OpenIddictConstants.Errors.InvalidRequest, token);
             await publication.FreezeAsync(http, native);
@@ -104,11 +104,11 @@ internal static class DeviceEndpoint
     }
 
     /// <summary>Requires the literal configured HTTPS target, without query transport, route aliases or credentials.</summary>
-    private static bool Exact(HttpContext http, string path) => http.Request.IsHttps && http.Request.PathBase == PathString.Empty && http.Request.Path == path &&
+    internal static bool MatchesTarget(HttpContext http, string path) => http.Request.IsHttps && http.Request.PathBase == PathString.Empty && http.Request.Path == path &&
         !http.Request.QueryString.HasValue && http.Features.Get<IHttpRequestFeature>()?.RawTarget == path;
 
     /// <summary>Copies exact scalar native request parameters only after checking field count, casing and length.</summary>
-    private static bool Read(IFormCollection? form, OpenIddictRequest request, bool poll)
+    internal static bool TryReadForm(IFormCollection? form, OpenIddictRequest request, bool poll)
     {
         var names = poll ? PollFields : IssueFields;
         if (form is null || form.Count != names.Length || form.Files.Count != 0 || form.Any(item => !names.Contains(item.Key, StringComparer.Ordinal) ||
@@ -143,7 +143,7 @@ internal sealed class DevicePublication
         if (native is not null)
         {
             native.RequireInput();
-            DeviceResponse.Require(capture, native);
+            DeviceResponse.Require(capture, native.Transaction);
         }
         if (Interlocked.CompareExchange(ref frozen, expected, null) is not null)
         {

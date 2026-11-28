@@ -28,7 +28,7 @@
   "profiles": {
     "unit": {
       "Core": 94,
-      "Host": 2135,
+      "Host": 2315,
       "Architecture": 5,
       "AppHost": 118
     },
@@ -37,14 +37,14 @@
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
-      "Administrator": 1432
+      "Administrator": 1433
     },
     "SqlServer": {
       "Persistence": 44,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,
-      "Administrator": 1537
+      "Administrator": 1538
     }
   },
   "browser": {
@@ -123,8 +123,8 @@
       "SqlServer": 179
     },
     "ManagedApplications": {
-      "PostgreSql": 153,
-      "SqlServer": 153
+      "PostgreSql": 154,
+      "SqlServer": 154
     },
     "ApplicationGrants": {
       "PostgreSql": 94,
@@ -375,11 +375,12 @@
         "ManagedUpdateJourneyTests",
         "ManagedScopeAssignmentTests",
         "ManagedScopeLegacyTests",
-        "ManagedRetirementRaceTests"
+        "ManagedRetirementRaceTests",
+        "MachineClientJourneyTests"
       ],
       "counts": {
-        "PostgreSql": 60,
-        "SqlServer": 60
+        "PostgreSql": 61,
+        "SqlServer": 61
       }
     },
     "Disclosure": {

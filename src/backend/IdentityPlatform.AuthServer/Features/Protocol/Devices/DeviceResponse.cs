@@ -14,9 +14,9 @@ internal static class DeviceResponse
     private const string NoStore = "no-store";
 
     /// <summary>Compares the bounded scalar response map with every body field from the actual native HTTP formatter.</summary>
-    internal static void Require(ProtocolResponseCapture capture, DeviceNative native)
+    internal static void Require(ProtocolResponseCapture capture, OpenIddictServerTransaction transaction)
     {
-        var response = native.Transaction.Response ?? throw ProtocolStorageOwner.Unavailable();
+        var response = transaction.Response ?? throw ProtocolStorageOwner.Unavailable();
         var expected = response.GetParameters().ToDictionary(pair => pair.Key, pair => (JsonElement)pair.Value, StringComparer.Ordinal);
         var status = response.Error switch
         {
@@ -35,7 +35,7 @@ internal static class DeviceResponse
         using var json = JsonDocument.Parse(capture.Bytes);
         foreach (var field in json.RootElement.EnumerateObject())
         {
-            if (!Allowed(native.Transaction.EndpointType, response.Error, field.Name) || !expected.Remove(field.Name, out var value) ||
+            if (!Allowed(transaction.EndpointType, response.Error, field.Name) || !expected.Remove(field.Name, out var value) ||
                 !JsonElement.DeepEquals(field.Value, value))
             {
                 throw ProtocolStorageOwner.Unavailable();

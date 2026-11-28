@@ -47,11 +47,7 @@ internal static class DeviceProtocol
         }
         native.RequireInput();
         var issued = await native.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity()).SetScopes(policy.Requested), token);
-        if (issued.UserCodePrincipal is not { } user || string.IsNullOrEmpty(issued.Response.DeviceCode) || string.IsNullOrEmpty(issued.Response.UserCode) ||
-            issued.Response.ExpiresIn is not (> 0 and <= DevicePollingWindow.LifetimeSeconds) || issued.Response.VerificationUri != new Uri(native.Transaction.BaseUri!, DeviceNative.VerificationPath).AbsoluteUri)
-        {
-            throw ProtocolStorageOwner.Unavailable();
-        }
+        var user = DeviceTokenBinding.RequireIssuedUserCode(issued, native.Transaction.BaseUri!);
         await RequirePairAsync(scope, native, issued, user, token);
         await DevicePollAdmission.RegisterLockedAsync(scope, request, user, token);
         var final = await ManagedNativeBudget.ReadAsync(scope, now, token);
@@ -127,15 +123,7 @@ internal static class DeviceProtocol
             throw ProtocolStorageOwner.Unavailable();
         }
         var issued = await native.SignInAsync(source, token);
-        if (string.IsNullOrEmpty(issued.Response.AccessToken) || issued.Response.RefreshToken is not null || issued.Response.AccessToken != issued.AccessToken ||
-            string.IsNullOrEmpty(issued.IdentityToken) || issued.Response.IdToken != issued.IdentityToken ||
-            issued.AccessTokenPrincipal?.GetClaim(OpenIddictConstants.Claims.Subject) != source.GetClaim(OpenIddictConstants.Claims.Subject) ||
-            !issued.AccessTokenPrincipal!.GetAudiences().ToHashSet(StringComparer.Ordinal).SetEquals(source.GetResources()) ||
-            issued.IdentityTokenPrincipal is not { } identity || identity.GetClaim(OpenIddictConstants.Claims.Subject) != row.UserId ||
-            !ManagedEmailClaims.Matches(issued.AccessTokenPrincipal!, null, destinations: false) || !ManagedEmailClaims.Matches(identity, email, destinations: false))
-        {
-            throw ProtocolStorageOwner.Unavailable();
-        }
+        DeviceTokenBinding.RequireIssuedTokens(issued, source, row.UserId!, email);
         await DeviceGrantState.IssuanceAsync(scope, row, issued, token);
         var finalBudget = await ManagedNativeBudget.ReadAsync(scope, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);
         var expectedBudget = budget with
@@ -160,11 +148,8 @@ internal static class DeviceProtocol
         var row = await scope.Owner.RunAsync(current => new ValueTask<ManagedLoginInteraction?>(scope.Owner.Database.Set<ManagedLoginInteraction>().AsNoTracking()
             .SingleOrDefaultAsync(value => value.DeviceEntryId == id, current)), token);
         var registration = await DeviceClientRegistration.ReadLockedAsync(scope, client, token);
-        if (row is not { State: ManagedLoginState.DeviceApproved, UserId: not null } || registration is null ||
-            row.ApplicationId != registration.Value.Policy.ApplicationId || row.ApplicationRevision != registration.Value.Policy.Revision ||
-            row.AuthorizationId is null || row.AuthorizationId != device.GetAuthorizationId() || row.UserId != device.GetClaim(OpenIddictConstants.Claims.Subject) || device.GetPresenters() is not [var presenter] || presenter != client ||
-            device.GetExpirationDate() is not { } expiry || expiry.ToUnixTimeSeconds() != row.NativeDependencyExpiresAt ||
-            expiry <= scope.Owner.Clock.GetUtcNow() || await ManagedIssuanceSource.TryOpenAsync(scope, row, observe: false, token, completedDevice: true) is not { } source)
+        if (row is null || registration is null || DeviceTokenBinding.ApprovedExpiry(row, registration.Value.Policy, client, device, scope.Owner.Clock.GetUtcNow()) is not { } expiry ||
+            await ManagedIssuanceSource.TryOpenAsync(scope, row, observe: false, token, completedDevice: true) is not { } source)
         {
             return null;
         }

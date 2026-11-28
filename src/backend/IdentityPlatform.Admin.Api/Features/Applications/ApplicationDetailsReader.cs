@@ -48,13 +48,13 @@ internal static class ApplicationDetailsReader
         {
             return new(new(row.Id, row.ClientId, row.DisplayName, [], null, false, null, expiry), null, null);
         }
-        var device = policy.Profile == ApplicationEditorRules.DeviceProfile;
-        if (policy.Revision < 1 || policy.ObservedAt < 0 || !row.NativeProfile || (!device && row.Redirects is null) || row.Redirects?.Length > NativeJsonBytes ||
-            row.Permissions is null || row.Permissions.Length > NativeNamesLength || (!device && row.Requirements is null) || row.Requirements?.Length > NativeNamesLength)
+        var withoutCallbacks = policy.Profile is ApplicationEditorRules.DeviceProfile or MachineClientRules.Profile;
+        if (policy.Revision < 1 || policy.ObservedAt < 0 || !row.NativeProfile || (!withoutCallbacks && row.Redirects is null) || row.Redirects?.Length > NativeJsonBytes ||
+            row.Permissions is null || row.Permissions.Length > NativeNamesLength || (!withoutCallbacks && row.Requirements is null) || row.Requirements?.Length > NativeNamesLength)
         {
             throw new InvalidDataException();
         }
-        var descriptor = Descriptor(row, device);
+        var descriptor = Descriptor(row, withoutCallbacks);
         string[]? origins = null;
         if (policy.Profile == ApplicationEditorRules.BrowserProfile)
         {
@@ -83,7 +83,8 @@ internal static class ApplicationDetailsReader
         {
             return null;
         }
-        if (policy.Profile == ApplicationEditorRules.Profile && row.HasSecret && ManagedApplicationProfile.MatchesManagement(descriptor) &&
+        if (row.HasSecret && (policy.Profile == ApplicationEditorRules.Profile && ManagedApplicationProfile.MatchesManagement(descriptor) ||
+            policy.Profile == MachineClientRules.Profile && ManagedApplicationProfile.MatchesMachine(descriptor)) &&
             policy.CredentialRevision >= 1 && policy.CredentialIssuedAt is { } issued && policy.CredentialExpiresAt is { } expires &&
             issued >= 0 && expires > issued && policy.ObservedAt >= issued)
         {
@@ -109,12 +110,12 @@ internal static class ApplicationDetailsReader
         (row.DisplayNames == null || row.DisplayNames == EmptyObject)));
 
     /// <summary>Reconstructs only finite public profile fields and rejects duplicate native array entries or invalid callback text.</summary>
-    private static OpenIddictApplicationDescriptor Descriptor(Row row, bool device)
+    private static OpenIddictApplicationDescriptor Descriptor(Row row, bool withoutCallbacks)
     {
         var redirects = JsonSerializer.Deserialize<string[]>(row.Redirects ?? EmptyArray, ApplicationJson.Options) ?? throw new InvalidDataException();
         var permissions = JsonSerializer.Deserialize<string[]>(row.Permissions!, ApplicationJson.Options) ?? throw new InvalidDataException();
         var requirements = JsonSerializer.Deserialize<string[]>(row.Requirements ?? EmptyArray, ApplicationJson.Options) ?? throw new InvalidDataException();
-        if ((device ? redirects.Length != 0 : redirects.Length is < 1 or > ApplicationEditorRules.MaximumRedirects) || redirects.Any(value => !ApplicationEditorRules.IsRedirect(value)) ||
+        if ((withoutCallbacks ? redirects.Length != 0 : redirects.Length is < 1 or > ApplicationEditorRules.MaximumRedirects) || redirects.Any(value => !ApplicationEditorRules.IsRedirect(value)) ||
             redirects.Distinct(StringComparer.Ordinal).Count() != redirects.Length || permissions.Distinct(StringComparer.Ordinal).Count() != permissions.Length ||
             requirements.Distinct(StringComparer.Ordinal).Count() != requirements.Length)
         {

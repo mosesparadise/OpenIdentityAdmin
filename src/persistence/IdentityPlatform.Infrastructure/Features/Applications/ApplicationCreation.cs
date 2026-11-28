@@ -32,6 +32,7 @@ internal static class ApplicationCreation
             ApplicationId = id,
             Profile = command.Kind switch
             {
+                ApplicationMutationKind.CreateMachine => MachineClientRules.Profile,
                 ApplicationMutationKind.CreateNative => ApplicationEditorRules.NativeProfile,
                 ApplicationMutationKind.CreateDevice => ApplicationEditorRules.DeviceProfile,
                 ApplicationMutationKind.CreateBrowser => ApplicationEditorRules.BrowserProfile,

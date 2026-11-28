@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
-import { validate, validateDevice, validateBrowser, browserOrigin, validateNative, validateClone, validateEdit, validateReplacement, text, callback, utc, addressable } from './input.mjs';
+import { validate, validateDevice, validateBrowser, browserOrigin, validateNative, validateClone, validateEdit, validateReplacement, text, callback, utc, addressable, validateMachine } from './input.mjs';
 import { retired } from './retirement.mjs';
 import { observe, created, cloned, edited, replaced, lifecycleChanged, reason } from './observation.mjs';
 import { EditorController } from './controller.mjs';
@@ -164,8 +164,13 @@ test('Given_generated_transport_When_operations_run_Then_paths_proofs_and_creden
   await client.createDevice(device, proof.value.requestToken, signal);
   assert.equal(requests[5].url, 'https://bff.example.test/bff/api/v1/applications/device-registrations');
   assert.deepEqual(await requests[5].json(), { clientId: draft.clientId, displayName: draft.displayName });
+  const machine = validateMachine(draft, now).input;
+  await client.createMachine(machine, proof.value.requestToken, signal);
+  assert.equal(requests[6].url, 'https://bff.example.test/bff/api/v1/applications/machine-registrations');
+  assert.equal(requests[6].headers.get('X-CSRF-TOKEN'), proof.value.requestToken);
+  assert.deepEqual(await requests[6].json(), machine);
   for(const request of requests){assert.equal(request.credentials,'same-origin');assert.equal(request.cache,'no-store');assert.equal(request.redirect,'error');assert.equal(request.headers.has('authorization'),false)}
-  await assert.rejects(()=>client.details('AnTiFoRgErY',signal));assert.equal(requests.length,6);
+  await assert.rejects(()=>client.details('AnTiFoRgErY',signal));assert.equal(requests.length,7);
  }finally{globalThis.fetch=original;delete globalThis.window;}
 });
 
@@ -716,7 +721,7 @@ test('Given_a_public_device_When_registered_and_renamed_Then_only_its_identifier
  const deviceDraft = { ...draft, origins: 'https://portal.example' };
  assert.deepEqual(validateDevice(deviceDraft).input, fields);
  assert.ok(validateDevice({ ...deviceDraft, displayName: '' }).errors.displayName);
- assert.deepEqual(validateEdit(deviceDraft, false, true).input, { displayName: fields.displayName, redirectUris: [] });
+ assert.deepEqual(validateEdit(deviceDraft, 'managed-device-v1').input, { displayName: fields.displayName, redirectUris: [] });
  const application = { ...details, profile: 'managed-device-v1', credential: null, redirectUris: [] };
  const result = { status: 201, value: application, etag: read.etag };
  const { owner, states } = setup(t, { createDevice: async input => { assert.deepEqual(input, fields); return result; } });
@@ -732,4 +737,25 @@ test('Given_a_public_device_When_registered_and_renamed_Then_only_its_identifier
  }
  owner.suspend();
  assert.equal(states.at(-1).outcome, 'device-created');
+});
+
+test('Given_a_machine_registration_When_created_Then_the_service_receives_one_secret_and_no_callbacks', async t => {
+ const service = { ...draft, redirectUris: '', clientId: 'indexer' };
+ const body = validateMachine(service, now).input;
+ assert.deepEqual(body, {clientId:service.clientId, displayName:draft.displayName, credentialExpiresAt:draft.credentialExpiresAt});
+ for (const [key,value] of Object.entries({clientId:'bad id',displayName:'',credentialExpiresAt:'2000-01-01T00:00:00Z'}))
+   assert.ok(validateMachine({...service,[key]:value}, now).errors[key]);
+ assert.deepEqual(validateEdit(service,'managed-machine-v1').input.redirectUris, []);
+ assert.ok(validateEdit(draft,'managed-machine-v1').errors.redirectUris);
+ const application = {...details,clientId:service.clientId,profile:'managed-machine-v1',redirectUris:[]};
+ const response = {...success,value:{application,clientSecret:secret}};
+ const {owner,states} = setup(t,{createMachine:async input => {assert.deepEqual(input,body);return response;}});
+ owner.newForm(); await owner.create(service,'machine');
+ const base=states.at(-1); assert.equal(base.kind,'created'); assert.equal(base.secret,secret);
+ const html=renderToStaticMarkup(createElement(DetailsView,{details:base.details,dismiss(){}}));
+ assert.match(html,/client_credentials/); assert.match(html,/client_secret_basic/);
+ assert.doesNotMatch(html,/HTTPS callbacks|Clone application|S256/);
+ for (const changed of [{profile:'managed-web-v1'},{redirectUris:[draft.redirectUris]},{credential:null}])
+   assert.equal(await created({...response,value:{application:{...application,...changed},clientSecret:secret}},body,now),null);
+ owner.suspend(); assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);
 });

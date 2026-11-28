@@ -78,6 +78,9 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
                 await PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant);
             }
         }
+        var expired = await IssueAsync(device, Scope);
+        Advance(test, Lifetime);
+        await PollAsync(device, expired.Device, OpenIddictConstants.Errors.ExpiredToken);
     }
 
     /// <summary>Enrols through the browser's protected management route and checks the same identity on the bearer API.</summary>
@@ -294,6 +297,11 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
             Assert.True(token.Audiences.ToHashSet(StringComparer.Ordinal).SetEquals(identity ? [Client] : disclosure ? [ManagedConsentTest.Resource] : []));
             Assert.Equal(identity && disclosure, token.TryGetPayloadValue<string>(OpenIddictConstants.Claims.Email, out var address));
             Assert.Equal(identity && disclosure, token.TryGetPayloadValue<bool>(OpenIddictConstants.Claims.EmailVerified, out var verified));
+            if (!identity && disclosure)
+            {
+                await OrdersResourceTest.RequireAsync(token.EncodedToken, device.BaseAddress!.AbsoluteUri,
+                    keys.GetSigningKeys(), test.Http.Environment.Issuer.Account.Journey.Clock);
+            }
             if (identity && disclosure)
             {
                 Assert.True(address == ManagedConsentTest.Address && verified);

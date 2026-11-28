@@ -2,8 +2,8 @@
 
 - [x] T001 Provide managed web integration settings from the authorized registration with a credential placeholder. Verify rendering, callback binding and read-only/terminal exclusions.
 - [x] T002 Add browser and native registration and authorization-code journeys, including exact redirect, separate browser origin policy, S256, and lifecycle regression tests.
-- [ ] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
-- [x] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
+- [x] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
+- [ ] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
 - [ ] T005 Implement asymmetric public-key registration, replacement and replay-resistant native client authentication with provider upgrade, concurrency and audit coverage.
 - [ ] T006 Extend application integration settings, examples and generated versioned contracts for each delivered profile. Implement permission-aware documentation after resolving viewer activation dependencies.
 - [ ] T007 Run required provider, browser, contract, mutation, coverage and supply-chain checks. Independently review the original evidence and record accepted scope in the roadmap.
@@ -183,8 +183,32 @@ browser. CI655 did not record when its deferred script ran.
 
 ### Public browser registration delivered
 
-PR146 reached `main` at `f551d6bd` after CI683 passed all 149 jobs. PostgreSQL and SQL Server exercised the public client’s S256 exchange and origin checks. Independent Chromium sessions also registered and reread the browser profile on both providers. This completes T002. The remaining profiles, key credentials and documentation keep T003–T007 open on `main`. [Verification](verification.md#public-browser-registration) · [Integration guide](quickstart.md#public-browser-client)
+PR146 reached `main` at `f551d6bd` after CI683 passed all 149 jobs. PostgreSQL and SQL Server exercised the public client’s S256 exchange and origin checks. Independent Chromium sessions also registered and reread the browser profile on both providers. This completes T002. At that milestone T003–T007 remained open. [Verification](verification.md#public-browser-registration) · [Integration guide](quickstart.md#public-browser-client)
 
+
+### Confidential machine registration delivered
+
+The protected registration editor, versioned BFF/API contracts, client-credentials
+exchange and service integration example reached `main` in PR149 at `ff315aa7`.
+This completes T003 and the machine integration example in T006. Both provider
+journeys exercise a signed access token against the shipped orders API. The local
+sample substitutes the test issuer address and its discovered public keys.
+[Service integration guide](quickstart.md#confidential-machine-client)
+
+CI668 measured 6,098 of 7,668 authorization-server branch outcomes, 37 short of
+the required 80% floor. Fifty additional Host cases exercise the prepared machine
+identity, token generation, credential deadline and backchannel scope form. The
+source principal and the prepared access token are distinct in these checks.
+CI712 measured 6,147 of 7,668 outcomes and passed the original floor.
+[CI668](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46092831818) · [Acceptance](verification.md#confidential-machine-clients)
+
+The service exchanged its credential separately for signed orders and invoices
+tokens. Each token carried exactly its expected audience and scope. A combined
+request returned HTTP 400 with `invalid_scope`. After secret rotation, the old
+secret returned HTTP 401 and the new secret worked. Removing the scope assignment
+left the original scope referenced in the protected catalogue details. Restoring
+the assignment before disabling the service isolated the disablement check.
+Both PostgreSQL and SQL Server passed. Original TRX SHA-256 was `736c4eea29668b386f6fe1c1fa183f46d64bd606b1d09736f6f9f8869052e357`.
 
 ### Device polling and managed client key storage under T004 and T005
 
@@ -206,3 +230,5 @@ The issuer now accepts the displayed user code, checks the registered device, an
 ### Administrator device enrollment under T004 and T006
 
 The versioned API and browser editor now register a public device from its client ID and display name. The same registration drives scope assignment, password/MFA consent and token exchange. Administrators can rename, disable, enable and permanently retire it. Retirement preserves its ID, history and revocation job. The generated BFF contract and integration settings cover the device profile. T007 tracks hosted acceptance and the remaining verification across profiles. [Integration guide](quickstart.md#register-and-verify-a-public-device) · [Verification](verification.md#administrator-device-enrollment)
+
+PR152 combines the storage, issuer, and administrator enrollment changes against the accepted machine client. T004 awaits hosted acceptance on the integrated change. [Integrated verification](verification.md#integrated-device-authorization)

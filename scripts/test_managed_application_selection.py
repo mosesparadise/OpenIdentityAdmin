@@ -34,10 +34,10 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
         require_group_selections(self.catalogue, self.groups[provider], provider, STORY, self.matrix, self.inventory)
 
     def test_Given_DefaultOrExplicitStory_When_Grouped_Then_EveryPriorIdentityRunsExactlyOnce(self):
-        self.assertEqual(3127, len(self.catalogue))
-        for provider, total in (('PostgreSql', 1432), ('SqlServer', 1537)):
+        self.assertEqual(3129, len(self.catalogue))
+        for provider, total in (('PostgreSql', 1433), ('SqlServer', 1538)):
             self.verify(provider)
-            expected = [(STORY, 'Admission', 63), (STORY, 'Issuance', 60), (STORY, 'Disclosure', 30)]
+            expected = [(STORY, 'Admission', 63), (STORY, 'Issuance', 61), (STORY, 'Disclosure', 30)]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))
             all_stories = administrator_execution_invocations(self.matrix, provider)
             self.assertEqual(expected, [row for row in all_stories if row[0] == STORY])
@@ -47,11 +47,11 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
             for index, group in enumerate(groups):
                 for other in groups[index + 1:]:
                     self.assertFalse(group.keys() & other.keys())
-            for group, count in (('Admission', 63), ('Issuance', 60), ('Disclosure', 30)):
+            for group, count in (('Admission', 63), ('Issuance', 61), ('Disclosure', 30)):
                 self.assertEqual([(STORY, group, count)], administrator_execution_invocations(self.matrix, provider, STORY, managed_group=group))
                 self.assertEqual([(group, count)], group_invocations(self.matrix, provider, STORY, group))
         self.assertEqual(26, len(self.matrix['managed_application_groups']['Admission']['classes']))
-        self.assertEqual(17, len(self.matrix['managed_application_groups']['Issuance']['classes']))
+        self.assertEqual(18, len(self.matrix['managed_application_groups']['Issuance']['classes']))
         self.assertEqual(8, len(self.matrix['managed_application_groups']['Disclosure']['classes']))
 
     def test_Given_ManifestDrift_When_Grouped_Then_MissingOverlapSubstitutionAndRedistributionFail(self):
