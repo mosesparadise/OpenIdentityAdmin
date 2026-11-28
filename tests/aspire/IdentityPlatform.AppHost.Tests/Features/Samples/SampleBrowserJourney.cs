@@ -1,3 +1,4 @@
+using System.Net;
 using IdentityPlatform.Administrator.Tests.Features.Browser;
 using Microsoft.Playwright;
 
@@ -19,6 +20,9 @@ internal static class SampleBrowserJourney
     private const string Cancel = "Cancel";
     private const string Cancelled = "Sign-in cancelled";
     private const string Profile = "Fetch current profile";
+    private const string ProfileAction = Address + "profile";
+    private const string ResultRegion = "Result";
+    private const string ProfileResponseStatus = "Sample profile POST returned HTTP {0}.";
     private const string Orders = "Call orders API";
     private const string Logout = "Sign out locally";
     private const string SignedOut = "Signed out of this sample browser. Other applications and browsers are unchanged.";
@@ -94,11 +98,7 @@ internal static class SampleBrowserJourney
     /// <summary>Fetches profile and genuine API data only through protected sample actions; validates both themes and browser storage.</summary>
     internal static async Task ResourcesAsync(IPage page, string[] secrets)
     {
-        await Button(page, Profile).PressAsync(Enter);
-        await page.GetByText(ProfileSuccess, new()
-        {
-            Exact = true
-        }).WaitForAsync();
+        await RequireProfileAsync(page);
         await BrowserLoginPresentation.PageAsync(page, dark: false);
         await BrowserLoginPresentation.PageAsync(page, dark: true);
         await LongProfileLayoutAsync(page);
@@ -115,6 +115,26 @@ internal static class SampleBrowserJourney
             Name = Title,
             Exact = true
         }).CountAsync());
+    }
+
+    /// <summary>Requires the keyboard submission, its actual sample response, and the resulting visible profile confirmation.</summary>
+    internal static async Task RequireProfileAsync(IPage page)
+    {
+        var response = await page.RunAndWaitForResponseAsync(() => Button(page, Profile).PressAsync(Enter),
+            reply => reply.Url == ProfileAction && reply.Request.Method == HttpMethod.Post.Method &&
+                reply.Request.IsNavigationRequest && reply.Request.Frame == page.MainFrame);
+        TestContext.Current.TestOutputHelper?.WriteLine(ProfileResponseStatus, response.Status);
+        Assert.Equal((int)HttpStatusCode.OK, response.Status);
+        var status = page.GetByRole(AriaRole.Region, new()
+        {
+            Name = ResultRegion,
+            Exact = true
+        }).GetByRole(AriaRole.Status);
+        await status.WaitForAsync();
+        Assert.True(await status.And(page.GetByText(ProfileSuccess, new()
+        {
+            Exact = true
+        })).IsVisibleAsync());
     }
 
     /// <summary>Logs out one sample browser, then requires a second independent browser's live profile action to remain valid.</summary>

@@ -97,6 +97,21 @@ def report_checkpoints(root):
     return [checkpoints[index] for index in sorted(retained)]
 
 
+def test_source_line(errors, method):
+    """Return only the PDB line of the selected test's own frame, without retaining paths or assertion text."""
+    if not method:
+        return None
+    fixture = method.rpartition('.')[0].rpartition('.')[2] + '.cs'
+    for error in errors:
+        for frame in error.findtext('{*}StackTrace', '').splitlines():
+            if frame.lstrip().startswith('at ' + method + '('):
+                _, separator, location = frame.rpartition(') in ')
+                path, _, number = location.rpartition(':line ')
+                if separator and path.replace('\\', '/').rsplit('/', 1)[-1] == fixture and re.fullmatch(r'[1-9][0-9]{0,4}', number.strip()):
+                    return int(number)
+    return None
+
+
 def report_observation(path, item):
     """Read at most two MiB and project untrusted XML into a finite, bounded schema."""
     try:
@@ -118,7 +133,9 @@ def report_observation(path, item):
     errors = root.findall('.//{*}ErrorInfo')
     marker = item['marker'] if item else None
     method = item['method'] if item else None
+    location = test_source_line(errors, method)
     return {'report': 'parsed', 'counters': counts, 'error_nodes': min(len(errors), COUNTER_LIMIT),
+            **({'test_source_line': location} if location is not None else {}),
             'summary_errors': min(len(root.findall('.//{*}ResultSummary//{*}ErrorInfo')), COUNTER_LIMIT),
             'marker_match': bool(marker and any(e.findtext('{*}Message', '').strip() == marker for e in errors)),
             'stack_match': bool(method and any(method + '(' in e.findtext('{*}StackTrace', '') for e in errors)),

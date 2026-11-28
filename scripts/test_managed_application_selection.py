@@ -37,7 +37,7 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
         self.assertEqual(3123, len(self.catalogue))
         for provider, total in (('PostgreSql', 1431), ('SqlServer', 1536)):
             self.verify(provider)
-            expected = [(STORY, 'Admission', 63), (STORY, 'Issuance', 73), (STORY, 'Disclosure', 16)]
+            expected = [(STORY, 'Admission', 63), (STORY, 'Issuance', 59), (STORY, 'Disclosure', 30)]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))
             all_stories = administrator_execution_invocations(self.matrix, provider)
             self.assertEqual(expected, [row for row in all_stories if row[0] == STORY])
@@ -47,12 +47,12 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
             for index, group in enumerate(groups):
                 for other in groups[index + 1:]:
                     self.assertFalse(group.keys() & other.keys())
-            for group, count in (('Admission', 63), ('Issuance', 73), ('Disclosure', 16)):
+            for group, count in (('Admission', 63), ('Issuance', 59), ('Disclosure', 30)):
                 self.assertEqual([(STORY, group, count)], administrator_execution_invocations(self.matrix, provider, STORY, managed_group=group))
                 self.assertEqual([(group, count)], group_invocations(self.matrix, provider, STORY, group))
         self.assertEqual(26, len(self.matrix['managed_application_groups']['Admission']['classes']))
-        self.assertEqual(20, len(self.matrix['managed_application_groups']['Issuance']['classes']))
-        self.assertEqual(4, len(self.matrix['managed_application_groups']['Disclosure']['classes']))
+        self.assertEqual(16, len(self.matrix['managed_application_groups']['Issuance']['classes']))
+        self.assertEqual(8, len(self.matrix['managed_application_groups']['Disclosure']['classes']))
 
     def test_Given_ManifestDrift_When_Grouped_Then_MissingOverlapSubstitutionAndRedistributionFail(self):
         for change in ('missing', 'extra', 'empty', 'overlap', 'cross-story', 'injection', 'provider', 'bool', 'redistribution'):
