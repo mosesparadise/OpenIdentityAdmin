@@ -204,6 +204,13 @@ journeys exercise a signed access token against the shipped orders API. The loca
 sample substitutes the test issuer address and its discovered public keys.
 [Service integration guide](quickstart.md#confidential-machine-client)
 
+CI668 measured 6,098 of 7,668 authorization-server branch outcomes, 37 short of
+the required 80% floor. Fifty additional Host cases exercise the prepared machine
+identity, token generation, credential deadline and backchannel scope form. The
+source principal and the prepared access token are distinct in these checks.
+The hosted coverage gate remains part of T003 acceptance.
+[CI668](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46092831818)
+
 The service exchanged its credential separately for signed orders and invoices
 tokens. Each token carried exactly its expected audience and scope. A combined
 request returned HTTP 400 with `invalid_scope`. After secret rotation, the old
