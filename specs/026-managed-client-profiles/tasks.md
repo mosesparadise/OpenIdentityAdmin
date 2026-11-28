@@ -209,3 +209,26 @@ secret returned HTTP 401 and the new secret worked. Removing the scope assignmen
 left the original scope referenced in the protected catalogue details. Restoring
 the assignment before disabling the service isolated the disablement check.
 Both PostgreSQL and SQL Server passed. Original TRX SHA-256 was `736c4eea29668b386f6fe1c1fa183f46d64bd606b1d09736f6f9f8869052e357`.
+
+### Device polling and managed client key storage under T004 and T005
+
+Both Platform migrations add retained device polling intervals, per-application
+public RSA key approvals, and a per-client assertion replay key. A device poll
+is bound to a live public device policy and its original revision. The RSA
+approval binds both descriptor metadata and the underlying public key material.
+Changing the key identifier alone cannot count as a rotation. The replay key
+persists across credential revisions. The API registration, verification page
+and issuer handlers for these profiles still require integration.
+
+T004 now verifies the installed OpenIddict device and user code generators on PostgreSQL and SQL Server, including the native verification URI, early polling, paced pending responses, human-code resolution and refusal on the next poll. A synthetic account decision now drives actual native approval, an access token and rejection on a second exchange. Both databases preserve the original expiry after approval. At that component checkpoint, public device enrollment and the HTTPS human verification journey were still open. [Device generation evidence](verification.md#device-authorization-code-generation)
+
+### Public device verification under T004
+
+The issuer now accepts the displayed user code, checks the registered device, and runs the existing password, fresh MFA and scope-consent forms. A cookie-free device can poll and redeem after approval. UserInfo checks the current account and native grant. Both provider migrations retain the original authorization and polling window, and guard downgrades containing verification history. This checkpoint preceded the administrator enrollment and lifecycle work below. [Verification](verification.md#public-device-verification)
+
+
+### Administrator device enrollment under T004 and T006
+
+The versioned API and browser editor now register a public device from its client ID and display name. The same registration drives scope assignment, password/MFA consent and token exchange. Administrators can rename, disable, enable and permanently retire it. Retirement preserves its ID, history and revocation job. The generated BFF contract and integration settings cover the device profile. T007 tracks hosted acceptance and the remaining verification across profiles. [Integration guide](quickstart.md#register-and-verify-a-public-device) · [Verification](verification.md#administrator-device-enrollment)
+
+PR152 combines the storage, issuer, and administrator enrollment changes against the accepted machine client. T004 awaits hosted acceptance on the integrated change. [Integrated verification](verification.md#integrated-device-authorization)

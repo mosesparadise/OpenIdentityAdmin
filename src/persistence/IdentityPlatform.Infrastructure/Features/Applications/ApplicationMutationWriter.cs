@@ -22,7 +22,7 @@ internal static class ApplicationMutationWriter
     internal static async Task<ApplicationWriteState> StageAsync(ProtocolStorageScope scope, ApplicationMutationCommand command, CancellationToken token)
     {
         var manager = scope.Services.GetRequiredService<IOpenIddictApplicationManager>();
-        if (command.Kind is ApplicationMutationKind.Create or ApplicationMutationKind.CreateNative or ApplicationMutationKind.CreateBrowser or ApplicationMutationKind.CreateMachine)
+        if (command.Kind is ApplicationMutationKind.Create or ApplicationMutationKind.CreateNative or ApplicationMutationKind.CreateBrowser or ApplicationMutationKind.CreateMachine or ApplicationMutationKind.CreateDevice)
         {
             return await ApplicationCreation.StageAsync(scope, manager, command, null, token);
         }
@@ -41,14 +41,17 @@ internal static class ApplicationMutationWriter
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
         }
-        if ((policy.Profile is ApplicationEditorRules.NativeProfile or ApplicationEditorRules.BrowserProfile &&
+        if (command.Kind == ApplicationMutationKind.Edit && (policy.Profile is ApplicationEditorRules.DeviceProfile or MachineClientRules.Profile) != command.Redirects.IsEmpty)
+        {
+            throw new ApplicationMutationRejected(policy.Profile == ApplicationEditorRules.DeviceProfile ? ApplicationMutationFailure.InvalidEdit : ApplicationMutationFailure.Unsupported);
+        }
+        if ((policy.Profile is ApplicationEditorRules.NativeProfile or ApplicationEditorRules.BrowserProfile or ApplicationEditorRules.DeviceProfile &&
             command.Kind is ApplicationMutationKind.Replace or ApplicationMutationKind.Clone) ||
             (policy.Profile == ApplicationEditorRules.NativeProfile && command.Kind == ApplicationMutationKind.Edit && !command.Redirects.All(ApplicationEditorRules.IsNativeRedirect)))
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
         }
-        if (policy.Profile == MachineClientRules.Profile && command.Kind == ApplicationMutationKind.Clone ||
-            command.Kind == ApplicationMutationKind.Edit && (policy.Profile == MachineClientRules.Profile) != command.Redirects.IsEmpty)
+        if (policy.Profile == MachineClientRules.Profile && command.Kind == ApplicationMutationKind.Clone)
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
         }

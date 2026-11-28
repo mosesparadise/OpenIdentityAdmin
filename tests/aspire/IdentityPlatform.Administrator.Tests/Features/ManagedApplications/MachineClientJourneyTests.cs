@@ -181,7 +181,7 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         Assert.Null(result.ClaimsIdentity.FindFirst(Email));
         if (audience == Audience)
         {
-            await MachineResourceTest.RequireAsync(token, parameters.ValidIssuer!, signing.GetSigningKeys());
+            await OrdersResourceTest.RequireAsync(token, parameters.ValidIssuer!, signing.GetSigningKeys());
         }
         parameters.ValidAudience = AdminAudience;
         Assert.False((await handler.ValidateTokenAsync(token, parameters)).IsValid);

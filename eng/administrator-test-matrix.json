@@ -165,7 +165,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"deleted\")",
@@ -1137,6 +1137,7 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithCachedRequestAndCode_When_CallbackIsEditedOverHttps_Then_OldConfigurationFailsAndNewIdentityOnlyJourneySucceeds(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithIssuedCode_When_SecretIsReplacedOverHttps_Then_OldCodeAndSecretFailIndependentlyAndNewCredentialsSucceed(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationConsentBrowserTests.Given_UiCreatedAndEditedRegistration_When_BrowserConsentIsCancelled_Then_NoCredentialsOrNewAuthorityAreIssued(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_OneTimeApplicationOutput_When_HistoryOrVisibilityChanges_Then_SecretIsErasedWithoutPersistence(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_PendingApplicationWrite_When_LifecycleSessionOrOriginalDeadlineEnds_Then_LateOutputCannotReturn(provider: \"PostgreSql\")",
@@ -1510,6 +1511,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"PostgreSql\", boundary: \"expiry\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"PostgreSql\", boundary: \"generation\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.BrowserClientJourneyTests.Given_SeparateCallbacksAndOrigins_When_RedeemingAndReadingUserInfo_Then_OnlyTheAuthorizedBrowserCanRead(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.MachineClientJourneyTests.Given_ConfidentialMachine_When_ExchangingAssignedScope_Then_OnlyItsApiAcceptsTheServiceIdentity(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
@@ -1677,7 +1679,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"deleted\")",
@@ -2754,6 +2756,7 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithCachedRequestAndCode_When_CallbackIsEditedOverHttps_Then_OldConfigurationFailsAndNewIdentityOnlyJourneySucceeds(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedUpdateJourneyTests.Given_ManagedClientWithIssuedCode_When_SecretIsReplacedOverHttps_Then_OldCodeAndSecretFailIndependentlyAndNewCredentialsSucceed(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationConsentBrowserTests.Given_UiCreatedAndEditedRegistration_When_BrowserConsentIsCancelled_Then_NoCredentialsOrNewAuthorityAreIssued(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_OneTimeApplicationOutput_When_HistoryOrVisibilityChanges_Then_SecretIsErasedWithoutPersistence(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_PendingApplicationWrite_When_LifecycleSessionOrOriginalDeadlineEnds_Then_LateOutputCannotReturn(provider: \"SqlServer\")",
@@ -3127,6 +3130,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"SqlServer\", boundary: \"expiry\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationRetirementPublicationTests.Given_AcceptedRetirement_When_BrowserAuthorityIsRecheckedBeforePublication_Then_OutputFollowsOriginalBoundsAndCommittedHistorySurvives(provider: \"SqlServer\", boundary: \"generation\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.BrowserClientJourneyTests.Given_SeparateCallbacksAndOrigins_When_RedeemingAndReadingUserInfo_Then_OnlyTheAuthorizedBrowserCanRead(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.MachineClientJourneyTests.Given_ConfidentialMachine_When_ExchangingAssignedScope_Then_OnlyItsApiAcceptsTheServiceIdentity(provider: \"SqlServer\")"
   ],
   "metadata": {
@@ -9674,7 +9678,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -9794,7 +9798,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -51851,12 +51855,66 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ApplicationEditorBrowserTests",
+        "methodName": "Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(provider: \"SqlServer\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
         "typeName": "ApplicationEditorBrowserTests",
         "methodName": "Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ApplicationEditorBrowserTests",
+        "methodName": "Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [
@@ -67223,6 +67281,44 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
         "typeName": "BrowserClientJourneyTests",
         "methodName": "Given_SeparateCallbacksAndOrigins_When_RedeemingAndReadingUserInfo_Then_OnlyTheAuthorizedBrowserCanRead",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "PublicDeviceJourneyTests",
+        "methodName": "Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "PublicDeviceJourneyTests",
+        "methodName": "Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

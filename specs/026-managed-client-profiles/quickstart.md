@@ -92,3 +92,22 @@ registrations share the existing 20,000-row token budget, including expired rows
 At the limit the issuer refuses new issuance. Services should reuse a token for
 its authorized audience and scopes during its advertised lifetime. This increment
 provides no scheduled cleanup of expired machine tokens.
+
+## Register and verify a public device
+
+In **Applications**, choose **Create application**, select **Public device application** and enter a permanent client ID and a display name users will recognize at consent. Open **Client integration settings** on the saved registration to see the device grant and client ID. Assign any additional scopes the device needs before asking users to approve them.
+
+An API client acting for an administrator with fresh MFA and `applications.write` can send the same registration to `POST /api/v1/applications/device-registrations` with the following JSON.
+
+```json
+{"clientId":"meeting-room-display","displayName":"Meeting room display"}
+```
+
+The response is `201 Created` with application details and an `ETag`. Use the current version for subsequent edits. To rename a device, send the new `displayName` and an empty `redirectUris` array to `PUT /api/v1/applications/{id}` with `If-Match`. The device authenticates at the token endpoint with method `none`. Disabling the registration stops issuance. Permanent retirement also reserves its client ID and retains the revocation job and application history.
+
+The managed issuer advertises its device authorization endpoint in discovery. A device with an enabled public device registration starts the flow by posting a URL-encoded form to `/connect/device` with its `client_id` and a space-separated `scope` that includes `openid`. It may request the email and API scopes assigned to that registration.
+
+1. Display the returned `verification_uri` and `user_code`. Keep the separate `device_code` on the device.
+2. The user opens the verification address, enters the displayed code, and signs in with their password and a fresh authenticator code. The consent page shows the registered application name, client ID, matching code and requested access. Approval and cancellation both finish on the issuer.
+3. Post `client_id`, `device_code` and `grant_type=urn:ietf:params:oauth:grant-type:device_code` to `/connect/token`. Wait for the advertised interval before polling, or five seconds when the response omits it. Continue on `authorization_pending`. On `slow_down`, increase the interval by five seconds for all subsequent polls.
+4. An approved device can redeem once within the original ten-minute lifetime. Stop on `access_denied`, `expired_token` or `invalid_grant`. To try again, request a new code pair. Use the access token as a bearer credential for the granted resource or the issuer’s UserInfo endpoint.

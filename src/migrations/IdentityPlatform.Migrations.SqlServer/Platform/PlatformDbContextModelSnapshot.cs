@@ -205,6 +205,35 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         });
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationAssertionUse", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Digest")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("CredentialRevision")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("RetainUntil")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ApplicationId", "Digest");
+
+                    b.HasIndex("RetainUntil");
+
+                    b.ToTable("ApplicationAssertionUse", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_ApplicationAssertionUse_Time", "[CredentialRevision] > 0 AND [RetainUntil] > 0");
+                        });
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationBrowserOrigin", b =>
                 {
                     b.Property<string>("ApplicationId")
@@ -252,6 +281,39 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasKey("AuditId");
 
                     b.ToTable("ApplicationCloneAuditDetail", "platform");
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationKeyApproval", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("CredentialRevision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Fingerprint")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Thumbprint")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("ApplicationKeyApproval", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_ApplicationKeyApproval_Revision", "[CredentialRevision] > 0");
+                        });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationLifecycleAuditDetail", b =>
@@ -402,6 +464,62 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                             t.HasCheckConstraint("CK_ApplicationRetirement_Revision", "[OriginalRevision] > 0 AND [RetiredRevision] - [OriginalRevision] = 1");
 
                             t.HasCheckConstraint("CK_ApplicationRetirement_Time", "[RetiredAt] >= 0 AND [ReplayUntil] > [RetiredAt] AND [ReplayUntil] - [RetiredAt] = 86400");
+                        });
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.DevicePollingWindow", b =>
+                {
+                    b.Property<string>("Digest")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("ApplicationRevision")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("IntervalSeconds")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.Property<long?>("LastCleanupAttempt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("NativeAuthorizationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("NextPollAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ObservedAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Digest");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.ToTable("DevicePollingWindow", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_DevicePollingWindow_Cadence", "[ApplicationRevision] > 0 AND [IntervalSeconds] BETWEEN 5 AND 600");
+
+                            t.HasCheckConstraint("CK_DevicePollingWindow_Time", "[CreatedAt] >= 0 AND [CreatedAt] <= [ObservedAt] AND [ObservedAt] <= [NextPollAt] AND [NextPollAt] <= [ExpiresAt] AND [ExpiresAt] - [CreatedAt] = 600");
                         });
                 });
 
@@ -769,6 +887,11 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         .HasColumnType("nvarchar(64)")
                         .UseCollation("Latin1_General_100_BIN2");
 
+                    b.Property<string>("DeviceEntryId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<long?>("EnrollmentRevision")
                         .HasColumnType("bigint");
 
@@ -845,6 +968,10 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         .IsUnique()
                         .HasFilter("[CodeId] IS NOT NULL");
 
+                    b.HasIndex("DeviceEntryId")
+                        .IsUnique()
+                        .HasFilter("[DeviceEntryId] IS NOT NULL");
+
                     b.HasIndex("RequestId")
                         .IsUnique()
                         .HasFilter("[RequestId] IS NOT NULL");
@@ -859,17 +986,17 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
 
                     b.ToTable("ManagedLoginInteraction", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Code", "([State] = 5 AND [AuthorizationId] IS NOT NULL AND [CodeId] IS NOT NULL) OR ([State] <> 5 AND [AuthorizationId] IS NULL AND [CodeId] IS NULL)");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Code", "([DeviceEntryId] IS NULL AND (([State] = 5 AND [AuthorizationId] IS NOT NULL AND [CodeId] IS NOT NULL) OR ([State] <> 5 AND [AuthorizationId] IS NULL AND [CodeId] IS NULL))) OR ([DeviceEntryId] IS NOT NULL AND [State] <> 5 AND [RequestId] IS NOT NULL AND [AuthorizationId] IS NOT NULL AND [CodeId] IS NULL)");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Native", "([RequestId] IS NULL AND [RequestExpiresAt] IS NULL AND [NativeDependencyCreatedAt] IS NULL AND [NativeDependencyExpiresAt] IS NULL) OR ([RequestId] IS NOT NULL AND [RequestExpiresAt] IS NOT NULL AND [NativeDependencyCreatedAt] IS NOT NULL AND [NativeDependencyExpiresAt] IS NOT NULL AND [RequestExpiresAt] >= [ExpiresAt] AND [NativeDependencyCreatedAt] >= [CreatedAt] AND [NativeDependencyExpiresAt] >= [RequestExpiresAt] AND [NativeDependencyExpiresAt] > [NativeDependencyCreatedAt] AND [RetainUntil] >= [NativeDependencyExpiresAt])");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Native", "([RequestId] IS NULL AND [RequestExpiresAt] IS NULL AND [NativeDependencyCreatedAt] IS NULL AND [NativeDependencyExpiresAt] IS NULL) OR ([RequestId] IS NOT NULL AND [RequestExpiresAt] IS NOT NULL AND [NativeDependencyCreatedAt] IS NOT NULL AND [NativeDependencyExpiresAt] IS NOT NULL AND [RequestExpiresAt] >= [ExpiresAt] AND (([DeviceEntryId] IS NULL AND [NativeDependencyCreatedAt] >= [CreatedAt]) OR ([DeviceEntryId] IS NOT NULL AND [NativeDependencyCreatedAt] <= [CreatedAt])) AND [NativeDependencyExpiresAt] >= [RequestExpiresAt] AND [NativeDependencyExpiresAt] > [NativeDependencyCreatedAt] AND [RetainUntil] >= [NativeDependencyExpiresAt])");
 
                             t.HasCheckConstraint("CK_ManagedLoginInteraction_Policy", "([PolicySnapshot] IS NULL AND [PolicyDigest] IS NULL) OR ([PolicySnapshot] IS NOT NULL AND [PolicyDigest] IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Proof", "[State] IN (6, 7) OR ([State] = 1 AND [CeremonyId] IS NULL AND [CeremonyBrowserDigest] IS NULL AND [BrowserBudgetId] IS NULL AND [UserId] IS NULL AND [SecurityStamp] IS NULL AND [AuthenticationGeneration] IS NULL AND [FactorGeneration] IS NULL AND [EnrollmentRevision] IS NULL AND [PasswordVerifiedAt] IS NULL AND [MfaVerifiedAt] IS NULL AND [ConsentVerifiedAt] IS NULL) OR ([RequestId] IS NOT NULL AND [CeremonyId] IS NOT NULL AND [CeremonyBrowserDigest] IS NOT NULL AND [BrowserBudgetId] IS NOT NULL AND [UserId] IS NOT NULL AND [SecurityStamp] IS NOT NULL AND [AuthenticationGeneration] IS NOT NULL AND [AuthenticationGeneration] > 0 AND [FactorGeneration] IS NOT NULL AND [FactorGeneration] > 0 AND [EnrollmentRevision] IS NOT NULL AND [EnrollmentRevision] >= 0 AND [PasswordVerifiedAt] IS NOT NULL AND [PasswordVerifiedAt] >= [CreatedAt] AND [PasswordVerifiedAt] < [ExpiresAt] AND (([State] = 2 AND [MfaVerifiedAt] IS NULL AND [ConsentVerifiedAt] IS NULL) OR ([State] = 3 AND [MfaVerifiedAt] IS NOT NULL AND [MfaVerifiedAt] >= [PasswordVerifiedAt] AND [MfaVerifiedAt] < [ExpiresAt] AND [ConsentVerifiedAt] IS NULL) OR ([State] IN (4, 5) AND [MfaVerifiedAt] IS NOT NULL AND [MfaVerifiedAt] >= [PasswordVerifiedAt] AND [MfaVerifiedAt] < [ExpiresAt] AND [ConsentVerifiedAt] IS NOT NULL AND [ConsentVerifiedAt] >= [MfaVerifiedAt] AND [ConsentVerifiedAt] < [ExpiresAt])))");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_Proof", "[State] IN (6, 7) OR ([State] = 1 AND [CeremonyId] IS NULL AND [CeremonyBrowserDigest] IS NULL AND [BrowserBudgetId] IS NULL AND [UserId] IS NULL AND [SecurityStamp] IS NULL AND [AuthenticationGeneration] IS NULL AND [FactorGeneration] IS NULL AND [EnrollmentRevision] IS NULL AND [PasswordVerifiedAt] IS NULL AND [MfaVerifiedAt] IS NULL AND [ConsentVerifiedAt] IS NULL) OR ([RequestId] IS NOT NULL AND [CeremonyId] IS NOT NULL AND [CeremonyBrowserDigest] IS NOT NULL AND [BrowserBudgetId] IS NOT NULL AND [UserId] IS NOT NULL AND [SecurityStamp] IS NOT NULL AND [AuthenticationGeneration] IS NOT NULL AND [AuthenticationGeneration] > 0 AND [FactorGeneration] IS NOT NULL AND [FactorGeneration] > 0 AND [EnrollmentRevision] IS NOT NULL AND [EnrollmentRevision] >= 0 AND [PasswordVerifiedAt] IS NOT NULL AND [PasswordVerifiedAt] >= [CreatedAt] AND [PasswordVerifiedAt] < [ExpiresAt] AND (([State] = 2 AND [MfaVerifiedAt] IS NULL AND [ConsentVerifiedAt] IS NULL) OR ([State] = 3 AND [MfaVerifiedAt] IS NOT NULL AND [MfaVerifiedAt] >= [PasswordVerifiedAt] AND [MfaVerifiedAt] < [ExpiresAt] AND [ConsentVerifiedAt] IS NULL) OR ([State] IN (4, 5, 8) AND [MfaVerifiedAt] IS NOT NULL AND [MfaVerifiedAt] >= [PasswordVerifiedAt] AND [MfaVerifiedAt] < [ExpiresAt] AND [ConsentVerifiedAt] IS NOT NULL AND [ConsentVerifiedAt] >= [MfaVerifiedAt] AND [ConsentVerifiedAt] < [ExpiresAt])))");
 
                             t.HasCheckConstraint("CK_ManagedLoginInteraction_Revision", "[Revision] > 0 AND [ApplicationRevision] > 0");
 
-                            t.HasCheckConstraint("CK_ManagedLoginInteraction_State", "[State] IN (1, 2, 3, 4, 5, 6, 7)");
+                            t.HasCheckConstraint("CK_ManagedLoginInteraction_State", "[State] IN (1, 2, 3, 4, 5, 6, 7, 8) AND ([State] <> 8 OR [DeviceEntryId] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_ManagedLoginInteraction_Time", "[CreatedAt] >= 0 AND [ExpiresAt] > [CreatedAt] AND [ExpiresAt] - [CreatedAt] <= 300 AND [ObservedAt] >= [CreatedAt] AND [RetainUntil] >= [ExpiresAt]");
                         });
@@ -2171,6 +2298,15 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationAssertionUse", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Applications.ApplicationPolicy", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationBrowserOrigin", b =>
                 {
                     b.HasOne("IdentityPlatform.Infrastructure.Features.Applications.ApplicationPolicy", null)
@@ -2186,6 +2322,15 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         .WithOne()
                         .HasForeignKey("IdentityPlatform.Infrastructure.Features.Applications.ApplicationCloneAuditDetail", "AuditId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationKeyApproval", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Applications.ApplicationPolicy", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -2221,6 +2366,15 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasOne("IdentityPlatform.Infrastructure.Features.ApplicationGrants.ApplicationGrantJob", null)
                         .WithOne()
                         .HasForeignKey("IdentityPlatform.Infrastructure.Features.Applications.ApplicationRetirement", "GrantJobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.DevicePollingWindow", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Applications.ApplicationPolicy", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
