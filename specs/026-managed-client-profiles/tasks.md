@@ -2,7 +2,7 @@
 
 - [x] T001 Provide managed web integration settings from the authorized registration with a credential placeholder. Verify rendering, callback binding and read-only/terminal exclusions.
 - [x] T002 Add browser and native registration and authorization-code journeys, including exact redirect, separate browser origin policy, S256, and lifecycle regression tests.
-- [ ] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
+- [x] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
 - [ ] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
 - [ ] T005 Implement asymmetric public-key registration, replacement and replay-resistant native client authentication with provider upgrade, concurrency and audit coverage.
 - [ ] T006 Extend application integration settings, examples and generated versioned contracts for each delivered profile. Implement permission-aware documentation after resolving viewer activation dependencies.
@@ -183,13 +183,14 @@ browser. CI655 did not record when its deferred script ran.
 
 ### Public browser registration delivered
 
-PR146 reached `main` at `f551d6bd` after CI683 passed all 149 jobs. PostgreSQL and SQL Server exercised the public client’s S256 exchange and origin checks. Independent Chromium sessions also registered and reread the browser profile on both providers. This completes T002. The remaining profiles, key credentials and documentation keep T003–T007 open on `main`. [Verification](verification.md#public-browser-registration) · [Integration guide](quickstart.md#public-browser-client)
+PR146 reached `main` at `f551d6bd` after CI683 passed all 149 jobs. PostgreSQL and SQL Server exercised the public client’s S256 exchange and origin checks. Independent Chromium sessions also registered and reread the browser profile on both providers. This completes T002. At that milestone T003–T007 remained open. [Verification](verification.md#public-browser-registration) · [Integration guide](quickstart.md#public-browser-client)
 
 
-### Confidential machine registration in T003 and T006
+### Confidential machine registration delivered
 
 The protected registration editor, versioned BFF/API contracts, client-credentials
-exchange and service integration example are in verification. Both provider
+exchange and service integration example reached `main` in PR149 at `ff315aa7`.
+This completes T003 and the machine integration example in T006. Both provider
 journeys exercise a signed access token against the shipped orders API. The local
 sample substitutes the test issuer address and its discovered public keys.
 [Service integration guide](quickstart.md#confidential-machine-client)
@@ -198,8 +199,8 @@ CI668 measured 6,098 of 7,668 authorization-server branch outcomes, 37 short of
 the required 80% floor. Fifty additional Host cases exercise the prepared machine
 identity, token generation, credential deadline and backchannel scope form. The
 source principal and the prepared access token are distinct in these checks.
-The hosted coverage gate remains part of T003 acceptance.
-[CI668](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46092831818)
+CI712 measured 6,147 of 7,668 outcomes and passed the original floor.
+[CI668](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46092831818) · [Acceptance](verification.md#confidential-machine-clients)
 
 The service exchanged its credential separately for signed orders and invoices
 tokens. Each token carried exactly its expected audience and scope. A combined
