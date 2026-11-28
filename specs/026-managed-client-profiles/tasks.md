@@ -1,7 +1,7 @@
 # Implementation register
 
 - [x] T001 Provide managed web integration settings from the authorized registration with a credential placeholder. Verify rendering, callback binding and read-only/terminal exclusions.
-- [ ] T002 Add browser and native registration and authorization-code journeys, including exact redirect, separate browser origin policy, S256, and lifecycle regression tests.
+- [x] T002 Add browser and native registration and authorization-code journeys, including exact redirect, separate browser origin policy, S256, and lifecycle regression tests.
 - [ ] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
 - [ ] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
 - [ ] T005 Implement asymmetric public-key registration, replacement and replay-resistant native client authentication with provider upgrade, concurrency and audit coverage.
@@ -42,9 +42,8 @@ including seven affected cases per provider. [Storage verification](verification
 
 ### Public native registration delivered
 
-PR143 reached main at `3453e98` with reviewed CI656 evidence. This delivers
-the native portion of T002 and the installed app guide in T006. The browser
-portion of T002 and the remaining documentation in T006 are still open.
+PR143 reached main at `3453e98` with reviewed CI656 evidence. It delivered
+the native portion of T002 and the installed app guide in T006. PR146 subsequently delivered the browser portion of T002.
 [Acceptance](verification.md#public-native-registration) · [Installed app guide](quickstart.md)
 
 T002 and T006 now include a separate public native create operation on the versioned
@@ -181,6 +180,10 @@ the script ran and focused at DOMContentLoaded. A non-focusable control stayed
 unfocused at that same point. This establishes a possible ordering in the
 browser. CI655 did not record when its deferred script ran.
 
+
+### Public browser registration delivered
+
+PR146 reached `main` at `f551d6bd` after CI683 passed all 149 jobs. PostgreSQL and SQL Server exercised the public client’s S256 exchange and origin checks. Independent Chromium sessions also registered and reread the browser profile on both providers. This completes T002. The remaining profiles, key credentials and documentation keep T003–T007 open on `main`. [Verification](verification.md#public-browser-registration) · [Integration guide](quickstart.md#public-browser-client)
 
 ### Permission-filtered contract generation in T006
 
