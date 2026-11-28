@@ -4,27 +4,17 @@
 
 The user selected M04-B, M04-C and M04-D. The [feature specification](../specs/026-managed-client-profiles/spec.md) and [task register](../specs/026-managed-client-profiles/tasks.md) track protocol prerequisites, credential management, integration examples and protected documentation.
 
-Feature 026 has five draft reviews. PR146 covers browser registration and real
-Chromium sign-in. PR149 covers machine registration and service tokens used at
-the orders API. PR148 covers device code storage and polling. PR150 covers
-the machine token endpoint with private_key_jwt, versioned public-key registration
-and audited rotation through the application editor and management API. PR147
-covers permission-filtered contracts. Device end-user verification, keyed web-client issuance and
-documentation viewer clearance remain open. [Browser](https://github.com/mosesparadise/OpenIdentityAdmin/pull/146) · [Machine](https://github.com/mosesparadise/OpenIdentityAdmin/pull/149) · [Device](https://github.com/mosesparadise/OpenIdentityAdmin/pull/148) · [Keys](https://github.com/mosesparadise/OpenIdentityAdmin/pull/150) · [Documentation](https://github.com/mosesparadise/OpenIdentityAdmin/pull/147)
+PR146 delivered public browser registration on `main` at `f551d6bd`, completing T002 alongside PR143’s native client. Administrators register exact HTTPS callbacks and allowed browser origins separately. PostgreSQL and SQL Server journeys verified S256 code exchange, UserInfo, refusal to disclose to another registered client’s origin, and withdrawal of access on disablement. All 149 hosted checks passed. [Browser verification](../specs/026-managed-client-profiles/verification.md#public-browser-registration) · [Integration guide](../specs/026-managed-client-profiles/quickstart.md#public-browser-client)
 
-The public browser increment is in review. The BFF, editor and issuer register
-origins independently of callback URLs. Real HTTPS journeys on PostgreSQL and SQL
-Server verified discovery, signing keys, preflight, public code exchange, UserInfo,
-denial from a second registered application's origin and withdrawal on disablement.
-See the [feature verification record](../specs/026-managed-client-profiles/verification.md#public-browser-registration).
+The machine registration draft uses service tokens at the orders API. The key-authentication draft adds `private_key_jwt`, versioned public-key registration and audited rotation through the application editor and management API. Permission-filtered contracts have their own review. [Machine registration](https://github.com/mosesparadise/OpenIdentityAdmin/pull/149) · [Machine key authentication](https://github.com/mosesparadise/OpenIdentityAdmin/pull/150) · [Documentation](https://github.com/mosesparadise/OpenIdentityAdmin/pull/147)
 
-The device draft verifies native code generation, polling backoff, refusal and single redemption on both providers. An approved device code retains its original ten-minute deadline. The component tests use a synthetic authenticated account decision. Public registration, the verification screen and a password/MFA-to-token HTTPS journey remain open. [PR148](https://github.com/mosesparadise/OpenIdentityAdmin/pull/148)
+The device draft verifies native code generation, polling backoff, refusal and single redemption on both providers. An approved device code retains its original ten-minute deadline. The component tests use a synthetic authenticated account decision. Issuer-hosted verification and administrator device enrollment are in separate reviews. [Storage](https://github.com/mosesparadise/OpenIdentityAdmin/pull/148) · [Verification](https://github.com/mosesparadise/OpenIdentityAdmin/pull/151) · [Enrollment](https://github.com/mosesparadise/OpenIdentityAdmin/pull/152)
 
 Managed web integration settings are available on main. The authorized application details view shows the client ID, exact callbacks and S256 configuration with a server-side secret placeholder. Both providers now store the public and key-backed profile forms and check the upgraded schema at startup. PR143 delivered public native registration on main. Asymmetric authentication remains open. [PR142](https://github.com/mosesparadise/OpenIdentityAdmin/pull/142) [PR141](https://github.com/mosesparadise/OpenIdentityAdmin/pull/141) · [Verification](../specs/026-managed-client-profiles/verification.md)
 
 Installed applications can now sign in with an OS-associated HTTPS callback and S256, without a client secret. [Integration guide](../specs/026-managed-client-profiles/quickstart.md) · [PR143](https://github.com/mosesparadise/OpenIdentityAdmin/pull/143)
-Browser, machine and device flows, asymmetric authentication and protected
-documentation remain open. Both documentation viewers stay disabled pending
+Machine and device flows, key-authenticated machine clients and permission-filtered
+documentation are in review. Key-authenticated web clients remain open. Both documentation viewers stay disabled on `main` pending
 verified patched assets and the existing activation checks. [Advisory review](../eng/contracts/vendor/advisory-review-2026-11-21.json)
 
 ## Latest completed delivery — application cloning and permanent retirement, 15 November 2026
@@ -835,7 +825,7 @@ Prerequisites: milestones 002–003 and the actual protocol capabilities being o
 | Task | Deliverable and acceptance |
 | --- | --- |
 | M04-A | Catalogue/search/paging delivered in PR118; sanitized details/create/edit in PR120; managed disable/re-enable in PR122, with current permission/MFA, atomic reason/audit, concurrency and issuer enforcement. PR124 delivers durable bulk grant revocation, current batch authority, progress and explicit recovery while the application stays disabled. PR138 delivers configuration-only cloning with a fresh credential; PR139 delivers user-selected permanent retirement, retained history/client identity and durable cleanup/recovery. The selected managed-profile lifecycle is delivered; broader profiles and manual/external acceptance remain open. |
-| M04-B | PR120 delivers one managed confidential web code/S256 profile with exact HTTPS redirects, native Basic authentication, fresh password/MFA and explicit consent; PR134 adds explicitly assigned requested scopes, finite email policy and UserInfo. PR142 delivers the storage and readiness prerequisite. PR143 delivers the public native code/S256 flow with exact HTTPS callbacks. Browser, machine and device flows remain open. |
+| M04-B | PR120 delivers the managed confidential web code/S256 profile with exact HTTPS redirects, Basic authentication, fresh password/MFA and explicit consent. PR134 adds assigned scopes, email policy and UserInfo. PR142 delivers the storage prerequisite. PR143 and PR146 deliver public native and browser S256 clients. Browser clients have per-registration HTTPS origin checks. Machine and device profiles are in review. |
 | M04-C | PR120 delivers manager-hashed one-time shared secrets, enforced expiry, immediate explicit replacement and lost-output recovery with no plaintext reread. Asymmetric public-key registration and remaining credential lifecycle remain open. |
 | M04-D | PR118/PR120 deliver versioned application list/details/write contracts; PR122 adds finite versioned lifecycle contracts; PR124 adds grant-job admission/status/continuation contracts. PR138/PR139 add clone/retirement and retained-status contracts. Admin API/BFF preconditions/CSRF, generated TypeScript and compatibility checks are delivered. PR136 adds the ordinary Aspire managed client/API integration example with reviewed CI603 acceptance. PR141 and PR143 add web and native integration settings, and PR143 adds versioned public native registration contracts. Broader resources, Scalar/Swagger activation, permission-aware documentation and remaining integration examples remain open. |
 | M04-E | PR120 verifies the same UI-created/edited/replaced registration through genuine password/MFA/consent/code exchange on both providers. PR122 adds disable/denial/re-enable/fresh success. PR124 adds both-provider grant-job, current-authority, race/failure, retained-browser recovery and ordinary Aspire demo evidence. PR138/PR139 add both-provider clone, irreversible retirement, publication/authority/issuance races and retained-browser recovery evidence. Broader client profiles and manual/external acceptance remain open; the separate legacy pilot replay correction is accepted in [feature022](../specs/022-pilot-replay-serialization/acceptance.md) via PR126. |
@@ -906,7 +896,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | Requirement | Owning tasks | Current product status |
 | --- | --- | --- |
 | FR-01 applications | M04-A/E | Selected managed-profile lifecycle delivered through PR118/PR120/PR122/PR124/PR138/PR139: catalogue, create/edit, enablement, revocation, cloning and user-selected permanent retirement with retained history; broader profiles and manual/external acceptance remain open |
-| FR-02 client profiles | M01-D, M02-B, M04-B/E, M07-A/B/D | Partial. The fixed pilot, managed confidential web profile (PR120) and public native code/S256 profile (PR143) are delivered. Browser, machine and device profiles remain planned. |
+| FR-02 client profiles | M01-D, M02-B, M04-B/E, M07-A/B/D | Partial. The fixed pilot, managed confidential web profile (PR120), public native profile (PR143) and public browser profile (PR146) are delivered. Machine and device profiles are in review. |
 | FR-03 credentials | M04-C/E, M07-A | Partial: native-hashed expiring one-time shared secrets and explicit replacement in PR120; asymmetric and broader lifecycle remain open |
 | FR-04 scopes/audiences/claims | M01-D, M03-A/B/C, M06-A/B | Approved managed-profile scope delivered in PR128/PR130/PR132/PR134: catalogue, assignment, current policy, explicit consent, finite email claims and UserInfo; broader profile/release gates remain open |
 | FR-05 users | M05-A/B, M06-B/C | Planned |
