@@ -4,7 +4,7 @@
 - [x] T002 Add browser and native registration and authorization-code journeys, including exact redirect, separate browser origin policy, S256, and lifecycle regression tests.
 - [x] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
 - [x] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
-- [ ] T005 Implement asymmetric public-key registration, replacement and replay-resistant native client authentication with provider upgrade, concurrency and audit coverage.
+- [x] T005 Implement asymmetric public-key registration, replacement and replay-resistant native client authentication with provider upgrade, concurrency and audit coverage.
 - [ ] T006 Extend application integration settings, examples and generated versioned contracts for each delivered profile. Implement permission-aware documentation after resolving viewer activation dependencies.
 - [ ] T007 Run required provider, browser, contract, mutation, coverage and supply-chain checks. Independently review the original evidence and record accepted scope in the roadmap.
 
@@ -251,8 +251,6 @@ token endpoint accepts signed machine requests and reaches the sample resource
 server. The editor and cookie-authenticated BFF also support machine key
 registration and replacement. This machine-client checkpoint preceded the keyed web code exchange. [Provider and management verification](verification.md#native-managed-client-assertion-consumption)
 
-T004 now verifies the installed OpenIddict device and user code generators on PostgreSQL and SQL Server, including the native verification URI, early polling, paced pending responses, human-code resolution and refusal on the next poll. A synthetic account decision now drives actual native approval, an access token and rejection on a second exchange. Both databases preserve the original expiry after approval. Public device registration, user verification with password/MFA and explicit consent, and the complete HTTP journey remain open. [Device generation evidence](verification.md#device-authorization-code-generation)
-
 PR150 also registers confidential web clients with exact HTTPS callbacks and a public signing key. The token exchange binds a current client assertion to the user-approved S256 authorization code. [Web integration guide](quickstart.md#confidential-web-application-with-a-public-key)
 
-The local integrated provider journeys for both profiles and the complete native Administrator case inventory passed. T005 awaits review of the hosted candidate. [Integrated verification](verification.md#integrated-machine-and-confidential-web-key-verification)
+The local integrated provider journeys for both profiles and the complete native Administrator case inventory passed. T005 was accepted on main in PR150 at `1f79cb7d`. [Hosted acceptance](verification.md#t005-acceptance-on-main) [Integrated verification](verification.md#integrated-machine-and-confidential-web-key-verification)
