@@ -1,5 +1,6 @@
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -9,8 +10,8 @@ namespace IdentityPlatform.Infrastructure.Features.Applications;
 /// <summary>Pins one locally approved public RSA key to a managed application's current credential revision.</summary>
 internal sealed class ApplicationKeyApproval
 {
-    internal const string MachineProfile = "managed-machine-key-v1";
-    internal const string WebProfile = "managed-web-key-v1";
+    internal const string MachineProfile = MachineClientRules.KeyProfile;
+    internal const string WebProfile = ApplicationEditorRules.WebKeyProfile;
     private const int FingerprintLength = 64;
     private const string RevisionCheck = "CK_ApplicationKeyApproval_Revision";
     private const string PositiveRevision = @"""CredentialRevision"" > 0";
@@ -56,12 +57,30 @@ internal sealed class ApplicationKeyApproval
 
     /// <summary>Binds native signature validation to the current approved public bytes, descriptor and credential lifetime.</summary>
     internal bool Matches(ApplicationPolicy policy, AdministratorPublicKey current, SecurityKey validatedKey, long now) =>
+        validatedKey.CanComputeJwkThumbprint() && Matches(policy, current, validatedKey.KeyId, Convert.ToHexStringLower(validatedKey.ComputeJwkThumbprint()), now);
+
+    /// <summary>Checks the immutable public-key evidence captured when the native validator completed.</summary>
+    internal bool Matches(ApplicationPolicy policy, AdministratorPublicKey current, string? keyId, string thumbprint, long now) =>
         policy.Profile is MachineProfile or WebProfile && policy.Enabled && !policy.Retired && policy.ApplicationId == ApplicationId &&
         policy.CredentialRevision == CredentialRevision && policy.CredentialIssuedAt <= now && policy.ObservedAt <= now && policy.CredentialExpiresAt > now &&
-        current.Fingerprint == Fingerprint && Material(current) == Thumbprint && current.MatchesValidatedKey(validatedKey);
+        current.Fingerprint == Fingerprint && Material(current) == Thumbprint && current.KeyId == keyId && Thumbprint == thumbprint;
+
+    /// <summary>Verifies retained public authority for administration and cleanup even after credential expiry or permanent retirement.</summary>
+    internal static async ValueTask<bool> MatchesStoredAsync(ProtocolStorageScope scope, ApplicationPolicy policy,
+        OpenIddict.Abstractions.OpenIddictApplicationDescriptor descriptor, CancellationToken token)
+    {
+        if (!ManagedApplicationProfile.MatchesKeyProfile(policy.Profile, descriptor) || AdministratorPublicKey.FromNative(descriptor.JsonWebKeySet) is not { } key)
+        {
+            return false;
+        }
+        var approval = await scope.Owner.RunAsync(async current => await scope.Owner.Database.Set<ApplicationKeyApproval>().AsNoTracking()
+            .SingleOrDefaultAsync(row => row.ApplicationId == policy.ApplicationId, current), token);
+        return approval?.ApplicationId == policy.ApplicationId && approval.CredentialRevision == policy.CredentialRevision &&
+            approval.Fingerprint == key.Fingerprint && approval.Thumbprint == Material(key);
+    }
 
     /// <summary>Uses the RFC 7638 RSA public key thumbprint independently of mutable identifier and algorithm labels.</summary>
-    private static string Material(AdministratorPublicKey key) => Convert.ToHexStringLower(key.CreateNativeKey().ComputeJwkThumbprint());
+    internal static string Material(AdministratorPublicKey key) => Convert.ToHexStringLower(key.CreateNativeKey().ComputeJwkThumbprint());
 
     /// <summary>Requires an existing retained application and a single approval per identity; revision and fingerprint are concurrency preconditions.</summary>
     internal static void Configure(ModelBuilder builder, IDatabaseModelDialect dialect)

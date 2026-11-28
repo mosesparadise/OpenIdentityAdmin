@@ -229,3 +229,78 @@ Both provider issuance reports contain the complete device journey and the exist
 Independent review verified 143 original archive digests, all 6,807 ordinary cases in 123 native reports, and all 161 expected mutation outcomes in 25 receipts. Each mutation also passed its baseline and restored controls. The native and mutation review receipt has SHA-256 `355a288c7197a89d5f77a81da91ed260956d67f740d3f5ed7cb9431a98510807`. All 6,669 prior ordinary executions were retained. The 138 additions comprise 130 host cases, two provider upgrades, two device journeys and four device editor cases. All 17 required modules met their coverage floors. The authorization server covered 8,181 of 8,753 lines and 6,640 of 8,240 conservative branch outcomes (80.58%). Recalculation from 120 original coverage inputs reproduced the hosted bounds, SHA-256 `7e421907bebe8ec6197744978baac92669f3ca58fdda68095a553068f09d28e6`. [Hosted coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46188609526/job/141123570977)
 
 Two isolated local runs on the integrated binaries passed all four device and machine journeys, including the earlier PostgreSQL administrator sign-in. The ordinary TRX SHA-256 was `e8a7c3caeb8dd8253974b330a0acf329957290a71e0fe8320eef0ab2b268f075`, and the instrumented TRX SHA-256 was `27dab90353473e91c017d9f66755bfa685b74fb91ca9feec82b1d3ebaba19937`. Independent Chromium 151 verification exercised both the administrator editor and human code-entry, MFA and consent on each database. The initial SQL Server editor case timed out at administrator sign-in. Its isolated repeat passed with the same binaries. Both providers served the checked-in browser script. The sanitized browser receipt SHA-256 is `ac3b8ce556d5a39e74c4cc177b2c64bcfd64d15f170d19df21ce3b8c3dc9bce6`.
+
+## Native managed client assertion consumption
+
+PostgreSQL and SQL Server each accepted exactly one of two concurrent native
+authentication requests carrying the same signed client assertion. Each test
+created a local RSA public-key registration with the real application manager,
+used its private key only in the test client, and dispatched native token-endpoint
+authentication. The losing request received `invalid_client`. Independent
+operations also verified the signed bytes against the registered public key and
+checked the persisted receipt, fingerprint, time bounds and sequential duplicate.
+Both provider cases passed. Original TRX SHA-256 was `504cdfd8237941a9a256486a04cc55c237639fdb74e1b968dfce6703499e72d4`.
+The composed provider test covers authentication. The key-management HTTP surface
+and authorization of the resulting access-token response remain separate work.
+
+The internal management operations now register confidential web and machine
+clients directly with a public key. They generate no shared secret. The API
+operation requires current write and credential permissions and recent MFA on
+registration. Replacement requires credential permission, recent MFA, confirmation
+and the current application version. The provider authority cases passed. They
+checked stale versions, loss of credential permission and the MFA expiry boundary.
+The operations have no versioned HTTP, BFF or editor entry point yet.
+
+Both databases retained an audit detail for each registration and replacement.
+The committed detail links its audit ID to the previous and resulting credential
+revisions and the public-key fingerprint. The old signing key and a spent
+assertion ID under the replacement key were refused. A fresh signed assertion
+succeeded. The replay store reclaimed expired entries for the same client and
+accepted fresh proof after the retention cutoff. Downgrade protects populated
+key audit history. Eight provider migration and compatibility cases passed.
+
+| Local evidence | Original TRX SHA-256 |
+| --- | --- |
+| PostgreSQL and SQL Server API mutation authority | `824ea13fce2f81dd4720c8ec981c02c4ad9ae5f5085e366a56621dea5052fe0e` |
+| Committed rotation history and credential use | `070fc3f19fa4201d418426de6496e1a3ec1116b008f5c80c7c0f2a2cf8f66891` |
+| Provider migration and compatibility cases | `be431df7c76926178979db1937dff94952215ef162f771151a5b4943134e9430` |
+
+### Keyed machine registration and token issuance
+
+Separate real HTTPS runs registered a synthetic service through the versioned bearer API and through the cookie-authenticated BFF. Both PostgreSQL and SQL Server accepted a signed client assertion, issued only the assigned machine token, and served the Orders sample with that token. Both routes recovered the current ETag via GET. Rotation refused the previous key and refused a previously consumed identifier under the replacement. The replacement could sign a fresh request. Permanent retirement accepted the keyed application, retained its native configuration and linked revocation job, and prevented fresh issuance.
+
+A scoped test advanced the clock by 61 seconds while the original HTTP parent disposed, after the native token was committed. Both providers withheld the response at the assertion deadline. The independent token and registration lifetimes still exceeded that deadline. The test used the real dispatcher, credential storage, response transfer and sample API.
+
+All 44 non-browser contract cases, 47 Node contract tooling cases, 152 UI cases and 93 test selection cases passed. The generated browser contract documents cookie authentication, antiforgery and a strong ETag for rotation. Key registration requires both grants and recent persisted MFA. The editor handles only public RSA parameters and uses key-specific integration settings.
+
+Original local reports
+
+- `keyed-machine-retirement.trx` — SHA-256 `5ed6b3e346a213ffb7ef2500c65640fb9e509585e897d47fd812216373c3cb0d`.
+- `keyed-machine-browser-lifecycle.trx` — SHA-256 `010129ee70b83853994f02371982b15b89a451c85305a3584c373b8850f60c62`.
+- `key-browser-contracts.trx` — SHA-256 `88c8c1ad5bf67762d5e67481da6cadba0d13faef74354ce2886cb67babe2d602`.
+
+### Public key registration in the browser editor
+
+An independent real-browser run covered PostgreSQL and SQL Server with system Chromium 151.0.7922.173 and Playwright .NET 1.63.0. On each provider the administrator completed password and MFA sign-in, focused the validation summary for a missing key expiry, registered a public RSA-3072 key, confirmed replacement, and reopened the saved application. Both mutations included the session antiforgery value and only public key material. Replacement supplied the original strong ETag and returned revision two. Details showed the new expiry and the service's RS256 authentication settings.
+
+An initial observation failed after both registrations returned 201 when the probe tried to inspect a no-store response. The second run observed the rendered editor, submitted request headers and persisted details. Both provider cases passed without skips. The tested application and administrator fixture sources matched commit `19fbe1bf`. Original passing TRX SHA-256 `16a5dfd6e6822f4bd7b5d5af6b9d3fc7c503c0722d06bb89c9c259a74d4120d9`. Independent receipt SHA-256 `d84661e3015ee8fdd53f7d4505ef17eb660b8baf0d674dc38686964bc57ca623`.
+
+### Integrated machine and confidential web key verification
+
+PR150 covers FR-02, FR-03 and the machine and web portions of FR-09. The administrator registers a public RSA key through the application editor or versioned API. The confidential web registration also requires its HTTPS callbacks. The test client retains the private key. Changing the key requires both management permissions, fresh MFA and the current application version.
+
+Four HTTPS journeys passed on PostgreSQL and SQL Server. The machine clients used signed assertions to obtain a service token for the sample orders API. The web clients used password, MFA, consent, S256 and their registered callbacks. The tests verified the signed ID token, UserInfo and access to the orders API before and after rotation. They also checked that an old key, a previously consumed assertion identity and a redeemed authorization code could not complete a new exchange. The original TRX SHA-256 is `74eb9927ea86d5a4cc70554169653195330ae6f671476f778b9c24ce26986be4`.
+
+Six local persistence cases passed across both providers, covering the populated device migration predecessor, audit history and native assertion consumption. The upgrade TRX SHA-256 is `7f46d3a03f47a22b3def026a5f930213e7885cef7c7b4d57b1c9b827ddf24dc6`. The history TRX SHA-256 is `220cfb354e051716c175d172bd4e65f16e4ce2f15dabfd55713cf9b2f5e5a204`. The four editor failures on CI718 shared a changed heading during secret replacement. The editor now preserves “Replacing secret…” and identifies public-key rotation separately.
+
+The 155 UI tests, 44 native core contract cases, 47 contract tooling cases and 93 test-selection controls passed. All five generated contract documents passed compatibility comparison with main at `b10bff89`. An independent comparison of the compiled Administrator discovery output matched all 3,133 checked-in test identities and traits. Its PostgreSQL and SQL Server nonbrowser partitions contain 1,435 and 1,540 cases respectively. [Integration guide](quickstart.md#confidential-web-application-with-a-public-key) · [PR #150](https://github.com/mosesparadise/OpenIdentityAdmin/pull/150)
+
+The first integrated Chromium run on both databases completed machine registration, rotation and readback. It completed the same steps for web registrations, then returned HTTP 409 when saving a changed callback. The writer admitted key registration and rotation but omitted ordinary callback edits for the keyed web profile. The correction uses the existing versioned edit path and verifies the approved public key and credential revision after saving. The permanent provider journey now exchanges its second authorization code through the newly saved callback. The original browser TRX SHA-256 is `aa503fb1d580893360a1be6e95435c410a576b16bae1aa78ddfa9086311319fa`.
+
+The corrected editor passed on Chromium 151.0.7922.173 with Playwright .NET 1.63 on PostgreSQL and SQL Server. Each browser completed two registrations and two rotations through the authenticated BFF, saved the web client's new callbacks and display name, then reopened the saved registrations. The version was 2 for the machine client and 3 for the web client. Both browsers served the checked-in script with SHA-256 `a097094eccd085b2cbc3a8d1b0603640572a5e09153f0556450cd348a707f2fa`. The corrected Chromium TRX SHA-256 is `5ed19807df0a46638990bec9e84bf4798551e4324b800a21473afef1b282cddc`. The sanitized receipt SHA-256 is `a24dd29124f13c89bde801ac2f637a9584104b9c5c6a23d4bda8f25c6fa7b58a`.
+
+Ordinary and instrumented native runs each passed all four integrated web and machine journeys on both providers. Ordinary TRX SHA-256 `cb8f24c6675c926d750a278da0404e6472113f012df43a3f22a08ecfa2ec88b8`. The web journey used the newly edited callback for a successful second code exchange with the replacement key, verified its signed tokens, called UserInfo and accessed the orders API. TRX SHA-256 `3a48dce319240d6b71ae9b3aaa873840bf13e4d7e5dcfeae6405d94f9199c090`. The full unit partition passed 2,608 cases, including all 2,391 Host cases. The 33 added keyed web transport cases cover the signed form, original native proof and registration recheck. The Host TRX SHA-256 is `1a3a5aba65f6995c3cb399d932df44bb60cfb5cff15defb1fdd5744b77a91aad`.
+
+CI723 reported six import-order diagnostics and one unused import in static analysis. The revised source corrects all seven. [CI723 static analysis](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46194808924/job/141133540038)
+
+The revised solution built with zero warnings and errors, passed the formatting and code-quality gates, and rejected all three seeded static-analysis controls. Four existing versioned Admin API cases passed on PostgreSQL and SQL Server with additional checks for missing or mismatched registration fields, key replacement preconditions, exact credential metadata and disagreement with the stored key approval. TRX SHA-256 `7f0f5674b8c14ddb0171ba3c9f9ae2b6c2de3e6898029d99b352cbf9dcc0e35d`.

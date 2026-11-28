@@ -124,8 +124,8 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
         return fields[Code][0]!;
     }
 
-    /// <summary>Uses actual Basic credentials and the independently retained original S256 verifier over real HTTPS.</summary>
-    internal async Task<HttpResponseMessage> ExchangeAsync(string code, string? secret = null, string? proof = null, string? callback = null, HttpClient? client = null, string? clientId = null)
+    /// <summary>Uses the selected client authentication method and independently retained S256 verifier over real HTTPS.</summary>
+    internal async Task<HttpResponseMessage> ExchangeAsync(string code, string? secret = null, string? proof = null, string? callback = null, HttpClient? client = null, string? clientId = null, string? assertion = null)
     {
         var parameters = new Dictionary<string, string>
         {
@@ -135,7 +135,13 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
             [Verifier] = proof ?? verifier
         };
         using var request = new HttpRequestMessage(HttpMethod.Post, NativeCacheProfile.Token);
-        if (test.Public && secret is null)
+        if (assertion is not null)
+        {
+            parameters.Add(OpenIddictConstants.Parameters.ClientAssertion, assertion);
+            parameters.Add(OpenIddictConstants.Parameters.ClientAssertionType, OpenIddictConstants.ClientAssertionTypes.JwtBearer);
+            parameters.Add(OpenIddictConstants.Parameters.ClientId, test.ClientIdentifier);
+        }
+        else if (test.Public && secret is null)
         {
             parameters.Add(OpenIddictConstants.Parameters.ClientId, clientId ?? test.ClientIdentifier);
         }

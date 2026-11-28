@@ -8,6 +8,8 @@ namespace IdentityPlatform.Core.Features.Applications;
 public static class ApplicationEditorRules
 {
     public const string Profile = "managed-web-v1";
+    public const string WebKeyProfile = "managed-web-key-v1";
+    public const string WebKeyRegistrationSuffix = "/web-key-registrations";
     public const string DeviceProfile = "managed-device-v1";
     public const string DeviceRegistrationSuffix = "/device-registrations";
     public const string NativeRegistrationSuffix = "/native-registrations";

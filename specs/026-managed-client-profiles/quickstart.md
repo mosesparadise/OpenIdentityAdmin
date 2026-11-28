@@ -111,3 +111,78 @@ The managed issuer advertises its device authorization endpoint in discovery. A 
 2. The user opens the verification address, enters the displayed code, and signs in with their password and a fresh authenticator code. The consent page shows the registered application name, client ID, matching code and requested access. Approval and cancellation both finish on the issuer.
 3. Post `client_id`, `device_code` and `grant_type=urn:ietf:params:oauth:grant-type:device_code` to `/connect/token`. Wait for the advertised interval before polling, or five seconds when the response omits it. Continue on `authorization_pending`. On `slow_down`, increase the interval by five seconds for all subsequent polls.
 4. An approved device can redeem once within the original ten-minute lifetime. Stop on `access_denied`, `expired_token` or `invalid_grant`. To try again, request a new code pair. Use the access token as a bearer credential for the granted resource or the issuer’s UserInfo endpoint.
+
+## Machine client with a public authentication key
+
+In **Applications**, choose **Create application** and **Machine client with a
+public key**. Enter the public JWK's key ID, modulus and exponent. Choose a UTC
+expiry. The details page shows the service's `private_key_jwt` integration settings.
+**Replace public key** accepts the new public parameters and requires explicit
+confirmation. Publish the new key before switching the service to it.
+
+Keep the private RSA signing key in the service's key store. To automate registration, submit its public
+JWK at `POST /api/v1/applications/machine-key-registrations` using a current
+administrator bearer with both `applications.write` and
+`applications.credentials` and MFA completed within the preceding five minutes.
+
+```json
+{
+  "application": {
+    "clientId": "orders-indexer",
+    "displayName": "Order indexing service",
+    "credentialExpiresAt": "2030-01-01T00:00:00Z"
+  },
+  "publicKey": {
+    "kty": "RSA",
+    "kid": "orders-signing-key",
+    "alg": "RS256",
+    "use": "sig",
+    "n": "<base64url public modulus>",
+    "e": "AQAB"
+  }
+}
+```
+
+Choose a future expiry and use the actual public parameters from an RSA key of
+at least 3072 bits. Assign the service an enabled API scope. Configure its OAuth
+library for `client_credentials` with `private_key_jwt` at the discovered token
+endpoint. Sign each assertion with RS256, the registered `kid`, and
+`typ=client-authentication+jwt`. Set `iss` and `sub` to the exact client ID,
+`aud` to the canonical discovery issuer, and `iat` and `exp` to integer Unix
+seconds at most 60 seconds apart. Supply a fresh URL-safe `jti` of 16–128
+characters. Send the form fields `grant_type`, `client_id`, `scope`,
+`client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer`,
+and `client_assertion`. Use the resulting bearer token at the assigned API.
+
+To rotate, retrieve the ETag from `GET /api/v1/applications/{id}`. POST to
+`/api/v1/applications/{id}/key-replacements` with that value in `If-Match`,
+a new `publicKey`, a future `credentialExpiresAt`, and `confirm` set to
+`true`. Rotation requires current credential permission and fresh MFA. The
+old key stops authenticating at commit. Use a fresh assertion identifier after
+rotation. Previously issued access tokens may remain usable at offline APIs
+until their expiry.
+
+## Confidential web application with a public key
+
+Choose **Confidential web application with a public key** in the application editor.
+Enter the client ID, display name, exact HTTPS callback URLs, credential expiry and
+public RSA signing JWK. For the administrator API, use
+`POST /api/v1/applications/web-key-registrations` with the same public key envelope
+as the machine example and a `redirectUris` array inside `application`. Assign
+the API scopes the application needs. Keep the private key in the web application's
+server-side key store.
+
+Configure the OIDC library to use authorization code, PKCE S256 and
+`private_key_jwt`. At authorization, use the registered client ID and callback,
+a fresh state and nonce, and the S256 challenge. The issuer asks the user to sign
+in, complete MFA and approve the requested scopes. After verifying state at the
+callback, exchange the returned code at the discovered token endpoint from the
+web application's server.
+
+Send the seven form fields `grant_type=authorization_code`, `client_id`, `code`,
+`redirect_uri`, `code_verifier`, `client_assertion_type` and `client_assertion`.
+Use the original callback and verifier and a fresh RS256 assertion with the
+issuer audience, lifetime, type and identifier described in the machine example.
+Validate the returned ID token, nonce, issuer and audience through the OIDC library.
+Use the access token at the resource for the granted scope. Rotate the public
+key through the same versioned key-replacement endpoint.

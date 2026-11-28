@@ -31,6 +31,30 @@ internal static class Setup
     private const string CollectionPath = "/applications";
     private const string Operation = "ListBrowserApplications";
     private const string Summary = "List applications through the current browser session";
+    /// <summary>Offers explicit cookie-and-antiforgery routes for public-key enrollment and current-version rotation.</summary>
+    private static void MapKeyActions(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapManagementGroup().MapPost(CollectionPath + MachineClientRules.KeyRegistrationSuffix, (Func<HttpContext, Task>)(context =>
+            ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateMachineKey)))
+            .WithName(ApplicationEditorContract.KeyMachineOperation).WithSummary(ApplicationEditorContract.KeyMachineSummary)
+            .Accepts<ApplicationKeyMachineCreate>(JsonType).Produces<ApplicationDetails>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        endpoints.MapManagementGroup().MapPost(CollectionPath + ApplicationEditorRules.WebKeyRegistrationSuffix, (Func<HttpContext, Task>)(context =>
+            ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateWebKey)))
+            .WithName(ApplicationEditorContract.KeyWebOperation).WithSummary(ApplicationEditorContract.KeyWebSummary)
+            .Accepts<ApplicationKeyWebCreate>(JsonType).Produces<ApplicationDetails>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        endpoints.MapManagementGroup().MapPost(DetailsPath + MachineClientRules.KeyReplacementSuffix, (HttpContext context, string id) =>
+            ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.ReplaceKey, id))
+            .WithName(ApplicationEditorContract.KeyReplacementOperation).WithSummary(ApplicationEditorContract.KeyReplacementSummary)
+            .Accepts<ApplicationKeyReplacement>(JsonType).Produces<ApplicationDetails>()
+            .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status412PreconditionFailed)
+            .ProducesProblem(StatusCodes.Status428PreconditionRequired).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+    }
+
     /// <summary>Owns a single fixed HTTPS transport until host disposal; no caller controls its destination or credential source.</summary>
     internal static IServiceCollection AddApplicationProxy(this IServiceCollection services, Uri api) =>
         services.AddSingleton(_ => new ApplicationProxyTransport(api));
@@ -44,26 +68,7 @@ internal static class Setup
         endpoints.MapManagementGroup().MapGet(TokenPath, (Func<HttpContext, Task>)ApplicationAntiforgeryEndpoint.HandleAsync)
             .WithName(TokenOperation).WithSummary(TokenSummary)
             .Produces<ApplicationAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
-        endpoints.MapManagementGroup().MapPost(CollectionPath + ApplicationEditorRules.NativeRegistrationSuffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateNative)))
-            .WithName(ApplicationEditorContract.NativeOperation).WithSummary(ApplicationEditorContract.NativeSummary).Accepts<ApplicationNativeCreate>(JsonType)
-            .Produces<ApplicationDetails>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
-        endpoints.MapManagementGroup().MapPost(CollectionPath + ApplicationEditorRules.BrowserRegistrationSuffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateBrowser)))
-            .WithName(ApplicationEditorContract.BrowserOperation).WithSummary(ApplicationEditorContract.BrowserSummary).Accepts<ApplicationBrowserCreate>(JsonType)
-            .Produces<ApplicationDetails>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
-        endpoints.MapManagementGroup().MapPost(CollectionPath + MachineClientRules.Suffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateMachine)))
-            .WithName(ApplicationEditorContract.MachineOperation).WithSummary(ApplicationEditorContract.MachineSummary).Accepts<ApplicationMachineCreate>(JsonType)
-            .Produces<ApplicationCredentialOutput>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
-        endpoints.MapManagementGroup().MapPost(CollectionPath + ApplicationEditorRules.DeviceRegistrationSuffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateDevice)))
-            .WithName(ApplicationEditorContract.DeviceOperation).WithSummary(ApplicationEditorContract.DeviceSummary).Accepts<ApplicationDeviceCreate>(JsonType)
-            .Produces<ApplicationDetails>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        MapProfileRegistrations(endpoints);
         endpoints.MapManagementGroup().MapPost(CollectionPath, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.Create)))
             .WithName(CreateOperation).WithSummary(CreateSummary).Accepts<ApplicationCreate>(JsonType)
             .Produces<ApplicationCredentialOutput>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
@@ -77,6 +82,32 @@ internal static class Setup
         ApplicationScopesSetup.Map(endpoints);
         ApplicationRetirementSetup.Map(endpoints);
         return endpoints;
+    }
+
+    /// <summary>Maps the distinct registration routes and documents the response type for each client profile.</summary>
+    private static void MapProfileRegistrations(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapManagementGroup().MapPost(CollectionPath + ApplicationEditorRules.NativeRegistrationSuffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateNative)))
+            .WithName(ApplicationEditorContract.NativeOperation).WithSummary(ApplicationEditorContract.NativeSummary).Accepts<ApplicationNativeCreate>(JsonType)
+            .Produces<ApplicationDetails>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        endpoints.MapManagementGroup().MapPost(CollectionPath + ApplicationEditorRules.BrowserRegistrationSuffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateBrowser)))
+            .WithName(ApplicationEditorContract.BrowserOperation).WithSummary(ApplicationEditorContract.BrowserSummary).Accepts<ApplicationBrowserCreate>(JsonType)
+            .Produces<ApplicationDetails>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        MapKeyActions(endpoints);
+        endpoints.MapManagementGroup().MapPost(CollectionPath + MachineClientRules.Suffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateMachine)))
+            .WithName(ApplicationEditorContract.MachineOperation).WithSummary(ApplicationEditorContract.MachineSummary).Accepts<ApplicationMachineCreate>(JsonType)
+            .Produces<ApplicationCredentialOutput>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        endpoints.MapManagementGroup().MapPost(CollectionPath + ApplicationEditorRules.DeviceRegistrationSuffix, (Func<HttpContext, Task>)(context => ApplicationMutationProxy.HandleAsync(context, ApplicationProxyAction.CreateDevice)))
+            .WithName(ApplicationEditorContract.DeviceOperation).WithSummary(ApplicationEditorContract.DeviceSummary).Accepts<ApplicationDeviceCreate>(JsonType)
+            .Produces<ApplicationDetails>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
     }
 
     /// <summary>Maps only the finite version-bound edit and credential actions with their complete public outcomes.</summary>

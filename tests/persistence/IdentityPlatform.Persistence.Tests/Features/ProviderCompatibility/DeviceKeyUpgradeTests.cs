@@ -34,6 +34,9 @@ public sealed class DeviceKeyUpgradeTests
     private static readonly string[] Tables = ["DevicePollingWindow", "ApplicationKeyApproval", "ApplicationAssertionUse"];
     internal const string PgMigration = "20261128003643_ManagedDevicePollingAndClientKeys";
     internal const string SqlMigration = "20261128003647_ManagedDevicePollingAndClientKeys";
+    internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
+    internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
+    private const string KeyAuditTable = "ApplicationKeyAuditDetail";
     private const string Read = "SELECT * FROM";
     private const string TablePrefix = "SELECT * FROM \"platform\".\"";
 
@@ -43,16 +46,24 @@ public sealed class DeviceKeyUpgradeTests
     [InlineData(Sql, Traits = [Provider, Sql])]
     public async Task Given_DeviceAndKeyState_When_UpgradingAndRotating_Then_TheCadenceAndUsedAssertionSurvive(string provider)
     {
+        await RequireDeviceUpgradeAsync(provider);
+        await RequireKeyAuditAsync(provider);
+    }
+
+    /// <summary>Checks retained native device and replay rows across the published human-verification schema and the key-audit upgrade.</summary>
+    private static async Task RequireDeviceUpgradeAsync(string provider)
+    {
         var previous = provider == Postgres ? BrowserOriginUpgradeTests.PostgresMigration : BrowserOriginUpgradeTests.SqlMigration;
-        var protocolClock = new NativeConsumptionClock();
-        protocolClock.Freeze();
-        await using var fixture = await ManagedSchemaFixture.CreateAsync(provider, target: previous, protocolClock: protocolClock, configure: NativeDevicePollEvidence.Configure);
+        var human = provider == Postgres ? DeviceHumanSchemaWitness.PgMigration : DeviceHumanSchemaWitness.SqlMigration;
+        var clock = new NativeConsumptionClock();
+        clock.Freeze();
+        await using var fixture = await ManagedSchemaFixture.CreateAsync(provider, target: previous, protocolClock: clock, configure: NativeDevicePollEvidence.Configure);
         var before = await fixture.SnapshotAsync(provider);
         await fixture.MigrateAsync(null);
         RequireEqual(before, Predecessor(provider, await fixture.SnapshotAsync(provider)));
         await fixture.MigrateAsync(previous);
         RequireEqual(before, await fixture.SnapshotAsync(provider));
-        await fixture.MigrateAsync(null);
+        await fixture.MigrateAsync(human);
         await RequirePollingAsync(fixture);
         await RequireKeysAsync(fixture);
         await NativeDevicePollEvidence.RequireAsync(fixture);
@@ -60,6 +71,24 @@ public sealed class DeviceKeyUpgradeTests
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(provider == Postgres ? PgMigration : SqlMigration));
         RequireEqual(bound, await fixture.SnapshotAsync(provider));
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(previous));
+        RequireEqual(bound, await fixture.SnapshotAsync(provider));
+        await fixture.MigrateAsync(null);
+        RequireEqual(bound, RemoveKeyAudit(provider, await fixture.SnapshotAsync(provider)));
+        await fixture.MigrateAsync(human);
+        RequireEqual(bound, await fixture.SnapshotAsync(provider));
+    }
+
+    /// <summary>Requires durable key rotation, replay prevention and a refused downgrade of retained audit rows on a fresh issuer clock.</summary>
+    private static async Task RequireKeyAuditAsync(string provider)
+    {
+        var human = provider == Postgres ? DeviceHumanSchemaWitness.PgMigration : DeviceHumanSchemaWitness.SqlMigration;
+        var clock = new NativeConsumptionClock();
+        clock.Freeze();
+        await using var fixture = await ManagedSchemaFixture.CreateAsync(provider, protocolClock: clock, configure: ManagedKeyAssertionEvidence.Configure);
+        await ManagedKeyAssertionEvidence.RequireAsync(fixture);
+        var bound = await fixture.SnapshotAsync(provider);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(human));
+        RequireEqual(bound, await fixture.SnapshotAsync(provider));
         await fixture.MigrateAsync(null);
         RequireEqual(bound, await fixture.SnapshotAsync(provider));
     }
@@ -175,18 +204,30 @@ public sealed class DeviceKeyUpgradeTests
     /// <summary>Removes only the three known empty tables and the one actual history row from a current snapshot.</summary>
     internal static Dictionary<string, string[]> Predecessor(string provider, Dictionary<string, string[]> source)
     {
-        source = DeviceHumanSchemaWitness.Predecessor(provider, source);
-        var migration = provider == Postgres ? PgMigration : SqlMigration;
+        if (source.ContainsKey(TablePrefix + KeyAuditTable + '"'))
+        {
+            source = RemoveKeyAudit(provider, source);
+        }
+        return RemoveMigration(DeviceHumanSchemaWitness.Predecessor(provider, source), provider == Postgres ? PgMigration : SqlMigration, Tables);
+    }
+
+    /// <summary>Projects the immediately preceding human-verification schema only while the newer audit table is still empty.</summary>
+    private static Dictionary<string, string[]> RemoveKeyAudit(string provider, Dictionary<string, string[]> source) =>
+        RemoveMigration(source, provider == Postgres ? PostgresKeyAudit : SqlKeyAudit, [KeyAuditTable]);
+
+    /// <summary>Checks exact history growth and requires every removed table to be empty before comparing earlier rows.</summary>
+    private static Dictionary<string, string[]> RemoveMigration(Dictionary<string, string[]> source, string migration, string[] tables)
+    {
         var result = new Dictionary<string, string[]>(StringComparer.Ordinal);
         foreach (var (query, rows) in source)
         {
-            if (Tables.Any(table => query == TablePrefix + table + '"'))
+            if (tables.Any(table => query == TablePrefix + table + '"'))
             {
                 Assert.Empty(rows);
                 continue;
             }
             result[query] = query == AdministratorUpgradeWitness.PlatformHistory ? rows.Where(row => Parts(row)[0] != migration).ToArray() :
-                query.StartsWith(Read, StringComparison.Ordinal) ? rows : rows.Where(row => Parts(row) is not [Schema, var name, ..] || !Tables.Contains(name)).ToArray();
+                query.StartsWith(Read, StringComparison.Ordinal) ? rows : rows.Where(row => Parts(row) is not [Schema, var name, ..] || !tables.Contains(name)).ToArray();
         }
         BrowserAuditMigrationRows.RequireHistory(result[AdministratorUpgradeWitness.PlatformHistory], source[AdministratorUpgradeWitness.PlatformHistory], migration);
         return result;

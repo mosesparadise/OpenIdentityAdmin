@@ -21,8 +21,12 @@ internal static class ApplicationMutationWriter
     /// <summary>Uses real managers for all native writes and leaves version/policy persistence inside the same original transaction.</summary>
     internal static async Task<ApplicationWriteState> StageAsync(ProtocolStorageScope scope, ApplicationMutationCommand command, CancellationToken token)
     {
+        if (command.Kind == ApplicationMutationKind.ReplaceKey)
+        {
+            return await ManagedKeyReplacement.StageAsync(scope, command, token);
+        }
         var manager = scope.Services.GetRequiredService<IOpenIddictApplicationManager>();
-        if (command.Kind is ApplicationMutationKind.Create or ApplicationMutationKind.CreateNative or ApplicationMutationKind.CreateBrowser or ApplicationMutationKind.CreateMachine or ApplicationMutationKind.CreateDevice)
+        if (command.Kind is ApplicationMutationKind.Create or ApplicationMutationKind.CreateNative or ApplicationMutationKind.CreateBrowser or ApplicationMutationKind.CreateMachine or ApplicationMutationKind.CreateDevice or ApplicationMutationKind.CreateWebKey or ApplicationMutationKind.CreateMachineKey)
         {
             return await ApplicationCreation.StageAsync(scope, manager, command, null, token);
         }
@@ -37,7 +41,7 @@ internal static class ApplicationMutationWriter
         await RequireMutableAsync(scope, command.ApplicationId!, descriptor.ClientId!, token);
         var policy = await scope.Owner.RunAsync(async current => await ((PlatformDbContext)scope.Owner.Database).Set<ApplicationPolicy>()
             .SingleOrDefaultAsync(row => row.ApplicationId == command.ApplicationId, current), token);
-        if (policy is null || policy.ApplicationId != command.ApplicationId || !ManagedApplicationProfile.MatchesProfile(policy.Profile, descriptor))
+        if (policy is null || policy.ApplicationId != command.ApplicationId || !SupportsMutation(policy.Profile, descriptor, command.Kind))
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
         }
@@ -71,6 +75,13 @@ internal static class ApplicationMutationWriter
         var origins = await ApplicationBrowserOrigin.SnapshotAsync(scope, policy, token);
         return await UpdateAsync(scope, manager, application, descriptor, policy, command, origins, token);
     }
+
+    /// <summary>Allows a keyed web client to edit its callbacks and preserves each keyed profile's credential and lifecycle operations.</summary>
+    private static bool SupportsMutation(string profile, OpenIddictApplicationDescriptor descriptor, ApplicationMutationKind kind) =>
+        ManagedApplicationProfile.MatchesProfile(profile, descriptor) ||
+        ManagedApplicationProfile.MatchesKeyProfile(profile, descriptor) &&
+        (kind is ApplicationMutationKind.AssignScopes or ApplicationMutationKind.Disable or ApplicationMutationKind.Enable ||
+            kind == ApplicationMutationKind.Edit && profile == ApplicationKeyApproval.WebProfile);
 
     /// <summary>Advances one aggregate revision; only explicit replacement changes the secret and credential lifecycle.</summary>
     private static async Task<ApplicationWriteState> UpdateAsync(ProtocolStorageScope scope, IOpenIddictApplicationManager manager, object application,
@@ -126,7 +137,7 @@ internal static class ApplicationMutationWriter
         OpenIddictApplicationDescriptor descriptor, ApplicationPolicy policy, ApplicationMutationCommand command, long now, ImmutableArray<string> origins, CancellationToken token)
     {
         var selection = await ApplicationScopeSelection.ReadAsync(scope, command.Scopes, token);
-        if (policy.Profile == MachineClientRules.Profile)
+        if (policy.Profile is MachineClientRules.Profile or ApplicationKeyApproval.MachineProfile)
         {
             _ = selection.MachineResources();
         }

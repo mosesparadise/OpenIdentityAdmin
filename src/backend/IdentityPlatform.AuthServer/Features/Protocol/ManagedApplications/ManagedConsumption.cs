@@ -80,7 +80,10 @@ internal sealed class ManagedConsumption
         var binding = await ManagedTokenBinding.ReadAsync(scope, original, context.ClientId!, token);
         var manager = scope.Services.GetRequiredService<IOpenIddictTokenManager>();
         var entry = await manager.FindByIdAsync(original.GetTokenId()!, token);
-        if (binding is null || !redeemedRegistration.Matches(binding.Registration) || (originalRow && rowDigest != FactorBinding.Digest(binding.Row)) || entry is null ||
+        if (binding is null || !redeemedRegistration.Matches(binding.Registration) ||
+            context.EndpointType == OpenIddictServerEndpointType.Token && binding.Registration.Profile == ApplicationKeyApproval.WebProfile &&
+                !NativeTokenTransport.MatchesRegistration(context.Transaction, binding.Registration) ||
+            (originalRow && rowDigest != FactorBinding.Digest(binding.Row)) || entry is null ||
             await manager.GetStatusAsync(entry, token) != OpenIddictConstants.Statuses.Redeemed)
         {
             return false;

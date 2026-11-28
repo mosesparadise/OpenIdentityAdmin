@@ -62,7 +62,7 @@ internal static class Setup
                 if (profiles.Managed)
                 {
                     options.AllowClientCredentialsFlow();
-                    options.AddManagedApplications().AddManagedUserInfo();
+                    options.AddManagedAssertions().AddManagedApplications().AddManagedUserInfo();
                     options.SetDeviceAuthorizationEndpointUris(Devices.DeviceNative.AuthorizationPath)
                         .SetEndUserVerificationEndpointUris(Devices.DeviceNative.VerificationPath).AllowDeviceAuthorizationFlow()
                         .SetDeviceCodeLifetime(TimeSpan.FromSeconds(IdentityPlatform.Infrastructure.Features.Applications.DevicePollingWindow.LifetimeSeconds))

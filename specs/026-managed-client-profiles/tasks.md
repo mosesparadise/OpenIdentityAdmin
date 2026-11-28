@@ -232,3 +232,27 @@ The issuer now accepts the displayed user code, checks the registered device, an
 The versioned API and browser editor now register a public device from its client ID and display name. The same registration drives scope assignment, password/MFA consent and token exchange. Administrators can rename, disable, enable and permanently retire it. Retirement preserves its ID, history and revocation job. The generated BFF contract and integration settings cover the device profile. T007 tracks hosted acceptance and the remaining verification across profiles. [Integration guide](quickstart.md#register-and-verify-a-public-device) · [Verification](verification.md#administrator-device-enrollment)
 
 PR152 completed T004 on `main` at `41fff253`. The original reports verify the public expiry response at 600 seconds, a successful orders API call after consent, and preservation of the shared-secret machine journey on both databases. All 149 hosted jobs passed on the first attempt. [Integrated verification](verification.md#integrated-device-authorization)
+
+### Managed client assertion authentication in T005
+
+The native authentication dispatcher validates signed assertions against a locally
+registered public RSA key. The receipt binds the original request, signature,
+permanent application, approval and credential revision. The ledger has a global
+10,000-row limit. Each successful submission can reclaim up to 100 expired
+entries, advancing the affected registrations' observation times before deletion.
+Both real database providers accepted exactly one of two concurrent requests
+carrying the same valid assertion.
+
+Registration and rotation now pass the internal management operation on both
+providers. Credential revisions and fingerprints are persisted with the
+administrator audit. The versioned bearer API now registers machine clients
+with their own public key and replaces keys using the strong ETag. The real HTTPS
+token endpoint accepts signed machine requests and reaches the sample resource
+server. The editor and cookie-authenticated BFF also support machine key
+registration and replacement. This machine-client checkpoint preceded the keyed web code exchange. [Provider and management verification](verification.md#native-managed-client-assertion-consumption)
+
+T004 now verifies the installed OpenIddict device and user code generators on PostgreSQL and SQL Server, including the native verification URI, early polling, paced pending responses, human-code resolution and refusal on the next poll. A synthetic account decision now drives actual native approval, an access token and rejection on a second exchange. Both databases preserve the original expiry after approval. Public device registration, user verification with password/MFA and explicit consent, and the complete HTTP journey remain open. [Device generation evidence](verification.md#device-authorization-code-generation)
+
+PR150 also registers confidential web clients with exact HTTPS callbacks and a public signing key. The token exchange binds a current client assertion to the user-approved S256 authorization code. [Web integration guide](quickstart.md#confidential-web-application-with-a-public-key)
+
+The local integrated provider journeys for both profiles and the complete native Administrator case inventory passed. T005 awaits review of the hosted candidate. [Integrated verification](verification.md#integrated-machine-and-confidential-web-key-verification)
