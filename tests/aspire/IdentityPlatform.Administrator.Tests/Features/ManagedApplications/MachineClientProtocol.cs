@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.IdentityModel.JsonWebTokens;
+using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 
@@ -37,6 +38,20 @@ internal static class MachineClientProtocol
         request.Headers.Authorization = new AuthenticationHeaderValue(Basic, Convert.ToBase64String(Encoding.UTF8.GetBytes(Uri.EscapeDataString(clientId) + Separator + Uri.EscapeDataString(secret))));
         request.Content = new FormUrlEncodedContent(new Dictionary<string, string> { [GrantField] = Grant, [ScopeField] = scope });
         return await issuer.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Uses the registered machine client ID and a single assigned resource scope over the actual token endpoint.</summary>
+    internal static async Task<HttpResponseMessage> SignedTokenAsync(HttpClient issuer, string clientId, string signed)
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            [OpenIddictConstants.Parameters.GrantType] = OpenIddictConstants.GrantTypes.ClientCredentials,
+            [OpenIddictConstants.Parameters.ClientId] = clientId,
+            [OpenIddictConstants.Parameters.Scope] = ManagedConsentTest.ApiScope,
+            [OpenIddictConstants.Parameters.ClientAssertionType] = OpenIddictConstants.ClientAssertionTypes.JwtBearer,
+            [OpenIddictConstants.Parameters.ClientAssertion] = signed
+        });
+        return await issuer.PostAsync(Endpoint, form, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Verifies the signature with the issuer's discovered public keys, expected audience, lifetime and nonhuman subject.</summary>

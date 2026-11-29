@@ -18,7 +18,6 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
     private const string Client = "keyed-orders-indexer";
     private const string Display = "Order indexing service";
     private const string Registration = "/bff/api/v1/applications/machine-key-registrations";
-    private const string TokenEndpoint = "/connect/token";
     private const string KeyProfile = "managed-machine-key-v1";
     private const string Access = "access_token";
     private const string Error = "error";
@@ -50,7 +49,7 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         await RequireInvalidAsync(http, Sign(http, replacement, id));
         await RequireIssuedAsync(http, Sign(http, replacement), application.Id);
         boundary.Arm();
-        using var delayed = await ExchangeAsync(http, Sign(http, replacement));
+        using var delayed = await MachineClientProtocol.SignedTokenAsync(http.IssuerClient, Client, Sign(http, replacement));
         await ManagedCacheTestContext.UnavailableAsync(delayed);
         Assert.True(boundary.Advanced);
         await ManagedRetirementRaceTests.RetireAsync(test);
@@ -61,24 +60,10 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
     private static string Sign(ApplicationHttpFixture http, NativeAssertionMaterial material, string? id = null) =>
         material.Sign(http.Now.ToUnixTimeSeconds(), id, audience: http.IssuerClient.BaseAddress!.AbsoluteUri, clientId: Client);
 
-    /// <summary>Uses the registered machine client ID and a single assigned resource scope over the actual token endpoint.</summary>
-    private static async Task<HttpResponseMessage> ExchangeAsync(ApplicationHttpFixture http, string signed)
-    {
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            [OpenIddictConstants.Parameters.GrantType] = OpenIddictConstants.GrantTypes.ClientCredentials,
-            [OpenIddictConstants.Parameters.ClientId] = Client,
-            [OpenIddictConstants.Parameters.Scope] = ManagedConsentTest.ApiScope,
-            [OpenIddictConstants.Parameters.ClientAssertionType] = OpenIddictConstants.ClientAssertionTypes.JwtBearer,
-            [OpenIddictConstants.Parameters.ClientAssertion] = signed
-        });
-        return await http.IssuerClient.PostAsync(TokenEndpoint, form, TestContext.Current.CancellationToken);
-    }
-
     /// <summary>Requires the signed token to pass the sample resource server and its independent claims oracle.</summary>
     private static async Task RequireIssuedAsync(ApplicationHttpFixture http, string signed, string id)
     {
-        using var result = await ExchangeAsync(http, signed);
+        using var result = await MachineClientProtocol.SignedTokenAsync(http.IssuerClient, Client, signed);
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);
         using var body = JsonDocument.Parse(await result.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         await MachineClientProtocol.VerifyAsync(http.IssuerClient, body.RootElement.GetProperty(Access).GetString()!, id);
@@ -87,7 +72,7 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
     /// <summary>Confirms a formatted native authentication refusal after reuse or replacement.</summary>
     private static async Task RequireInvalidAsync(ApplicationHttpFixture http, string signed)
     {
-        using var result = await ExchangeAsync(http, signed);
+        using var result = await MachineClientProtocol.SignedTokenAsync(http.IssuerClient, Client, signed);
         Assert.True(result.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized);
         using var body = JsonDocument.Parse(await result.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         Assert.Equal(OpenIddictConstants.Errors.InvalidClient, body.RootElement.GetProperty(Error).GetString());
