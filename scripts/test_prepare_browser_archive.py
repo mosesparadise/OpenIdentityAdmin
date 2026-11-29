@@ -14,6 +14,10 @@ SOURCE = ('Types: deb deb-src\nURIs: http://azure.archive.ubuntu.com/ubuntu/\n'
           'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n')
 
 
+REFRESH = ['apt-get', '--error-on=any', '-o', 'Acquire::Retries=0',
+           '-o', 'Acquire::https::Timeout=8', 'update']
+
+
 class BrowserArchiveTests(unittest.TestCase):
     """Use synthetic files only; no system repository, package manager or network is touched."""
 
@@ -29,15 +33,24 @@ class BrowserArchiveTests(unittest.TestCase):
         continuation = 'URIs: https://security.ubuntu.com/ubuntu/\r\n http://azure.archive.ubuntu.com/ubuntu\r\n'
         self.assertEqual(continuation.replace('azure.archive.', 'archive.'), rewrite(continuation, True))
 
-    def test_Given_HostedMirrorList_When_Preparing_Then_OfficialHttpsReplacesTheSelector(self):
+    def test_Given_HostedMirrorList_When_Preparing_Then_AptPrefersTheOfficialArchiveWithSignedFallback(self):
         """The runner's local mirror list prioritizes Azure; replacing direct hostnames alone was a no-op."""
         hosted_selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
         hosted = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', hosted_selector)
-        expected = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', 'https://archive.ubuntu.com/ubuntu/')
+        selector = 'mirror+file:/etc/apt/identity-browser-mirrors.txt'
+        expected = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', selector)
         self.assertEqual(expected, rewrite(hosted, True))
+        with self.assertRaises(ValueError):
+            rewrite('Signed-By: ' + selector + '\n', True)
+        selected = set()
+        rewrite('# ' + selector + '\n', True, selected)
+        self.assertEqual(set(), selected)
         legacy = 'deb ' + hosted_selector + ' noble main\n'
-        self.assertEqual('deb https://archive.ubuntu.com/ubuntu/ noble main\n', rewrite(legacy, False))
-        for invalid in [hosted_selector + '?x=1', hosted_selector + '.other',
+        self.assertEqual('deb ' + selector + ' noble main\n', rewrite(legacy, False))
+        selected = set()
+        self.assertEqual('deb ' + selector + ' noble main\n', rewrite('deb ' + selector + ' noble main\n', False, selected))
+        self.assertEqual({selector}, selected)
+        for invalid in [selector + '?x=1', selector + '.other', hosted_selector + '?x=1', hosted_selector + '.other',
                         hosted_selector.replace('mirror+file:', 'file:'),
                         hosted_selector.replace('/etc/apt/', '/other/')]:
             with self.subTest(uri=invalid), self.assertRaises(ValueError):
@@ -47,9 +60,26 @@ class BrowserArchiveTests(unittest.TestCase):
             path = root / 'sources.list.d' / 'ubuntu.sources'
             path.parent.mkdir()
             path.write_text(hosted)
+            mirror = root / 'identity-browser-mirrors.txt'
+            mirror.symlink_to(path)
+            with self.assertRaises(ValueError):
+                prepare(root)
+            self.assertEqual(hosted, path.read_text())
+            execute.assert_not_called()
+            mirror.unlink()
+            execute.side_effect = subprocess.TimeoutExpired('apt-get', 120)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                prepare(root)
+            self.assertFalse(mirror.exists())
+            self.assertEqual(hosted, path.read_text())
+            execute.reset_mock(side_effect=True)
+            prepare(root)
+            self.assertEqual(0o644, mirror.stat().st_mode & 0o777)
+            self.assertEqual('https://archive.ubuntu.com/ubuntu/\tpriority:1\n'
+                             'https://security.ubuntu.com/ubuntu/\tpriority:2\n', mirror.read_text())
             prepare(root)
             self.assertEqual(expected, path.read_text())
-            execute.assert_called_once_with(['apt-get', 'update'], check=True, timeout=120)
+            execute.assert_called_once_with(REFRESH, check=True, timeout=120)
 
     def test_Given_legacy_sources_When_rewriting_Then_options_and_comments_are_preserved(self):
         """Constrain changes to the URI after the optional apt options, without weakening signed-by."""
@@ -108,7 +138,7 @@ class BrowserArchiveTests(unittest.TestCase):
             source.write_text(SOURCE)
             source.chmod(0o640)
             prepare(root)
-            execute.assert_called_once_with(['apt-get', 'update'], check=True, timeout=120)
+            execute.assert_called_once_with(REFRESH, check=True, timeout=120)
             self.assertEqual(SOURCE.replace('azure.archive.', 'archive.'), source.read_text())
             self.assertEqual(0o640, source.stat().st_mode & 0o777)
             prepare(root)
@@ -120,6 +150,7 @@ class BrowserArchiveTests(unittest.TestCase):
                 with self.assertRaises(type(failure)):
                     prepare(root)
                 self.assertEqual(1, execute.call_count)
+                self.assertEqual(SOURCE, source.read_text())
 
     def test_Given_workflow_When_provisioning_Then_selection_precedes_each_first_apt_command(self):
         """All browser jobs share the same setup while existing deadlines and native installers stay intact."""
