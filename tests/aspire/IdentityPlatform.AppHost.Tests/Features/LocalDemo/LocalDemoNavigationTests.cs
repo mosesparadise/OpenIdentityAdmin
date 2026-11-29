@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using IdentityPlatform.AppHost.Tests.Features.Samples;
 
 namespace IdentityPlatform.AppHost.Tests.Features.LocalDemo;
 
@@ -70,10 +71,12 @@ public sealed class LocalDemoNavigationTests
         var page = await disabled.NewPageAsync();
         await fixture.OpenAsync(page, LocalDemoNavigationFixture.DisabledPath);
         var elapsed = Stopwatch.StartNew();
-        var error = await Assert.ThrowsAsync<TimeoutException>(() => LocalDemoNavigation.SubmitAsync(page,
+        var error = await Assert.ThrowsAsync<TimeoutException>(() => SampleConsentNavigation.SubmitAsync(page,
             page.Locator(LocalDemoNavigationFixture.SubmitSelector), fixture.Destination));
         Assert.Contains(ActionDeadline, error.Message, StringComparison.Ordinal);
         RequireSafeFailureEvidence(error);
+        const string NoNavigation = "requested=None, failed=None, page=Other, consent=0, authorize=0, callback=0, home=0, parsed=False, loaded=False.";
+        Assert.EndsWith(NoNavigation, LocalDemoFailureEvidence.Describe(error), StringComparison.Ordinal);
         Assert.True(elapsed.Elapsed >= JoinedNavigationLowerBound, AbandonedNavigation);
         Assert.Equal(0, fixture.Submissions);
     }
@@ -111,6 +114,13 @@ public sealed class LocalDemoNavigationTests
             }
         }
         RequireClosedBrowserFailure();
+        const string Callback = "https://sample.dev.localhost:17446/callback";
+        const string Consent = "https://issuer.dev.localhost:17443/account/application/sign-in";
+        const string Query = "?private=synthetic-private-demo-canary#fragment";
+        Assert.Equal(SampleConsentNavigation.Route.Callback, SampleConsentNavigation.Classify(Callback + Query));
+        Assert.Equal(SampleConsentNavigation.Route.Consent, SampleConsentNavigation.Classify(Consent + Query));
+        Assert.Equal(SampleConsentNavigation.Route.Other, SampleConsentNavigation.Classify(Private));
+        Assert.Equal(SampleConsentNavigation.Route.Other, SampleConsentNavigation.Classify(Callback + Canary));
     }
 
     /// <summary>Known native error identifiers remain finite; private suffixes, unknown codes, ambiguity and nonbrowser text never escape.</summary>
