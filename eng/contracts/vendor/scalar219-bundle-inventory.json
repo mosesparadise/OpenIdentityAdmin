@@ -2670,17 +2670,38 @@
       "assetSha256": "954b54c4e9e38abe6db9bbd504acd76aae3be473117a1b63a87b34a0298c629b",
       "exactNugetEmbeddedEquality": true,
       "mappedProtoParserVersion": "0.0.9",
-      "mappedProtoParserSourceHashes": {
-        "src/tokenize.js": "5b90b712858e72d4d75e273118a317b2b103528570235a74a10320fe6c26ea58",
-        "src/util.js": "cf22bbe94cb26e6de7933e4e677740b1b6d2f0f4fb944939219608a8d7838871",
-        "src/types.js": "0aa22aa9415ff6b3f96e2100b117e2fd304d4f079336bd57e1f2ba7f4e635800",
-        "src/ts_type.js": "edbb9b480aba3ae3dcd0fc91bf52b6b071d4e868d713b9d34175a78121f35123",
-        "src/construct.js": "185ee863d266bc24e423288027c1b4dbdd505c462655523a418ebed3d85d8e2f",
-        "src/parse.js": "ea93a55330be9e11a2601fb4ac3bbdff22e030cdf26d2756ae0588325c85b7ad",
-        "index.js": "0bf2c5858304b336efb3dd40fbd83877360b45d6266c178f6b02d3ceedad89ba"
-      },
       "matchesLater221And330": true,
-      "status": "Not selected: exact next2.x asset introduces unresolved attribution/notice provenance; no legal infringement conclusion."
+      "status": "Not selected: exact next2.x asset introduces unresolved attribution/notice provenance; no legal infringement conclusion.",
+      "mappedProtoParserSources": [
+        {
+          "path": "src/tokenize.js",
+          "sha256": "5b90b712858e72d4d75e273118a317b2b103528570235a74a10320fe6c26ea58"
+        },
+        {
+          "path": "src/util.js",
+          "sha256": "cf22bbe94cb26e6de7933e4e677740b1b6d2f0f4fb944939219608a8d7838871"
+        },
+        {
+          "path": "src/types.js",
+          "sha256": "0aa22aa9415ff6b3f96e2100b117e2fd304d4f079336bd57e1f2ba7f4e635800"
+        },
+        {
+          "path": "src/ts_type.js",
+          "sha256": "edbb9b480aba3ae3dcd0fc91bf52b6b071d4e868d713b9d34175a78121f35123"
+        },
+        {
+          "path": "src/construct.js",
+          "sha256": "185ee863d266bc24e423288027c1b4dbdd505c462655523a418ebed3d85d8e2f"
+        },
+        {
+          "path": "src/parse.js",
+          "sha256": "ea93a55330be9e11a2601fb4ac3bbdff22e030cdf26d2756ae0588325c85b7ad"
+        },
+        {
+          "path": "index.js",
+          "sha256": "0bf2c5858304b336efb3dd40fbd83877360b45d6266c178f6b02d3ceedad89ba"
+        }
+      ]
     },
     "laterAlternatives": "2.21.0/npm1.78.1 and3.3.0/npm1.85.0 contain the same seven patched proto-parser0.0.9 source entries.",
     "maintenanceLimit": "Registry version is not deprecated and official net10 package exists; no separate upstream long-term support guarantee was found."

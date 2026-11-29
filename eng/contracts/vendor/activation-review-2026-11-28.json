@@ -41,7 +41,7 @@
       "resourceSha256": "4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3",
       "inventory": {
         "path": "scalar219-bundle-inventory.json",
-        "sha256": "f78caa70902e60ff798514cc11bdbf66d14e84da891d59492c9f22693fe00e41"
+        "sha256": "7630fa0f1b7423ae27a217f7adf356b29ec508feab10efbe824a83bb1fef972c"
       }
     },
     "swagger": {
