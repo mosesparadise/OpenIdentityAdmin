@@ -219,7 +219,7 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
     }
 
     /// <summary>Rejects every missing, duplicated or extra token-response member before cryptographic verification.</summary>
-    private static void RequireResponse(JsonElement body, ManagedTokenProjection? projection)
+    internal static void RequireResponse(JsonElement body, ManagedTokenProjection? projection)
     {
         Assert.True(body.EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal).SequenceEqual(TokenFields));
         Assert.True(body.GetProperty(TypeField).GetString() == Bearer && body.GetProperty(ScopeField).GetString() == (projection?.Scope ?? OpenId) &&

@@ -40,10 +40,7 @@ internal static class ApplicationManagedBrowserEvidence
         await using var observation = await ApplicationLifecycleObservation.CreateAsync(page);
         var registration = await ApplicationEditorJourney.RunAsync(page, environment.Profile.ClientUri, environment.Profile.Issuer,
             environment.Issuer.Account.Journey.Clock.Now, WorkspacePresentation.RequireStateAsync, relyingParty.Callback);
-        using var transport = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
-        {
-            Timeout = TimeSpan.FromSeconds(BackchannelSeconds)
-        };
+        using var transport = CreateTransport();
         var evidence = await BorrowAsync(environment, transport, registration);
         var authority = await ManagedHumanEvidence.AuthorityAsync(evidence);
         var flow = await AuthorizedFlowAsync(page, relyingParty, registration, environment, approve);
@@ -73,10 +70,7 @@ internal static class ApplicationManagedBrowserEvidence
         await using var observation = await ApplicationLifecycleObservation.CreateAsync(page);
         var registration = await ApplicationKeyedWebEditor.RegisterAsync(page, environment, relyingParty.Callback, KeyedApplicationTest.PublicKey(key));
         await ApplicationEditorPublicKey.RequireStoredAsync(environment, registration.Id, key.Policy.Key);
-        using var transport = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
-        {
-            Timeout = TimeSpan.FromSeconds(BackchannelSeconds)
-        };
+        using var transport = CreateTransport();
         var evidence = await BorrowAsync(environment, transport, registration);
         var authority = await ManagedHumanEvidence.AuthorityAsync(evidence);
         var flow = await AuthorizedFlowAsync(page, relyingParty, registration, environment, approve: true);
@@ -89,6 +83,35 @@ internal static class ApplicationManagedBrowserEvidence
         await BrowserSecretOracle.StorageAsync(page, privateValues);
         await observation.RequireAsync(privateValues);
     }
+
+    /// <summary>Binds the editor-created native app to the user's approved code, public PKCE exchange, issuance audit and unchanged authority.</summary>
+    internal static async Task RunNativeAsync(BootstrapFixture fixture, string provider)
+    {
+        var clock = new FactorClock(TimeProvider.System);
+        await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, managed: true, clock: clock);
+        RequireClock(environment, clock);
+        await using var browser = await BrowserSession.CreateAsync();
+        var page = await browser.Context.NewPageAsync();
+        await ApplicationAccessFixture.SignInAsync(environment, page);
+        await using var observation = await ApplicationLifecycleObservation.CreateAsync(page);
+        var registration = await ApplicationNativeEditor.RegisterAsync(page, environment.Profile.ClientUri);
+        using var transport = CreateTransport();
+        var evidence = await BorrowAsync(environment, transport, registration);
+        var authority = await ManagedHumanEvidence.AuthorityAsync(evidence);
+        var flow = await NativeAppSignIn.RunAsync(environment, page, transport, registration);
+        await VerifyAsync(evidence, flow, approve: true);
+        Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(evidence));
+        await page.GotoAsync(new Uri(environment.Profile.ClientUri, ApplicationsPath).AbsoluteUri);
+        string[] privateValues = [flow.Verifier, .. flow.Secrets];
+        await BrowserSecretOracle.StorageAsync(page, privateValues);
+        await observation.RequireAsync(privateValues);
+    }
+
+    /// <summary>Creates an isolated backchannel that never forwards a browser cookie or follows redirects.</summary>
+    private static HttpClient CreateTransport() => new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+    {
+        Timeout = TimeSpan.FromSeconds(BackchannelSeconds)
+    };
 
     /// <summary>Completes the relying party's correlated request with fresh password, MFA and the user's explicit decision.</summary>
     private static Task<ManagedBrowserFlow> AuthorizedFlowAsync(IPage page, ManagedBrowserRelyingParty relyingParty,

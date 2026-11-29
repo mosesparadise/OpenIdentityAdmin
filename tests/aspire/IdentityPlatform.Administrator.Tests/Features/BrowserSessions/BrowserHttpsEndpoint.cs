@@ -37,6 +37,10 @@ internal sealed class BrowserHttpsEndpoint : IDisposable
     private int endSessionRedirects;
     private AttackerDocument? attacker;
     private ResponseProbe? responseProbe;
+    internal NativeAppLinkDispatch? AppLink
+    {
+        get; set;
+    }
     internal BrowserResponseWitness? ResponseWitness
     {
         get; set;
@@ -128,6 +132,7 @@ internal sealed class BrowserHttpsEndpoint : IDisposable
             {
                 await Navigation.VisitAsync(http, response: true);
                 ObserveResponse(http);
+                AppLink?.Dispatch(http);
             });
             await Navigation.VisitAsync(http, response: false);
             if (!ReturnFailure.Abort(http, Address) && !CallbackFailure.Abort(http, Address) && !ServeResponseProbe(http) && !await ServeAttackerAsync(http))
