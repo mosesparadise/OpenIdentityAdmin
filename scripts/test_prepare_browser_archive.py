@@ -76,7 +76,8 @@ class BrowserArchiveTests(unittest.TestCase):
             prepare(root)
             self.assertEqual(0o644, mirror.stat().st_mode & 0o777)
             self.assertEqual('https://archive.ubuntu.com/ubuntu/\tpriority:1\n'
-                             'https://security.ubuntu.com/ubuntu/\tpriority:2\n', mirror.read_text())
+                             'https://mirrors.edge.kernel.org/ubuntu/\tpriority:2\n'
+                             'https://security.ubuntu.com/ubuntu/\tpriority:3\n', mirror.read_text())
             prepare(root)
             self.assertEqual(expected, path.read_text())
             execute.assert_called_once_with(REFRESH, check=True, timeout=120)

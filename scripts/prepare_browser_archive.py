@@ -11,9 +11,10 @@ OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
 MIRROR_FILE = 'identity-browser-mirrors.txt'
 BROWSER_MIRROR = 'mirror+file:/etc/apt/' + MIRROR_FILE
-# Both HTTPS mirrors are supplied by the pinned Ubuntu 24.04 hosted runner image.
+# Keep the runner’s preferred Ubuntu origin and fail over to an independently hosted copy of the signed archive.
 MIRRORS = ('https://archive.ubuntu.com/ubuntu/\tpriority:1\n'
-           'https://security.ubuntu.com/ubuntu/\tpriority:2\n')
+           'https://mirrors.edge.kernel.org/ubuntu/\tpriority:2\n'
+           'https://security.ubuntu.com/ubuntu/\tpriority:3\n')
 REFRESH = ['apt-get', '--error-on=any', '-o', 'Acquire::Retries=0',
            '-o', 'Acquire::https::Timeout=8', 'update']
 
