@@ -13,6 +13,7 @@ internal static class ApplicationEditorBinding
     private const char PathSeparator = '/';
     private const string Details = "View details for ";
     private const string Integration = "Client integration settings";
+    private const string Enter = "Enter";
     private const string Example = "pre.integration-example";
     private const string Json = "application/json";
     private const string NoStore = "no-store";
@@ -55,7 +56,7 @@ internal static class ApplicationEditorBinding
         await page.GetByText(Integration, new()
         {
             Exact = true
-        }).ClickAsync();
+        }).PressAsync(Enter);
         var settings = await page.Locator(Example).InnerTextAsync();
         return (id, settings);
     }
