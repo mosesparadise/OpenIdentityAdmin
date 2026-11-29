@@ -2,10 +2,13 @@ using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Playwright;
 using OpenIddict.Abstractions;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 
@@ -40,12 +43,12 @@ internal static class ApplicationMachinePublicKey
     internal static async Task RequireStoredAsync(BrowserHttpsFixture environment, string id, AdministratorPublicKey expected)
     {
         await using var observer = environment.Issuer.Account.CreateScope();
-        var manager = observer.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-        var token = TestContext.Current.CancellationToken;
-        var application = await manager.FindByIdAsync(id, token);
-        Assert.NotNull(application);
-        var keys = await manager.GetJsonWebKeySetAsync(application, token);
-        Assert.NotNull(keys);
+        var database = observer.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var stored = await database.Set<OpenIddictEntityFrameworkCoreApplication>().AsNoTracking().Where(row => row.Id == id)
+            .Select(row => row.JsonWebKeySet).SingleAsync(TestContext.Current.CancellationToken);
+        Assert.NotNull(stored);
+        var keys = new JsonWebKeySet(stored);
+        Assert.Empty(keys.AdditionalData);
         var key = Assert.Single(keys.Keys);
         Assert.True(expected.Matches(key));
     }
