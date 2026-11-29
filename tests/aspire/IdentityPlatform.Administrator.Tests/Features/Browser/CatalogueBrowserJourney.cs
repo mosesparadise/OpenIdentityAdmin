@@ -51,13 +51,13 @@ internal static class CatalogueBrowserJourney
     private const int CompletionMilliseconds = 30000;
 
     /// <summary>Requires local linked-field validation, keyboard submission and actual resulting details before selecting this audience in a scope.</summary>
-    internal static async Task CreateAudienceAsync(IPage page, Uri origin)
+    internal static async Task CreateAudienceAsync(IPage page, Uri origin, string resource = Resource)
     {
         await page.GotoAsync(new Uri(origin, Audiences).AbsoluteUri);
         await Button(page, CreateAudience).ClickAsync();
         await Button(page, CreateAudience).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeFocusedAsync();
-        await page.Locator(NameField).FillAsync(Resource);
+        await page.Locator(NameField).FillAsync(resource);
         await page.Locator(DisplayField).FillAsync(AudienceName);
         await page.Locator(OwnerField).FillAsync(Owner);
         await PresentationAsync(page);
@@ -66,15 +66,15 @@ internal static class CatalogueBrowserJourney
     }
 
     /// <summary>A search excluding the chosen audience must retain an explicit selected option and submit that exact visible selection.</summary>
-    internal static async Task CreateScopeAsync(IPage page, Uri origin, string audience)
+    internal static async Task CreateScopeAsync(IPage page, Uri origin, string audience, string name = Name)
     {
         await page.GotoAsync(new Uri(origin, Scopes).AbsoluteUri);
         await Button(page, CreateScope).ClickAsync();
-        await page.Locator(NameField).FillAsync(Name);
+        await page.Locator(NameField).FillAsync(name);
         await page.Locator(DisplayField).FillAsync(ScopeName);
         await page.Locator(ConsentField).FillAsync(Consent);
         await page.Locator(AudienceField).SelectOptionAsync(audience);
-        await RequireEmailErrorAsync(page);
+        await RequireEmailErrorAsync(page, name);
         await page.Locator(SearchField).FillAsync(NoMatch);
         await Button(page, Search).ClickAsync();
         await Assertions.Expect(page.Locator(AudienceField)).ToHaveValueAsync(audience);
@@ -94,14 +94,14 @@ internal static class CatalogueBrowserJourney
     }
 
     /// <summary>An email/API policy conflict must link to a visible editable type control and support keyboard recovery before any server write.</summary>
-    private static async Task RequireEmailErrorAsync(IPage page)
+    private static async Task RequireEmailErrorAsync(IPage page, string name)
     {
         await page.Locator(NameField).FillAsync(Email);
         await Button(page, CreateScope).PressAsync(Enter);
         await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeFocusedAsync();
         await page.Locator(KindErrorLink).PressAsync(Enter);
         await Assertions.Expect(page.Locator(KindField)).ToBeFocusedAsync();
-        await page.Locator(NameField).FillAsync(Name);
+        await page.Locator(NameField).FillAsync(name);
     }
 
     /// <summary>Native scope mapping makes the audience visibly referenced and prevents the UI from offering a deletion confirmation.</summary>
