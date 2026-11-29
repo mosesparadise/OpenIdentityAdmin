@@ -27,6 +27,7 @@ internal static class Setup
         {
             app.UseBrowserLogin();
             app.UseAdministratorUi();
+            app.UseProtectedDocumentation();
         }
         app.UseRouting();
         app.UseEndpoints(endpoints =>

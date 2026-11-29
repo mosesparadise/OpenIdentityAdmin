@@ -1,0 +1,4630 @@
+{
+  "schema": 1,
+  "scope": "Selected viewer HTTP assets plus preserved applicable upstream package notices; no legal certification or external release authorization.",
+  "packageRecords": [
+    {
+      "type": "npm",
+      "name": "@ai-sdk/provider",
+      "version": "4.0.28",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529",
+          "sectionBytes": 552,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@ai-sdk/provider-utils",
+      "version": "5.0.61",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6dd0d97acd4d13f4608a0f530f0487e0ff20812888bd1803aecfaaa17ff0f849",
+          "sectionBytes": 777,
+          "source": "package/src/to-json-schema/zod3-to-json-schema/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@ai-sdk/vue",
+      "version": "4.0.142",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529",
+          "sectionBytes": 552,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@babel/runtime",
+      "version": "7.27.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+          "sectionBytes": 1106,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@babel/runtime-corejs3",
+      "version": "7.27.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+          "sectionBytes": 1106,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/autocomplete",
+      "version": "6.20.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/commands",
+      "version": "6.11.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/lang-css",
+      "version": "6.3.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/lang-html",
+      "version": "6.4.12",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/lang-javascript",
+      "version": "6.2.5",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/lang-json",
+      "version": "6.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/lang-xml",
+      "version": "6.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/lang-yaml",
+      "version": "6.1.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "8ac9cfc9c82c397298c2139028d2474d8e0470f2092a97edddccf353bc5d4d36",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/language",
+      "version": "6.13.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/lint",
+      "version": "6.9.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/state",
+      "version": "6.7.6",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@codemirror/view",
+      "version": "6.43.14",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+          "sectionBytes": 1118,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@floating-ui/core",
+      "version": "1.8.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce",
+          "sectionBytes": 1089,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@floating-ui/dom",
+      "version": "1.8.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce",
+          "sectionBytes": 1089,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@floating-ui/utils",
+      "version": "0.2.12",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0e4c9a9b6c71019cbbea3bdc20b01223110a9035700f9c960c8fcbf78c2325ce",
+          "sectionBytes": 1089,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@floating-ui/vue",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "46c97b198a78dc0befc1a823ba7bcdf993726a887d0215edcce575a61b947115",
+          "sectionBytes": 1081,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@headlessui/tailwindcss",
+      "version": "0.2.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Generated style/icon/runtime contributor; exact locked package archive license.",
+      "sections": [
+        {
+          "sectionSha256": "c0812e5b3b5848765343baffe9e304233fceae7891ba414a10d679aa7eccc0a6",
+          "sectionBytes": 1069,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@headlessui/vue",
+      "version": "1.7.23",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "e9c9b21144045f2754fe19ea024dacbf825b3a47b0f9913979e2eca4bde655af",
+          "sectionBytes": 1070,
+          "source": "https://github.com/tailwindlabs/headlessui/blob/2a46945675c4b52d7b73e1ed612cf70605e2b576/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/common",
+      "version": "1.5.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/css",
+      "version": "1.3.9",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/highlight",
+      "version": "1.2.5",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/html",
+      "version": "1.3.13",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/javascript",
+      "version": "1.5.6",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/json",
+      "version": "1.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "7e744ae18ef84389d576469a5781172b0d50b7981111109f6da7cbc6b4188288",
+          "sectionBytes": 1150,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/lr",
+      "version": "1.4.11",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/xml",
+      "version": "1.0.6",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+          "sectionBytes": 1113,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@lezer/yaml",
+      "version": "1.0.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "8cb910abd2a5463466b7c31958b39d6787ebf9e9f299598266b814bc90dd076b",
+          "sectionBytes": 1106,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@marijn/find-cluster-break",
+      "version": "1.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "9360b00fdd091f05c783b568bdd46c679c41b72415599252de98949462ea1acb",
+          "sectionBytes": 1102,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@phosphor-icons/core",
+      "version": "2.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Generated style/icon/runtime contributor; exact locked package archive license.",
+      "sections": [
+        {
+          "sectionSha256": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11",
+          "sectionBytes": 1092,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/agent-chat",
+      "version": "0.12.50",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/api-client",
+      "version": "3.24.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/api-reference",
+      "version": "1.77.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/asyncapi-to-markdown",
+      "version": "0.2.6",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/asyncapi-upgrader",
+      "version": "0.1.19",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/blocks",
+      "version": "0.6.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/code-highlight",
+      "version": "0.4.12",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/components",
+      "version": "0.33.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/helpers",
+      "version": "0.17.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/highlight",
+      "version": "0.6.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/icons",
+      "version": "0.7.8",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/json-magic",
+      "version": "0.18.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/localization",
+      "version": "0.2.10",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/oas-utils",
+      "version": "0.20.19",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/openapi-to-markdown",
+      "version": "1.7.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/openapi-upgrader",
+      "version": "0.4.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/schemas",
+      "version": "0.16.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/sidebar",
+      "version": "0.12.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/snippetz",
+      "version": "0.10.15",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/themes",
+      "version": "0.20.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/typebox",
+      "version": "0.1.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "be1a8539d969839a161f1efca9c3acda024378ccc15dd20b15d0e97a2e0bf887",
+          "sectionBytes": 1203,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/types",
+      "version": "0.27.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/use-codemirror",
+      "version": "0.14.17",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/use-hooks",
+      "version": "0.4.23",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/use-toasts",
+      "version": "0.10.6",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/validation",
+      "version": "0.6.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@scalar/workspace-store",
+      "version": "0.70.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact workspace package declaration and root source license.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Scalar LICENSE at source1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ast",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-core",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-error",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-2019-09",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-2020-12",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-draft-4",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-draft-6",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-draft-7",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-openapi-3-0",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "7a8fb99e511d3d2be417e09c775c93ad8de82b7db0a2eb48bd1a89b7cbc19351",
+          "sectionBytes": 448,
+          "source": "src/elements/License.mjs"
+        },
+        {
+          "sectionSha256": "8195abdab791fbe23cbca82800c42510f9d58c65e31ef72e710c17fb74df5f2b",
+          "sectionBytes": 542,
+          "source": "src/elements/License.cjs"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-openapi-3-1",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "98f34ae143c90cddf9f2a8bb780c716a19f165d475d81fcc0d37cef223ee7459",
+          "sectionBytes": 276,
+          "source": "src/elements/License.mjs"
+        },
+        {
+          "sectionSha256": "467d507e4de4c1142a6813eab57edac28160d4c7338375adbb54e4543a7cc06a",
+          "sectionBytes": 379,
+          "source": "src/elements/License.cjs"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-openapi-3-2",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "9968afee30a3fffe8dd02e4f4af9fc37b006e901f782f62489c752debc51631c",
+          "sectionBytes": 152,
+          "source": "src/elements/License.mjs"
+        },
+        {
+          "sectionSha256": "d8866db5c4f7bc44e4a7ba80dc2cc385f24675d2aa7e41079d7778d28cead3c2",
+          "sectionBytes": 255,
+          "source": "src/elements/License.cjs"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-reference",
+      "version": "1.12.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ee38de4e235531ed2323fcc349244ab4a8ec50329358c41dbfa6dbe347cde883",
+          "sectionBytes": 4810,
+          "source": "NOTICE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swaggerexpert/cookie",
+      "version": "2.0.2",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ec989721b241d16171ef660e23cfb05fa360730cb99b169e3ab4b7f1650757b8",
+          "sectionBytes": 664,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "sectionBytes": 11357,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@swaggerexpert/json-pointer",
+      "version": "2.10.2",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "8d5903d70f7495d58f81431ff9068ce4f6513d2401bd34a5f1352fe0ce6489d7",
+          "sectionBytes": 555,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sectionBytes": 11358,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@tanstack/react-virtual",
+      "version": "3.14.10",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7",
+          "sectionBytes": 1079,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@tanstack/virtual-core",
+      "version": "3.17.8",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7",
+          "sectionBytes": 1079,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@ungap/structured-clone",
+      "version": "1.2.0",
+      "declaredLicense": "ISC",
+      "chosenLicense": "ISC",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "dc6d4961d8b6ee747231582ae9c53ce1d66bf76bc9f5a28f554c0e97210953bf",
+          "sectionBytes": 765,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@unhead/vue",
+      "version": "3.4.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d06451530138de11ec5cee38b458f1aa4259ada5587dc5317c225196d26914d6",
+          "sectionBytes": 1087,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vitejs/plugin-vue",
+      "version": "6.0.10",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Generated style/icon/runtime contributor; exact locked package archive license.",
+      "sections": [
+        {
+          "sectionSha256": "29b68325fe026047d13e187b44c33b2acacf7dc647dec4583702e59f235e13b5",
+          "sectionBytes": 1103,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vue/reactivity",
+      "version": "3.5.44",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+          "sectionBytes": 1091,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vue/runtime-core",
+      "version": "3.5.44",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+          "sectionBytes": 1091,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vue/runtime-dom",
+      "version": "3.5.44",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+          "sectionBytes": 1091,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vue/shared",
+      "version": "3.5.44",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+          "sectionBytes": 1091,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vueuse/core",
+      "version": "15.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0f844b1160603552a01662ac2999c14e5fb4df487e65619b9ed4406e43eb3c0b",
+          "sectionBytes": 1101,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vueuse/integrations",
+      "version": "15.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0f844b1160603552a01662ac2999c14e5fb4df487e65619b9ed4406e43eb3c0b",
+          "sectionBytes": 1101,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "@vueuse/shared",
+      "version": "15.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0f844b1160603552a01662ac2999c14e5fb4df487e65619b9ed4406e43eb3c0b",
+          "sectionBytes": 1101,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "ai",
+      "version": "7.0.142",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529",
+          "sectionBytes": 552,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "apg-lite",
+      "version": "1.0.5",
+      "declaredLicense": "BSD-2-Clause",
+      "chosenLicense": "BSD-2-Clause",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "938faf1041e53387b3ad738f8ba7de976495c4894469f050030e5bc372aabbde",
+          "sectionBytes": 1418,
+          "source": "LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "autolinker",
+      "version": "3.16.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "a75c69d29e268b13a47b3948afff8aff69475129f9058e3c951a585eb77150aa",
+          "sectionBytes": 1105,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "available-typed-arrays",
+      "version": "1.0.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6d0917530cf3b3dca12c1ab7798e4d38ad0a6798ecc1bd27849a3048ba91d265",
+          "sectionBytes": 1067,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "bail",
+      "version": "2.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "base64-js",
+      "version": "1.5.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1",
+          "sectionBytes": 1081,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "buffer",
+      "version": "6.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "06bafa45fdad2579ba0e43b0c9b2c6290287c99c4203c300254a462b38a307f6",
+          "sectionBytes": 1106,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "call-bind",
+      "version": "1.0.8",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "39c5ec504cf6bd5cd782a7c695828e09189df79f5d94840e4f08feb97b9fd416",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "call-bind-apply-helpers",
+      "version": "1.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "call-bound",
+      "version": "1.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "ccount",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "classnames",
+      "version": "2.5.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0c1c24dcc129cb0c02ee9803cfa7a50061c236a3b59b36a714c27f3ade66d7be",
+          "sectionBytes": 1077,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "clsx",
+      "version": "2.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97",
+          "sectionBytes": 1104,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "comma-separated-tokens",
+      "version": "2.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "copy-to-clipboard",
+      "version": "3.3.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "771e50e27b24269923639e8e0cc650e7187ffeab5726f6a6f47d9ea83865089d",
+          "sectionBytes": 1090,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "core-js-pure",
+      "version": "3.40.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "83ed88fba5135357a011243ac1d518ddd3f0a2815ff0faabdd2fd7a85ba4aa98",
+          "sectionBytes": 1064,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "crelt",
+      "version": "1.0.6",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "23852ebf6aef7fadffc92514b3c5df163a8651f2c3ed0dbb494cb49d93bd5de5",
+          "sectionBytes": 1089,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "css.escape",
+      "version": "1.5.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Exact upstream license file recovered by pinned registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a",
+          "sectionBytes": 1077,
+          "source": "Exact upstream LICENSE-MIT.txt at b036d330b93f58b1bc87f1097fdc822da58e090f"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "cva",
+      "version": "1.0.0-beta.4",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0ccbf956cffc8dcf515809433cb5242ee67c94513d46e48c261d68d0880de406",
+          "sectionBytes": 10753,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "decode-named-character-reference",
+      "version": "1.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "807a88522a850092aece49486207c17c313c4d5708ac276524840fe1caa0b0fa",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "deep-extend",
+      "version": "0.6.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "e17120ad3deff741c2ca5cbe511971ca33971a1ba6e49694c6498309bb2680b9",
+          "sectionBytes": 1093,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "deepmerge",
+      "version": "4.3.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6cfc4687cb2f2d86f4a77e6b526290d3878e5e512f3fec2f4cb36a9cb36f798b",
+          "sectionBytes": 1116,
+          "source": "license.txt"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "define-data-property",
+      "version": "1.1.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "b41d08bc3624d8c436fc80237d73ebb361985a67f4504bbcd703e5ca2b27254c",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "devlop",
+      "version": "1.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6f296a5eccc1dc96714bb94ebaa9cac25b0a1467d74cc5263ac4d0646ab01f62",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "dompurify",
+      "version": "3.4.17",
+      "declaredLicense": "(MPL-2.0 OR Apache-2.0)",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sectionBytes": 11358,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "drange",
+      "version": "1.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05ff177fbd1f816df52d583de62e1a5ca8887766bee91156eae7879253a45c7b",
+          "sectionBytes": 1079,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "dunder-proto",
+      "version": "1.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "2b770a704c15de238c3f622b01b0044ddd60b49ee30608ea6991ebf19db7a7a1",
+          "sectionBytes": 1073,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "entities",
+      "version": "6.0.1",
+      "declaredLicense": "BSD-2-Clause",
+      "chosenLicense": "BSD-2-Clause",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164",
+          "sectionBytes": 1260,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "es-define-property",
+      "version": "1.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "es-errors",
+      "version": "1.3.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "es-object-atoms",
+      "version": "1.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "escape-string-regexp",
+      "version": "5.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+          "sectionBytes": 1117,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "events",
+      "version": "3.3.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "631987b7616a325a5b97566c232418481ddf7dbb5ecadefb991e791876cc2599",
+          "sectionBytes": 1081,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "eventsource-parser",
+      "version": "3.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "835eb611a23301b27115ca1be9f754c876e643ceb7fe63049c6b50609a1cafeb",
+          "sectionBytes": 1098,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "extend",
+      "version": "3.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "97af7428f93afbab9bf79cd09254da1357161794f4255eb1b4599f04dd2d2e7c",
+          "sectionBytes": 1081,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "fast-json-patch",
+      "version": "3.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "26593d78926902a82eb9bc7e40d1811fc381055f23516b92fe48ca8399bf02df",
+          "sectionBytes": 1089,
+          "source": "LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "fault",
+      "version": "1.0.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+          "sectionBytes": 1099,
+          "source": "license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "focus-trap",
+      "version": "8.2.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "b8d0347312c547c22802b39e495bc8f75d1a27bd69a51950fe5dcf8529b05070",
+          "sectionBytes": 1083,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "for-each",
+      "version": "0.3.5",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d07913d776eef217a95d7ee3ee83577fc3c365b9c870f5a3411f785b81090614",
+          "sectionBytes": 1075,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "format",
+      "version": "0.2.2",
+      "declaredLicense": [
+        {
+          "type": "MIT",
+          "url": "http://sjs.mit-license.org"
+        }
+      ],
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published license declaration and exact source/README attribution, with full standard license terms supplied; no standalone license file was packaged.",
+      "sections": [
+        {
+          "sectionSha256": "41c08a1efd7af6e388d61acfc761623da81e6c665668abb2653691d3f2c4db2b",
+          "sectionBytes": 1204,
+          "source": "format0.2.2 source header and README attribution plus declared MIT terms"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "function-bind",
+      "version": "1.1.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "773e131a7684726005a7e4688a80b4620033bc08499bc1404dd1a1eb3bca725e",
+          "sectionBytes": 1052,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "fuse.js",
+      "version": "7.5.0",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "cc807e3caa26cdee316bab2ff6fdb508a2f619b74959fe59e513ef6e61635ebe",
+          "sectionBytes": 11343,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "get-intrinsic",
+      "version": "1.2.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "39c5ec504cf6bd5cd782a7c695828e09189df79f5d94840e4f08feb97b9fd416",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "get-proto",
+      "version": "1.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "be46ce1e3b0479af9ce82d22b465a6d7d2ff084fca0aaf3d54172da2b5eb5781",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "gopd",
+      "version": "1.2.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d90bf0a089da4cf43d644ed240a0b3825dcdb705e64e38371d56995a4cc9e4c5",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "guess-json-indent",
+      "version": "3.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0c11c736ae0b94ac4db0a9ad038a7850dc26a8b66266f5d37a983ce4d3bc20c6",
+          "sectionBytes": 1058,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "has-property-descriptors",
+      "version": "1.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0f0ca96f50793990031ebc488a38f7292ff70bce8ab6a8e5eeda674abc32ccdf",
+          "sectionBytes": 1067,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "has-symbols",
+      "version": "1.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "206c1adcf206dc0031b11232f5b054ec5f1662407ab1ca415247921cab2068ab",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "has-tostringtag",
+      "version": "1.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "e2560e002e13281578c75c850061d9255c33d16d732939e8c2db64c2506642fa",
+          "sectionBytes": 1067,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hasown",
+      "version": "2.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "bf9b0d665be2a689851eea667ca9f42066ea1d903b38349c51e6a44b2577680a",
+          "sectionBytes": 1083,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-embedded",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-from-html",
+      "version": "2.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "e620971c29d750df627f71f4e629618ef8fcbbea134ab95b344fc0c1a757cad1",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-from-parse5",
+      "version": "8.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-has-property",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-is-body-ok-link",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "8bcb6db133b417da60891d74be6ce583162ba9143be32ccc9e24cea7913ead14",
+          "sectionBytes": 1075,
+          "source": "https://github.com/rehypejs/rehype-minify/blob/142a16cf75ea59ab9a32b1a38e02cc42cdca3f6d/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-is-element",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-parse-selector",
+      "version": "4.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-phrasing",
+      "version": "3.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-sanitize",
+      "version": "5.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-to-mdast",
+      "version": "10.1.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6e74b353e9d9b8d689e78f0b4ad89208621c5d85cd7c4abf1c918f1316508734",
+          "sectionBytes": 1145,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-to-text",
+      "version": "4.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "691115fe0234b1f05cb52a9c4aded367e389784a6501af824e85a7e54ca47d38",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hast-util-whitespace",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hastscript",
+      "version": "8.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "highlight.js",
+      "version": "10.7.3",
+      "declaredLicense": "BSD-3-Clause",
+      "chosenLicense": "BSD-3-Clause",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490",
+          "sectionBytes": 1514,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "hookable",
+      "version": "6.1.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3555f8c47cbff86d199d5a5033afd5ef9560e0095927296af670a886b8b1988d",
+          "sectionBytes": 1088,
+          "source": "package/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "ieee754",
+      "version": "1.2.1",
+      "declaredLicense": "BSD-3-Clause",
+      "chosenLicense": "BSD-3-Clause",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "18d45466ba3253deae04667e267a91ea8de8548f18c1125264d1c9db28194cc1",
+          "sectionBytes": 1465,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "immutable",
+      "version": "5.1.9",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "784fd7232e106901065a329b285ff9ba9ad98ff08ac1932b45b53a0b954974c5",
+          "sectionBytes": 1099,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "inherits",
+      "version": "2.0.4",
+      "declaredLicense": "ISC",
+      "chosenLicense": "ISC",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5ffe28e7ade7d8f10d85d5337a73fd793dac5c462fb9a28fbf8c5046c7fbca3b",
+          "sectionBytes": 749,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "is-callable",
+      "version": "1.2.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "c61652db3d2808f667b48af0a358f0d85fd07ad4a0d0b1a50882dec3b764c522",
+          "sectionBytes": 1082,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "is-plain-obj",
+      "version": "4.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+          "sectionBytes": 1117,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "is-typed-array",
+      "version": "1.1.15",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "c61652db3d2808f667b48af0a358f0d85fd07ad4a0d0b1a50882dec3b764c522",
+          "sectionBytes": 1082,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "isarray",
+      "version": "2.0.5",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "68f12f6e2c33688699249c01d8f9623c534da20aa71989c57b061b7bc1676d14",
+          "sectionBytes": 1096,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "js-base64",
+      "version": "3.9.4",
+      "declaredLicense": "BSD-3-Clause",
+      "chosenLicense": "BSD-3-Clause",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "fcf06aacb36ee29237110d6b3a9fbd6296e85ad4324263abf5f8a5cfb5706c81",
+          "sectionBytes": 1480,
+          "source": "package/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "js-file-download",
+      "version": "0.4.12",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "9271227902f16883abe8474c66283ff0e4cc7445021d39bc44cf53f5ba9251d3",
+          "sectionBytes": 1052,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "js-yaml",
+      "version": "4.3.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "a07bc24468b9654ce76a547d47a2db282d07733b715db4c73a98bd63961f9550",
+          "sectionBytes": 1084,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "jsonc-parser",
+      "version": "3.3.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "c3a24c02d678e5f0711623dcf3ab3f243b273c2633f638a1fa8e35fb7c7f8e4d",
+          "sectionBytes": 1092,
+          "source": "package/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "lodash",
+      "version": "4.18.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+          "sectionBytes": 1952,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "lodash.debounce",
+      "version": "4.0.8",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ffd8b33b354585f4ce119f19c53728281e48a97b074491eb6bf6d5c5ff305272",
+          "sectionBytes": 1951,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "longest-streak",
+      "version": "3.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10",
+          "sectionBytes": 1106,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "lowlight",
+      "version": "1.20.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "markdown-table",
+      "version": "3.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "9966260ba3ea9d6a5f839297dca80ddc99735a34b4ae82811cac7b956d2e3afd",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "math-intrinsics",
+      "version": "1.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "2b770a704c15de238c3f622b01b0044ddd60b49ee30608ea6991ebf19db7a7a1",
+          "sectionBytes": 1073,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-find-and-replace",
+      "version": "3.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-from-markdown",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-gfm",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-gfm-autolink-literal",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-gfm-footnote",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "807a88522a850092aece49486207c17c313c4d5708ac276524840fe1caa0b0fa",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-gfm-strikethrough",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-gfm-table",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-gfm-task-list-item",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-phrasing",
+      "version": "4.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "b6d1a4e1831b177acc96f22a817d4f0f4c18419355badc3125754445fc69e3a7",
+          "sectionBytes": 1150,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-to-markdown",
+      "version": "2.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "mdast-util-to-string",
+      "version": "4.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "microdiff",
+      "version": "1.5.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d3b3705579c17e421cd1ae4bbc740798f288f894421c64f3bb157c87ff477235",
+          "sectionBytes": 1068,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark",
+      "version": "4.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/18f2fa6842f964ef6a488f423c291aa06fef7999/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-core-commonmark",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+          "sectionBytes": 1094,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-extension-gfm",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-extension-gfm-autolink-literal",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-extension-gfm-footnote",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "807a88522a850092aece49486207c17c313c4d5708ac276524840fe1caa0b0fa",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-extension-gfm-strikethrough",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-extension-gfm-table",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-extension-gfm-task-list-item",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-factory-destination",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/699185be8e0993654575e4701929c99747061348/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-factory-label",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/f5ce6a81cff12bed28547b69264ba7cffa5ce49f/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-factory-space",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/e5a68e25ea29c814669d2cfe1d70bbec3c8b3065/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-factory-title",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/c85d5bd4f006bd2969b18d962a268a95d025b6a6/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-factory-whitespace",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/e880e17f4655399b38e59144bfda8eb38f8a699d/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-character",
+      "version": "2.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/8b08d16891f4d6801eb0c0e990bd7b87836c0826/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-chunked",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/ca8b52798cf361903364353b463aae526e2b0d7e/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-classify-character",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/eb5da65ba422e7e584e7ca788222b17abc00f2dd/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-combine-extensions",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/0bf80d6b712e8e9438175f724078f523f99173ba/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-decode-numeric-character-reference",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/929275e2ccdfc8fd54adb1e1da611020600cc951/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-decode-string",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/31796dbdb5b2407d546f7ff77acd2db354c5bf94/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-html-tag-name",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/bc5bba002f588c8f4495fe87ec2402d6b280ae34/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-normalize-identifier",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/4433cd9074a9260209089ceee18f1f47c1994174/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-resolve-all",
+      "version": "2.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "536804b3adbff17dbbb9ed0d2bf9655b78f07640278581e37e3d7475282d5e61",
+          "sectionBytes": 1099,
+          "source": "https://github.com/micromark/micromark/blob/bc2fecf084d6e922ee4bf3dd7fe54480f26728f8/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "micromark-util-subtokenize",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+          "sectionBytes": 1094,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "minim",
+      "version": "0.23.8",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "7646e55e4b487bed8093757faad0db79c42dbd76df8cadceab1fff0381ae1a24",
+          "sectionBytes": 1081,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "nanoid",
+      "version": "5.1.16",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "4383cb2c3608397ce7a4159502614ed66890f8999c2a9c056dd3b1024d6721f0",
+          "sectionBytes": 1095,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "neotraverse",
+      "version": "1.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "017e1e9a337389396cc413add3f105bc1ab902a17e772a99446c6b844c68ca54",
+          "sectionBytes": 1062,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "neverpanic",
+      "version": "0.0.8",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d653353747e9370b5a28e6e949763930bec86849fbd8baa20d4b416539403cdd",
+          "sectionBytes": 1067,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "openapi-path-templating",
+      "version": "2.2.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "118b3f56d6d4b2a1a113db4a3f0a16d1c9a3fa8dc150b6e45daae1fb97e42292",
+          "sectionBytes": 478,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sectionBytes": 11358,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "openapi-server-url-templating",
+      "version": "1.3.0",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "f71fcdfa9ef951b808183f636ca54fe3aa042d0f053f389e1c04fc222c922550",
+          "sectionBytes": 480,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sectionBytes": 11358,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "parse5",
+      "version": "7.3.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "8c535800331e1e4439835555b3f9edc7fe9dee2fab0d8bbbd5a982e8b8343d4d",
+          "sectionBytes": 1109,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "pathe",
+      "version": "2.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "52e92576851154bad7737e90cc72818936f43665cb0e3f7428ed8edc8cc5709b",
+          "sectionBytes": 3355,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "possible-typed-array-names",
+      "version": "1.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "pretty-ms",
+      "version": "10.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+          "sectionBytes": 1117,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "process",
+      "version": "0.11.10",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "59a400d04c5078579acc27ddd6452c1bdf763f9506e01364700935fbb1a7c91b",
+          "sectionBytes": 1098,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "prop-types",
+      "version": "15.8.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "f657f99d3fb9647db92628e96007aabb46e5f04f33e49999075aab8e250ca7ce",
+          "sectionBytes": 1080,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "property-information",
+      "version": "7.2.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5d0698266086f217bb11ea0499d33453e401fe479fb9126ad04e625e63d3557b",
+          "sectionBytes": 1101,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "querystringify",
+      "version": "2.2.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3b2a6a268aa815dec121d614245e03b5c68db1f044d5b525e36db7d5dc7fb9c3",
+          "sectionBytes": 1115,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "ramda",
+      "version": "0.30.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "62fba31dc0582fb6ee413403e47f2de319a4f14140ebd71be094c1f8c7a839ff",
+          "sectionBytes": 1103,
+          "source": "LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "ramda-adjunct",
+      "version": "5.1.0",
+      "declaredLicense": "BSD-3-Clause",
+      "chosenLicense": "BSD-3-Clause",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "42e071758a8ea21dbb8ca30b5e6cbc095a379f5391740a543461211e52a6f29e",
+          "sectionBytes": 1539,
+          "source": "LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "randexp",
+      "version": "0.5.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "bfc2c678db20d806b3787956f607a1509da5fca45b4d40a97c671cbee737159d",
+          "sectionBytes": 1065,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "randombytes",
+      "version": "2.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ddc0dd5947bd2966b9a4cfde098566b011de0acfbe7814536955636ce9e3eced",
+          "sectionBytes": 1074,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react",
+      "version": "18.3.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+          "sectionBytes": 1086,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react-copy-to-clipboard",
+      "version": "5.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3aed483b88cdd6bbc77036e0a846d75b07913a894488a10fce8025d556a00454",
+          "sectionBytes": 1079,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react-debounce-input",
+      "version": "3.3.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3aed483b88cdd6bbc77036e0a846d75b07913a894488a10fce8025d556a00454",
+          "sectionBytes": 1079,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react-dom",
+      "version": "18.3.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+          "sectionBytes": 1086,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react-immutable-proptypes",
+      "version": "2.2.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "edf59b1fa686311bc0899f61846040e05db9a10e9b3a236fc8de840e021aa6a7",
+          "sectionBytes": 1081,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react-immutable-pure-component",
+      "version": "2.2.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "60f8da81670d522f53606b2805d31b95c065b9e8dabe99cb60edfe491f2fb954",
+          "sectionBytes": 1088,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react-redux",
+      "version": "9.3.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "f2da73c752c6b87624755edacf927cbd915fa76555d383e74494bad4a5155ab3",
+          "sectionBytes": 1086,
+          "source": "LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "react-syntax-highlighter",
+      "version": "16.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "a74e9029bdf2e92141bc711a6b17fa77b90c10eeec51193c83279cc69848f5bf",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "readable-stream",
+      "version": "3.6.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ec62dc96da0099b87f4511736c87309335527fb7031639493e06c95728dc8c54",
+          "sectionBytes": 2337,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "redux",
+      "version": "5.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "f2da73c752c6b87624755edacf927cbd915fa76555d383e74494bad4a5155ab3",
+          "sectionBytes": 1086,
+          "source": "LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "rehype-minify-whitespace",
+      "version": "6.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "License text recovered at exact upstream registry gitHead.",
+      "sections": [
+        {
+          "sectionSha256": "8bcb6db133b417da60891d74be6ce583162ba9143be32ccc9e24cea7913ead14",
+          "sectionBytes": 1075,
+          "source": "https://github.com/rehypejs/rehype-minify/blob/142a16cf75ea59ab9a32b1a38e02cc42cdca3f6d/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "rehype-parse",
+      "version": "9.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "e18cf5173e928f808f0cd208097fee8fbec9d28fc0255213938e4c559e29ff58",
+          "sectionBytes": 1070,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "rehype-remark",
+      "version": "10.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+          "sectionBytes": 1094,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "rehype-sanitize",
+      "version": "6.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "remark-gfm",
+      "version": "4.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb",
+          "sectionBytes": 1094,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "remark-parse",
+      "version": "11.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "413654b0a78b98661dce96d2aff2e4d075603d220b8483e28b1aa010ccc138b4",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "remark-stringify",
+      "version": "11.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "413654b0a78b98661dce96d2aff2e4d075603d220b8483e28b1aa010ccc138b4",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "remarkable",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "1cabe5f706e86a0767d2d894bcd3a8e836760fbad8d29e850f4d65e160186949",
+          "sectionBytes": 1137,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "repeat-string",
+      "version": "1.6.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3672fb6ef1c214578dfee689643516c2685f61ab08d130517ca8ea24f383a840",
+          "sectionBytes": 1088,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "requires-port",
+      "version": "1.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3b2a6a268aa815dec121d614245e03b5c68db1f044d5b525e36db7d5dc7fb9c3",
+          "sectionBytes": 1115,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "reselect",
+      "version": "5.1.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0bb5035e49bf9b5661655b402bab3c3efccb8eab2a50e37392100139fe3280f2",
+          "sectionBytes": 1114,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "ret",
+      "version": "0.2.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "bfc2c678db20d806b3787956f607a1509da5fca45b4d40a97c671cbee737159d",
+          "sectionBytes": 1065,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "rolldown",
+      "version": "1.2.14",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Generated style/icon/runtime contributor; exact locked package archive license.",
+      "sections": [
+        {
+          "sectionSha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
+          "sectionBytes": 1302,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac",
+          "sectionBytes": 1081,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "scheduler",
+      "version": "0.23.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+          "sectionBytes": 1086,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "serialize-error",
+      "version": "8.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+          "sectionBytes": 1117,
+          "source": "license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "set-cookie-parser",
+      "version": "3.1.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "c5c6c5183a789d122f267c405f685037efb87e27fcde28ab1dd7378a2d2f5962",
+          "sectionBytes": 1126,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "set-function-length",
+      "version": "1.2.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "bf9b0d665be2a689851eea667ca9f42066ea1d903b38349c51e6a44b2577680a",
+          "sectionBytes": 1083,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "sha.js",
+      "version": "2.4.12",
+      "declaredLicense": "(MIT AND BSD-3-Clause)",
+      "chosenLicense": "(MIT AND BSD-3-Clause)",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "58dcf38be1438f739412b87eb70d64bf00e9976d529bb119f700d8b3167924f0",
+          "sectionBytes": 2557,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "short-unique-id",
+      "version": "5.3.2",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published license declaration and exact source/README attribution, with full standard license terms supplied; no standalone license file was packaged.",
+      "sections": [
+        {
+          "sectionSha256": "73da3584da91e64f6115ad1ea6c4aa6009856fc5b0af316c593451022fd17998",
+          "sectionBytes": 155,
+          "source": "Published README copyright and Apache2.0 declaration"
+        },
+        {
+          "sectionSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sectionBytes": 11358,
+          "source": "Full Apache2.0 standard terms"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "space-separated-tokens",
+      "version": "2.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "stream-browserify",
+      "version": "3.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "96e5193183476a03da6667d217ce14110191d26ee105338086e94339edf40d5a",
+          "sectionBytes": 1066,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "string-byte-length",
+      "version": "3.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0c11c736ae0b94ac4db0a9ad038a7850dc26a8b66266f5d37a983ce4d3bc20c6",
+          "sectionBytes": 1058,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "string-byte-slice",
+      "version": "3.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0c11c736ae0b94ac4db0a9ad038a7850dc26a8b66266f5d37a983ce4d3bc20c6",
+          "sectionBytes": 1058,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "string_decoder",
+      "version": "1.3.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "11f2aafb37d06b3ee5bdaf06e9811141d0da05263c316f3d627f45c20d43261b",
+          "sectionBytes": 2338,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "style-mod",
+      "version": "4.1.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "cb4474e26547397169061d3586c00022cda5330a1b64fa13e872319f3b63aff1",
+          "sectionBytes": 1100,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "swagger-client",
+      "version": "3.38.4",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "423f2aa502ad9ae3b84456b7db7f98eb27d5ae3cb2f7672452afe6f2f4a50b94",
+          "sectionBytes": 59,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sectionBytes": 11358,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "swagger-ui-dist",
+      "version": "5.34.1",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Exact published upstream renderer license, NOTICE and shipped bundle attribution.",
+      "sections": [
+        {
+          "sectionSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sectionBytes": 11358,
+          "source": "LICENSE"
+        },
+        {
+          "sectionSha256": "0d20d1adef18aee3f40dd258172155521ce702ac445cb5f7b7d60ed32dad2fb2",
+          "sectionBytes": 55,
+          "source": "NOTICE"
+        },
+        {
+          "sectionSha256": "37eb6e7e59aed57b2c1acf076574b818ea07b74265717e0bd67b59e0baf9abbb",
+          "sectionBytes": 4606,
+          "source": "swagger-ui-bundle.js.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "swrv",
+      "version": "1.3.0",
+      "declaredLicense": "Apache-2.0",
+      "chosenLicense": "Apache-2.0",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "58c142948cc3e58c78efe0fd32ee22570e77908e46536ade1bf79a6483ff307f",
+          "sectionBytes": 11339,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "tabbable",
+      "version": "6.5.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "8e714750725e75c8b31172ef84c0805f94873f86e3b5cfca8a948553f0778fa1",
+          "sectionBytes": 1079,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "tachyons-sass",
+      "version": "4.9.5",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "e85b127b1e5ed88c79fb6545e5908bf0fb03c5fb74a09646778c42e28b0d75b4",
+          "sectionBytes": 1099,
+          "source": "license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "tailwind-merge",
+      "version": "3.7.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d4c70c7ce38cea8778f0aed3fc0bef0a9dbd27f13bd8b6773cbd6d37941971e5",
+          "sectionBytes": 1070,
+          "source": "package/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "tailwindcss",
+      "version": "4.3.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Generated style/icon/runtime contributor; exact locked package archive license.",
+      "sections": [
+        {
+          "sectionSha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985",
+          "sectionBytes": 1071,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "to-buffer",
+      "version": "1.2.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6a134e51aa31496c15a741592fc5d782b2dbf8d8b6b8524e15c8520ae0cd6374",
+          "sectionBytes": 1079,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "toggle-selection",
+      "version": "1.0.6",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published license declaration and exact source/README attribution, with full standard license terms supplied; no standalone license file was packaged.",
+      "sections": [
+        {
+          "sectionSha256": "9539f04faa29f65b0d6854823d2d86a58b7c424a92269efa5d70bff37c688b3f",
+          "sectionBytes": 1350,
+          "source": "Published package MIT declaration, author/contributor metadata and README credits, with standard MIT terms"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "trim-trailing-lines",
+      "version": "2.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10",
+          "sectionBytes": 1106,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "trough",
+      "version": "2.2.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "6c03fd41cfd7c92d8aa8a2fa521b94b2683f059123281dcf921ddea9216b6254",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "truncate-json",
+      "version": "3.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0c11c736ae0b94ac4db0a9ad038a7850dc26a8b66266f5d37a983ce4d3bc20c6",
+          "sectionBytes": 1058,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "ts-mixer",
+      "version": "6.0.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "76259fd03cdfcdfff2eee620d78c57c6a6e2fceb80ca91887e061cbad8f97951",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "tslib",
+      "version": "2.8.1",
+      "declaredLicense": "0BSD",
+      "chosenLicense": "0BSD",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+          "sectionBytes": 655,
+          "source": "LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "typed-array-buffer",
+      "version": "1.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "b41d08bc3624d8c436fc80237d73ebb361985a67f4504bbcd703e5ca2b27254c",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unhead",
+      "version": "3.4.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d06451530138de11ec5cee38b458f1aa4259ada5587dc5317c225196d26914d6",
+          "sectionBytes": 1087,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unified",
+      "version": "11.0.5",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05811400116ed61f1a7693b78fe8ca6598c155a12f3978e609db4df648a4cb3d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unist-util-find-after",
+      "version": "5.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unist-util-is",
+      "version": "6.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "82974dbf2639d13edab95c32ed9cb6c0867ede272cd2e07ce47ce8548fe55c05",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unist-util-position",
+      "version": "5.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unist-util-stringify-position",
+      "version": "4.0.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unist-util-visit",
+      "version": "5.1.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "unist-util-visit-parents",
+      "version": "6.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "url-parse",
+      "version": "1.5.10",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3b2a6a268aa815dec121d614245e03b5c68db1f044d5b525e36db7d5dc7fb9c3",
+          "sectionBytes": 1115,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "use-sync-external-store",
+      "version": "1.4.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "sectionBytes": 1088,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "0154425673db15cdfa80ecba2c9b1f1a867f7197a006764712849bfc3a93cbb7",
+          "sectionBytes": 1102,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "vfile",
+      "version": "6.0.3",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "05811400116ed61f1a7693b78fe8ca6598c155a12f3978e609db4df648a4cb3d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "vfile-location",
+      "version": "5.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "vfile-message",
+      "version": "4.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d8fc337aaf98fc7a0f5498edc18b47a9df8cdfcc1a0f013519105905722c7a4c",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "vite",
+      "version": "8.3.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Generated style/icon/runtime contributor; exact locked package archive license.",
+      "sections": [
+        {
+          "sectionSha256": "a47172e44a86a7e2cd1c16282341f7726ec60caafe3a6166fe3e0602005b6fa6",
+          "sectionBytes": 108786,
+          "source": "package/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "vite-plugin-css-injected-by-js",
+      "version": "5.0.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Generated style/icon/runtime contributor; exact locked package archive license.",
+      "sections": [
+        {
+          "sectionSha256": "71b9eab2dce5dde43efbde39b73fb2f771572626e6ecf63b7fb485961cffee4f",
+          "sectionBytes": 1071,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "vue",
+      "version": "3.5.44",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+          "sectionBytes": 1091,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "vue-sonner",
+      "version": "2.0.9",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "c94aa6106139c6d717569e4ec983187fe2d8d80eb54334efb4aa25620c9f0835",
+          "sectionBytes": 1069,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "w3c-keyname",
+      "version": "2.2.8",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "869c30f368eb08735e779027b9f4bc9fea2f39624351856aebe42741f0bc0884",
+          "sectionBytes": 1100,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "web-namespaces",
+      "version": "2.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "webpack",
+      "version": "5.105.2",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e",
+          "sectionBytes": 1071,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "which-typed-array",
+      "version": "1.1.18",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "c61652db3d2808f667b48af0a358f0d85fd07ad4a0d0b1a50882dec3b764c522",
+          "sectionBytes": 1082,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "xml",
+      "version": "1.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "d2b3e2f62078f282f21a8c5119a44cc7313fe6aa4a22094c8ad93f4b577b7901",
+          "sectionBytes": 1099,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "xml-but-prettier",
+      "version": "1.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "8a1a2aa0e90d61f0bfcbd9bac4787d971fa9ba699df1d1dedefb249367a3b5f4",
+          "sectionBytes": 1083,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "yaml",
+      "version": "2.9.1",
+      "declaredLicense": "ISC",
+      "chosenLicense": "ISC",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "5bba27375d93e9119f76c1015f7672cf9ad5f70952296e0842fb2243d6376869",
+          "sectionBytes": 738,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "zenscroll",
+      "version": "4.0.2",
+      "declaredLicense": "Unlicense",
+      "chosenLicense": "Unlicense",
+      "noticeBasis": "Published package notice files.",
+      "sections": [
+        {
+          "sectionSha256": "60d2c28d19d2bdf7bbaa59829e7a595234265e8111a01ccb74d25d6c4d2d013a",
+          "sectionBytes": 1211,
+          "source": "LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "zod",
+      "version": "4.6.7",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8",
+          "sectionBytes": 1072,
+          "source": "package/LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "npm",
+      "name": "zwitch",
+      "version": "2.0.4",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Published package license/notice files.",
+      "sections": [
+        {
+          "sectionSha256": "ca4662cb5d1b738fbe5350c0d5485ba11773b4b7208974082ae6e129a52d631d",
+          "sectionBytes": 1099,
+          "source": "package/license"
+        }
+      ]
+    },
+    {
+      "type": "nuget",
+      "name": "Scalar.AspNetCore",
+      "version": "2.19.0",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Pinned upstream source license for .NET wrapper and favicon.",
+      "sections": [
+        {
+          "sectionSha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620",
+          "sectionBytes": 1071,
+          "source": "Exact source LICENSE"
+        }
+      ]
+    },
+    {
+      "type": "nuget",
+      "name": "Swashbuckle.AspNetCore.SwaggerUI",
+      "version": "11.0.1",
+      "declaredLicense": "MIT",
+      "chosenLicense": "MIT",
+      "noticeBasis": "Pinned upstream source license; unused middleware index.js and preset are not exposed by the protected allowlist.",
+      "sections": [
+        {
+          "sectionSha256": "c87a9ab2520595bc7c31343b5250e8f3779a65c6051612118b0accd200f24d07",
+          "sectionBytes": 1081,
+          "source": "Exact source LICENSE"
+        }
+      ]
+    }
+  ],
+  "uniqueNoticeSections": 162,
+  "bundleSha256": "14c644a89d3a879de1936e9d2e67dc8a8cdd06e442e0cbf3bfff3c59f7385292",
+  "supplements": "Four Swagger packages omit standalone license files. Exact upstream text is recovered where available; consistent declared MIT/Apache terms and original published attribution are furnished explicitly where no file exists. No copyright year is invented.",
+  "dompurifyLicenseChoice": "Apache-2.0 branch of the published MPL-2.0 OR Apache-2.0 grant; full shipped license text retained."
+}

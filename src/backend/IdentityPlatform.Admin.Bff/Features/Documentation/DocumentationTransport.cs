@@ -43,7 +43,7 @@ internal static class DocumentationTransport
             response.Content.Headers.ContentEncoding.Count != 0 || response.Content.Headers.ContentLength > ApplicationProjection.MaximumResponseBytes ||
             !response.Headers.TryGetValues(DocumentationDocument.ExpiryHeader, out var values) || values.ToArray() is not [var value] ||
             !long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) ||
-            value != seconds.ToString(CultureInfo.InvariantCulture) || seconds > access.ExpiresAt.ToUnixTimeSeconds())
+            value != seconds.ToString(CultureInfo.InvariantCulture) || seconds > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
         {
             throw new InvalidDataException();
         }
@@ -53,7 +53,9 @@ internal static class DocumentationTransport
         {
             throw new InvalidDataException();
         }
-        return new(Parse(bytes, destination), DateTimeOffset.FromUnixTimeSeconds(seconds));
+        var sourceExpiry = DateTimeOffset.FromUnixTimeSeconds(seconds);
+        var effectiveExpiry = sourceExpiry < access.ExpiresAt ? sourceExpiry : access.ExpiresAt;
+        return new(Parse(bytes, destination), effectiveExpiry);
     }
 
     /// <summary>Requires a relative native API server and rebases only its validated root onto the configured downstream origin for browser readers.</summary>

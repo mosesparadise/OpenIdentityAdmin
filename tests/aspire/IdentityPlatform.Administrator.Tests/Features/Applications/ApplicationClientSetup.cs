@@ -5,8 +5,8 @@ using IdentityPlatform.Admin.Bff.Features.Documentation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
-using BffDocumentation = IdentityPlatform.Admin.Bff.Features.Documentation.Setup;
 using BffContracts = IdentityPlatform.Admin.Bff.Features.ApiContracts.Setup;
+using BffDocumentation = IdentityPlatform.Admin.Bff.Features.Documentation.Setup;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 

@@ -93,8 +93,10 @@ def verify_renderers():
     if assessment['inventoryComplete'] is not True:
         raise ValueError('Protected viewers require a complete selected component inventory')
     directory = selected.parent
-    for binding in ('manifest', 'bundle'):
-        reviewed_file(directory, assessment['notices'][binding])
+    notices = json.loads(reviewed_file(directory, assessment['notices']['manifest']).read_text())
+    bundle = reviewed_file(directory, assessment['notices']['bundle'])
+    if digest(bundle) != notices['bundleSha256']:
+        raise ValueError('Selected notice manifest names a different delivered notice bundle')
     packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'Swashbuckle.AspNetCore.SwaggerUI'}
     versions = {node.get('Include'): node.get('Version') for node in ET.parse(ROOT / 'Directory.Packages.props').findall('.//PackageVersion')}
     cache = Path(os.environ.get('NUGET_PACKAGES', str(Path.home() / '.nuget/packages')))
@@ -116,6 +118,9 @@ def verify_renderers():
         if digest(restored / assembly) != record['assemblySha256']:
             raise ValueError('Installed renderer assembly differs from the reviewed package')
         inventory = json.loads(reviewed_file(directory, record['inventory']).read_text())
+        wrappers = [(item['name'], item['version']) for item in inventory['components'] if item['type'] == 'nuget']
+        if inventory.get('inventoryComplete') is not True or wrappers != [(package, record['version'])]:
+            raise ValueError('Renderer component inventory is incomplete or belongs to a different wrapper')
         components = {}
         for item in inventory['components']:
             if item['type'] == 'npm':
@@ -126,9 +131,34 @@ def verify_renderers():
         historical = json.loads((POLICY / 'vendor' / (name + '.json')).read_text())
         for notice in historical['notices']:
             reviewed_file(POLICY / 'vendor', notice)
+    declared = {('npm', name, version) for name, releases in npm_packages.items() for version in releases}
+    declared.update(('nuget', name, versions[name]) for name in packages.values())
+    require_notices(notices, bundle.read_bytes(), declared)
     request = reviewed_file(directory, assessment['advisoryRequest'])
     require_advisory_packages(json.loads(request.read_text()), npm_packages)
     return assessment, directory
+
+
+def require_notices(manifest, bundle, required):
+    with_notices = set()
+    sections = {}
+    for item in manifest['packageRecords']:
+        key = (item['type'], item['name'], item['version'])
+        if key in with_notices or not item['sections']:
+            raise ValueError('Duplicate or missing selected package notice sections')
+        with_notices.add(key)
+        for section in item['sections']:
+            sha, length = section['sectionSha256'], section['sectionBytes']
+            if type(length) is not int or length <= 0 or sections.setdefault(sha, length) != length:
+                raise ValueError('Invalid selected notice section length')
+    if not required.issubset(with_notices) or len(sections) != manifest['uniqueNoticeSections']:
+        raise ValueError('Missing notice for a delivered renderer component')
+    for sha, length in sections.items():
+        marker = b'Section SHA256 ' + sha.encode('ascii') + b'\n' + b'=' * 72 + b'\n'
+        offset = bundle.find(marker) + len(marker)
+        source = bundle[offset:offset + length]
+        if bundle.count(marker) != 1 or len(source) != length or hashlib.sha256(source).hexdigest() != sha:
+            raise ValueError('Delivered notice section text differs from the reviewed bytes')
 
 
 def require_advisory_packages(actual, expected):

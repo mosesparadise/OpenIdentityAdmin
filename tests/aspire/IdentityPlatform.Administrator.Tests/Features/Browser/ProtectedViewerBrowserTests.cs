@@ -25,6 +25,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
     private const string ApiVersion = "v1";
     private const string BrowserOption = "Browser BFF v1";
     private const string AdminOption = "Downstream Admin API v1";
+    private const string ReadStatus = "async path => (await fetch(path, {cache:'no-store'})).status";
     private const string WriteGrant = "applications.write";
     private const string CacheControl = "cache-control";
     private const string NoStore = "no-store";
@@ -61,7 +62,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
             };
             foreach (var path in Unpublished)
             {
-                Assert.Equal(StatusCodes.Status404NotFound, (await page.GotoAsync(new Uri(origin, path).AbsoluteUri))!.Status);
+                Assert.Equal(StatusCodes.Status404NotFound, await page.EvaluateAsync<int>(ReadStatus, path));
             }
             await ReadBothAsync(page, origin, canCreate: true);
             await using (var scope = environment.Issuer.Account.CreateScope())

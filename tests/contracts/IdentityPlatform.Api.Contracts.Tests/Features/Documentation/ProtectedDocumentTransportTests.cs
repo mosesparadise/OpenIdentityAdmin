@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Net;
-using System.Text.Json.Nodes;
-using System.Text.Json;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
@@ -77,7 +77,18 @@ public sealed class ProtectedDocumentTransportTests
         Assert.Equal((int)status, error.Status);
     }
 
-    /// <summary>Rejects absent, noncanonical or renewed upstream source deadlines before exposing any document.</summary>
+    /// <summary>A signed source lifetime and the OAuth backchannel lifetime can differ in either direction.</summary>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public async Task Given_IndependentSourceAndBrowserDeadlines_When_DocumentIsRead_Then_TheEarlierDeadlineLimitsTheReader(int offset)
+    {
+        var source = Deadline.AddSeconds(offset);
+        var result = await ReadAsync(Document(Operation, Grant), () => source.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture));
+        Assert.Equal(offset < 0 ? source : Deadline, result.ExpiresAt);
+    }
+
+    /// <summary>Rejects absent, noncanonical or out-of-range upstream source deadlines before exposing any document.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("0123")]

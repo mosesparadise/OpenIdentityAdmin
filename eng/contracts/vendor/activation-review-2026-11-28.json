@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "reviewedDate": "2026-11-29",
+  "scope": "Selected opt-in authenticated development documentation. Inventory/advisory/notice qualification is separate from permission-aware HTTP/browser acceptance and external release.",
+  "inventoryComplete": true,
+  "protectedProfileAcceptance": "pending",
+  "externalRelease": {
+    "scope": "Production deployment, public distribution and external declarations",
+    "status": "Not assessed or authorized by this internal qualification."
+  },
+  "advisoryRequest": {
+    "path": "selected-candidate-advisory-request-2026-11-28.json",
+    "sha256": "f5d8b01246f7f76b424f4103661fab3793e5ed5e59df9211cacd0f0c4ca51dd3"
+  },
+  "advisoryResponse": {
+    "path": "selected-candidate-advisory-response-2026-11-28.json",
+    "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+  },
+  "advisoryQueryUtc": "2026-11-29T00:02:52.724825+00:00",
+  "advisoryResult": "No currently reported advisories for exact selected contributor versions.",
+  "historicalFindings": "All historical unselected assets/advisory records remain preserved; new patched asset qualification is not a retroactive dismissal.",
+  "notices": {
+    "manifest": {
+      "path": "selected-viewer-notices-2026-11-28.json",
+      "sha256": "930044abc678a30a7f532fae6f4b4caabaa0ced7e8cba5d0184f538bd9a30038"
+    },
+    "bundle": {
+      "path": "selected-viewer-notices-2026-11-28.txt",
+      "sha256": "14c644a89d3a879de1936e9d2e67dc8a8cdd06e442e0cbf3bfff3c59f7385292"
+    }
+  },
+  "renderers": {
+    "scalar": {
+      "packageId": "Scalar.AspNetCore",
+      "version": "2.19.0",
+      "archiveSha256": "9a45d8ae3e0a1f38aedcf5d99ef7c6ff5d8bb8d92d8955f686c5da4027d4f140",
+      "assemblyPath": "lib/net10.0/Scalar.AspNetCore.dll",
+      "assemblySha256": "e4f43a4d941bc592c18cf6f4e29b397f25f6182d08d85139199df9ad2326968c",
+      "resourceName": "ScalarStaticAssets.scalar.js",
+      "resourceSha256": "4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3",
+      "inventory": {
+        "path": "scalar219-bundle-inventory.json",
+        "sha256": "f78caa70902e60ff798514cc11bdbf66d14e84da891d59492c9f22693fe00e41"
+      }
+    },
+    "swagger": {
+      "packageId": "Swashbuckle.AspNetCore.SwaggerUI",
+      "version": "11.0.1",
+      "archiveSha256": "740e1fdd080b3f66133e66313c97fc52aaf3efeca95770cf9a17e7db78e92067",
+      "assemblyPath": "lib/net10.0/Swashbuckle.AspNetCore.SwaggerUI.dll",
+      "assemblySha256": "a3e06748d1bf66b639bff194b27e59efe62f9f06fb953331fb7388aef7f4e5c2",
+      "resourceName": "Swashbuckle.AspNetCore.SwaggerUI.node_modules.swagger_ui_dist.swagger-ui-bundle.js",
+      "resourceSha256": "36eeb4d5640b9c036b1d0f854499af1cceebbdb260b790a03a18be5e8488fbf5",
+      "inventory": {
+        "path": "swagger5341-bundle-inventory.json",
+        "sha256": "7171299f1be2a697bc4f6ea4bde4393bcecfb80ae2d236d51532d592cdad86ba"
+      }
+    }
+  },
+  "remainingInternalChecks": [
+    "Protected real HTTP/current permission/no-store/same-origin/asset selector tests and browser behavior acceptance; implementation reviewers own results."
+  ],
+  "evidenceHandling": "Pinned artifact/source URLs, compact complete module evidence, replay recipes, source/notice provenance and redistribution notices are retained beside this record. Original vendor archives/source trees remain outside the repository.",
+  "nugetAdvisoryAssessment": {
+    "path": "selected-nuget-advisories-2026-11-29.json",
+    "sha256": "26647b52ef61510c96f156adc4704a1728596907b8262318e22f0e05c960ab07"
+  }
+}

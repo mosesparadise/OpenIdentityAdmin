@@ -15,6 +15,10 @@
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="../../../eng/contracts/vendor/selected-viewer-notices-2026-11-28.txt" Link="third-party-notices/viewers.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="OpenIddict.Client.AspNetCore" />
     <PackageReference Include="OpenIddict.Client.SystemNetHttp" />
     <PackageReference Include="Asp.Versioning.Http" />

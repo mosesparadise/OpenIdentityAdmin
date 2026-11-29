@@ -82,6 +82,22 @@ class ContractSupplyChainTests(unittest.TestCase):
             with self.subTest(actual=actual), self.assertRaises(ValueError):
                 guard.require_advisory_packages(actual, expected)
 
+    def test_every_delivered_package_has_its_reviewed_notice_bytes(self):
+        required = {('npm', 'one', '1.0'), ('nuget', 'Two', '2.0')}
+        notice = b'Fixture notice.'
+        sha = hashlib.sha256(notice).hexdigest()
+        header = b'Section SHA256 ' + sha.encode() + b'\n' + b'=' * 72 + b'\n'
+        section = {'sectionSha256': sha, 'sectionBytes': len(notice)}
+        records = [{'type': kind, 'name': name, 'version': version, 'sections': [section]} for kind, name, version in required]
+        manifest = {'packageRecords': records, 'uniqueNoticeSections': 1}
+        bundle = header + notice
+        guard.require_notices(manifest, bundle, required)
+        for changed in [records[:1], records * 2, [dict(records[0], version='1.1'), records[1]],
+                        [dict(records[0], sections=[]), records[1]]]:
+            with self.assertRaises(ValueError): guard.require_notices(dict(manifest, packageRecords=changed), bundle, required)
+        for changed in [bundle * 2, notice, bundle[:-1], bundle[:-1] + b'?']:
+            with self.assertRaises(ValueError): guard.require_notices(manifest, changed, required)
+
     def test_live_advisory_query_uses_selected_versions_and_preserves_historical_bindings(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -123,11 +139,17 @@ class ContractSupplyChainTests(unittest.TestCase):
                 path.write_text(data)
                 return {'path': name, 'sha256': guard.digest(path)}
             selected = {'inventoryComplete': True, 'renderers': {}, 'notices': {}}
-            selected['notices']['bundle'] = reviewed('notices.txt', 'fixture notice')
-            selected['notices']['manifest'] = reviewed('notices.json', '[]')
+            notice = 'fixture notice'
+            sha = hashlib.sha256(notice.encode()).hexdigest()
+            section = {'sectionSha256': sha, 'sectionBytes': len(notice)}
+            selected['notices']['bundle'] = reviewed('notices.txt', 'Section SHA256 ' + sha + '\n' + '=' * 72 + '\n' + notice)
             request = {'example': ['1.0.0']}
             selected['advisoryRequest'] = reviewed('request.json', json.dumps(request))
             packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'Swashbuckle.AspNetCore.SwaggerUI'}
+            identities = [('npm', 'example', '1.0.0'), *(('nuget', name, '1.0') for name in packages.values())]
+            notices = [{'type': kind, 'name': name, 'version': version, 'sections': [section]} for kind, name, version in identities]
+            manifest = {'bundleSha256': selected['notices']['bundle']['sha256'], 'packageRecords': notices, 'uniqueNoticeSections': 1}
+            selected['notices']['manifest'] = reviewed('notices.json', json.dumps(manifest))
             (root / 'Directory.Packages.props').write_text('<Project>' + ''.join(
                 f'<PackageVersion Include="{name}" Version="1.0" />' for name in packages.values()) + '</Project>')
             (root / 'viewer-review.json').write_text('{"selectedPackagesAssessment":"vendor/selected.json"}')
@@ -141,7 +163,8 @@ class ContractSupplyChainTests(unittest.TestCase):
                 archive = installed / (name.lower() + '.1.0.nupkg')
                 with zipfile.ZipFile(archive, 'w') as content:
                     content.write(installed / dll, dll)
-                inventory = {'components': [{'type': 'npm', 'name': 'example', 'version': '1.0.0'}], 'advisoryPackages': request}
+                inventory = {'inventoryComplete': True, 'components': [{'type': 'npm', 'name': 'example', 'version': '1.0.0'},
+                    {'type': 'nuget', 'name': name, 'version': '1.0'}], 'advisoryPackages': request}
                 selected['renderers'][key] = {'packageId': name, 'version': '1.0', 'archiveSha256': guard.digest(archive),
                     'assemblyPath': dll, 'assemblySha256': guard.digest(installed / dll),
                     'inventory': reviewed(key + '-inventory.json', json.dumps(inventory))}
@@ -154,6 +177,11 @@ class ContractSupplyChainTests(unittest.TestCase):
                     path.write_text(json.dumps(changed))
                     with self.subTest(binding=binding), self.assertRaises(ValueError):
                         guard.verify_renderers()
+                for invalid in [dict(inventory, inventoryComplete=False), dict(inventory, components=inventory['components'][:1])]:
+                    changed = copy.deepcopy(selected)
+                    changed['renderers']['swagger']['inventory'] = reviewed('unqualified.json', json.dumps(invalid))
+                    path.write_text(json.dumps(changed))
+                    with self.assertRaisesRegex(ValueError, 'component inventory is incomplete'): guard.verify_renderers()
                 for changed in [dict(selected, inventoryComplete=False), dict(selected, renderers={})]:
                     path.write_text(json.dumps(changed))
                     with self.assertRaises(ValueError): guard.verify_renderers()

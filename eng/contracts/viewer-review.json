@@ -1,5 +1,5 @@
 {
-  "scope": "Documentation remains dormant in default and opt-in local-demo hosts. Known candidate findings are archived, not declared clean. Production documentation activation/public release remains blocked.",
+  "scope": "Selected viewer dependencies, notices and configuration for authenticated opt-in Development documentation. Public deployment and external release have separate approval requirements.",
   "configurationHashes": {
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Setup.cs": "bfe3ed5e2caaa2d6ac680e8fcafe6edc83998eb9d0ec24d48a2304c4f0dff9ed",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/swagger.js": "c97036cbc88ad336f5a5c72bea74f2f719e4c627f1b5c3c5a94e7732a6ccab00",
@@ -11,7 +11,7 @@
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/theme.css": "e35b6eee1de81df70384586d0bd90dec1610eb11694dc4cf5360cb6d69be16e5",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedViewer.cs": "cb68f0299d8527a923d909e075067ba46ac9be7c7022cd5f8eca96c9b24fa84a",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedDocumentEndpoint.cs": "e63855da312c4b8f8a85fe0ae839587847ae183361af2b928801c9625f0aebfa",
-    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationTransport.cs": "8e49ae5ff16a8c956114bd6d25f483bd18c97d8847a3c523e02b1b06ae228455"
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationTransport.cs": "82593e10642ba5f79d7e5b19682ff5c21b61f11d73d5c2623ec1fe6929f6b9f2"
   },
   "requestSha256": "a1bfb2660c41d6e70af6e1a18572671e3c49d5988aad2f1dbc7d95d4e470f51d",
   "responseSha256": "fee478013509915cc5b39932381816b84adb0615935fd0034e61b250fbebffa1",
