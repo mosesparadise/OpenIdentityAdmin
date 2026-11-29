@@ -2,7 +2,7 @@
   "scope": "Selected viewer dependencies, notices and configuration for authenticated opt-in Development documentation. Public deployment and external release have separate approval requirements.",
   "configurationHashes": {
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Setup.cs": "bfe3ed5e2caaa2d6ac680e8fcafe6edc83998eb9d0ec24d48a2304c4f0dff9ed",
-    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/swagger.js": "c97036cbc88ad336f5a5c72bea74f2f719e4c627f1b5c3c5a94e7732a6ccab00",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/swagger.js": "1d3339f791697dde1b8ce84d64069bdbd352891cd513c941473ded916afd3abc",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/scalar-bootstrap.js": "24ed8102d492d7844141207f68c2564972da9a443e3a61327d37ad2644938795",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationPolicy.cs": "d87dd51b11eafa9b3c4dc2ea317cfd28ddbbb229cc9fdc62f07bc12cabe0af14",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationAssets.cs": "44c7c9cbfe901c6a4dd864b85a580a2fd487f0dfced61d48070ff707c01d9260",

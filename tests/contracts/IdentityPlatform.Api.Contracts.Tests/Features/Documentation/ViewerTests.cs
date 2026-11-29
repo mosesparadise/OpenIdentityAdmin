@@ -111,6 +111,9 @@ public sealed class ViewerTests
     private const string BrowserTitle = "IdentityPlatform Admin BFF browser API";
     private const string ApiTitle = "IdentityPlatform Admin API";
     private const string ScalarViewer = "scalar";
+    private const string SwaggerOperation = ".opblock";
+    private const string SwaggerToggle = ".opblock-summary-control";
+    private const string ResponseTable = "table.responses-table";
     private const string BodySelector = "body";
     private const string BrowserExamplePath = "/bff/api/v1/examples";
     private const string ApiExamplePath = "/api/v1/examples";
@@ -129,6 +132,28 @@ public sealed class ViewerTests
     private const string ReadOverflow = "JSON.stringify({viewport:innerWidth, root:document.documentElement.scrollWidth, body:document.body.scrollWidth, elements:[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1).slice(0,20).map(e => ({tag:e.tagName, class:String(e.className), width:e.getBoundingClientRect().width, right:e.getBoundingClientRect().right, scroll:e.scrollWidth, client:e.clientWidth, overflow:getComputedStyle(e).overflowX}))})";
     private const string NoOverflow = "document.documentElement.scrollWidth <= innerWidth + 1";
 
+    /// <summary>Opens detailed documentation with the renderer's native controls before testing the expanded layout.</summary>
+    private static async Task RequireNavigationAsync(IPage page, string viewer)
+    {
+        if (viewer == ScalarViewer)
+        {
+            await ScalarNavigation.RequireAsync(page);
+            await ScalarModels.RequireAsync(page);
+            return;
+        }
+        var operation = page.Locator(SwaggerOperation).Filter(new()
+        {
+            Has = page.GetByText(OperationSummaries[0], new()
+            {
+                Exact = true
+            })
+        });
+        var responses = operation.Locator(ResponseTable);
+        await Assertions.Expect(responses).ToBeHiddenAsync();
+        await operation.Locator(SwaggerToggle).ClickAsync();
+        await Assertions.Expect(responses).ToBeVisibleAsync();
+    }
+
     /// <summary>Requires the same contracts, native keyboard behavior, CSP and accessible layouts at both viewport widths.</summary>
     private static async Task VerifyRenderedDocumentAsync(IPage page, string viewer, bool dark, bool browserSurface)
     {
@@ -145,11 +170,7 @@ public sealed class ViewerTests
             }).First).ToBeVisibleAsync();
         }
         await CaptureAsync(page, viewer, dark, browserSurface, InitialStage);
-        if (viewer == ScalarViewer)
-        {
-            await ScalarNavigation.RequireAsync(page);
-            await ScalarModels.RequireAsync(page);
-        }
+        await RequireNavigationAsync(page, viewer);
         var body = await page.Locator(BodySelector).InnerTextAsync();
         Assert.Contains(browserSurface ? BrowserExamplePath : ApiExamplePath, body, StringComparison.Ordinal);
         Assert.Contains(ProblemModel, body, StringComparison.Ordinal);

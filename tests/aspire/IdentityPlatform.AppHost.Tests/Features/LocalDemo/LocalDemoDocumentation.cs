@@ -14,15 +14,18 @@ internal static class LocalDemoDocumentation
     private const string BrowserApplications = "/bff/api/v1/applications";
     private const string Paths = "paths";
     private const string Get = "get";
+    private const string Scalar = "/docs/scalar/";
+    private const string BrowserSource = "Browser BFF v1";
+    private const string ContractLabel = "Contract";
+    private const string BrowserVersion = "bff-v1";
     private const string ContentType = "content-type";
     private const string Json = "application/json";
     private const string Html = "text/html";
     private const string CacheControl = "cache-control";
     private const string NoStore = "no-store";
-    private const string BrowserList = "List applications through the current browser session";
     private const int Success = 200;
     private const int Unauthorized = 401;
-    private static readonly string[] Viewers = ["/docs/scalar/", "/docs/swagger/index.html"];
+    private static readonly string[] Viewers = [Scalar, "/docs/swagger/index.html"];
 
     /// <summary>Requires real route activation, two distinct filtered contracts and both rendered readers within the original case deadline.</summary>
     internal static async Task RequireAsync(IPage page, CancellationToken token)
@@ -33,14 +36,32 @@ internal static class LocalDemoDocumentation
         await RequireDocumentAsync(page, BrowserDocument, BrowserApplications, AdminApplications, token);
         foreach (var path in Viewers)
         {
+            await RequireViewerAsync(page, path, token);
+        }
+    }
+
+    /// <summary>Observes the viewer's own successful browser-contract response and its active source control.</summary>
+    private static async Task RequireViewerAsync(IPage page, string path, CancellationToken token)
+    {
+        var document = await page.RunAndWaitForResponseAsync(async () =>
+        {
             var response = await page.GotoAsync(Client + path).WaitAsync(token);
             Assert.Equal(Success, response!.Status);
             Assert.StartsWith(Html, response.Headers[ContentType], StringComparison.Ordinal);
             Assert.Equal(NoStore, response.Headers[CacheControl]);
-            await page.GetByText(BrowserList, new()
+        }, response => response.Url == Client + BrowserDocument && response.Frame == page.MainFrame).WaitAsync(token);
+        Assert.Equal(Success, document.Status);
+        if (path == Scalar)
+        {
+            await page.GetByRole(AriaRole.Button, new()
             {
+                Name = BrowserSource,
                 Exact = true
-            }).First.WaitForAsync().WaitAsync(token);
+            }).WaitForAsync().WaitAsync(token);
+        }
+        else
+        {
+            await Assertions.Expect(page.GetByLabel(ContractLabel)).ToHaveValueAsync(BrowserVersion).WaitAsync(token);
         }
     }
 

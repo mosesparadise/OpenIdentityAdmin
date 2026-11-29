@@ -14,14 +14,14 @@ Open **Applications**, select the saved registration, and expand **Client integr
 
 ## Read the versioned management contracts
 
-In a host with protected documentation enabled, sign in to the administrator workspace. On the same origin, open `/docs/scalar` or `/docs/swagger` and use the document selector. Both viewers are read-only.
+Start the disposable Development demo with `dotnet run --project src/aspire/IdentityPlatform.AppHost --launch-profile local-demo` and sign in to the administrator workspace. On the same BFF origin, open `/docs/scalar` or `/docs/swagger` and use the document selector. Both viewers are read-only. The demo guide covers local HTTPS setup and administrator enrollment. [Demo setup](../024-aspire-sample-client-api/quickstart.md)
 
 | Document | Same-origin JSON | Use |
 | --- | --- | --- |
 | Browser BFF v1 | `/openapi/bff-v1.json` | Browser requests to `/bff/api/v1/…` use the administrator session cookie. The document describes anti-forgery requirements for writes. |
 | Downstream Admin API v1 | `/openapi/v1.json` | Server-side clients call `/api/v1/…` at the displayed Admin API origin using a bearer token. The BFF supplies its stored credential when you read this document through the viewer. |
 
-The operations and schemas shown depend on your current permissions. For example, registering a web or machine client with a public key requires both `applications.write` and `applications.credentials`. Reload after your permissions change. Use **Applications** for registration and credential replacement.
+The operations and schemas shown depend on your current permissions. For example, registering a web or machine client with a public key requires both `applications.write` and `applications.credentials`. In Swagger, select an operation to read its parameters and responses. In Scalar, choose a tag in the sidebar, then select the method and path. Reload after your permissions change. Use **Applications** for registration and credential replacement.
 
 ## Confidential web application with a shared secret
 

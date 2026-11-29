@@ -255,10 +255,8 @@ PR150 also registers confidential web clients with exact HTTPS callbacks and a p
 
 The local integrated provider journeys for both profiles and the complete native Administrator case inventory passed. T005 was accepted on main in PR150 at `1f79cb7d`. [Hosted acceptance](verification.md#t005-acceptance-on-main) [Integrated verification](verification.md#integrated-machine-and-confidential-web-key-verification)
 
-### Permission-filtered contract generation in T006
+### Permission-aware management documentation in T006
 
-The management API can project the authoritative generated document inside its
-current reader transaction. The BFF and API contract cases exercise separate
-reader permissions, combined grants, hidden schemas, recursive references and
-security defaults. Authenticated HTTP delivery and viewer acceptance remain open.
-[Verification](verification.md#permission-filtered-contract-generation)
+The protected documentation in PR147 uses the reader’s current permissions to filter the native API and BFF contracts. The Development demo exposes both read-only viewers at the administrator origin after sign-in. Schema and browser checks cover the seven registration modes. The package review accounts for the shipped JavaScript, styles, notices and advisories. The default public hosts expose health endpoints. [Developer guide](quickstart.md#read-the-versioned-management-contracts) · [HTTP and contract verification](verification.md#t006-contract-and-http-verification) · [Vendor review](../../eng/contracts/vendor/activation-review-2026-11-28.json)
+
+T007 tracks the independent review of hosted provider, browser, mutation, coverage and supply-chain results for the complete feature.

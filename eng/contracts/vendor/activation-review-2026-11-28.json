@@ -3,7 +3,8 @@
   "reviewedDate": "2026-11-29",
   "scope": "Selected opt-in authenticated development documentation. Inventory/advisory/notice qualification is separate from permission-aware HTTP/browser acceptance and external release.",
   "inventoryComplete": true,
-  "protectedProfileAcceptance": "pending",
+  "protectedProfileAcceptance": "The Feature 026 verification register records authenticated HTTP and browser results by provider and engine. T007 records the hosted acceptance decision for the same source.",
+  "protectedProfileEvidence": "../../../specs/026-managed-client-profiles/verification.md#t006-contract-and-http-verification",
   "externalRelease": {
     "scope": "Production deployment, public distribution and external declarations",
     "status": "Not assessed or authorized by this internal qualification."
