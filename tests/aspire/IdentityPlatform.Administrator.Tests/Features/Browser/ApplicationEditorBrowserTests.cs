@@ -28,4 +28,11 @@ public sealed class ApplicationEditorBrowserTests(BootstrapFixture fixture)
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
     public Task Given_EditorRegisteredMachine_When_OrdersScopeIsAssigned_Then_ItsServiceTokenReadsOrders(string provider) =>
         AdministratorBrowserEvidence.RunAsync(() => ApplicationMachineEditorJourney.RunAsync(fixture, provider));
+
+    /// <summary>Registers only the service's public key in React and verifies its own signed request reaches the assigned orders API.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public Task Given_EditorRegisteredKeyedMachine_When_OrdersScopeIsAssigned_Then_ItsSignedRequestObtainsOrdersAccess(string provider) =>
+        AdministratorBrowserEvidence.RunAsync(() => ApplicationMachineEditorJourney.RunAsync(fixture, provider, useSigningKey: true));
 }
