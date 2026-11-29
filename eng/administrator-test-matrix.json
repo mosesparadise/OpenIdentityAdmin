@@ -1514,7 +1514,9 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.MachineClientJourneyTests.Given_ConfidentialMachine_When_ExchangingAssignedScope_Then_OnlyItsApiAcceptsTheServiceIdentity(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ProtectedDocumentHttpTests.Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"SqlServer\")",
@@ -3135,7 +3137,9 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.PublicDeviceJourneyTests.Given_RegisteredPublicDevice_When_UserApprovesOrDeniesWithFreshMfa_Then_OnlyApprovedDeviceCanRedeemOnce(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.MachineClientJourneyTests.Given_ConfidentialMachine_When_ExchangingAssignedScope_Then_OnlyItsApiAcceptsTheServiceIdentity(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ProtectedDocumentHttpTests.Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"PostgreSql\")": {
@@ -67444,6 +67448,98 @@
         ]
       },
       "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ProtectedDocumentHttpTests.Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",
+        "typeName": "ProtectedDocumentHttpTests",
+        "methodName": "Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ProtectedDocumentHttpTests.Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",
+        "typeName": "ProtectedDocumentHttpTests",
+        "methodName": "Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ProtectedViewerBrowserTests",
+        "methodName": "Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ProtectedViewerBrowserTests",
+        "methodName": "Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
         {
           "key": "Provider",
           "value": "SqlServer"

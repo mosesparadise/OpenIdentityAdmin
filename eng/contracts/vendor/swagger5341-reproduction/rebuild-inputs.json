@@ -1,0 +1,17 @@
+{
+  "source": "2d2d0b07b87beb4de38f99c6fcc813383e3f4dd9",
+  "originalMetadata": {
+    "PACKAGE_VERSION": "5.34.1",
+    "GIT_COMMIT": "g2d2d0b07",
+    "GIT_DIRTY": true,
+    "BUILD_TIME": "Fri, 30 Oct 2026 13:30:35 GMT"
+  },
+  "node": "v24.22.1",
+  "environments": {
+    "NODE_ENV": "production",
+    "BABEL_ENV": "production",
+    "BROWSERSLIST_ENV": "isomorphic-production"
+  },
+  "sourceMaps": false,
+  "differenceFromUpstreamCommand": "Direct webpack API; original metadata fields fixed and output moved to isolated scratch. Full stats are emitted after compilation without changing product configuration."
+}

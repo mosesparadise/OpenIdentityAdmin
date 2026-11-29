@@ -314,3 +314,77 @@ The PostgreSQL and SQL Server reports each contain one keyed machine journey and
 Independent review verified 143 original archives against their hosted hashes. The 123 native reports contain 6,887 passing executions, retaining all 6,807 from CI719 and adding 76 Host cases and four provider journeys. The UI passed 155 tests. The contract reports passed 44 native core cases, seven cases on each of Chromium and WebKit and 47 Node cases. All five exported OpenAPI documents matched the hosted originals. The public-key request envelopes and JWK schemas specify closed objects. The two reused nested application input schemas omit that constraint in OpenAPI, although the runtime rejects unknown fields. Across 25 mutation receipts, all 161 mutations had the expected failing control and passing original and restored controls. The hosted producer retains sanitized mutation receipts. The native and mutation review receipt SHA-256 is `fac621bffbc6717ecc739b799c66456fa7e3700271515ddd35dc6da5abfb2903`. [Hosted evidence](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46196544766)
 
 All 17 required modules met their existing line and branch thresholds. Independent recalculation from 120 source-bound original reports reproduced the hosted results, including 6,808 of 8,446 conservative branch outcomes in AuthServer and 1,366 of 1,673 in Admin.Api. The coverage reconciliation receipt SHA-256 is `dcca54f195a9f434072792a75e3c2a25394df572d04a10ea6d143d9e71f6df02`. The direct keyed editor journeys on both databases used Chromium as recorded above. The next task is the remaining permission-aware documentation and integration work in T006. [Hosted coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46196544766/job/141148880279) · [Task register](tasks.md)
+
+## Permission-filtered contract generation
+
+The projection uses the current source session, credential deadline and persisted
+permissions under the management reader transaction. It extracts operations carrying
+the caller's required grants and follows the local schemas and security schemes that
+the result references. The browser session and antiforgery helper operations have
+no permission declaration and are omitted. The full source document is preserved
+for subsequent readers. The protected documentation routes remain dormant.
+
+The vendor review matched the Swagger UI 11.0.1 embedded bundle to swagger-ui-dist
+5.34.1, including its DOMPurify 3.4.17 runtime. The published source map still
+mismatches the running bundle. Scalar.AspNetCore 3.3.0 matched the standalone
+asset in @scalar/api-reference 1.85.0. Complete bundled component provenance
+and license decisions remain outstanding for viewer activation.
+
+Local Release verification passed all 44 non-browser contract cases. Two
+provider cases used actual PostgreSQL and SQL Server source sessions, current
+grants and native token records. They checked loss of a grant, shortening the
+persisted token expiry, and refusal after the reader transaction had disposed.
+
+CI663's PostgreSQL confidential lifecycle test reached its final fresh exchange
+at 63.373 seconds. The issuer used the test's frozen clock and the independent
+validator reported that the ID token had expired. SQL Server passed the same test
+in 50.287 seconds. The scenario now uses an advancing clock for its real-time
+journeys and retains the original 60-second code deadline and strict validation.
+
+The targeted scenario passed on both providers using the elapsed issuer clock. Original local MTP report SHA-256 `ed6b1a98853ad90d6fa1a8c1ad0f94d4c5ec36efd347486bd2764334cd563ba2`.
+
+CI663 ended cancelled with 138 successful jobs, nine cancelled jobs, the PostgreSQL lifecycle failure and the resulting aggregate acceptance failure. [Hosted run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46089739250)
+
+### Contract visibility across the five profile drafts
+
+A local integration checkout combined this projection from `ce49ebde` with the profile implementations at `7097a8c`. Both the real versioned Admin API and the cookie-authenticated BFF generated their contracts in the test. A reader could see none of the four protected registration/rotation operations. An application writer could see the browser and shared-secret machine registrations. A credential operator could see rotation. Key enrollment and its request schema were visible only with both write and credential permissions. Both API and BFF cases passed. The additional cross-branch assertions were local to the verification checkout. Original local TRX SHA-256 `816a46b80b88632a0223f221ef34c55de136fad4510dffd42466f113d945ea87`.
+
+## T006 contract and HTTP verification
+
+The integration guide and editor cover seven registrations. Web clients support a shared secret or a signing key. Browser, native and device clients are public. Machine clients support a shared secret or a signing key. The editor build, type check and generated asset check passed, and all 155 editor tests passed.
+
+The native Admin API and browser BFF generators now describe the same field restrictions that the registration handlers enforce. Regression tests failed on both generators before the nested web and machine schemas rejected additional properties. Regeneration added the restrictions to the enabled browser contract and preserved its TypeScript types. On both PostgreSQL and SQL Server, sending a nested unrecognized field returned HTTP 400 and preserved the stored registrations and audit count. SQL Server passed in the first run. PostgreSQL completed on the same source after its first database initialization exhausted temporary disk space. Original TRX SHA-256 values are `b63ffd781211d8abadc9d6e7564ac9c2be1bf28a243222a933481bd120d0a5d8` for the first run and `a57976386c46ad0ad016a453108b4134f9b4079e609aceb88a3658ed79d1c8f6` for the PostgreSQL rerun.
+
+A native generator probe reproduced missing versioned services on fixed document routes. Applying the versioned document convention to the exact route in each host made the API and BFF outputs match their respective native generators. The 56 core contract cases then passed on the integrated source, alongside 47 Node cases, the type-generation comparison and all five compatibility comparisons against main at `2b5251d0`. The core TRX SHA-256 was `c022956c74a7f22d7e9cd132004c80595c1eebf5047d7e21a18799f61fd2bfdd`. This checkpoint preceded the renderer package upgrades.
+
+### Independent expiry limits in the documentation proxy
+
+A genuine PostgreSQL administrator login exposed an intermittent HTTP 503 on a protected Scalar page and on the proxied Admin document. In the failing browser read, the API returned HTTP 200 with a valid document in 557 ms. Its signed source deadline was one second later than the BFF’s independently calculated OAuth credential deadline. The proxy treated that ordering as invalid. The request was inside its five-second budget. The original diagnostic TRX SHA-256 is `a7bda12b0f11080fddd5fb932f5911cbe910a47e71781f9564ea3ce452dd7248`.
+
+The proxy now verifies the upstream timestamp and uses the earlier of the two deadlines. It still rechecks the retained cookie generation, credential and session before returning content. Two deterministic transport cases cover each possible ordering at a one-second difference. All 13 focused transport cases passed on the corrected implementation.
+
+The corrected API and BFF then passed the joined HTTPS test on PostgreSQL in 42.410 seconds and on SQL Server in 75.752 seconds. Each provider used a real password and MFA login, the retained browser cookie and a native bearer credential. The reader saw the expected registration operations and schemas as permissions changed from read to write, credential management, combined permissions, no permissions and restored read access. Revoking the source session denied both documents. The proxied Admin server resolved to the actual API origin, and the browser document resolved to the BFF origin. Both responses omitted the internal expiry header. Original uninstrumented TRX SHA-256 `afb68b724936ef212310c7be95cbe53ebc4eb32ae63d25e5026ce7f1ef7ea11e`.
+
+### Embedded viewer qualification
+
+The independently rebuilt Swagger UI JavaScript (1,685,697 bytes) has SHA-256 `36eeb4d5640b9c036b1d0f854499af1cceebbdb260b790a03a18be5e8488fbf5`. It includes DOMPurify 3.4.17. An independent Scalar build reproduced all 4,930,805 bytes of the shipped JavaScript, SHA-256 `4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3`, and its full source map. The emitted graph identified the Vue plugin helper in the shipped bundle. The final npm query covered 301 component identities and returned an empty advisory response. Notices cover those identities and the two NuGet wrappers. [Selected review and original evidence](../../eng/contracts/vendor/activation-review-2026-11-28.json)
+
+With the upgraded packages, seven pre-existing documentation browser cases passed locally under Chromium 151.0.7922.173. These covered light and dark themes, accessibility, surface selection and disabled interactive requests. The original browser TRX SHA-256 is `29da8e808dc59275e73608929c947db60556a3cc7927b36da724f742ad6312ca`.
+
+The final local core contract partition passed 60 native cases and 47 Node cases, with exact test identities, five compatibility comparisons and reproducible TypeScript generation. All 93 test-selection checks passed after adding the four administrator identities for PostgreSQL and SQL Server. The real generic-host tests passed all four cases, including anonymous HTTP 401 when the Development demo is enabled and HTTP 404 with default configuration. The published BFF notice file and the notice copied using the repository’s Docker build context each matched the reviewed SHA-256 `14c644a89d3a879de1936e9d2e67dc8a8cdd06e442e0cbf3bfff3c59f7385292`. Original core TRX SHA-256 `7d606e6424998f496e700e0b505f57ebff918df86dc2603a8a40d2a80cd1a3e5`.
+
+### Reading large contracts in the protected viewers
+
+On 29 November, a signed-in SQL Server browser traced eight successful viewer document requests across two permission states. Scalar showed the selected method and path in its tag overview. Swagger initially expanded every operation in the full Admin API document. The browser received the JSON at 33.3 seconds and its main thread answered the next DOM probe at 72.0 seconds. The original Chromium TRX SHA-256 is `53d16711fe9270de838b37ca86bd14bad50437394b0a34476c018de827ba43f1`. The timing trace SHA-256 is `5e2bdd1e9dd5789043e4c18095322933d6ac8dee2d1df03453e9c3398c42400b`.
+
+Swagger now lists operations on initial load. A reader selects an operation to open its parameters and documented responses. The browser checks observe each viewer’s own document request and selected source. They exercise Scalar’s method and path links and Swagger’s native operation controls. The permission change and session expiry run through the same signed-in session, using the existing time limits. Independent source review confirmed all 16 active configuration hashes and 21 vendor evidence references. The review receipt SHA-256 is `e01594e5128bd18bad0f9d2fe2a8ec5051b7b6870c785dad8b095ada445abebd`. [Configuration review](../../eng/contracts/vendor/protected-composition-review-2026-11-28.json)
+
+The final protected browser journey passed on PostgreSQL in 62.331 seconds and SQL Server in 76.828 seconds under Chromium 151.0.7922.173. Each reader signed in with password and MFA, selected both real documents in each viewer, and opened an operation. Removing the write grant removed the registration operation. Ticket expiry denied the viewer pages, local scripts and styles, and both JSON documents. The browsers made zero external HTTP requests. Original TRX SHA-256 values are `ccdf74d84c8496393802bf7b27ea2a4b8dce1c9f15cae0b2ef1be81bb0fbeacd` and `a693de0c54864fc47d24d1e177aaa0fc852035d6e7037497f39558d0e422122b`, respectively.
+
+All seven stock Chromium cases passed with the updated Swagger presentation, including light and dark themes, keyboard navigation, accessibility and expanded response details. Original TRX SHA-256 `da14d3c3fdf58e5d186d0858a8955cd5cd84b06eef18e1bdb8e688028a518ce5`. The final contract core rerun passed 60 native cases, 47 Node cases, five compatibility comparisons and the generated TypeScript check. Original core TRX SHA-256 `c281efa7ae482958e77d5a53d55a55147ada7ef3505dc6b6414d74910b8a39a2`. T007 records independent hosted acceptance, including WebKit.
+
+CI728’s source scan flagged the SHA-256 for the public file `src/tokenize.js` in the inventory for an unselected Scalar release. The inventory now records each filename and its digest in separate fields. All seven original path/digest pairs were reconciled. [Original source check](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46206902301/job/141171567855)
+
+In CI729 the disposable Aspire demos reached the documentation step on both providers. A separate genuine browser reproduction confirmed the anonymous API returned 401 and both cookie-authenticated documents returned 200. Swagger rendered a chooser labelled **Contract** and a region labelled **Contract information**. The test’s partial-label lookup matched both, and Playwright rejected the ambiguous assertion. Requiring the exact label selected one chooser. The same signed-in sequence then passed, including switching to the downstream document and checking its application operation. Original PostgreSQL Chromium comparison TRX SHA-256 `b687ce711bde1d27a498bf89a9d30f8b853dc953b219da0bbdf97b4bf68c780c`. [CI729 PostgreSQL](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46207198703/job/141172674484) · [CI729 SQL Server](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46207198703/job/141172674475)
+
+The new browser session and permission journey runs in the Sessions group on both providers and engines. In CI724 the SQL Server WebKit Applications group used 577 seconds of its 660-second allowance. Its Sessions group used 169 seconds. The grouping preserves all 40 browser-protection cases per provider and the existing execution deadline.

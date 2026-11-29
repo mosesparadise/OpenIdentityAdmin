@@ -1,4 +1,38 @@
-# Connect an installed app
+# Connect a managed application
+
+Open **Applications**, select the saved registration, and expand **Client integration settings**. Use the deployment’s issuer for discovery and the client ID shown in the editor. The registration determines the grant type and how the client authenticates at the token endpoint.
+
+| Application and credential | Grant | Token endpoint authentication |
+| --- | --- | --- |
+| [Confidential web with a shared secret](#confidential-web-application-with-a-shared-secret) | Authorization code with S256 | `client_secret_basic` |
+| [Confidential web with a signing key](#confidential-web-application-with-a-public-key) | Authorization code with S256 | `private_key_jwt` (RS256) |
+| [Installed native app](#connect-an-installed-app) | Authorization code with S256 | `none` |
+| [Public browser app](#public-browser-client) | Authorization code with S256 | `none` |
+| [Machine with a shared secret](#confidential-machine-client) | Client credentials | `client_secret_basic` |
+| [Machine with a signing key](#machine-client-with-a-public-authentication-key) | Client credentials | `private_key_jwt` (RS256) |
+| [Public device](#register-and-verify-a-public-device) | Device authorization | `none` |
+
+## Read the versioned management contracts
+
+Start the disposable Development demo with `dotnet run --project src/aspire/IdentityPlatform.AppHost --launch-profile local-demo` and sign in to the administrator workspace. On the same BFF origin, open `/docs/scalar` or `/docs/swagger` and use the document selector. Both viewers are read-only. The demo guide covers local HTTPS setup and administrator enrollment. [Demo setup](../024-aspire-sample-client-api/quickstart.md)
+
+| Document | Same-origin JSON | Use |
+| --- | --- | --- |
+| Browser BFF v1 | `/openapi/bff-v1.json` | Browser requests to `/bff/api/v1/…` use the administrator session cookie. The document describes anti-forgery requirements for writes. |
+| Downstream Admin API v1 | `/openapi/v1.json` | Server-side clients call `/api/v1/…` at the displayed Admin API origin using a bearer token. The BFF supplies its stored credential when you read this document through the viewer. |
+
+The operations and schemas shown depend on your current permissions. For example, registering a web or machine client with a public key requires both `applications.write` and `applications.credentials`. In Swagger, select an operation to read its parameters and responses. In Scalar, choose a tag in the sidebar, then select the method and path. Reload after your permissions change. Use **Applications** for registration and credential replacement.
+
+## Confidential web application with a shared secret
+
+1. Choose **Create application** and **Confidential web application**. Enter the client ID, display name, exact HTTPS callback and a future UTC expiry for the secret.
+2. Save the one-time secret in the web server’s secret store before leaving the creation screen. If you lose it, use **Replace secret** and update the application’s secret store with the replacement.
+3. Configure the server-side OIDC library with the saved client ID, one of the registered callbacks, response type `code`, scope `openid`, PKCE `S256` and token endpoint authentication method `client_secret_basic`. Load the secret on the server.
+4. Start sign-in using fresh state, nonce and verifier values. After the user completes password, MFA and consent, verify state and exchange the code at the discovered token endpoint using the same callback, original verifier and client credentials. Validate the ID token against the issuer’s signing keys, the expected issuer, client ID and nonce.
+
+To call the sample orders API, assign and request its `orders.read` scope. The Aspire walkthrough shows the complete callback, sample configuration and resource request. [Confidential web sample](../024-aspire-sample-client-api/quickstart.md)
+
+## Connect an installed app
 
 Use this profile for an installed app that receives sign-in callbacks at an HTTPS URL
 on a domain you control. Configure the operating system’s association between that
@@ -6,7 +40,7 @@ domain and the app. Verify on a device that opening the callback URL launches th
 intended app. The identity server checks the registered redirect URI. Device routing
 is the app owner’s responsibility.
 
-## Register the callback
+### Register the callback
 
 1. In the administrator workspace, open **Applications**, choose **Create application**
    and select **Public native application**.
@@ -29,7 +63,7 @@ values shown for your registration.
 | Token endpoint authentication method | `none` |
 | Initial scope | `openid` |
 
-## Sign in and verify the result
+### Sign in and verify the result
 
 Start authorization in the system browser. Let the OIDC library generate fresh
 state, nonce and PKCE verifier values for this sign-in. Keep the verifier in the app

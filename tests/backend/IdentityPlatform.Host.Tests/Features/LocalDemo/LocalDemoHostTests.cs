@@ -29,6 +29,7 @@ public sealed class LocalDemoHostTests(LocalDemoFixture fixture) : IClassFixture
     private const string InvalidCallback = "/bff/callback?unexpected=synthetic";
     private const string SetCookieHeader = "Set-Cookie";
     private const int ClientErrorThreshold = 400;
+    private static readonly string[] DocumentationPaths = ["/openapi/v1.json", "/openapi/bff-v1.json", "/docs/scalar/", "/docs/swagger/index.html"];
     /// <summary>Live operational and unknown routes cannot trigger unowned native authentication, even when the demo is enabled.</summary>
     [Theory]
     [InlineData(false)]
@@ -46,6 +47,7 @@ public sealed class LocalDemoHostTests(LocalDemoFixture fixture) : IClassFixture
             client.BaseAddress = new Uri(LocalDemoProfile.Client);
             using var alive = await client.GetAsync(AlivePath, TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, alive.StatusCode);
+            await RequireDocumentationAsync(client, enabled);
             foreach (var path in new[] { UnknownPath, ApiPath, ScalarPath, SwaggerPath, UnknownSession, UnknownSourceMap })
             {
                 using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
@@ -65,6 +67,18 @@ public sealed class LocalDemoHostTests(LocalDemoFixture fixture) : IClassFixture
             await host.StopAsync(TestContext.Current.CancellationToken);
         }
         Assert.Empty(Directory.EnumerateFileSystemEntries(root));
+    }
+
+    /// <summary>The existing demo opt-in admits protected documentation routing, while an anonymous caller never gains content, a session or a redirect.</summary>
+    private static async Task RequireDocumentationAsync(HttpClient client, bool enabled)
+    {
+        foreach (var path in DocumentationPaths)
+        {
+            using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+            Assert.Equal(enabled ? HttpStatusCode.Unauthorized : HttpStatusCode.NotFound, response.StatusCode);
+            Assert.Null(response.Headers.Location);
+            Assert.False(response.Headers.Contains(SetCookieHeader));
+        }
     }
 
     /// <summary>Explicit opt-in cannot activate under a production environment before a listener exists.</summary>

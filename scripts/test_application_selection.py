@@ -14,7 +14,7 @@ from test_selection import catalogue
 ROOT = Path(__file__).resolve().parents[1]
 STORY = 'Applications'
 NAMESPACE = 'IdentityPlatform.Administrator.Tests.Features.Applications'
-EXPECTED = [('Registration', 140), ('Retirement', 39)]
+EXPECTED = [('Registration', 141), ('Retirement', 39)]
 
 
 class ApplicationSelectionTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class ApplicationSelectionTests(unittest.TestCase):
 
     def test_Given_DefaultAndExplicitStory_When_Grouped_Then_AllOldAndRetirementCasesRunExactlyOnce(self):
         """Check both default and explicit execution preserve every original and retirement identity."""
-        for provider, total in (('PostgreSql', 1435), ('SqlServer', 1540)):
+        for provider, total in (('PostgreSql', 1436), ('SqlServer', 1541)):
             self.verify(provider)
             expected = [(STORY, group, count) for group, count in EXPECTED]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))
@@ -52,7 +52,7 @@ class ApplicationSelectionTests(unittest.TestCase):
                 for test in self.groups[provider][group].values():
                     name = self.inventory['metadata'][test[0]]['type']['typeName']
                     self.assertEqual(group == 'Retirement', name.startswith('ApplicationRetirement'))
-        self.assertEqual(34, len(self.matrix['application_groups']['Registration']['classes']))
+        self.assertEqual(35, len(self.matrix['application_groups']['Registration']['classes']))
         self.assertEqual(13, len(self.matrix['application_groups']['Retirement']['classes']))
 
     def test_Given_ManifestDrift_When_Validated_Then_MissingOverlappingAndSubstitutedClassesFail(self):

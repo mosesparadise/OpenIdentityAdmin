@@ -1,0 +1,145 @@
+{
+  "verdict": "TECHNICAL_COMPONENT_PROVENANCE_RECOVERED",
+  "scope": "Exact Swashbuckle.AspNetCore.SwaggerUI11.0.1 embedded swagger-ui-dist5.34.1 assets; component inventory feasibility, not renderer activation, advisory or license clearance.",
+  "source": {
+    "buildCommit": "2d2d0b07b87beb4de38f99c6fcc813383e3f4dd9",
+    "releaseCommit": "d3296954a6b813898d298815ac3e68daa1cf7408",
+    "swashbuckleCommit": "5e0111cb0742acd1fea0cbbf32d2aa5e8b67a3cb",
+    "buildSourceTrackedFilesUnchanged": true,
+    "buildLockSha256": "176e42b775a0410dd2088e1920bebf11c3dfc6ed788cec2126de66529a42b3ac"
+  },
+  "originalEvidence": {
+    "buildRun": 41062195403,
+    "buildJob": 124084467086,
+    "publishRun": 41064110850,
+    "originalArtifact": 12982281623,
+    "originalArtifactSha256": "02040b673a981d1688941de34c3daaa17dcfd44f5d837704362927e983d35811",
+    "npmTarballSha256": "8e7286de0230e431fc8a5a75490d28117af3d0c306413b6f9e17f7bb55045fb6",
+    "npmTarballIntegrityVerified": true,
+    "npmProvenanceSubjectDigestMatchesTarball": true,
+    "attestationSignatureIndependentlyVerified": false,
+    "nugetArchiveSha256": "740e1fdd080b3f66133e66313c97fc52aaf3efeca95770cf9a17e7db78e92067"
+  },
+  "staleMapRootCause": {
+    "webpackBundleSourceMaps": false,
+    "fullStatsWriterDisabledInOriginalBuild": true,
+    "publishedAndOriginalArtifactMapSha256": "5c0d0705c0079e3c1b24ae88062dfc25968f4f9754de8fa14cbb548af8996954",
+    "mapSources": 1650,
+    "mapSourcesContentAbsent": true,
+    "originalSizeReportPackages": 115,
+    "sizeReportInsufficientForExactInstances": true,
+    "recoveryUsesStaleMap": false
+  },
+  "reproduction": {
+    "node": "24.22.1",
+    "npm": "11.19.1",
+    "dependenciesInstalled": 2083,
+    "installation": "npm ci --ignore-scripts --no-audit --no-fund, original lock unchanged",
+    "execution": "Direct inspected webpack configurations; lifecycle/release/publish scripts not executed.",
+    "buildMetadata": {
+      "PACKAGE_VERSION": "5.34.1",
+      "GIT_COMMIT": "g2d2d0b07",
+      "GIT_DIRTY": true,
+      "BUILD_TIME": "Fri, 30 Oct 2026 13:30:35 GMT"
+    },
+    "metadataControl": "Four volatile buildInfo constants set to already-observed original values; no generated JS byte patching. Output relocated outside product checkout.",
+    "stylesheetTransform": "Exact checked-in upstream build-stylesheets *zoom\u2192zoom step applied.",
+    "assets": [
+      {
+        "name": "swagger-ui-bundle.js",
+        "sha256": "36eeb4d5640b9c036b1d0f854499af1cceebbdb260b790a03a18be5e8488fbf5",
+        "exactOriginalByteIdentity": true,
+        "statsSha256": "713d60ee2c4d378b01fc92d42a901945be587b8afeeb85ce7f439f7b6e410c3e"
+      },
+      {
+        "name": "swagger-ui-standalone-preset.js",
+        "sha256": "5243d492e14505e0cab87ac8b0195d0e615943e651743b2b698450a46eb470be",
+        "exactOriginalByteIdentity": true,
+        "statsSha256": "3369e5e483f6581cc421a3567cd26bf5754bd686b830421af2bd62a168f25515"
+      },
+      {
+        "name": "swagger-ui.js",
+        "sha256": "2cf0922d011554c091344a681be20f043a9f4e4802cd481931109001a77cb747",
+        "exactOriginalByteIdentity": true,
+        "statsSha256": "4a446fd3d74e523a1dcaffb846f11f07c85273825d99802030344a367577f5d1"
+      },
+      {
+        "name": "swagger-ui.css",
+        "sha256": "c3cfe8248c4b0b89673600fb829924eafbac6de4bc4b2b06f5f5243483074d0a",
+        "exactOriginalByteIdentity": true,
+        "freshMapSha256": "a949ef0196ea26a3dd01fcc8bf0552374cbd43623e096f453ace3d431c313b61"
+      }
+    ]
+  },
+  "inventory": {
+    "mainBundleModuleRecords": 1930,
+    "mainBundlePackages": 113,
+    "presetModuleRecords": 332,
+    "presetPackages": 42,
+    "presetAdditionalPackageNames": 0,
+    "coreModuleRecords": 492,
+    "coreBundledThirdPartyPackages": 0,
+    "legacyCoreExternalDeclarations": 80,
+    "cssSourceRecords": 91,
+    "cssThirdPartyScssFiles": 54,
+    "cssAdditionalPackage": "tachyons-sass@4.9.5",
+    "generatedRuntimeProvider": "webpack@5.105.2",
+    "allAssetReviewPackageInstances": 115,
+    "uniqueJsInputFilesTarballVerified": 1514,
+    "mainBundleJsInputFilesTarballVerified": 1514,
+    "uniqueFirstPartyJsSourceFiles": 417,
+    "unresolvedEmittedResourcePaths": 0,
+    "filteredModuleRecords": 0,
+    "bundlePackageInstancesWithOriginalLockSRI": 38,
+    "bundlePackageInstancesWithExactVersionButRegistrySRIAddedForVerification": 75,
+    "integrityQualification": "Upstream lock omits SRI for some exact versions. Current registry tarball integrity was verified, every emitted source input was matched to its tarball, and resulting delivered bytes reproduce exactly; original lock SRI is never invented."
+  },
+  "nugetResources": {
+    "count": 16,
+    "npmAssets": 14,
+    "swashWrappers": 2,
+    "allDecodedAssetsBound": true,
+    "net10AndNet11EmbeddedResourcesIdentical": true,
+    "normalization": "Pinned Swashbuckle postinstall removes exact # sourceMappingURL=(.+?\\.map) directive text; compressed resource gzip decoded; wrapper LF\u2192CRLF checkout conversion verified against Git blobs.",
+    "wrapperAttribution": "index.js attributes parseFunction snippet to https://gist.github.com/lamberta/3768814; included in pinned Swash wrapper bytes, retained for license review."
+  },
+  "handoff": {
+    "packageList": "/tmp/swagger-independent/swagger-all-packages-for-review.json",
+    "packageRoot": "/tmp/swagger-independent/source/node_modules",
+    "owner": "/root/contracts_supply_evidence",
+    "remaining": "Current advisory evaluation, exact notices/license decisions, selected served-asset whitelist and product activation acceptance.",
+    "noProductSourceEdits": true,
+    "noAllowlistChanges": true
+  },
+  "limits": [
+    "Byte identity establishes these generated assets and their emitted build-input graph; it is not a general reproducibility claim for arbitrary environments.",
+    "Partially tree-shaken source modules are conservatively included. Original size-report-only orphan packages are not claimed emitted.",
+    "Legacy core external declarations contain no bundled implementation; default loaded bundle is self-contained apart from classified generated runtime.",
+    "Package inventory does not independently expose every vendored upstream subcomponent; retained upstream notices and explicit wrapper attribution require the separate license assessment.",
+    "SLSA payload and registry signatures were retrieved, not independently cryptographically validated; acceptance here rests on independently reproduced exact bytes, pinned Git source, tarball integrity and authenticated original artifact metadata.",
+    "No security exploit, product build, branch edit, push, publication, viewer replacement or network-policy modification was performed."
+  ],
+  "receiptSha256": {
+    "upstream-binding.json": "d59af0f4be1e985aa3a1393c653aacb6d78fbd53684fe2533d2d1a5bd6001151",
+    "upstream-build-log-excerpts.txt": "e3533821745c18bdcf5265918ec124c6b6b3617fb283fb9ba3f2d0682bafb7d3",
+    "dist-metadata.json": "1506b1e3e8e683df9f193729dd7a9d3d98a03b8db14bba1fb64b2a38310854fc",
+    "attestations.json": "333a7d2cd926cd461193e2a2d580906b45212ec707286a1e5b611a4b3d7f21be",
+    "provenance-payload.json": "2dd50caac6fceaa5a0df619b9dc9dbc69f5d8bd3b4d491095ebb1d5f5fb13d5c",
+    "build-package-lock.json": "176e42b775a0410dd2088e1920bebf11c3dfc6ed788cec2126de66529a42b3ac",
+    "rebuild-inputs.json": "cc8c81807ea542d6ff53622cddf5206e3c1f5602fe84c7310e1791dccaaac8e5",
+    "rebuild.cjs": "c8d76a586bc512d95a2e1f89256fdb71de2511f8f13a0b073e1515034b26c049",
+    "rebuild-other.cjs": "f2de4ce71be007a84eb2a58fa9743cc4268bfbe94ba7877ec7c188cb54614df2",
+    "npm-ci.log": "af1fc1c54e993115a55cd0ba8d7c45fecf513df7e22de712274b87656b2e91df",
+    "rebuild.log": "2be24444b43e824f02eb33d3feee664bddd9e6fc719afad3b17ecba507084424",
+    "rebuild-standalone.log": "2c16e77dff038b12102ddd30ad9e42cafed13b062170e02f093c9a74efe3c4ec",
+    "rebuild-stylesheets.log": "d5e75ed3925747d26cc84e8588aec939d5ba2052a4d8929b9d442e5e0a1a4fd2",
+    "rebuild-core.log": "ee863927c61d468582a92c141193014de079734ddb61b6852649b193ad249c60",
+    "swagger-bundle-component-inventory.json": "02c69315ea88e4e8d665f9887d58d16eb27cdb80abfb9ca4494863495dbd63b0",
+    "swagger-standalone-component-inventory.json": "596cb5036ffb71da78bc8e02c0c3afb0deb5a8d4ceaf52588d4991ecb4df2033",
+    "swagger-core-component-inventory.json": "a8df00227529134d2d2990f17b091ef0ff228a4a476c341df93ac9f3e8344003",
+    "swagger-css-component-inventory.json": "0ab8f5a0fcf218e4479ff87e427203fd9d855c3e20c8427a9388cffca66d94ce",
+    "swagger-all-packages-for-review.json": "6ba6f27b6e28244ac9096bb6ab86dc881cf55fe3da2b52fbf7e418be3a215c5e",
+    "delivered-assets.json": "db1e16b0bed35bd4ba7072bc19f582e04da651c7b1e26ecffbf861c541bfa3f2",
+    "inventory.py": "f6bc8ee932412c07f78db163f7f49e247e9ef958b49a7c321a6783eda2974237"
+  }
+}

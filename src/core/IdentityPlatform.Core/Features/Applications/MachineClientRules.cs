@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
+using System.Text.Json.Serialization;
 using IdentityPlatform.Core.Features.Catalogue;
 
 namespace IdentityPlatform.Core.Features.Applications;
 
 /// <summary>Registers a confidential service with an explicit credential lifetime and no interactive callback.</summary>
 /// <example><code>var service = new ApplicationMachineCreate("orders-indexer", "Order indexing", "2030-01-01T00:00:00Z");</code></example>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ApplicationMachineCreate(
     [property: Required, MinLength(1), MaxLength(ApplicationProjection.ClientIdentifierLength)] string ClientId,
     [property: Required, MinLength(1), MaxLength(ApplicationProjection.DisplayNameLength)] string DisplayName,

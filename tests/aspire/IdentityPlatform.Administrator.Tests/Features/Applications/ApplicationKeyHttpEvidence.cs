@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Applications;
@@ -26,7 +27,7 @@ internal static class ApplicationKeyHttpEvidence
     private const string WebId = "http-web-key";
     private const string Callback = "https://portal.example.test/callback";
 
-    /// <summary>Rejects missing nested input, swapped web and machine shapes, and an otherwise valid public key marked for encryption.</summary>
+    /// <summary>Rejects missing or unknown nested fields, swapped web and machine shapes, and an otherwise valid public key marked for encryption.</summary>
     internal static async Task RequireInvalidRegistrationsAsync(ApplicationHttpFixture test)
     {
         using var material = new NativeAssertionMaterial();
@@ -38,12 +39,23 @@ internal static class ApplicationKeyHttpEvidence
         {
             (Machine, machine with { Application = null! }), (Machine, machine with { PublicKey = null! }), (Machine, web),
             (Web, web with { Application = null! }), (Web, web with { PublicKey = null! }), (Web, machine),
-            (Web, web with { PublicKey = key with { Use = EncryptionUse } })
+            (Web, web with { PublicKey = key with { Use = EncryptionUse } }),
+            (Machine, WithUnknownApplicationField(machine)), (Web, WithUnknownApplicationField(web))
         })
         {
             using var denied = await test.CatalogueAsync(HttpMethod.Post, path, JsonSerializer.Serialize(input, JsonSerializerOptions.Web));
             await ApplicationHttpTests.ProblemAsync(denied, HttpStatusCode.BadRequest);
         }
+    }
+
+    /// <summary>Adds one unrecognized member to an otherwise valid nested application while preserving its public key.</summary>
+    private static JsonNode WithUnknownApplicationField<T>(T input)
+    {
+        const string Application = "application";
+        const string Unrecognized = "unrecognized";
+        var body = JsonSerializer.SerializeToNode(input, JsonSerializerOptions.Web)!;
+        body[Application]![Unrecognized] = true;
+        return body;
     }
 
     /// <summary>Creates an actual keyed client, requires a strong current ETag for rotation, and rejects a later mismatch in its retained approval.</summary>

@@ -1,0 +1,64 @@
+{
+  "queriedUtc": "2026-11-29T00:08:19.113942+00:00",
+  "indexUrl": "https://api.nuget.org/v3/vulnerabilities/index.json",
+  "indexDecodedSha256": "e5f4e91b6a8774988c2eeda0d1ea7a9ac8e5fd95f9750474857a047be920df91",
+  "index": [
+    {
+      "@name": "base",
+      "@id": "https://api.nuget.org/v3-vulnerabilities/2026.11.20.05.34.20/vulnerability.base.json",
+      "@updated": "2026-11-20T05:34:20.7684268Z",
+      "comment": "The base data for vulnerability update periodically"
+    },
+    {
+      "@name": "update",
+      "@id": "https://api.nuget.org/v3-vulnerabilities/2026.11.20.05.34.20/2026.11.28.23.35.17/vulnerability.update.json",
+      "@updated": "2026-11-28T23:35:17.3307051Z",
+      "comment": "The patch data for the vulnerability. Contains all the vulnerabilities since base was last updated."
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.11.20.05.34.20/vulnerability.base.json",
+      "updated": "2026-11-20T05:34:20.7684268Z",
+      "decodedBytes": 842803,
+      "decodedSha256": "1eb8e70c6f384340d6033fc3c48fd9e5dbc5750d1dcd00d1463df4385637ae9a",
+      "selectedPackageEntries": {
+        "swashbuckle.aspnetcore.swaggerui": [
+          {
+            "url": "https://github.com/advisories/GHSA-qrmm-w75w-3wpx",
+            "severity": 1,
+            "versions": "(, 6.3.0)"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.11.20.05.34.20/2026.11.28.23.35.17/vulnerability.update.json",
+      "updated": "2026-11-28T23:35:17.3307051Z",
+      "decodedBytes": 110,
+      "decodedSha256": "4bea167a58dcd05bff4210a96618a9b284267c77f9159655582fb6879ee8d302",
+      "selectedPackageEntries": {}
+    }
+  ],
+  "selectedPackages": [
+    "Scalar.AspNetCore@2.19.0",
+    "Swashbuckle.AspNetCore.SwaggerUI@11.0.1"
+  ],
+  "result": "No current NuGet vulnerability entry applies to either selected exact version; one historical Swagger package advisory is retained with its unaffected range evaluation.",
+  "evaluation": [
+    {
+      "package": "Swashbuckle.AspNetCore.SwaggerUI",
+      "selectedVersion": "11.0.1",
+      "advisory": "GHSA-qrmm-w75w-3wpx",
+      "reportedRange": "(, 6.3.0)",
+      "affected": false,
+      "reason": "Selected 11.0.1 is greater than the exclusive affected upper bound 6.3.0."
+    },
+    {
+      "package": "Scalar.AspNetCore",
+      "selectedVersion": "2.19.0",
+      "affected": false,
+      "reason": "No entries for this package ID in either current vulnerability resource."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+using System.Net;
+using System.Text.Json.Nodes;
+using IdentityPlatform.Administrator.Tests.Fixtures;
+using IdentityPlatform.Core.Features.Identity.Permissions;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace IdentityPlatform.Administrator.Tests.Features.Applications;
+
+/// <summary>Reads native and same-origin versioned contracts under a single real cookie and bearer while their reader's stored grants change.</summary>
+[Collection("administrator-bootstrap")]
+public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
+{
+    private const string ApiDocument = "/openapi/v1.json";
+    private const string BrowserDocument = "/openapi/bff-v1.json";
+    private const string InternalExpiry = "X-Documentation-Expires";
+    private const string MediaType = "application/json";
+    private const string Servers = "servers", ServerUrl = "url";
+    private const string Read = "applications.read";
+    private const string Write = "applications.write";
+    private const string Credentials = "applications.credentials";
+
+    private static readonly string[] OrdinaryRegistrations = ["/browser-registrations", "/native-registrations", "/machine-registrations", "/device-registrations"];
+    private const string MachineKeyRegistration = "/machine-key-registrations";
+    private const string WebKeyRegistration = "/web-key-registrations";
+    private const string KeyReplacement = "/{id}/key-replacements";
+    private const string SecretReplacement = "/{id}/secret-replacements";
+    private const string Antiforgery = "/antiforgery";
+    private const string Paths = "paths", Components = "components", Schemas = "schemas", Security = "securitySchemes";
+    private const string Get = "get", Post = "post";
+    private const string DeviceSchema = "ApplicationDeviceCreate", MachineKeySchema = "ApplicationKeyMachineCreate", WebKeySchema = "ApplicationKeyWebCreate";
+    private const string PublicKeySchema = "ApplicationPublicKey", BrowserScheme = "BrowserSession", ApiScheme = "AdminBearer";
+
+    /// <summary>Checks real authentication, independent write and credential prerequisites, scheme and schema pruning, and loss of source authority.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public async Task Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(string provider)
+    {
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, protectedDocuments: true);
+        var token = TestContext.Current.CancellationToken;
+        using var anonymous = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = test.Browser.BaseAddress };
+        using (var denied = await test.DirectGetAsync(ApiDocument, authenticated: false))
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        }
+        foreach (var path in new[] { ApiDocument, BrowserDocument })
+        {
+            using var denied = await anonymous.GetAsync(path, token);
+            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        }
+
+        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [], [Read]];
+        foreach (var allowed in permissions)
+        {
+            await SetGrantsAsync(test, allowed);
+            using var direct = await test.DirectGetAsync(ApiDocument);
+            var api = await RequireAsync(direct, ApplicationHttpFixture.ApiCollection, allowed, browser: false);
+            using var proxied = await test.Browser.GetAsync(ApiDocument, token);
+            Assert.False(proxied.Headers.Contains(InternalExpiry));
+            var sameOrigin = await RequireAsync(proxied, ApplicationHttpFixture.ApiCollection, allowed, browser: false);
+            RequireServer(api, test.Api.BaseAddress!, test.Api.BaseAddress!);
+            RequireServer(sameOrigin, test.Browser.BaseAddress!, test.Api.BaseAddress!);
+            api.Remove(Servers);
+            sameOrigin.Remove(Servers);
+            Assert.True(JsonNode.DeepEquals(api, sameOrigin));
+            using var local = await test.Browser.GetAsync(BrowserDocument, token);
+            Assert.False(local.Headers.Contains(InternalExpiry));
+            var browserDocument = await RequireAsync(local, ApplicationHttpFixture.Collection, allowed, browser: true);
+            RequireServer(browserDocument, test.Browser.BaseAddress!, test.Browser.BaseAddress!);
+        }
+
+        await using var scope = test.Scope();
+        var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        Assert.Equal(1, await database.Set<AdministratorSession>().Where(row => row.PublicId == test.SourceSession)
+            .ExecuteUpdateAsync(set => set.SetProperty(row => row.Revoked, true), token));
+        using var closed = await test.DirectGetAsync(ApiDocument);
+        Assert.Equal(HttpStatusCode.Unauthorized, closed.StatusCode);
+        foreach (var path in new[] { ApiDocument, BrowserDocument })
+        {
+            using var denied = await test.Browser.GetAsync(path, token);
+            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        }
+    }
+
+    /// <summary>Resolves the document's only advertised server as an HTTP client at the actual reading origin would.</summary>
+    private static void RequireServer(JsonObject document, Uri readingOrigin, Uri expected)
+    {
+        var server = Assert.Single(document[Servers]!.AsArray())!.AsObject();
+        Assert.Equal(expected, new Uri(readingOrigin, server[ServerUrl]!.GetValue<string>()));
+    }
+
+    /// <summary>Alters only the signed-in platform administrator's existing role in this test's isolated relational database.</summary>
+    private static async Task SetGrantsAsync(ApplicationHttpFixture test, string[] allowed)
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var scope = test.Scope();
+        var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var subject = await database.Set<AdministratorSession>().Where(row => row.PublicId == test.SourceSession).Select(row => row.UserId).SingleAsync(token);
+        var role = await database.UserRoles.Where(row => row.UserId == subject).Select(row => row.RoleId).SingleAsync(token);
+        var grants = database.RoleClaims.Where(row => row.RoleId == role && row.ClaimType == AdministratorPermissions.ClaimType);
+        await grants.ExecuteDeleteAsync(token);
+        database.RoleClaims.AddRange(allowed.Select(value => new IdentityRoleClaim<string>
+        {
+            RoleId = role,
+            ClaimType = AdministratorPermissions.ClaimType,
+            ClaimValue = value
+        }));
+        await database.SaveChangesAsync(token);
+    }
+
+    /// <summary>Checks visible operations and reachable types for the concrete method and provider, including both halves of each keyed registration.</summary>
+    private static async Task<JsonObject> RequireAsync(HttpResponseMessage response, string collection, string[] allowed, bool browser)
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(MediaType, response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Headers.CacheControl?.NoStore == true);
+        using var content = await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken);
+        var document = (await JsonNode.ParseAsync(content, cancellationToken: TestContext.Current.CancellationToken))!.AsObject();
+        var paths = document[Paths]!.AsObject();
+        var read = allowed.Contains(Read);
+        var write = allowed.Contains(Write);
+        var credentials = allowed.Contains(Credentials);
+        Assert.Equal(read, paths[collection]?[Get] is not null);
+        Assert.Equal(write, paths[collection]?[Post] is not null);
+        foreach (var registration in OrdinaryRegistrations)
+        {
+            Assert.Equal(write, paths[collection + registration]?[Post] is not null);
+        }
+        Assert.Equal(write && credentials, paths[collection + MachineKeyRegistration]?[Post] is not null);
+        Assert.Equal(write && credentials, paths[collection + WebKeyRegistration]?[Post] is not null);
+        Assert.Equal(credentials, paths[collection + KeyReplacement]?[Post] is not null);
+        Assert.Equal(credentials, paths[collection + SecretReplacement]?[Post] is not null);
+        Assert.Null(paths[collection + Antiforgery]);
+        var components = document[Components]!.AsObject();
+        Assert.Equal(write, components[Schemas]?[DeviceSchema] is not null);
+        Assert.Equal(write && credentials, components[Schemas]?[MachineKeySchema] is not null);
+        Assert.Equal(write && credentials, components[Schemas]?[WebKeySchema] is not null);
+        Assert.Equal(credentials, components[Schemas]?[PublicKeySchema] is not null);
+        Assert.Equal(paths.Count > 0, components[Security]?[browser ? BrowserScheme : ApiScheme] is not null);
+        if (allowed.Length == 0)
+        {
+            Assert.Empty(paths);
+        }
+        return document;
+    }
+}

@@ -13,6 +13,8 @@ namespace IdentityPlatform.Api.Contracts.Tests.Features.Configuration;
 /// <summary>Exercises configuration through native document generation, startup and export-time option resolution.</summary>
 public sealed class MetadataTests
 {
+    private const string BrowserDescription = "Version 1 browser API for the administrator application using its same-origin session cookie.";
+    private const string ApiDescription = "Version 1 management API for administrator clients using bearer authentication.";
     private const string MetadataPrefix = "ApiContracts:Metadata:";
     private const string TitleField = "Title";
     private const string DescriptionField = "Description";
@@ -47,7 +49,8 @@ public sealed class MetadataTests
     {
         var document = await GenerateWithoutStartupAsync(browserSurface);
         Assert.Equal(expectedTitle, document.Info!.Title);
-        Assert.Equal("Contract foundation. No production management operations are implemented.", document.Info.Description);
+        var expectedDescription = browserSurface ? BrowserDescription : ApiDescription;
+        Assert.Equal(expectedDescription, document.Info.Description);
         Assert.Equal("1", document.Info.Version);
         Assert.Equal("/", Assert.Single(document.Servers!).Url);
         document = await GenerateWithoutStartupAsync(browserSurface, Values(ConfiguredTitle, ConfiguredDescription));

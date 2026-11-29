@@ -1,9 +1,11 @@
 import hashlib
+import io
 import copy
 import json
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 import check_contract_supply_chain as guard
 
@@ -71,6 +73,127 @@ class ContractSupplyChainTests(unittest.TestCase):
                         {'example': [dict(reviewed['example'][0], severity='critical')]},
                         {'example': reviewed['example'] * 2}, {'substitute': reviewed['example']}]:
             with self.assertRaises(ValueError): guard.require_reviewed_advisories(current, reviewed)
+
+    def test_selected_request_covers_every_inventory_version_once(self):
+        expected = {'example': {'1.2.0', '1.2.1'}}
+        guard.require_advisory_packages({'example': ['1.2.1', '1.2.0']}, expected)
+        for actual in [{}, [], {'example': []}, {'example': ['1.2.0']}, {'example': ['1.2.0', '1.2.0']},
+                       {'example': ['1.2.0', '2.0.0']}, {'missing': ['1.2.0', '1.2.1']}, {'example': ['1.2.0', 2]}]:
+            with self.subTest(actual=actual), self.assertRaises(ValueError):
+                guard.require_advisory_packages(actual, expected)
+
+    def test_every_delivered_package_has_its_reviewed_notice_bytes(self):
+        required = {('npm', 'one', '1.0'), ('nuget', 'Two', '2.0')}
+        notice = b'Fixture notice.'
+        sha = hashlib.sha256(notice).hexdigest()
+        header = b'Section SHA256 ' + sha.encode() + b'\n' + b'=' * 72 + b'\n'
+        section = {'sectionSha256': sha, 'sectionBytes': len(notice)}
+        records = [{'type': kind, 'name': name, 'version': version, 'sections': [section]} for kind, name, version in required]
+        manifest = {'packageRecords': records, 'uniqueNoticeSections': 1}
+        bundle = header + notice
+        guard.require_notices(manifest, bundle, required)
+        for changed in [records[:1], records * 2, [dict(records[0], version='1.1'), records[1]],
+                        [dict(records[0], sections=[]), records[1]]]:
+            with self.assertRaises(ValueError): guard.require_notices(dict(manifest, packageRecords=changed), bundle, required)
+        for changed in [bundle * 2, notice, bundle[:-1], bundle[:-1] + b'?']:
+            with self.assertRaises(ValueError): guard.require_notices(manifest, changed, required)
+
+    def test_live_advisory_query_uses_selected_versions_and_preserves_historical_bindings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            vendor = root / 'vendor'
+            vendor.mkdir()
+            old_request = vendor / 'viewer-advisory-request.json'
+            old_response = vendor / 'viewer-advisory-response.json'
+            old_request.write_text('{"example":["1.0.0"]}')
+            old_response.write_text('{"example":[{"id":1}]}')
+            (root / 'viewer-review.json').write_text(json.dumps({'configurationHashes': {}, 'scope': 'fixture',
+                'requestSha256': guard.digest(old_request), 'responseSha256': guard.digest(old_response)}))
+            current = vendor / 'selected-request.json'
+            reviewed = vendor / 'selected-response.json'
+            current.write_text('{"example":["1.1.0"]}')
+            reviewed.write_text('{}')
+            assessment = {'advisoryRequest': {'path': current.name, 'sha256': guard.digest(current)},
+                'advisoryResponse': {'path': reviewed.name, 'sha256': guard.digest(reviewed)}, 'inventoryComplete': True,
+                'protectedProfileAcceptance': 'fixture', 'externalRelease': {'status': 'outside fixture'}}
+            with patch.object(guard, 'POLICY', root), patch.object(guard.urllib.request, 'urlopen', return_value=io.BytesIO(b'{}')) as fetch:
+                result = guard.check_viewer_advisories(assessment, vendor)
+                self.assertEqual(current.read_bytes(), fetch.call_args.args[0].data)
+                self.assertEqual({}, result['advisories'])
+                self.assertEqual(assessment['externalRelease'], result['externalRelease'])
+                reviewed.write_text(old_response.read_text())
+                with self.assertRaisesRegex(ValueError, 'evidence differs'): guard.check_viewer_advisories(assessment, vendor)
+                reviewed.write_text('{}')
+                old_response.write_text('{}')
+                with self.assertRaisesRegex(ValueError, 'advisory evidence changed'): guard.check_viewer_advisories(assessment, vendor)
+                fetch.assert_called_once()
+
+    def test_selected_gate_binds_bytes_reached_by_both_renderer_packages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            vendor = root / 'vendor'
+            vendor.mkdir()
+            cache = root / 'nuget'
+            def reviewed(name, data):
+                path = vendor / name
+                path.write_text(data)
+                return {'path': name, 'sha256': guard.digest(path)}
+            selected = {'inventoryComplete': True, 'renderers': {}, 'notices': {}}
+            notice = 'fixture notice'
+            sha = hashlib.sha256(notice.encode()).hexdigest()
+            section = {'sectionSha256': sha, 'sectionBytes': len(notice)}
+            selected['notices']['bundle'] = reviewed('notices.txt', 'Section SHA256 ' + sha + '\n' + '=' * 72 + '\n' + notice)
+            request = {'example': ['1.0.0']}
+            selected['advisoryRequest'] = reviewed('request.json', json.dumps(request))
+            packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'Swashbuckle.AspNetCore.SwaggerUI'}
+            identities = [('npm', 'example', '1.0.0'), *(('nuget', name, '1.0') for name in packages.values())]
+            notices = [{'type': kind, 'name': name, 'version': version, 'sections': [section]} for kind, name, version in identities]
+            manifest = {'bundleSha256': selected['notices']['bundle']['sha256'], 'packageRecords': notices, 'uniqueNoticeSections': 1}
+            selected['notices']['manifest'] = reviewed('notices.json', json.dumps(manifest))
+            (root / 'Directory.Packages.props').write_text('<Project>' + ''.join(
+                f'<PackageVersion Include="{name}" Version="1.0" />' for name in packages.values()) + '</Project>')
+            (root / 'viewer-review.json').write_text('{"selectedPackagesAssessment":"vendor/selected.json"}')
+            path = vendor / 'selected.json'
+            for key, name in packages.items():
+                (vendor / (key + '.json')).write_text('{"notices":[]}')
+                dll = f'lib/net10.0/{name}.dll'
+                installed = cache / name.lower() / '1.0'
+                (installed / dll).parent.mkdir(parents=True)
+                (installed / dll).write_bytes(name.encode())
+                archive = installed / (name.lower() + '.1.0.nupkg')
+                with zipfile.ZipFile(archive, 'w') as content:
+                    content.write(installed / dll, dll)
+                inventory = {'inventoryComplete': True, 'components': [{'type': 'npm', 'name': 'example', 'version': '1.0.0'},
+                    {'type': 'nuget', 'name': name, 'version': '1.0'}], 'advisoryPackages': request}
+                selected['renderers'][key] = {'packageId': name, 'version': '1.0', 'archiveSha256': guard.digest(archive),
+                    'assemblyPath': dll, 'assemblySha256': guard.digest(installed / dll),
+                    'inventory': reviewed(key + '-inventory.json', json.dumps(inventory))}
+            with patch.object(guard, 'POLICY', root), patch.object(guard, 'ROOT', root), patch.dict(guard.os.environ, NUGET_PACKAGES=str(cache)):
+                path.write_text(json.dumps(selected))
+                self.assertEqual((selected, vendor), guard.verify_renderers())
+                for binding in ['version', 'assemblyPath', 'packageId', 'archiveSha256', 'assemblySha256']:
+                    changed = copy.deepcopy(selected)
+                    changed['renderers']['scalar'][binding] = 'unreviewed'
+                    path.write_text(json.dumps(changed))
+                    with self.subTest(binding=binding), self.assertRaises(ValueError):
+                        guard.verify_renderers()
+                for invalid in [dict(inventory, inventoryComplete=False), dict(inventory, components=inventory['components'][:1])]:
+                    changed = copy.deepcopy(selected)
+                    changed['renderers']['swagger']['inventory'] = reviewed('unqualified.json', json.dumps(invalid))
+                    path.write_text(json.dumps(changed))
+                    with self.assertRaisesRegex(ValueError, 'component inventory is incomplete'): guard.verify_renderers()
+                for changed in [dict(selected, inventoryComplete=False), dict(selected, renderers={})]:
+                    path.write_text(json.dumps(changed))
+                    with self.assertRaises(ValueError): guard.verify_renderers()
+                changed = dict(selected, advisoryRequest=reviewed('replacement.json', '{}'))
+                path.write_text(json.dumps(changed))
+                with self.assertRaises(ValueError): guard.verify_renderers()
+                path.write_text(json.dumps(selected))
+                (installed / dll).write_bytes(b'unreviewed installed assembly')
+                with self.assertRaisesRegex(ValueError, 'Installed renderer assembly'): guard.verify_renderers()
+                (installed / dll).write_bytes(name.encode())
+                (vendor / 'notices.txt').write_text('changed notice')
+                with self.assertRaisesRegex(ValueError, 'evidence differs'): guard.verify_renderers()
 
     def test_lock_installed_identity_license_integrity_and_registry_cannot_drift(self):
         with tempfile.TemporaryDirectory() as directory:

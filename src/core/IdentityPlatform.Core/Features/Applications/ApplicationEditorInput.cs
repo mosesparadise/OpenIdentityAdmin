@@ -5,6 +5,7 @@ namespace IdentityPlatform.Core.Features.Applications;
 
 /// <summary>Requests the one supported managed web profile without accepting arbitrary native permissions or credentials.</summary>
 /// <example><code>var input = new ApplicationCreate("example-web", "Example", ["https://client.example/callback"], "2030-01-01T00:00:00Z");</code></example>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ApplicationCreate(
     [property: Required, MinLength(1), MaxLength(ApplicationProjection.ClientIdentifierLength)] string ClientId,
     [property: Required, MinLength(1), MaxLength(ApplicationProjection.DisplayNameLength)] string DisplayName,

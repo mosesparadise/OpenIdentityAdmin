@@ -63,6 +63,8 @@ internal static class ApplicationEditorAssertions
         const string Both = "x-required-permissions";
         const string Fresh = "x-persisted-mfa-max-age-exclusive-seconds";
         const string RegisterInput = "#/components/schemas/ApplicationKeyMachineCreate";
+        const string MachineApplication = "ApplicationMachineCreate";
+        const string WebApplication = "ApplicationCreate";
         const string ReplaceInput = "#/components/schemas/ApplicationKeyReplacement";
         const string IfMatch = "If-Match";
         const int MfaSeconds = 300;
@@ -79,10 +81,25 @@ internal static class ApplicationEditorAssertions
         const string WebInput = "#/components/schemas/ApplicationKeyWebCreate";
         Assert.Equal(RegisterInput, machine[Body]![Content]![Json]![Schema]![Reference]!.GetValue<string>());
         Assert.Equal(WebInput, web[Body]![Content]![Json]![Schema]![Reference]!.GetValue<string>());
+        RequireClosedRegistration(document, RegisterInput, MachineApplication);
+        RequireClosedRegistration(document, WebInput, WebApplication);
         Assert.Equal(Credentials, replace[Permission]!.GetValue<string>());
         Assert.Equal(MfaSeconds, replace[Fresh]!.GetValue<int>());
         Assert.Equal(ReplaceInput, replace[Body]![Content]![Json]![Schema]![Reference]!.GetValue<string>());
         Assert.True(replace[Parameters]!.AsArray().Single(item => item![Name]!.GetValue<string>() == IfMatch)![Required]!.GetValue<bool>());
+    }
+
+    /// <summary>Requires both keyed endpoints to reference the closed application schema accepted by their strict runtime parser.</summary>
+    private static void RequireClosedRegistration(JsonNode document, string wrapperReference, string applicationSchema)
+    {
+        const string SchemaPrefix = "#/components/schemas/";
+        const string Application = "application";
+        var schemas = document[Components]![Schemas]!;
+        var wrapper = schemas[wrapperReference[SchemaPrefix.Length..]]!;
+        Assert.Equal(SchemaPrefix + applicationSchema, wrapper[Properties]![Application]![Reference]!.GetValue<string>());
+        var additional = schemas[applicationSchema]![AdditionalProperties];
+        Assert.NotNull(additional);
+        Assert.False(additional.GetValue<bool>());
     }
 
     /// <summary>Requires exact permission separation, native security, no-store, real DTOs, version semantics and browser CSRF metadata.</summary>

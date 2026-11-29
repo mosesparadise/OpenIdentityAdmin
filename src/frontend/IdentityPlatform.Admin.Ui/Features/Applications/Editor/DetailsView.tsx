@@ -30,8 +30,8 @@ export function DetailsView({ details, secret, dismiss, edit, replace, clone, cl
       {device ? <>
         <p>Use issuer discovery to find the device authorization and token endpoints. Display the verification URI and user code returned for the device.</p>
         <pre className="integration-example">{JSON.stringify({ client_id: details.clientId, grant_type: "urn:ietf:params:oauth:grant-type:device_code", token_endpoint_auth_method: "none", scope: "openid" }, null, 2)}</pre>
-        <p>Poll the token endpoint at the specified interval until the user approves, cancels or the code expires.</p>
-      </> : machine ? <><p>Assign an API scope to this service, then authenticate at the discovered token endpoint using these settings.</p>
+        <p>Wait the advertised interval between token requests. On slow_down, add five seconds to the interval. Stop when the user refuses or the code expires.</p>
+      </> : machine ? <><p>Assign an API scope to this service. Send the assigned scope in the token request and request scopes for one API audience at a time.</p>
       <pre className="integration-example">{JSON.stringify({ client_id: details.clientId, grant_type: "client_credentials",
         ...(keyed ? { token_endpoint_auth_method: "private_key_jwt", token_endpoint_auth_signing_alg: "RS256" } :
           { token_endpoint_auth_method: "client_secret_basic", client_secret: "<read from your server-side secret store>" }) }, null, 2)}</pre></> : <><p>Use your deployment’s issuer address for discovery. Configure the {browser ? "browser" : native ? "native" : "server-side"} OIDC client with
@@ -47,6 +47,8 @@ export function DetailsView({ details, secret, dismiss, edit, replace, clone, cl
       }, null, 2)}</pre>
       <p>Generate a fresh PKCE verifier and challenge for each request. Request additional scopes only
         after assignment to this application.</p></>}
+      {browser && <p>Make cross-origin requests from one of the allowed browser origins shown above and omit cookies.</p>}
+      {keyed && <p>Keep the private RSA key on the server. Use the registered key ID and a fresh assertion identifier (jti) for each token request.</p>}
     </details>}
     {details.retirement && <p>Retired at <time dateTime={details.retirement.retiredAt}>{details.retirement.retiredAt}</time>. History and the client ID are retained. This application cannot be re-enabled. Tokens validated offline may remain valid until expiry, and sessions in other applications may continue.</p>}
     <p className="editor-help">{details.retired ? "Retained details support auditing and grant-revocation recovery." : details.editable ? "Client ID cannot be changed. Details never return a previously issued secret." : "System-owned and unmanaged registrations cannot be changed through this editor."}</p>

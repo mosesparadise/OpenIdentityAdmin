@@ -1,6 +1,6 @@
 {
   "info": {
-    "description": "Contract foundation. No production management operations are implemented.",
+    "description": "Version 1 management API for administrator clients using bearer authentication.",
     "title": "IdentityPlatform Admin API",
     "version": "1"
   },

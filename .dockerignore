@@ -1,5 +1,6 @@
 **
 !src/**
+!eng/contracts/vendor/selected-viewer-notices-2026-11-28.txt
 !Directory.Build.props
 !Directory.Packages.props
 !global.json

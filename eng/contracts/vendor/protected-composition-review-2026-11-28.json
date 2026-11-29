@@ -1,0 +1,25 @@
+{
+  "reviewedDate": "2026-11-29",
+  "scope": "Protected BFF viewer composition used by opt-in hosts. Production activation requires separate bundle and advisory evidence.",
+  "previousAssessment": "advisory-review-2026-11-21.json",
+  "reviewedBehavior": [
+    "The shared renderer helpers use the local middleware, embedded template and encoded presentation labels. Swagger initially displays the method, path and summary of each operation. Selecting one expands its parameters and responses on demand. This avoids eagerly building every operation detail when a reader switches to a large management contract.",
+    "One branch gates the fixed Scalar and Swagger pages, their local bundles, bootstrap scripts, favicon and styles. Each admitted GET uses the stored browser credential for one fixed current Admin API document request and requires the same browser session generation before vendor dispatch.",
+    "The two same-origin document URLs use the filtered product handlers. An unknown document, asset or vendor page receives 404 before vendor middleware runs. Arbitrary query selectors are denied.",
+    "The protected branch is composed explicitly and does not call the unfiltered native document mapping. Both viewers retain the existing nonce and response-header policy, disabled credential and submit controls, and fixed same-origin document inventory.",
+    "The BFF displays the configured HTTPS Admin API origin in its proxied copy after validating the native relative server. The BFF document retains its local server. Both document fetches remain same-origin.",
+    "The transport accepts a canonical source expiry within the supported Unix time range and uses the earlier of the API source and BFF credential deadlines. Every successful read also checks the current cookie generation and its original local session lifetime."
+  ],
+  "configurationHashes": {
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Setup.cs": "bfe3ed5e2caaa2d6ac680e8fcafe6edc83998eb9d0ec24d48a2304c4f0dff9ed",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedViewer.cs": "cb68f0299d8527a923d909e075067ba46ac9be7c7022cd5f8eca96c9b24fa84a",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedDocumentEndpoint.cs": "e63855da312c4b8f8a85fe0ae839587847ae183361af2b928801c9625f0aebfa",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationTransport.cs": "82593e10642ba5f79d7e5b19682ff5c21b61f11d73d5c2623ec1fe6929f6b9f2",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/swagger.js": "1d3339f791697dde1b8ce84d64069bdbd352891cd513c941473ded916afd3abc"
+  },
+  "verification": [
+    "ProtectedViewerRouteTests",
+    "ProtectedDocumentTransportTests"
+  ],
+  "dependencyReview": "This source review covers the application composition. Dependency advisories and verified embedded-asset provenance retain their separate assessment."
+}

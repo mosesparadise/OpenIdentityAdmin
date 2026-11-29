@@ -1,4 +1,4 @@
-"""Verify reviewed toolchain and renderer provenance without claiming a complete vendor SBOM."""
+"""Verify the development toolchain and the reviewed component inventories for the delivered renderers."""
 import hashlib
 import json
 import os
@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import urllib.request
 import xml.etree.ElementTree as ET
+import zipfile
 from verify_contrast_experiment import execute, install_cancellation_handler
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,20 +79,96 @@ def require_generator_compatibility(package=None, policy=None):
         raise ValueError('Generator compatibility patch is not the reviewed single import adaptation')
 
 
+def reviewed_file(directory, binding):
+    path = (directory / binding['path']).resolve()
+    if not path.is_relative_to(directory.resolve()) or digest(path) != binding['sha256']:
+        raise ValueError('Selected renderer evidence differs from its review')
+    return path
+
+
 def verify_renderers():
+    review = json.loads((POLICY / 'viewer-review.json').read_text())
+    selected = POLICY / review['selectedPackagesAssessment']
+    assessment = json.loads(selected.read_text())
+    if assessment['inventoryComplete'] is not True:
+        raise ValueError('Protected viewers require a complete selected component inventory')
+    directory = selected.parent
+    notices = json.loads(reviewed_file(directory, assessment['notices']['manifest']).read_text())
+    bundle = reviewed_file(directory, assessment['notices']['bundle'])
+    if digest(bundle) != notices['bundleSha256']:
+        raise ValueError('Selected notice manifest names a different delivered notice bundle')
+    packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'Swashbuckle.AspNetCore.SwaggerUI'}
     versions = {node.get('Include'): node.get('Version') for node in ET.parse(ROOT / 'Directory.Packages.props').findall('.//PackageVersion')}
     cache = Path(os.environ.get('NUGET_PACKAGES', str(Path.home() / '.nuget/packages')))
-    for name in ('scalar', 'swagger'):
-        record = json.loads((POLICY / 'vendor' / (name + '.json')).read_text())
-        package = record['nuget']
-        if versions.get(package['name']) != package['version']:
+    if assessment['renderers'].keys() != packages.keys():
+        raise ValueError('Incomplete selected renderer package inventory')
+    npm_packages = {}
+    for name, package in packages.items():
+        record = assessment['renderers'][name]
+        if record['packageId'] != package or versions.get(package) != record['version']:
             raise ValueError('Renderer version changed without embedded-component provenance review')
-        archive = cache / package['name'].lower() / package['version'] / f"{package['name'].lower()}.{package['version']}.nupkg"
-        if digest(archive) != package['archiveSha256']:
-            raise ValueError('Renderer archive differs from the reviewed embedded asset')
-        for notice in record['notices']:
-            if digest(POLICY / 'vendor' / notice['path']) != notice['sha256']:
-                raise ValueError('Reviewed upstream notice changed')
+        restored = cache / package.lower() / record['version']
+        archive = restored / f"{package.lower()}.{record['version']}.nupkg"
+        assembly = f'lib/net10.0/{package}.dll'
+        if digest(archive) != record['archiveSha256'] or record['assemblyPath'] != assembly:
+            raise ValueError('Renderer archive or assembly identity differs from review')
+        with zipfile.ZipFile(archive) as content:
+            if content.namelist().count(assembly) != 1 or hashlib.sha256(content.read(assembly)).hexdigest() != record['assemblySha256']:
+                raise ValueError('Packaged renderer assembly differs from review')
+        if digest(restored / assembly) != record['assemblySha256']:
+            raise ValueError('Installed renderer assembly differs from the reviewed package')
+        inventory = json.loads(reviewed_file(directory, record['inventory']).read_text())
+        wrappers = [(item['name'], item['version']) for item in inventory['components'] if item['type'] == 'nuget']
+        if inventory.get('inventoryComplete') is not True or wrappers != [(package, record['version'])]:
+            raise ValueError('Renderer component inventory is incomplete or belongs to a different wrapper')
+        components = {}
+        for item in inventory['components']:
+            if item['type'] == 'npm':
+                components.setdefault(item['name'], set()).add(item['version'])
+        require_advisory_packages(inventory['advisoryPackages'], components)
+        for component, releases in components.items():
+            npm_packages.setdefault(component, set()).update(releases)
+        historical = json.loads((POLICY / 'vendor' / (name + '.json')).read_text())
+        for notice in historical['notices']:
+            reviewed_file(POLICY / 'vendor', notice)
+    declared = {('npm', name, version) for name, releases in npm_packages.items() for version in releases}
+    declared.update(('nuget', name, versions[name]) for name in packages.values())
+    require_notices(notices, bundle.read_bytes(), declared)
+    request = reviewed_file(directory, assessment['advisoryRequest'])
+    require_advisory_packages(json.loads(request.read_text()), npm_packages)
+    return assessment, directory
+
+
+def require_notices(manifest, bundle, required):
+    with_notices = set()
+    sections = {}
+    for item in manifest['packageRecords']:
+        key = (item['type'], item['name'], item['version'])
+        if key in with_notices or not item['sections']:
+            raise ValueError('Duplicate or missing selected package notice sections')
+        with_notices.add(key)
+        for section in item['sections']:
+            sha, length = section['sectionSha256'], section['sectionBytes']
+            if type(length) is not int or length <= 0 or sections.setdefault(sha, length) != length:
+                raise ValueError('Invalid selected notice section length')
+    if not required.issubset(with_notices) or len(sections) != manifest['uniqueNoticeSections']:
+        raise ValueError('Missing notice for a delivered renderer component')
+    for sha, length in sections.items():
+        marker = b'Section SHA256 ' + sha.encode('ascii') + b'\n' + b'=' * 72 + b'\n'
+        offset = bundle.find(marker) + len(marker)
+        source = bundle[offset:offset + length]
+        if bundle.count(marker) != 1 or len(source) != length or hashlib.sha256(source).hexdigest() != sha:
+            raise ValueError('Delivered notice section text differs from the reviewed bytes')
+
+
+def require_advisory_packages(actual, expected):
+    if not expected or not isinstance(actual, dict) or actual.keys() != expected.keys():
+        raise ValueError('Selected advisory request differs from the component inventory')
+    for name, releases in actual.items():
+        if not name or not isinstance(releases, list) or not all(isinstance(version, str) and version for version in releases):
+            raise ValueError('Malformed selected component versions')
+        if len(releases) != len(set(releases)) or set(releases) != expected[name]:
+            raise ValueError('Selected advisory versions differ from the component inventory')
 
 
 def require_reviewed_advisories(current, reviewed):
@@ -109,7 +186,7 @@ def require_reviewed_advisories(current, reviewed):
                 raise ValueError('New or changed viewer advisory requires bounded source review')
 
 
-def check_viewer_advisories():
+def check_viewer_advisories(assessment, directory):
     review = json.loads((POLICY / 'viewer-review.json').read_text())
     for file, expected in review['configurationHashes'].items():
         if digest(ROOT / file) != expected:
@@ -118,21 +195,25 @@ def check_viewer_advisories():
     response_file = POLICY / 'vendor/viewer-advisory-response.json'
     if digest(request_file) != review['requestSha256'] or digest(response_file) != review['responseSha256']:
         raise ValueError('Reviewed candidate advisory evidence changed')
+    request_file = reviewed_file(directory, assessment['advisoryRequest'])
+    response_file = reviewed_file(directory, assessment['advisoryResponse'])
     request = urllib.request.Request('https://registry.npmjs.org/-/npm/v1/security/advisories/bulk',
                                      data=request_file.read_bytes(), headers={'Content-Type': 'application/json'}, method='POST')
     with urllib.request.urlopen(request, timeout=30) as response:
         current = json.load(response)
     require_reviewed_advisories(current, json.loads(response_file.read_text()))
     return {'queriedUtc': datetime.now(timezone.utc).isoformat(), 'scope': review['scope'],
-            'inventoryComplete': False, 'activationBlocked': True, 'advisories': current}
+            'inventoryComplete': assessment['inventoryComplete'], 'protectedProfileAcceptance': assessment['protectedProfileAcceptance'],
+            'externalRelease': assessment['externalRelease'],
+            'selectedRequestSha256': digest(request_file), 'advisories': current}
 
 
 def main():
     install_cancellation_handler()
     inventory = inventory_toolchain()
     require_generator_compatibility()
-    verify_renderers()
-    viewer_advisories = check_viewer_advisories()
+    assessment, directory = verify_renderers()
+    viewer_advisories = check_viewer_advisories(assessment, directory)
     # A nonzero audit exit, acquisition error, absent report or any advisory fails this gate.
     audit = json.loads(execute(['npm', 'audit', '--prefix', str(PACKAGE), '--json'], os.environ.copy(), timeout=60, capture=True))
     if audit.get('auditReportVersion') != 2 or audit.get('vulnerabilities') != {} or audit.get('metadata', {}).get('vulnerabilities', {}).get('total') != 0:
@@ -142,7 +223,7 @@ def main():
     (output / 'npm-audit.json').write_text(json.dumps(audit, indent=2) + '\n')
     (output / 'npm-inventory.json').write_text(json.dumps(inventory, indent=2) + '\n')
     (output / 'viewer-candidate-advisories.json').write_text(json.dumps(viewer_advisories, indent=2) + '\n')
-    print(f'Reviewed {len(inventory)} locked npm entries and exact renderer archives; vendor inventory/release limitations remain open.')
+    print(f'Reviewed {len(inventory)} locked npm entries and exact renderer archives; selected renderer inventories and the current advisory request verified.')
 
 
 if __name__ == '__main__':

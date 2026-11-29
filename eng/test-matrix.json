@@ -37,19 +37,19 @@
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
-      "Administrator": 1435
+      "Administrator": 1436
     },
     "SqlServer": {
       "Persistence": 44,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,
-      "Administrator": 1540
+      "Administrator": 1541
     }
   },
   "browser": {
     "Issuer": 30,
-    "Administrator": 79
+    "Administrator": 80
   },
   "lifecycle_stories": {
     "Restart": {
@@ -119,8 +119,8 @@
       "SqlServer": 27
     },
     "Applications": {
-      "PostgreSql": 179,
-      "SqlServer": 179
+      "PostgreSql": 180,
+      "SqlServer": 180
     },
     "ManagedApplications": {
       "PostgreSql": 156,
@@ -139,7 +139,7 @@
     "Accounts": 8,
     "Security": 5,
     "BrowserSessions": 13,
-    "BrowserProtection": 39,
+    "BrowserProtection": 40,
     "BrowserLogin": 9,
     "ApplicationEditor": 1,
     "ApplicationAuthority": 1,
@@ -466,6 +466,7 @@
   "browser_protection_groups": {
     "Sessions": {
       "classes": [
+        "ProtectedViewerBrowserTests",
         "SessionCredentialBrowserTests",
         "SessionHistoryBrowserTests",
         "SessionLoginPresentationBrowserTests",
@@ -475,8 +476,8 @@
         "WorkspaceBrowserTests"
       ],
       "counts": {
-        "PostgreSql": 15,
-        "SqlServer": 15
+        "PostgreSql": 16,
+        "SqlServer": 16
       }
     },
     "Applications": {
@@ -545,11 +546,12 @@
         "ApplicationScopeTests",
         "ApplicationTransportTests",
         "ApplicationUpdateTests",
-        "ApplicationWorkspaceTests"
+        "ApplicationWorkspaceTests",
+        "ProtectedDocumentHttpTests"
       ],
       "counts": {
-        "PostgreSql": 140,
-        "SqlServer": 140
+        "PostgreSql": 141,
+        "SqlServer": 141
       }
     },
     "Retirement": {

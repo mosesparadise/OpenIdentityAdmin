@@ -35,7 +35,7 @@ function render() {
     url: `/openapi/${name}.json`, dom_id: '#swagger-ui',
     supportedSubmitMethods: [], tryItOutEnabled: false, persistAuthorization: false,
     validatorUrl: null, queryConfigEnabled: false, displayOperationId: true,
-    docExpansion: 'full', defaultModelsExpandDepth: 1,
+    docExpansion: 'list', defaultModelsExpandDepth: 1,
     plugins: [() => ({ wrapComponents: {
       authorizeBtn: () => () => null,
       authorizationPopup: () => () => null,

@@ -1,0 +1,569 @@
+{
+  "artifact": "Scalar.AspNetCore 2.19.0 / @scalar/api-reference 1.77.0",
+  "source": {
+    "commit": "1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9",
+    "url": "https://codeload.github.com/scalar/scalar/tar.gz/1fa4255b2ad83c956fe5dc8838aa7b3c4e4fd3b9",
+    "sha256": "380b078b1d5366a5cd05bce373f488bb244b5af227091df8b167302228039d75"
+  },
+  "lockfileSha256": "891ee9f22809ee8999992240da844c77db88ed91736cf973e7366d437edc009d",
+  "releaseEvidence": {
+    "githubRun": "https://github.com/scalar/scalar/actions/runs/42015748249",
+    "buildJob": "https://github.com/scalar/scalar/actions/runs/42015748249/job/127217317263",
+    "originalStatsKiB": 490.375,
+    "archivedReleaseGraph": "GitHub reports no remaining artifacts for the release run. The graph shipped with this proof was regenerated independently.",
+    "officialBundleReport": "https://app.relative-ci.com/projects/WjV7m24scsHglgIEsSBX/jobs/24590-aOGpP5DqFFGtv0Vo2XBx"
+  },
+  "outputs": {
+    "standalone.js": {
+      "bytes": 4930805,
+      "sha256": "4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3"
+    },
+    "standalone.js.map": {
+      "bytes": 20583367,
+      "sha256": "2016941adb6edf52963335ac48dc6fe724bf1be66b65ef3efc8adbd07bd4059b"
+    }
+  },
+  "publishedMapEntries": 2887,
+  "sourceMapVerification": "The complete rebuilt JavaScript source map matches the npm archive bytes, including sources, contents, names and mappings.",
+  "bundleSegments": {
+    "injectorPrefix": {
+      "releaseSha256": "5c09737363c5717d230d652bf0752fd793d20dfd5a8dd2711ae2724f36d202f5",
+      "rebuildSha256": "5c09737363c5717d230d652bf0752fd793d20dfd5a8dd2711ae2724f36d202f5",
+      "releaseBytes": 226,
+      "rebuildBytes": 226,
+      "equals": true
+    },
+    "css": {
+      "releaseSha256": "ff23c9634647992472ee213585afbd467e91af26a99cbca3763c0ed3dfdb049d",
+      "rebuildSha256": "ff23c9634647992472ee213585afbd467e91af26a99cbca3763c0ed3dfdb049d",
+      "releaseBytes": 284091,
+      "rebuildBytes": 284091,
+      "equals": true
+    },
+    "injectorSuffix": {
+      "releaseSha256": "396962904cc86de021f31befe25288384c5816277b59d50aac2ac597a042992c",
+      "rebuildSha256": "396962904cc86de021f31befe25288384c5816277b59d50aac2ac597a042992c",
+      "releaseBytes": 98,
+      "rebuildBytes": 98,
+      "equals": true
+    },
+    "umdProgram": {
+      "releaseSha256": "0a30c5f3835393755d023a81e806df0ea0f2334cd5ba97854e78dc0a0daaa4b4",
+      "rebuildSha256": "0a30c5f3835393755d023a81e806df0ea0f2334cd5ba97854e78dc0a0daaa4b4",
+      "releaseBytes": 4646390,
+      "rebuildBytes": 4646390,
+      "equals": true
+    }
+  },
+  "generatedCss": {
+    "umdSha256": "4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3",
+    "wrapperBytes": 284415,
+    "wrapperWithPlaceholderSha256": "01702528e91144beb0b2744d2e5b4c8a79697f7407fce6518470d1baa9d706f3",
+    "cssTemplateOffsetBytes": 226,
+    "cssTemplateBytes": 284091,
+    "cssTemplateSha256": "ff23c9634647992472ee213585afbd467e91af26a99cbca3763c0ed3dfdb049d",
+    "decodedCssBytes": 282366,
+    "decodedCssSha256": "4adf0ef18bac0a461e0bd5f699ade79423f5bb8fb7e438013cecedd64070c6c3",
+    "svgUrlCount": 14,
+    "externalUrlCount": 0,
+    "fontFaceCount": 0,
+    "scopeIdCount": 137,
+    "svgGeometrySources": [
+      {
+        "emittedSvgSha256": "9a653ef016c8af172640ad76858e2bf8d18967e6b9a38269761add2a64fae243",
+        "occurrences": 2,
+        "upstreamPhosphorFiles": [
+          "package/assets/regular/caret-right.svg"
+        ],
+        "releaseScalarSources": {
+          "packages/components/src/components/ScalarMarkdown/ScalarMarkdown.vue": "e23dba619085f8522341322cd33975acdb9a04cd37a55febdbab52e54f33dd8b"
+        }
+      },
+      {
+        "emittedSvgSha256": "4847103a1af31aeb43d14a6dcefcf425279419d85c36f7b52490207894d194c1",
+        "occurrences": 2,
+        "upstreamPhosphorFiles": [
+          "package/assets/regular/info.svg"
+        ],
+        "releaseScalarSources": {
+          "packages/components/src/components/ScalarMarkdown/ScalarMarkdown.vue": "e23dba619085f8522341322cd33975acdb9a04cd37a55febdbab52e54f33dd8b"
+        }
+      },
+      {
+        "emittedSvgSha256": "defc214f60360393ca2fddf205016e56c693455ba4f7b0e84237f5b718ead160",
+        "occurrences": 2,
+        "upstreamPhosphorFiles": [
+          "package/assets/duotone/warning-duotone.svg",
+          "package/assets/regular/warning.svg"
+        ],
+        "releaseScalarSources": {
+          "packages/components/src/components/ScalarMarkdown/ScalarMarkdown.vue": "e23dba619085f8522341322cd33975acdb9a04cd37a55febdbab52e54f33dd8b"
+        }
+      },
+      {
+        "emittedSvgSha256": "f2e5646f98e5ea95d44854b72f25fbcdd91726cd04793abeb755e4b369bfa44d",
+        "occurrences": 2,
+        "upstreamPhosphorFiles": [
+          "package/assets/duotone/warning-circle-duotone.svg",
+          "package/assets/regular/warning-circle.svg"
+        ],
+        "releaseScalarSources": {
+          "packages/components/src/components/ScalarMarkdown/ScalarMarkdown.vue": "e23dba619085f8522341322cd33975acdb9a04cd37a55febdbab52e54f33dd8b"
+        }
+      },
+      {
+        "emittedSvgSha256": "f43e2a2f6c627bc14ccd7b958c037b8c897d9691f27747bff3a052e43baa955a",
+        "occurrences": 2,
+        "upstreamPhosphorFiles": [
+          "package/assets/duotone/check-circle-duotone.svg",
+          "package/assets/regular/check-circle.svg"
+        ],
+        "releaseScalarSources": {
+          "packages/components/src/components/ScalarMarkdown/ScalarMarkdown.vue": "e23dba619085f8522341322cd33975acdb9a04cd37a55febdbab52e54f33dd8b"
+        }
+      },
+      {
+        "emittedSvgSha256": "44967154807e6595ad8cdbde158fd0c466c3216ac3f13366f2774a9d518c884a",
+        "occurrences": 2,
+        "upstreamPhosphorFiles": [],
+        "releaseScalarSources": {
+          "packages/agent-chat/src/components/ResponseBody/ResponseBodyPreview.vue": "44b92d844c89a082b8043a18e9e4c9670b6d9a3bca5566e27e0d961b160c3270",
+          "packages/api-client/src/v2/blocks/response-block/components/ResponseBodyPreview.vue": "50b53b9b98a7e28e7e92cce879d1af67bafa88b4e1a2ae87b9d5a77ddf199218"
+        }
+      },
+      {
+        "emittedSvgSha256": "0a5e3d57addf9fa522b3b7c04f7ae0f12b1b6c63ebda66fe146b9fb6aca336cc",
+        "occurrences": 2,
+        "upstreamPhosphorFiles": [],
+        "releaseScalarSources": {
+          "packages/agent-chat/src/components/ResponseBody/ResponseBodyPreview.vue": "44b92d844c89a082b8043a18e9e4c9670b6d9a3bca5566e27e0d961b160c3270",
+          "packages/api-client/src/v2/blocks/response-block/components/ResponseBodyPreview.vue": "50b53b9b98a7e28e7e92cce879d1af67bafa88b4e1a2ae87b9d5a77ddf199218"
+        }
+      }
+    ]
+  },
+  "moduleGraph": {
+    "modules": 2944,
+    "externalPackageVersions": 152,
+    "externalModules": 799,
+    "workspacePackageVersions": 26,
+    "workspaceModules": 2143,
+    "virtualModules": [
+      {
+        "module": "./rolldown/runtime.js",
+        "bytesBeforeMinification": 1682,
+        "package": "rolldown",
+        "version": "1.2.14"
+      },
+      {
+        "module": "./plugin-vue:export-helper",
+        "bytesBeforeMinification": 331,
+        "package": "@vitejs/plugin-vue",
+        "version": "6.0.10"
+      }
+    ],
+    "workspaceCounts": {
+      "agent-chat": 102,
+      "api-client": 236,
+      "api-reference": 427,
+      "asyncapi-to-markdown": 10,
+      "asyncapi-upgrader": 8,
+      "blocks": 120,
+      "code-highlight": 7,
+      "components": 364,
+      "helpers": 75,
+      "highlight": 53,
+      "icons": 227,
+      "json-magic": 32,
+      "localization": 2,
+      "oas-utils": 3,
+      "openapi-to-markdown": 16,
+      "openapi-upgrader": 12,
+      "schemas": 58,
+      "sidebar": 21,
+      "snippetz": 101,
+      "themes": 1,
+      "types": 8,
+      "use-codemirror": 8,
+      "use-hooks": 7,
+      "use-toasts": 1,
+      "validation": 5,
+      "workspace-store": 239
+    },
+    "externalCounts": {
+      "@ai-sdk/provider-utils@5.0.61": 1,
+      "@ai-sdk/provider@4.0.28": 1,
+      "@ai-sdk/vue@4.0.142": 1,
+      "@codemirror/autocomplete@6.20.3": 1,
+      "@codemirror/commands@6.11.1": 1,
+      "@codemirror/lang-css@6.3.1": 1,
+      "@codemirror/lang-html@6.4.12": 1,
+      "@codemirror/lang-javascript@6.2.5": 1,
+      "@codemirror/lang-json@6.0.2": 1,
+      "@codemirror/lang-xml@6.1.0": 1,
+      "@codemirror/lang-yaml@6.1.3": 1,
+      "@codemirror/language@6.13.1": 1,
+      "@codemirror/lint@6.9.7": 1,
+      "@codemirror/state@6.7.6": 1,
+      "@codemirror/view@6.43.14": 1,
+      "@floating-ui/core@1.8.0": 1,
+      "@floating-ui/dom@1.8.0": 1,
+      "@floating-ui/utils@0.2.12": 2,
+      "@floating-ui/vue@2.0.1": 1,
+      "@headlessui/vue@1.7.23": 54,
+      "@lezer/common@1.5.3": 1,
+      "@lezer/css@1.3.9": 1,
+      "@lezer/highlight@1.2.5": 1,
+      "@lezer/html@1.3.13": 1,
+      "@lezer/javascript@1.5.6": 1,
+      "@lezer/json@1.0.3": 1,
+      "@lezer/lr@1.4.11": 1,
+      "@lezer/xml@1.0.6": 1,
+      "@lezer/yaml@1.0.4": 1,
+      "@marijn/find-cluster-break@1.0.2": 1,
+      "@scalar/typebox@0.1.3": 243,
+      "@ungap/structured-clone@1.2.0": 4,
+      "@unhead/vue@3.4.3": 4,
+      "@vue/reactivity@3.5.44": 1,
+      "@vue/runtime-core@3.5.44": 1,
+      "@vue/runtime-dom@3.5.44": 1,
+      "@vue/shared@3.5.44": 1,
+      "@vueuse/core@15.0.0": 1,
+      "@vueuse/integrations@15.0.0": 1,
+      "@vueuse/shared@15.0.0": 1,
+      "ai@7.0.142": 1,
+      "bail@2.0.2": 1,
+      "ccount@2.0.1": 1,
+      "clsx@2.1.1": 1,
+      "comma-separated-tokens@2.0.3": 1,
+      "crelt@1.0.6": 1,
+      "cva@1.0.0-beta.4": 1,
+      "decode-named-character-reference@1.0.2": 1,
+      "devlop@1.1.0": 1,
+      "entities@6.0.1": 3,
+      "escape-string-regexp@5.0.0": 1,
+      "eventsource-parser@3.1.1": 2,
+      "extend@3.0.2": 1,
+      "focus-trap@8.2.3": 1,
+      "fuse.js@7.5.0": 1,
+      "guess-json-indent@3.0.1": 1,
+      "hast-util-embedded@3.0.0": 2,
+      "hast-util-from-html@2.0.3": 3,
+      "hast-util-from-parse5@8.0.1": 2,
+      "hast-util-has-property@3.0.0": 2,
+      "hast-util-is-body-ok-link@3.0.0": 2,
+      "hast-util-is-element@3.0.0": 2,
+      "hast-util-parse-selector@4.0.0": 2,
+      "hast-util-phrasing@3.0.1": 2,
+      "hast-util-sanitize@5.0.1": 3,
+      "hast-util-to-mdast@10.1.2": 37,
+      "hast-util-to-text@4.0.2": 2,
+      "hast-util-whitespace@3.0.0": 2,
+      "hastscript@8.0.0": 4,
+      "hookable@6.1.2": 1,
+      "is-plain-obj@4.1.0": 1,
+      "js-base64@3.9.4": 1,
+      "jsonc-parser@3.3.1": 5,
+      "longest-streak@3.1.0": 1,
+      "markdown-table@3.0.3": 1,
+      "mdast-util-find-and-replace@3.0.1": 2,
+      "mdast-util-from-markdown@2.0.1": 2,
+      "mdast-util-gfm-autolink-literal@2.0.0": 2,
+      "mdast-util-gfm-footnote@2.0.0": 2,
+      "mdast-util-gfm-strikethrough@2.0.0": 2,
+      "mdast-util-gfm-table@2.0.0": 2,
+      "mdast-util-gfm-task-list-item@2.0.0": 2,
+      "mdast-util-gfm@3.0.0": 2,
+      "mdast-util-phrasing@4.1.0": 2,
+      "mdast-util-to-markdown@2.1.0": 46,
+      "mdast-util-to-string@4.0.0": 2,
+      "microdiff@1.5.0": 1,
+      "micromark-core-commonmark@2.0.1": 23,
+      "micromark-extension-gfm-autolink-literal@2.0.0": 2,
+      "micromark-extension-gfm-footnote@2.0.0": 2,
+      "micromark-extension-gfm-strikethrough@2.0.0": 2,
+      "micromark-extension-gfm-table@2.0.0": 4,
+      "micromark-extension-gfm-task-list-item@2.0.1": 2,
+      "micromark-extension-gfm@3.0.0": 1,
+      "micromark-factory-destination@2.0.0": 1,
+      "micromark-factory-label@2.0.0": 1,
+      "micromark-factory-space@2.0.0": 1,
+      "micromark-factory-title@2.0.0": 1,
+      "micromark-factory-whitespace@2.0.0": 1,
+      "micromark-util-character@2.1.0": 1,
+      "micromark-util-chunked@2.0.0": 1,
+      "micromark-util-classify-character@2.0.0": 1,
+      "micromark-util-combine-extensions@2.0.0": 1,
+      "micromark-util-decode-numeric-character-reference@2.0.1": 1,
+      "micromark-util-decode-string@2.0.0": 1,
+      "micromark-util-html-tag-name@2.0.0": 1,
+      "micromark-util-normalize-identifier@2.0.0": 1,
+      "micromark-util-resolve-all@2.0.0": 1,
+      "micromark-util-subtokenize@2.0.1": 2,
+      "micromark@4.0.0": 10,
+      "nanoid@5.1.16": 2,
+      "neverpanic@0.0.8": 1,
+      "parse5@7.3.0": 13,
+      "pathe@2.0.3": 2,
+      "pretty-ms@10.0.0": 1,
+      "property-information@7.2.0": 17,
+      "rehype-minify-whitespace@6.0.0": 5,
+      "rehype-parse@9.0.1": 2,
+      "rehype-remark@10.0.1": 2,
+      "rehype-sanitize@6.0.0": 2,
+      "remark-gfm@4.0.1": 2,
+      "remark-parse@11.0.0": 2,
+      "remark-stringify@11.0.0": 2,
+      "set-cookie-parser@3.1.3": 1,
+      "space-separated-tokens@2.0.2": 1,
+      "string-byte-length@3.0.1": 4,
+      "string-byte-slice@3.0.1": 12,
+      "style-mod@4.1.2": 1,
+      "swrv@1.3.0": 6,
+      "tabbable@6.5.0": 1,
+      "tailwind-merge@3.7.0": 1,
+      "trim-trailing-lines@2.1.0": 1,
+      "trough@2.2.0": 2,
+      "truncate-json@3.0.1": 10,
+      "unhead@3.4.3": 11,
+      "unified@11.0.5": 3,
+      "unist-util-find-after@5.0.0": 2,
+      "unist-util-is@6.0.0": 2,
+      "unist-util-position@5.0.0": 2,
+      "unist-util-stringify-position@4.0.0": 2,
+      "unist-util-visit-parents@6.0.2": 3,
+      "unist-util-visit@5.1.0": 2,
+      "vfile-location@5.0.2": 2,
+      "vfile-message@4.0.2": 2,
+      "vfile@6.0.3": 6,
+      "vue-sonner@2.0.9": 1,
+      "vue@3.5.44": 1,
+      "w3c-keyname@2.2.8": 1,
+      "web-namespaces@2.0.1": 1,
+      "yaml@2.9.1": 73,
+      "zod@4.6.7": 26,
+      "zwitch@2.0.4": 1
+    }
+  },
+  "selectedGeneratedContributors": [
+    {
+      "name": "@phosphor-icons/core",
+      "version": "2.1.1",
+      "role": "SVG geometry emitted in CSS and Scalar icon modules"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "4.3.3",
+      "role": "Generated utilities, properties and CSS license banner"
+    },
+    {
+      "name": "@headlessui/tailwindcss",
+      "version": "0.2.2",
+      "role": "Generated ui-open and ui-active utility selectors using data-headlessui-state"
+    },
+    {
+      "name": "vite-plugin-css-injected-by-js",
+      "version": "5.0.2",
+      "role": "Runtime injector handling the nonce, style element, id and CSS content"
+    },
+    {
+      "name": "vite",
+      "version": "8.3.4",
+      "role": "Build tool generating CSS/injector output, including CSS build marker"
+    },
+    {
+      "name": "rolldown",
+      "version": "1.2.14",
+      "role": "Bundler and emitted runtime module"
+    },
+    {
+      "name": "@vitejs/plugin-vue",
+      "version": "6.0.10",
+      "role": "Vue compiler plugin including emitted export-helper module"
+    }
+  ],
+  "normalizedStatsSha256": "56b00d6bc7027d8a86035a2d17f7be60ab0e653e12a4f79a8578db1c85836f89",
+  "gzipStatsSha256": "4812d6bb55e0ba7dbe45e667521a445330b25bde218e98d6a94ec93e9991ba1f",
+  "rawStatsBytes": 502135,
+  "normalization": "Only the volatile builtAt field is removed. The remaining UTF-8 JSON uses sorted object keys and compact separators. Array order is preserved.",
+  "workspaceArchives": {
+    "agent-chat": {
+      "package": "@scalar/agent-chat",
+      "version": "0.12.50",
+      "url": "https://registry.npmjs.org/@scalar/agent-chat/-/agent-chat-0.12.50.tgz",
+      "sha256": "17df60e2b46043449b7e46a3d75cf2315d66c512702370e62e2518daf30350d4"
+    },
+    "api-client": {
+      "package": "@scalar/api-client",
+      "version": "3.24.0",
+      "url": "https://registry.npmjs.org/@scalar/api-client/-/api-client-3.24.0.tgz",
+      "sha256": "3ba4cf683b00c44eae29ebf5a162b6c7ffee83cd5461d36296331c3c64bce00e"
+    },
+    "api-reference": {
+      "package": "@scalar/api-reference",
+      "version": "1.77.0",
+      "url": "https://registry.npmjs.org/@scalar/api-reference/-/api-reference-1.77.0.tgz",
+      "sha256": "f9c070c02f96cbfd179e2d87a72906cce0b13074e0e95ffabd5d292e359bca17"
+    },
+    "asyncapi-to-markdown": {
+      "package": "@scalar/asyncapi-to-markdown",
+      "version": "0.2.6",
+      "url": "https://registry.npmjs.org/@scalar/asyncapi-to-markdown/-/asyncapi-to-markdown-0.2.6.tgz",
+      "sha256": "8d4cb7335c6f4940e27348ee26ee95be5995cdb532dd7990aeb4084ec9827e44"
+    },
+    "asyncapi-upgrader": {
+      "package": "@scalar/asyncapi-upgrader",
+      "version": "0.1.19",
+      "url": "https://registry.npmjs.org/@scalar/asyncapi-upgrader/-/asyncapi-upgrader-0.1.19.tgz",
+      "sha256": "6b89a4bf7db3704212f12f813ed83c2ce566b6019cf21d37b1edaafc54c3ce67"
+    },
+    "blocks": {
+      "package": "@scalar/blocks",
+      "version": "0.6.4",
+      "url": "https://registry.npmjs.org/@scalar/blocks/-/blocks-0.6.4.tgz",
+      "sha256": "d693bcb800988ab28b409c51906afa8edcc81f1eaa0dd60dc6a97545328b748b"
+    },
+    "code-highlight": {
+      "package": "@scalar/code-highlight",
+      "version": "0.4.12",
+      "url": "https://registry.npmjs.org/@scalar/code-highlight/-/code-highlight-0.4.12.tgz",
+      "sha256": "9dedc378813d9da6606953d41cc66c6da0c07d45b2496d67f42989270fbbfb4c"
+    },
+    "components": {
+      "package": "@scalar/components",
+      "version": "0.33.2",
+      "url": "https://registry.npmjs.org/@scalar/components/-/components-0.33.2.tgz",
+      "sha256": "f4edf9697c421e0b340629f91193e95a12aaae52ca7e64fdee6b5822f0a9cdd5"
+    },
+    "helpers": {
+      "package": "@scalar/helpers",
+      "version": "0.17.0",
+      "url": "https://registry.npmjs.org/@scalar/helpers/-/helpers-0.17.0.tgz",
+      "sha256": "9f3327947cbdd7bc893811184fc5f700167b65f2adc3de04f5a97efb0084de33"
+    },
+    "highlight": {
+      "package": "@scalar/highlight",
+      "version": "0.6.0",
+      "url": "https://registry.npmjs.org/@scalar/highlight/-/highlight-0.6.0.tgz",
+      "sha256": "35e54d9c8754a4c6208431cd2f77f29410dcd6d5eeb3fe3f449275fef73b0465"
+    },
+    "icons": {
+      "package": "@scalar/icons",
+      "version": "0.7.8",
+      "url": "https://registry.npmjs.org/@scalar/icons/-/icons-0.7.8.tgz",
+      "sha256": "5a14c930c171da57e3f60119a3367ceedce9d9a5d9b826cf2b5d1e48080cd4f9"
+    },
+    "json-magic": {
+      "package": "@scalar/json-magic",
+      "version": "0.18.0",
+      "url": "https://registry.npmjs.org/@scalar/json-magic/-/json-magic-0.18.0.tgz",
+      "sha256": "56a2f9ca2db995ac4da0f7d8e2f8284c7a525a9d4af8ce83823c5e23b9c17ca1"
+    },
+    "localization": {
+      "package": "@scalar/localization",
+      "version": "0.2.10",
+      "url": "https://registry.npmjs.org/@scalar/localization/-/localization-0.2.10.tgz",
+      "sha256": "e0cb4196f2d5c7b672dd542e712a4921cb50ef8cb694e4558dba087fc12eafb6"
+    },
+    "oas-utils": {
+      "package": "@scalar/oas-utils",
+      "version": "0.20.19",
+      "url": "https://registry.npmjs.org/@scalar/oas-utils/-/oas-utils-0.20.19.tgz",
+      "sha256": "918a181438d01411799dcb07db162450a7430aced6f2ec76ed4c5d985411d3f3"
+    },
+    "openapi-to-markdown": {
+      "package": "@scalar/openapi-to-markdown",
+      "version": "1.7.4",
+      "url": "https://registry.npmjs.org/@scalar/openapi-to-markdown/-/openapi-to-markdown-1.7.4.tgz",
+      "sha256": "c104a2b3f67a1bffe15f4e7f692d53b89da245129973860e534710f4ee06e7d4"
+    },
+    "openapi-types": {
+      "package": "@scalar/openapi-types",
+      "version": "0.9.8",
+      "url": "https://registry.npmjs.org/@scalar/openapi-types/-/openapi-types-0.9.8.tgz",
+      "sha256": "5e0d21c16d7a7af6abaedccf5858d9b2d3859deff83f2d8ac46f1c064353ab2d"
+    },
+    "openapi-upgrader": {
+      "package": "@scalar/openapi-upgrader",
+      "version": "0.4.7",
+      "url": "https://registry.npmjs.org/@scalar/openapi-upgrader/-/openapi-upgrader-0.4.7.tgz",
+      "sha256": "ac8c49f08c33c725463948fc37ec0b31638dc9423820aedfdb6fd3f04b127f94"
+    },
+    "schemas": {
+      "package": "@scalar/schemas",
+      "version": "0.16.1",
+      "url": "https://registry.npmjs.org/@scalar/schemas/-/schemas-0.16.1.tgz",
+      "sha256": "0e6c7349d1ff36848e08ce6bf93bf8f3b8aadbbdb1e11743e3415f1789915aa9"
+    },
+    "sidebar": {
+      "package": "@scalar/sidebar",
+      "version": "0.12.7",
+      "url": "https://registry.npmjs.org/@scalar/sidebar/-/sidebar-0.12.7.tgz",
+      "sha256": "8236cbc361886c268a1f0810764ccdc1d540bdb8127b2ad3df224f2b700d4770"
+    },
+    "snippetz": {
+      "package": "@scalar/snippetz",
+      "version": "0.10.15",
+      "url": "https://registry.npmjs.org/@scalar/snippetz/-/snippetz-0.10.15.tgz",
+      "sha256": "9bb69ac2a3778b04601eb276a2ff06c1da11817556b922c8fe89c02a835a3b7e"
+    },
+    "themes": {
+      "package": "@scalar/themes",
+      "version": "0.20.0",
+      "url": "https://registry.npmjs.org/@scalar/themes/-/themes-0.20.0.tgz",
+      "sha256": "3e79e61fc934cfc833e877a3c4752ee68e11ecea40cb4616485d99a6883e9dd9"
+    },
+    "types": {
+      "package": "@scalar/types",
+      "version": "0.27.0",
+      "url": "https://registry.npmjs.org/@scalar/types/-/types-0.27.0.tgz",
+      "sha256": "238b6605fb423c23899967a94ff468e7c951faf19f5c1b1f01ef57ca1bf7fc3e"
+    },
+    "use-codemirror": {
+      "package": "@scalar/use-codemirror",
+      "version": "0.14.17",
+      "url": "https://registry.npmjs.org/@scalar/use-codemirror/-/use-codemirror-0.14.17.tgz",
+      "sha256": "03bf6136a5cf5d71ef003c3c8943c23722b8b7baabbd1f305d49f0213f330d5a"
+    },
+    "use-hooks": {
+      "package": "@scalar/use-hooks",
+      "version": "0.4.23",
+      "url": "https://registry.npmjs.org/@scalar/use-hooks/-/use-hooks-0.4.23.tgz",
+      "sha256": "7e460dc548bb0b140cdab206fa02d70371222d3c2b24a6f95f996c229f8b2ae1"
+    },
+    "use-toasts": {
+      "package": "@scalar/use-toasts",
+      "version": "0.10.6",
+      "url": "https://registry.npmjs.org/@scalar/use-toasts/-/use-toasts-0.10.6.tgz",
+      "sha256": "12e28eef36c309167b98fd8c04c8f1567cac8870a50ed4eb0c2c887238e3b86c"
+    },
+    "validation": {
+      "package": "@scalar/validation",
+      "version": "0.6.7",
+      "url": "https://registry.npmjs.org/@scalar/validation/-/validation-0.6.7.tgz",
+      "sha256": "19b9b89c1fbce480ce7914b794cc3602f55458b595c8ddcc55053fb1d949841c"
+    },
+    "workspace-store": {
+      "package": "@scalar/workspace-store",
+      "version": "0.70.0",
+      "url": "https://registry.npmjs.org/@scalar/workspace-store/-/workspace-store-0.70.0.tgz",
+      "sha256": "ed0e217f3c64f1452d06e703cf9940530acb075cf9799fa1cafc53e467850bd8"
+    }
+  },
+  "replay": {
+    "node": "24.19.0",
+    "pnpm": "11.19.0",
+    "python": "3.12",
+    "pythonPackage": "PyYAML",
+    "publisherNode": "24.22.1",
+    "publisherPnpm": "12.14.0",
+    "effectiveSource": "The repository commit and original source manifests are restored for the build. Installation uses the application lock graph and its exact package snapshots, limiting workspace importers to runtime dependencies, peers and the selected native build tools. The published sibling dist outputs supply the original precompiled workspace inputs. Only the default non-browser dist outputs of api-reference are restored before the unchanged standalone Vite job.",
+    "command": "python rebuild.py /path/to/fresh-directory",
+    "verifyCompleted": "python rebuild.py /path/to/completed-directory --verify-only",
+    "buildCommand": "node node_modules/vite/bin/vite.js build -c vite.standalone.config.ts",
+    "cpuCount": 1,
+    "nodeOldSpaceMiB": 1100,
+    "observedElapsedSeconds": 13.09,
+    "observedPeakRssKiB": 2088948
+  }
+}

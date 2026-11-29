@@ -722,6 +722,7 @@ test('Given_a_browser_registration_When_created_Then_separate_origins_and_callba
  owner.newForm(); await owner.create(browserDraft,'browser');
  const base=states.at(-1);assert.equal(base.kind,'details');
  const html=renderToStaticMarkup(createElement(DetailsView,{details:base.details,dismiss(){}}));
+ assert.match(html,/allowed browser origins shown above and omit cookies/);
  assert.ok(html.includes(origin) && html.includes(draft.redirectUris) && html.includes('S256'));
  assert.doesNotMatch(html,/client_secret|Replace secret|Clone application/);
  assert.equal(await observe({...result,value:{...application,origins:['https://different.example']}},null,now,body),null);
@@ -745,6 +746,7 @@ test('Given_a_public_device_When_registered_and_renamed_Then_only_its_identifier
  assert.equal(saved.kind, 'details');
  const html = renderToStaticMarkup(createElement(DetailsView, { details: saved.details, dismiss() {} }));
  assert.match(html, /urn:ietf:params:oauth:grant-type:device_code/);
+ assert.match(html, /On slow_down, add five seconds to the interval/);
  assert.doesNotMatch(html, /S256|Replace secret|Clone application/);
  for (const change of [{ credential: details.credential }, { redirectUris: input.redirectUris }, { origins: [] }, { clientSecret: secret }, { profile: 'managed-native-v1' }]) {
    assert.equal(await observe({ ...result, value: { ...application, ...change } }, null, now, fields), null);
@@ -773,6 +775,8 @@ test('Given_a_machine_registration_When_created_Then_the_service_receives_one_se
  assert.match(keyedPage,/private_key_jwt/); assert.match(keyedPage,/RS256/); assert.match(keyedPage,/Retire application/);
  assert.doesNotMatch(keyedPage,/Replace secret|Edit application|client_secret_basic|client_secret&quot;/);
  assert.match(keyedPage,/Replace public key/);
+ assert.match(keyedPage,/one API audience at a time/);
+ assert.match(keyedPage,/fresh assertion identifier/);
  const publicFields = {kid:'orders-signing',modulus:Buffer.alloc(384,191).toString('base64url'),exponent:'AQAB'};
  const material = {kty:'RSA',kid:publicFields.kid,alg:'RS256',use:'sig',n:publicFields.modulus,e:'AQAB'};
  assert.deepEqual(validatePublicKey(publicFields).key,material);
