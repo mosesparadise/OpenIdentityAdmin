@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Select Ubuntu's official archive on disposable CI runners before browser provisioning."""
+from datetime import UTC, datetime
 from pathlib import Path
 import platform
 import re
@@ -9,7 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 REGIONAL = 'azure.archive.ubuntu.com'
 OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
-HOSTED_OFFICIAL = 'https://archive.ubuntu.com/ubuntu/'
+SNAPSHOT_URL = 'https://snapshot.ubuntu.com/ubuntu/%Y%m%dT000000Z/'
 
 
 def targets_archive(value):
@@ -17,10 +18,10 @@ def targets_archive(value):
     return REGIONAL in value.lower() or 'apt-mirrors' in value.lower()
 
 
-def archive_uri(value):
+def archive_uri(value, day):
     """Replace only the exact Ubuntu archive origin; reject ambiguous matching references."""
     if value == HOSTED_MIRROR:
-        return HOSTED_OFFICIAL
+        return day.strftime(SNAPSHOT_URL)
     if not targets_archive(value):
         return value
     uri = urlsplit(value)
@@ -30,7 +31,7 @@ def archive_uri(value):
     return urlunsplit((uri.scheme, OFFICIAL, uri.path, '', ''))
 
 
-def rewrite(source, deb822):
+def rewrite(source, deb822, day):
     """Preserve every byte except validated URI tokens in non-comment repository declarations."""
     result, field = [], None
     for line in source.splitlines(keepends=True):
@@ -46,12 +47,12 @@ def rewrite(source, deb822):
                 if targets_archive(line):
                     if field != 'uris':
                         raise ValueError('Regional archive outside a URIs field')
-                    line = re.sub(r'\S+', lambda match: archive_uri(match[0]), line)
+                    line = re.sub(r'\S+', lambda match: archive_uri(match[0], day), line)
             elif targets_archive(line.split('#', 1)[0]):
                 declaration = re.match(r'^(deb(?:-src)?\s+(?:\[[^\]\r\n]+\]\s+)?)(\S+)(\s+.+)$', line)
                 if not declaration:
                     raise ValueError('Malformed regional archive declaration')
-                uri = archive_uri(declaration[2])
+                uri = archive_uri(declaration[2], day)
                 if uri == declaration[2] or targets_archive(declaration[1] + declaration[3]):
                     raise ValueError('Regional archive outside a repository URI')
                 line = line[:declaration.start(2)] + uri + line[declaration.end(2):]
@@ -65,19 +66,30 @@ def prepare(root):
                     *root.glob('sources.list.d/*.sources')])
     if not paths:
         raise ValueError('Missing Ubuntu repository sources')
+    day = datetime.now(UTC).date()
     changes = []
     for path in paths:
         if path.is_symlink() or not path.is_file():
             raise ValueError('Unexpected repository source file')
         original = path.read_bytes().decode('utf-8')
-        updated = rewrite(original, path.suffix == '.sources')
+        updated = rewrite(original, path.suffix == '.sources', day)
         if updated != original:
-            changes.append((path, updated))
-    for path, updated in changes:
-        path.write_bytes(updated.encode('utf-8'))
-    if changes:
-        subprocess.run(['apt-get', 'update'], check=True, timeout=120)
-    print(f'Ubuntu browser provisioning: {len(changes)} source files moved to the official archive.')
+            changes.append((path, original, updated))
+    written = []
+    try:
+        for path, original, updated in changes:
+            written.append((path, original))
+            path.write_bytes(updated.encode('utf-8'))
+        if changes:
+            subprocess.run(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as failure:
+        for path, original in reversed(written):
+            try:
+                path.write_bytes(original.encode('utf-8'))
+            except OSError as error:
+                failure.add_note(f'Could not restore {path}: {error}')
+        raise
+    print(f'Ubuntu browser provisioning: updated {len(changes)} archive source files.')
 
 
 def main():
