@@ -9,7 +9,7 @@ while True:
     containers = subprocess.run(["docker", "ps", "--format", "{{.ID}} {{.Names}}"], capture_output=True, text=True)
     for row in containers.stdout.splitlines():
         container, name = row.split(" ", 1)
-        if "issuer" not in name and "authserver" not in name:
+        if not name.endswith("-auth"):
             continue
         output = subprocess.run(["docker", "logs", "--since", "8s", container], capture_output=True, text=True, errors="replace")
         for line in (output.stdout + output.stderr).splitlines():
