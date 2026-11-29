@@ -54,8 +54,8 @@ internal static class ManagedBrowserJourney
     }
 
     /// <summary>Traverses the actual native password/MFA forms using keyboard submission; an existing issuer cookie cannot skip either form.</summary>
-    private static async Task CredentialsAsync(IPage page, Uri issuer, string username, string password,
-        Func<Task<string>> factor, Func<IPage, Task>? presentation)
+    internal static async Task CredentialsAsync(IPage page, Uri issuer, string username, string password,
+        Func<Task<string>> factor, Func<IPage, Task>? presentation = null)
     {
         await HeadingAsync(page, PasswordHeading);
         var location = new Uri(page.Url);
