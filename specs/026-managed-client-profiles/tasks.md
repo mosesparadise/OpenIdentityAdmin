@@ -5,8 +5,8 @@
 - [x] T003 Deliver the client-credentials protocol and registration together, including a machine-only identity and bounded assigned API scopes.
 - [x] T004 Deliver device registration with verification, approval, polling, throttling, expiry and single redemption on both providers.
 - [x] T005 Implement asymmetric public-key registration, replacement and replay-resistant native client authentication with provider upgrade, concurrency and audit coverage.
-- [ ] T006 Extend application integration settings, examples and generated versioned contracts for each delivered profile. Implement permission-aware documentation after resolving viewer activation dependencies.
-- [ ] T007 Run required provider, browser, contract, mutation, coverage and supply-chain checks. Independently review the original evidence and record accepted scope in the roadmap.
+- [x] T006 Extend application integration settings, examples and generated versioned contracts for each delivered profile. Implement permission-aware documentation after resolving viewer activation dependencies.
+- [x] T007 Run required provider, browser, contract, mutation, coverage and supply-chain checks. Independently review the original evidence and record accepted scope in the roadmap.
 
 ### Verification for the managed web integration view
 
@@ -259,4 +259,4 @@ The local integrated provider journeys for both profiles and the complete native
 
 The protected documentation in PR147 uses the reader’s current permissions to filter the native API and BFF contracts. The Development demo exposes both read-only viewers at the administrator origin after sign-in. Schema and browser checks cover the seven registration modes. The package review accounts for the shipped JavaScript, styles, notices and advisories. The default public hosts expose health endpoints. [Developer guide](quickstart.md#read-the-versioned-management-contracts) · [HTTP and contract verification](verification.md#t006-contract-and-http-verification) · [Vendor review](../../eng/contracts/vendor/activation-review-2026-11-28.json)
 
-T007 tracks the independent review of hosted provider, browser, mutation, coverage and supply-chain results for the complete feature.
+T006 and T007 were accepted on main at `c137a9ea`. Both database demos and all four authenticated browser combinations passed. CI730 passed all 149 jobs, and independent review verified the original reports and all 17 coverage floors. [Hosted acceptance](verification.md#t006-and-t007-acceptance-on-main)
