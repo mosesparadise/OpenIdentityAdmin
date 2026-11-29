@@ -21,8 +21,6 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 internal static class ApplicationMachineEditorJourney
 {
     private const string Applications = "/applications";
-    private const char PathSeparator = '/';
-    private const string Collection = ApplicationHttpFixture.Collection + "/";
     private const string Register = "/bff/api/v1/applications/machine-registrations";
     private const string Create = "Create application";
     private const string Profile = "#editor-profile";
@@ -36,17 +34,12 @@ internal static class ApplicationMachineEditorJourney
     private const string Display = "Order indexing service";
     private const string Secret = "#created-client-secret";
     private const string Hide = "I’ve saved it — hide secret";
-    private const string Details = "View details for ";
-    private const string Integration = "Client integration settings";
-    private const string Example = "pre.integration-example";
     private const string Choice = "orders.read — Read updated orders";
     private const string Confirmation = "#assignment-confirm";
     private const string Save = "Save scope assignment";
     private const string Csrf = "X-CSRF-TOKEN";
-    private const string ETag = "ETag";
     private const string Precondition = "If-Match";
     private const int LifetimeMinutes = 30;
-    private const int InitialRevision = 1;
 
     /// <summary>Signs in with password and MFA, provisions the catalogue and proves when the saved service can request orders access.</summary>
     internal static async Task RunAsync(BootstrapFixture fixture, string provider, bool useSigningKey = false)
@@ -64,7 +57,7 @@ internal static class ApplicationMachineEditorJourney
         var (id, clientId) = await ReadRegistrationAsync(page, origin, version, secret);
         if (signer is not null)
         {
-            await ApplicationMachinePublicKey.RequireStoredAsync(environment, id, signer.Policy.Key);
+            await ApplicationEditorPublicKey.RequireStoredAsync(environment, id, signer.Policy.Key);
         }
         using var issuer = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false }) { BaseAddress = environment.Profile.Issuer };
         Func<Task<HttpResponseMessage>> exchange = signer is null
@@ -103,7 +96,7 @@ internal static class ApplicationMachineEditorJourney
         await page.Locator(ExpiryField).FillAsync(expiry);
         if (publicKey is not null)
         {
-            await ApplicationMachinePublicKey.FillAsync(page, publicKey);
+            await ApplicationEditorPublicKey.FillAsync(page, publicKey);
         }
         var endpoint = new Uri(origin, publicKey is null ? Register : KeyRegistration).AbsoluteUri;
         var created = await page.RunAndWaitForResponseAsync(() => Button(page, Create).ClickAsync(),
@@ -113,7 +106,7 @@ internal static class ApplicationMachineEditorJourney
         var version = await ApplicationEditorBinding.HeadersAsync(created);
         if (publicKey is not null)
         {
-            await ApplicationMachinePublicKey.RequireCreatedAsync(page, created.Request, new(new(Client, Display, expiry), publicKey));
+            await ApplicationEditorPublicKey.RequireCreatedAsync(page, created.Request, new ApplicationKeyMachineCreate(new(Client, Display, expiry), publicKey));
             Assert.Equal(0, await page.Locator(Secret).CountAsync());
             return (null, version);
         }
@@ -130,20 +123,7 @@ internal static class ApplicationMachineEditorJourney
     /// <summary>Reopens the saved application and binds its opaque ID, creation ETag and visible client integration settings.</summary>
     private static async Task<(string Id, string ClientId)> ReadRegistrationAsync(IPage page, Uri origin, string version, string? secret)
     {
-        await page.GotoAsync(new Uri(origin, Applications).AbsoluteUri);
-        var collection = new Uri(origin, Collection).AbsoluteUri;
-        var details = await page.RunAndWaitForResponseAsync(() => Button(page, Details + Client).ClickAsync(),
-            response => response.Request.Method == HttpMethod.Get.Method && response.Url.StartsWith(collection, StringComparison.Ordinal) &&
-                !response.Url[collection.Length..].Contains(PathSeparator));
-        Assert.Equal((int)HttpStatusCode.OK, details.Status);
-        Assert.Equal(version, await details.HeaderValueAsync(ETag));
-        var id = Uri.UnescapeDataString(details.Url[collection.Length..]);
-        Assert.Equal(ApplicationEditorBinding.Version(id, InitialRevision), version);
-        await page.GetByText(Integration, new()
-        {
-            Exact = true
-        }).ClickAsync();
-        var settings = await page.Locator(Example).InnerTextAsync();
+        var (id, settings) = await ApplicationEditorBinding.ReadIntegrationAsync(page, origin, Client, version);
         if (secret is not null)
         {
             BrowserSecretOracle.RequireAbsent([settings], [secret]);
@@ -154,7 +134,7 @@ internal static class ApplicationMachineEditorJourney
         Assert.Equal(OpenIddictConstants.GrantTypes.ClientCredentials, example.RootElement.GetProperty(OpenIddictConstants.Parameters.GrantType).GetString());
         if (secret is null)
         {
-            ApplicationMachinePublicKey.RequireIntegration(example.RootElement, Client);
+            ApplicationEditorPublicKey.RequireMachineIntegration(example.RootElement, Client);
         }
         return (id, clientId!);
     }

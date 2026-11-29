@@ -1,6 +1,5 @@
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
-using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Issuer.Tests.Features.Browser;
 using Microsoft.Playwright;
 using OpenIddict.Abstractions;
@@ -18,24 +17,24 @@ internal static class ApplicationDeviceApprovalJourney
     private const int PollSeconds = 10;
 
     /// <summary>Requires pending authorization, fresh password/MFA and consent, validated signed tokens, UserInfo and single use for the saved client.</summary>
-    internal static async Task RunAsync(BrowserHttpsFixture environment, ApplicationDetails registration)
+    internal static async Task RunAsync(BrowserHttpsFixture environment, string clientId, string displayName)
     {
         var account = environment.Issuer.Account;
         var clock = account.Journey.Clock;
         using var device = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { BaseAddress = environment.Profile.Issuer };
-        var pair = await PublicDeviceProtocol.IssueAsync(device, OpenIddictConstants.Scopes.OpenId, registration.ClientId);
+        var pair = await PublicDeviceProtocol.IssueAsync(device, OpenIddictConstants.Scopes.OpenId, clientId);
         clock.Now = clock.Now.AddSeconds(PollSeconds);
-        await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.AuthorizationPending, registration.ClientId);
-        await ApproveAsync(environment, registration, pair.User);
+        await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.AuthorizationPending, clientId);
+        await ApproveAsync(environment, clientId, displayName, pair.User);
         clock.Now = clock.Now.AddSeconds(PollSeconds);
-        var tokens = await PublicDeviceProtocol.PollAsync(device, pair.Device, null, registration.ClientId);
-        await PublicDeviceProtocol.RequireTokensAsync(clock, device, tokens!.Value, registration.ClientId, account.ActorId, disclosure: false);
+        var tokens = await PublicDeviceProtocol.PollAsync(device, pair.Device, null, clientId);
+        await PublicDeviceProtocol.RequireTokensAsync(clock, device, tokens!.Value, clientId, account.ActorId, disclosure: false);
         clock.Now = clock.Now.AddSeconds(PollSeconds);
-        await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant, registration.ClientId);
+        await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant, clientId);
     }
 
     /// <summary>Checks the client, display name and device code on the consent page before approving the specific request.</summary>
-    private static async Task ApproveAsync(BrowserHttpsFixture environment, ApplicationDetails registration, string userCode)
+    private static async Task ApproveAsync(BrowserHttpsFixture environment, string clientId, string displayName, string userCode)
     {
         var journey = environment.Issuer.Account.Journey;
         await using var human = await BrowserSession.CreateAsync();
@@ -49,11 +48,11 @@ internal static class ApplicationDeviceApprovalJourney
         }).ClickAsync();
         await ManagedBrowserJourney.CredentialsAsync(page, environment.Profile.Issuer, journey.Lease.Username, journey.Lease.Password,
             () => IssuerContinuationProviderFixture.PrepareStableCodeAsync(journey));
-        await page.GetByText(registration.ClientId, new()
+        await page.GetByText(clientId, new()
         {
             Exact = true
         }).WaitForAsync();
-        await page.GetByText(registration.DisplayName!, new()
+        await page.GetByText(displayName, new()
         {
             Exact = true
         }).WaitForAsync();

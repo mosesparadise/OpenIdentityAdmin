@@ -12,11 +12,12 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 
 /// <summary>A real trusted HTTPS relying party for the same UI-created client; credentials and tokens never enter its browser response.</summary>
-internal sealed class ManagedBrowserRelyingParty : IAsyncDisposable
+internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAssertion = null) : IAsyncDisposable
 {
     private const string StartPath = "/start";
     private const string CallbackPath = "/callback";
@@ -182,7 +183,7 @@ internal sealed class ManagedBrowserRelyingParty : IAsyncDisposable
         finally { current.Completion.TrySetResult(false); }
     }
 
-    /// <summary>Uses the exact current one-time secret and independently retained S256 verifier without any browser token handoff.</summary>
+    /// <summary>Uses the registered client authentication method and independently retained S256 verifier without any browser token handoff.</summary>
     private Task<HttpResponseMessage> ExchangeAsync(ManagedBrowserFlow current, string code, CancellationToken token)
     {
         current.Exchange();
@@ -190,21 +191,30 @@ internal sealed class ManagedBrowserRelyingParty : IAsyncDisposable
         return SendAsync(current, code, token);
     }
 
-    /// <summary>Owns the form and Basic header until the bounded native backchannel has completed.</summary>
+    /// <summary>Owns the authenticated code exchange form until the bounded native backchannel has completed.</summary>
     private async Task<HttpResponseMessage> SendAsync(ManagedBrowserFlow current, string code, CancellationToken token)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Issuer, TokenPath))
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Issuer, TokenPath));
+        var fields = new Dictionary<string, string>
         {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                [GrantField] = CodeGrant,
-                [CodeField] = code,
-                [VerifierField] = current.Verifier,
-                [RedirectField] = Callback
-            })
+            [GrantField] = CodeGrant,
+            [CodeField] = code,
+            [VerifierField] = current.Verifier,
+            [RedirectField] = current.Registration.Callback
         };
-        request.Headers.Authorization = new AuthenticationHeaderValue(Basic, Convert.ToBase64String(Encoding.UTF8.GetBytes(
-            Uri.EscapeDataString(current.Registration.ClientId) + Separator + Uri.EscapeDataString(current.Registration.Secret))));
+        var clientId = current.Registration.ClientId;
+        if (signAssertion is null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue(Basic, Convert.ToBase64String(Encoding.UTF8.GetBytes(
+                Uri.EscapeDataString(clientId) + Separator + Uri.EscapeDataString(current.Registration.Secret))));
+        }
+        else
+        {
+            fields[OpenIddictConstants.Parameters.ClientId] = clientId;
+            fields[OpenIddictConstants.Parameters.ClientAssertionType] = OpenIddictConstants.ClientAssertionTypes.JwtBearer;
+            fields[OpenIddictConstants.Parameters.ClientAssertion] = signAssertion(clientId);
+        }
+        request.Content = new FormUrlEncodedContent(fields);
         return await transport.SendAsync(request, token);
     }
 

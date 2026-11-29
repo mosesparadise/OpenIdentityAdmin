@@ -5,6 +5,7 @@ using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Issuer.Tests.Features.Browser;
+using IdentityPlatform.Persistence.Tests.Features.ProtocolStorage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
@@ -45,10 +46,7 @@ internal static class ApplicationManagedBrowserEvidence
         };
         var evidence = await BorrowAsync(environment, transport, registration);
         var authority = await ManagedHumanEvidence.AuthorityAsync(evidence);
-        var flow = await ManagedBrowserJourney.RunAsync(page, relyingParty, registration,
-            environment.Issuer.Account.Journey.Lease.Username, environment.Issuer.Account.Journey.Lease.Password,
-            () => IssuerContinuationProviderFixture.UnusedCodeAsync(environment.Issuer.Account.Journey),
-            environment.Issuer.Account.ActorId, approve, PresentationAsync);
+        var flow = await AuthorizedFlowAsync(page, relyingParty, registration, environment, approve);
         Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(evidence));
         await VerifyAsync(evidence, flow, approve);
         var secrets = approve ? await LifecycleAsync(page, relyingParty, evidence, registration, flow.Secrets, revoke, provider, recovery) : flow.Secrets;
@@ -57,6 +55,47 @@ internal static class ApplicationManagedBrowserEvidence
         await observation.RequireAsync(secrets);
         return secrets;
     }
+
+    /// <summary>Redeems the code approved in the browser using the reopened web registration and its relying party's signing key.</summary>
+    internal static async Task RunKeyedAsync(BootstrapFixture fixture, string provider)
+    {
+        var clock = new FactorClock(TimeProvider.System);
+        await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, managed: true, clock: clock);
+        RequireClock(environment, clock);
+        using var key = new NativeAssertionMaterial();
+        string? assertion = null;
+        await using var relyingParty = new ManagedBrowserRelyingParty(clientId => assertion = key.Sign(clock.Now.ToUnixTimeSeconds(),
+            audience: environment.Profile.Issuer.AbsoluteUri, clientId: clientId));
+        await relyingParty.StartAsync(environment.Profile.Issuer);
+        await using var browser = await BrowserSession.CreateAsync();
+        var page = await browser.Context.NewPageAsync();
+        await ApplicationAccessFixture.SignInAsync(environment, page);
+        await using var observation = await ApplicationLifecycleObservation.CreateAsync(page);
+        var registration = await ApplicationKeyedWebEditor.RegisterAsync(page, environment, relyingParty.Callback, KeyedApplicationTest.PublicKey(key));
+        await ApplicationEditorPublicKey.RequireStoredAsync(environment, registration.Id, key.Policy.Key);
+        using var transport = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+        {
+            Timeout = TimeSpan.FromSeconds(BackchannelSeconds)
+        };
+        var evidence = await BorrowAsync(environment, transport, registration);
+        var authority = await ManagedHumanEvidence.AuthorityAsync(evidence);
+        var flow = await AuthorizedFlowAsync(page, relyingParty, registration, environment, approve: true);
+        Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(evidence));
+        await VerifyAsync(evidence, flow, approve: true);
+        Assert.False(string.IsNullOrEmpty(assertion));
+        string[] privateValues = [assertion, flow.Verifier, .. flow.Secrets];
+        await BrowserSecretOracle.StorageAsync(page, privateValues);
+        await page.GotoAsync(new Uri(environment.Profile.ClientUri, ApplicationsPath).AbsoluteUri);
+        await BrowserSecretOracle.StorageAsync(page, privateValues);
+        await observation.RequireAsync(privateValues);
+    }
+
+    /// <summary>Completes the relying party's correlated request with fresh password, MFA and the user's explicit decision.</summary>
+    private static Task<ManagedBrowserFlow> AuthorizedFlowAsync(IPage page, ManagedBrowserRelyingParty relyingParty,
+        ApplicationEditorRegistration registration, BrowserHttpsFixture environment, bool approve) =>
+        ManagedBrowserJourney.RunAsync(page, relyingParty, registration, environment.Issuer.Account.Journey.Lease.Username,
+            environment.Issuer.Account.Journey.Lease.Password, () => IssuerContinuationProviderFixture.UnusedCodeAsync(environment.Issuer.Account.Journey),
+            environment.Issuer.Account.ActorId, approve, PresentationAsync);
 
     /// <summary>Requires one live clock across enrollment and all three native host roots before any actual browser ceremony begins.</summary>
     private static void RequireClock(BrowserHttpsFixture environment, FactorClock clock)
@@ -84,10 +123,7 @@ internal static class ApplicationManagedBrowserEvidence
             return priorSecrets;
         }
         await ApplicationStateJourney.ChangeAsync(page, environment.Profile.ClientUri, registration, enabled: true, WorkspacePresentation.RequireStateAsync);
-        var flow = await ManagedBrowserJourney.RunAsync(page, relyingParty, registration,
-            environment.Issuer.Account.Journey.Lease.Username, environment.Issuer.Account.Journey.Lease.Password,
-            () => IssuerContinuationProviderFixture.UnusedCodeAsync(environment.Issuer.Account.Journey),
-            environment.Issuer.Account.ActorId, presentation: PresentationAsync);
+        var flow = await AuthorizedFlowAsync(page, relyingParty, registration, environment, approve: true);
         await VerifyAsync(evidence, flow, approve: true, prior);
         return [.. priorSecrets.Concat(flow.Secrets).Distinct(StringComparer.Ordinal)];
     }

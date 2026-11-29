@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Playwright;
@@ -8,6 +9,12 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 internal static class ApplicationEditorBinding
 {
     private const string Collection = "/bff/api/v1/applications/";
+    private const string Applications = "/applications";
+    private const char PathSeparator = '/';
+    private const string Details = "View details for ";
+    private const string Integration = "Client integration settings";
+    private const string Enter = "Enter";
+    private const string Example = "pre.integration-example";
     private const string Json = "application/json";
     private const string NoStore = "no-store";
     private const string NoSniff = "nosniff";
@@ -32,6 +39,26 @@ internal static class ApplicationEditorBinding
         var version = await response.HeaderValueAsync(ETag);
         Assert.True(!string.IsNullOrEmpty(version));
         return version!;
+    }
+
+    /// <summary>Reopens a saved application and binds its displayed integration example to the exact creation version.</summary>
+    internal static async Task<(string Id, string Settings)> ReadIntegrationAsync(IPage page, Uri origin, string client, string version)
+    {
+        await page.GotoAsync(new Uri(origin, Applications).AbsoluteUri);
+        var collection = new Uri(origin, Collection).AbsoluteUri;
+        var details = await page.RunAndWaitForResponseAsync(() => page.GetByRole(AriaRole.Button, new() { Name = Details + client, Exact = true }).ClickAsync(),
+            response => response.Request.Method == HttpMethod.Get.Method && response.Url.StartsWith(collection, StringComparison.Ordinal) &&
+                !response.Url[collection.Length..].Contains(PathSeparator));
+        Assert.Equal((int)HttpStatusCode.OK, details.Status);
+        Assert.Equal(version, await details.HeaderValueAsync(ETag));
+        var id = Uri.UnescapeDataString(details.Url[collection.Length..]);
+        Assert.Equal(ApplicationEditorBinding.Version(id, CreatedRevision), version);
+        await page.GetByText(Integration, new()
+        {
+            Exact = true
+        }).PressAsync(Enter);
+        var settings = await page.Locator(Example).InnerTextAsync();
+        return (id, settings);
     }
 
     /// <summary>Obtains the opaque ID from the already-required UI edit and binds both versions to the exact original creation response.</summary>

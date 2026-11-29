@@ -2,7 +2,6 @@ using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
-using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Issuer.Tests.Features.Browser;
 using Microsoft.Playwright;
 using OpenIddict.Abstractions;
@@ -29,8 +28,8 @@ internal static class ApplicationDeviceEditorJourney
     private const string Csrf = "X-CSRF-TOKEN";
     private const string ClientField = "clientId";
     private const string DisplayField = "displayName";
-    private const string Integration = "Client integration settings";
-    private const string Example = "pre.integration-example";
+    private const string DisplayValue = ".application-detail-grid dd";
+    private const string DeviceLabel = "Managed public device application";
     private const string Enter = "Enter";
     private const int FieldCount = 2;
 
@@ -45,12 +44,12 @@ internal static class ApplicationDeviceEditorJourney
         clock.Now = DateTimeOffset.UtcNow;
         await ApplicationAccessFixture.SignInAsync(environment, page);
         clock.Now = DateTimeOffset.UtcNow;
-        var registration = await RegisterAsync(environment, page);
-        await ApplicationDeviceApprovalJourney.RunAsync(environment, registration);
+        var (clientId, displayName) = await RegisterAsync(environment, page);
+        await ApplicationDeviceApprovalJourney.RunAsync(environment, clientId, displayName);
     }
 
     /// <summary>Registers through the keyboard editor and retains the exact BFF response to bind the device ceremony to the saved client.</summary>
-    private static async Task<ApplicationDetails> RegisterAsync(BrowserHttpsFixture environment, IPage page)
+    private static async Task<(string ClientId, string DisplayName)> RegisterAsync(BrowserHttpsFixture environment, IPage page)
     {
         await page.GotoAsync(new Uri(environment.Profile.ClientUri, Workspace).AbsoluteUri);
         var create = page.GetByRole(AriaRole.Button, new()
@@ -77,17 +76,32 @@ internal static class ApplicationDeviceEditorJourney
         Assert.Equal(FieldCount, body.RootElement.EnumerateObject().Count());
         Assert.Equal(Client, body.RootElement.GetProperty(ClientField).GetString());
         Assert.Equal(Display, body.RootElement.GetProperty(DisplayField).GetString());
-        var registration = JsonSerializer.Deserialize<ApplicationDetails>(await response.BodyAsync(), JsonSerializerOptions.Web)!;
-        Assert.Equal(Client, registration.ClientId);
-        Assert.Equal(Display, registration.DisplayName);
-        Assert.Equal(ApplicationEditorRules.DeviceProfile, registration.Profile);
-        await page.GetByText(Integration, new()
+        return await ReadRegistrationAsync(page, environment.Profile.ClientUri, await ApplicationEditorBinding.HeadersAsync(response));
+    }
+
+    /// <summary>Checks the keyboard-opened integration example, saved name and device profile from the version-bound details view.</summary>
+    private static async Task<(string ClientId, string DisplayName)> ReadRegistrationAsync(IPage page, Uri origin, string version)
+    {
+        var (_, settings) = await ApplicationEditorBinding.ReadIntegrationAsync(page, origin, Client, version);
+        var values = page.Locator(DisplayValue);
+        await Assertions.Expect(values.And(page.GetByText(DeviceLabel, new()
         {
             Exact = true
-        }).PressAsync(Enter);
-        var example = await page.Locator(Example).InnerTextAsync();
-        Assert.Contains(registration.ClientId, example, StringComparison.Ordinal);
-        Assert.Contains(OpenIddictConstants.GrantTypes.DeviceCode, example, StringComparison.Ordinal);
-        return registration;
+        }))).ToBeVisibleAsync();
+        var displayName = await values.And(page.GetByText(Display, new()
+        {
+            Exact = true
+        })).InnerTextAsync();
+        Assert.Equal(Display, displayName);
+        using var example = JsonDocument.Parse(settings);
+        var expected = new
+        {
+            client_id = Client,
+            grant_type = OpenIddictConstants.GrantTypes.DeviceCode,
+            token_endpoint_auth_method = OpenIddictConstants.ClientAuthenticationMethods.None,
+            scope = OpenIddictConstants.Scopes.OpenId
+        };
+        Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(expected), example.RootElement));
+        return (example.RootElement.GetProperty(OpenIddictConstants.Parameters.ClientId).GetString()!, displayName);
     }
 }
