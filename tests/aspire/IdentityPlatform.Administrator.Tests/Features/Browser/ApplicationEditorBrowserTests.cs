@@ -15,7 +15,7 @@ public sealed class ApplicationEditorBrowserTests(BootstrapFixture fixture)
     public Task Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(string provider) =>
         ApplicationBrowserDiagnostics.RunAsync(() => ApplicationManagedBrowserEvidence.RunAsync(fixture, provider, approve: true));
 
-    /// <summary>Requires keyboard registration of a public device and an exact callback-free, credential-free BFF request.</summary>
+    /// <summary>Registers a public device using the keyboard editor, then approves its real code through fresh browser MFA and validates native tokens.</summary>
     [Theory]
     [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]

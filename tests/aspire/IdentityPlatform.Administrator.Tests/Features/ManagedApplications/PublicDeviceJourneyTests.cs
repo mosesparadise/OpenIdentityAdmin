@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.ApplicationGrants;
@@ -9,7 +8,6 @@ using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Core.Features.Applications;
-using Microsoft.IdentityModel.JsonWebTokens;
 using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
@@ -20,7 +18,6 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
 {
     private const string ReferrerPolicy = "Referrer-Policy";
     private const string StrictOrigin = "strict-origin";
-    private const string Bearer = "Bearer";
     private const string Completion = "Return to your device.";
     private const string InitialDisplay = "Initial display";
     private const string SecretField = "clientSecret";
@@ -33,21 +30,14 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
     private const string Lifecycle = """{"reason":"maintenance","confirm":true}""";
     private const string Client = "managed-display";
     private const string Display = "Meeting room display";
-    private const string DevicePath = "/connect/device";
-    private const string TokenPath = "/connect/token";
     private const string UserPath = "/account/device";
-    private const string VerificationPath = "/connect/verify";
     private const string UserField = "UserCode";
     private const string Scope = "openid";
     private const string FullScope = "openid email orders.read";
-    private const string AccessType = "at+jwt";
-    private const string IdentityType = "JWT";
-    private const int Lifetime = 600;
     private const int WorkerSeconds = 45;
     private const int WorkerPollMilliseconds = 50;
     private const int Pace = 10;
     private const int AfterBrowserDeadline = 310;
-    private const string UserInfoPath = "/connect/userinfo";
 
     /// <summary>Submits two genuine native codes on the issuer, explicitly approves or refuses each display and observes the public token endpoint.</summary>
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
@@ -62,25 +52,23 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
         var subject = await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.Address, verified: true);
         foreach (var (approve, scopes) in new[] { (true, Scope), (true, FullScope), (false, FullScope) })
         {
-            var pair = await IssueAsync(device, scopes);
-            await PollAsync(device, pair.Device, OpenIddictConstants.Errors.SlowDown);
+            var pair = await PublicDeviceProtocol.IssueAsync(device, scopes, Client);
+            await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.SlowDown, Client);
             Advance(test);
-            await PollAsync(device, pair.Device, OpenIddictConstants.Errors.AuthorizationPending);
+            await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.AuthorizationPending, Client);
             await DecideAsync(test, pair.User, approve, scopes == FullScope);
             Advance(test, approve ? AfterBrowserDeadline : Pace);
-            var tokens = await PollAsync(device, pair.Device, approve ? null : OpenIddictConstants.Errors.AccessDenied);
+            var tokens = await PublicDeviceProtocol.PollAsync(device, pair.Device, approve ? null : OpenIddictConstants.Errors.AccessDenied, Client);
             if (approve)
             {
-                var access = tokens!.Value.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!;
-                await RequireTokensAsync(test, device, tokens.Value, subject, scopes == FullScope);
-                await RequireUserInfoAsync(device, access, subject, scopes == FullScope);
+                await PublicDeviceProtocol.RequireTokensAsync(test.Http.Environment.Issuer.Account.Journey.Clock, device, tokens!.Value, Client, subject, scopes == FullScope);
                 Advance(test);
-                await PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant);
+                await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant, Client);
             }
         }
-        var expired = await IssueAsync(device, Scope);
-        Advance(test, Lifetime);
-        await PollAsync(device, expired.Device, OpenIddictConstants.Errors.ExpiredToken);
+        var expired = await PublicDeviceProtocol.IssueAsync(device, Scope, Client);
+        Advance(test, PublicDeviceProtocol.Lifetime);
+        await PublicDeviceProtocol.PollAsync(device, expired.Device, OpenIddictConstants.Errors.ExpiredToken, Client);
     }
 
     /// <summary>Enrols through the browser's protected management route and checks the same identity on the bearer API.</summary>
@@ -151,7 +139,7 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var application = await created.Content.ReadFromJsonAsync<ApplicationDetails>(TestContext.Current.CancellationToken);
         var detailsPath = ApplicationHttpFixture.ApiCollection + Separator + application!.Id;
-        var pending = await IssueAsync(device, Scope, retiredClient);
+        var pending = await PublicDeviceProtocol.IssueAsync(device, Scope, retiredClient);
         using var accepted = await http.CatalogueAsync(HttpMethod.Post, detailsPath + RetirementSuffix, RetireInput,
             created.Headers.ETag!.Tag, key: Guid.NewGuid().ToString(GuidFormat));
         Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
@@ -164,7 +152,7 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
         using var duplicate = await http.CatalogueAsync(HttpMethod.Post, path, input);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
         await RequireUnavailableAsync(device, retiredClient);
-        await PollAsync(device, pending.Device, OpenIddictConstants.Errors.InvalidGrant, retiredClient);
+        await PublicDeviceProtocol.PollAsync(device, pending.Device, OpenIddictConstants.Errors.InvalidGrant, retiredClient);
         await RequireRevokedAsync(http, application.Id, provider);
     }
 
@@ -196,7 +184,7 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
     /// <summary>Requires the public issuer to withhold device codes after a lifecycle write.</summary>
     private static async Task RequireUnavailableAsync(HttpClient device, string clientId)
     {
-        using var result = await device.PostAsync(DevicePath, new FormUrlEncodedContent(new Dictionary<string, string>
+        using var result = await device.PostAsync(PublicDeviceProtocol.DevicePath, new FormUrlEncodedContent(new Dictionary<string, string>
         {
             [OpenIddictConstants.Parameters.ClientId] = clientId,
             [OpenIddictConstants.Parameters.Scope] = Scope
@@ -206,26 +194,11 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
         Assert.False(body.TryGetProperty(OpenIddictConstants.Parameters.DeviceCode, out _));
     }
 
-    /// <summary>Uses the actual backchannel endpoint, native nonempty opaque references and the issuer's separate verification URI.</summary>
-    private static async Task<(string Device, string User)> IssueAsync(HttpClient device, string scopes, string clientId = Client)
-    {
-        using var response = await device.PostAsync(DevicePath, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            [OpenIddictConstants.Parameters.ClientId] = clientId,
-            [OpenIddictConstants.Parameters.Scope] = scopes
-        }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-        Assert.Equal(new Uri(device.BaseAddress!, VerificationPath).AbsoluteUri, body.GetProperty(OpenIddictConstants.Parameters.VerificationUri).GetString());
-        Assert.InRange(body.GetProperty(OpenIddictConstants.Parameters.ExpiresIn).GetInt32(), 1, Lifetime);
-        return (body.GetProperty(OpenIddictConstants.Parameters.DeviceCode).GetString()!, body.GetProperty(OpenIddictConstants.Parameters.UserCode).GetString()!);
-    }
-
     /// <summary>Follows the real verification form, then submits the enrolled account's password, a fresh factor and its explicit decision.</summary>
     private static async Task DecideAsync(ManagedCacheTestContext test, string code, bool approve, bool disclosure)
     {
         var browser = test.Http.IssuerClient;
-        using var verify = await browser.GetAsync(VerificationPath, TestContext.Current.CancellationToken);
+        using var verify = await browser.GetAsync(PublicDeviceProtocol.VerificationPath, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Redirect, verify.StatusCode);
         Assert.Equal(UserPath, verify.Headers.Location!.OriginalString);
         var location = await OpenFormAsync(browser, code);
@@ -255,67 +228,6 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
         Assert.Equal(HttpStatusCode.Redirect, start.StatusCode);
         Assert.False(start.Headers.Location!.OriginalString.Contains(code, StringComparison.Ordinal));
         return start.Headers.Location;
-    }
-
-    /// <summary>Checks the standard OAuth result at the real HTTPS endpoint without retaining the authorization material in assertion output.</summary>
-    private static async Task<JsonElement?> PollAsync(HttpClient device, string code, string? error, string clientId = Client)
-    {
-        using var response = await device.PostAsync(TokenPath, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            [OpenIddictConstants.Parameters.ClientId] = clientId,
-            [OpenIddictConstants.Parameters.GrantType] = OpenIddictConstants.GrantTypes.DeviceCode,
-            [OpenIddictConstants.Parameters.DeviceCode] = code
-        }), TestContext.Current.CancellationToken);
-        Assert.Equal(error is null ? HttpStatusCode.OK : HttpStatusCode.BadRequest, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-        Assert.Equal(error is null, body.TryGetProperty(OpenIddictConstants.Parameters.AccessToken, out var access));
-        if (error is not null)
-        {
-            Assert.Equal(error, body.GetProperty(OpenIddictConstants.Parameters.Error).GetString());
-            return null;
-        }
-        Assert.False(string.IsNullOrEmpty(access.GetString()));
-        Assert.False(string.IsNullOrEmpty(body.GetProperty(OpenIddictConstants.Parameters.IdToken).GetString()));
-        return body;
-    }
-
-    /// <summary>Validates both signatures against discovery keys, their distinct audiences and consented identity-claim destinations.</summary>
-    private static async Task RequireTokensAsync(ManagedCacheTestContext test, HttpClient device, JsonElement body, string subject, bool disclosure)
-    {
-        var keys = await ManagedIdentityTokenOracle.ReadKeysAsync(device, device.BaseAddress!);
-        foreach (var identity in new[] { true, false })
-        {
-            var parameters = ManagedTokenValidation.Parameters(device.BaseAddress!, keys, identity ? IdentityType : AccessType);
-            parameters.ValidateAudience = identity || disclosure;
-            parameters.ValidAudience = identity ? Client : ManagedConsentTest.Resource;
-            parameters.LifetimeValidator = (from, to, _, _) => (from is null || from <= test.Http.Now.UtcDateTime) && to > test.Http.Now.UtcDateTime;
-            var field = identity ? OpenIddictConstants.Parameters.IdToken : OpenIddictConstants.Parameters.AccessToken;
-            var result = await new JsonWebTokenHandler { MapInboundClaims = false }.ValidateTokenAsync(body.GetProperty(field).GetString(), parameters);
-            Assert.True(result.IsValid, result.Exception?.GetType().Name);
-            var token = Assert.IsType<JsonWebToken>(result.SecurityToken);
-            Assert.True(token.Subject == subject);
-            Assert.True(token.Audiences.ToHashSet(StringComparer.Ordinal).SetEquals(identity ? [Client] : disclosure ? [ManagedConsentTest.Resource] : []));
-            Assert.Equal(identity && disclosure, token.TryGetPayloadValue<string>(OpenIddictConstants.Claims.Email, out var address));
-            Assert.Equal(identity && disclosure, token.TryGetPayloadValue<bool>(OpenIddictConstants.Claims.EmailVerified, out var verified));
-            if (!identity && disclosure)
-            {
-                await OrdersResourceTest.RequireAsync(token.EncodedToken, device.BaseAddress!.AbsoluteUri,
-                    keys.GetSigningKeys(), test.Http.Environment.Issuer.Account.Journey.Clock);
-            }
-            if (identity && disclosure)
-            {
-                Assert.True(address == ManagedConsentTest.Address && verified);
-            }
-        }
-    }
-
-    /// <summary>Validates the redeemed token at the real issuer against the enrolled subject and the identity-only scope.</summary>
-    private static async Task RequireUserInfoAsync(HttpClient device, string access, string subject, bool disclosure)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, UserInfoPath);
-        request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access);
-        using var response = await device.SendAsync(request, TestContext.Current.CancellationToken);
-        await ManagedConsentTest.RequireAsync(response, subject, disclosure ? ManagedConsentTest.Address : null, verified: true);
     }
 
     /// <summary>Moves only the independent issuer protocol clock by the committed poll interval.</summary>

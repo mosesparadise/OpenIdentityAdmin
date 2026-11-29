@@ -1,4 +1,5 @@
 """Prove mirror preparation preserves repository trust and fails before partial configuration."""
+from datetime import UTC, date, datetime
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +10,7 @@ from control_runner import run
 from prepare_browser_archive import archive_uri, main, prepare, rewrite
 
 ROOT = Path(__file__).resolve().parents[1]
+DAY = date(2026, 12, 31)
 SOURCE = ('Types: deb deb-src\nURIs: http://azure.archive.ubuntu.com/ubuntu/\n'
           'Suites: noble noble-updates noble-backports\nComponents: main restricted universe multiverse\n'
           'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n')
@@ -24,32 +26,43 @@ class BrowserArchiveTests(unittest.TestCase):
                   ' https://security.ubuntu.com/ubuntu/\nSigned-By:\n inline-key-material\n')
         expected = source.replace('URIs: http://azure.archive.ubuntu.com', 'URIs: http://archive.ubuntu.com')
         expected = expected.replace('URIs: https://azure.archive.ubuntu.com', 'URIs: https://archive.ubuntu.com')
-        self.assertEqual(expected, rewrite(source, True))
-        self.assertEqual(expected, rewrite(expected, True))
+        self.assertEqual(expected, rewrite(source, True, DAY))
+        self.assertEqual(expected, rewrite(expected, True, DAY))
         continuation = 'URIs: https://security.ubuntu.com/ubuntu/\r\n http://azure.archive.ubuntu.com/ubuntu\r\n'
-        self.assertEqual(continuation.replace('azure.archive.', 'archive.'), rewrite(continuation, True))
+        self.assertEqual(continuation.replace('azure.archive.', 'archive.'), rewrite(continuation, True, DAY))
 
-    def test_Given_HostedMirrorList_When_Preparing_Then_OfficialHttpsReplacesTheSelector(self):
+    def test_Given_HostedMirrorList_When_Preparing_Then_OneUtcSnapshotServesAllHostedSources(self):
         """The runner's local mirror list prioritizes Azure; replacing direct hostnames alone was a no-op."""
         hosted_selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
         hosted = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', hosted_selector)
-        expected = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', 'https://archive.ubuntu.com/ubuntu/')
-        self.assertEqual(expected, rewrite(hosted, True))
+        expected = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', 'https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/')
+        self.assertEqual(expected, rewrite(hosted, True, DAY))
         legacy = 'deb ' + hosted_selector + ' noble main\n'
-        self.assertEqual('deb https://archive.ubuntu.com/ubuntu/ noble main\n', rewrite(legacy, False))
+        self.assertEqual('deb https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/ noble main\n', rewrite(legacy, False, DAY))
         for invalid in [hosted_selector + '?x=1', hosted_selector + '.other',
                         hosted_selector.replace('mirror+file:', 'file:'),
                         hosted_selector.replace('/etc/apt/', '/other/')]:
             with self.subTest(uri=invalid), self.assertRaises(ValueError):
-                archive_uri(invalid)
+                archive_uri(invalid, DAY)
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
             path = root / 'sources.list.d' / 'ubuntu.sources'
             path.parent.mkdir()
-            path.write_text(hosted)
-            prepare(root)
-            self.assertEqual(expected, path.read_text())
-            execute.assert_called_once_with(['apt-get', 'update'], check=True, timeout=120)
+            before = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
+            after = datetime(2027, 1, 1, tzinfo=UTC)
+            for instant, stamp in [(before, '20261231'), (after, '20270101')]:
+                path.write_text(hosted)
+                other = root / 'sources.list'
+                other.write_text(legacy)
+                with patch('prepare_browser_archive.datetime') as clock:
+                    clock.now.return_value = instant
+                    prepare(root)
+                    clock.now.assert_called_once_with(UTC)
+                self.assertEqual(expected.replace('20261231', stamp), path.read_text())
+                self.assertEqual(f'deb https://snapshot.ubuntu.com/ubuntu/{stamp}T000000Z/ noble main\n',
+                                 other.read_text())
+                execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+                execute.reset_mock()
 
     def test_Given_legacy_sources_When_rewriting_Then_options_and_comments_are_preserved(self):
         """Constrain changes to the URI after the optional apt options, without weakening signed-by."""
@@ -59,8 +72,8 @@ class BrowserArchiveTests(unittest.TestCase):
                   'deb https://security.ubuntu.com/ubuntu noble-security main\n')
         expected = source.replace('] http://azure.archive.', '] http://archive.')
         expected = expected.replace('deb-src https://azure.archive.', 'deb-src https://archive.')
-        self.assertEqual(expected, rewrite(source, False))
-        self.assertEqual(expected, rewrite(expected, False))
+        self.assertEqual(expected, rewrite(source, False, DAY))
+        self.assertEqual(expected, rewrite(expected, False, DAY))
 
     def test_Given_ambiguous_regional_references_When_rewriting_Then_preparation_rejects_them(self):
         """No credentials, ports, path/query substitution, lookalike host or misplaced field is accepted."""
@@ -69,13 +82,13 @@ class BrowserArchiveTests(unittest.TestCase):
                     'http://azure.archive.ubuntu.com/ubuntu?x=1', 'http://azure.archive.ubuntu.com/ubuntu#x',
                     'http://azure.archive.ubuntu.com.evil/ubuntu', 'http://AZURE.archive.ubuntu.com/ubuntu']:
             with self.subTest(uri=uri), self.assertRaises(ValueError):
-                archive_uri(uri)
+                archive_uri(uri, DAY)
         for source, deb822 in [('Signed-By: http://azure.archive.ubuntu.com/ubuntu\n', True),
                                (' http://azure.archive.ubuntu.com/ubuntu\n', True),
                                ('URIs: http://azure.archive.ubuntu.com/ubuntu\n', False),
                                ('deb http://other/ubuntu azure.archive.ubuntu.com main\n', False)]:
             with self.subTest(source=source), self.assertRaises(ValueError):
-                rewrite(source, deb822)
+                rewrite(source, deb822, DAY)
 
     def test_Given_multiple_files_When_one_is_invalid_Then_no_source_is_written(self):
         """Validate the full set before mutation and reject missing files or symbolic source redirection."""
@@ -99,6 +112,29 @@ class BrowserArchiveTests(unittest.TestCase):
             self.assertEqual(original, first.read_bytes())
             execute.assert_not_called()
 
+    def test_Given_two_sources_When_second_write_fails_Then_first_source_is_restored(self):
+        """A file that stays unwritable must not prevent rollback of earlier changes."""
+        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
+            root = Path(directory)
+            first = root / 'sources.list'
+            second = root / 'sources.list.d' / 'ubuntu.sources'
+            second.parent.mkdir()
+            original = b'deb http://azure.archive.ubuntu.com/ubuntu noble main\r\n'
+            first.write_bytes(original)
+            second.write_text(SOURCE)
+            write = Path.write_bytes
+
+            def write_source(path, content):
+                if path == second:
+                    raise PermissionError('unwritable source')
+                return write(path, content)
+
+            with patch.object(Path, 'write_bytes', write_source), self.assertRaises(PermissionError):
+                prepare(root)
+            self.assertEqual(original, first.read_bytes())
+            self.assertEqual(SOURCE, second.read_text())
+            execute.assert_not_called()
+
     def test_Given_changed_sources_When_refreshing_Then_failure_propagates_without_retry(self):
         """One bounded index refresh follows validated writes; an already prepared tree is idempotent."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
@@ -108,7 +144,7 @@ class BrowserArchiveTests(unittest.TestCase):
             source.write_text(SOURCE)
             source.chmod(0o640)
             prepare(root)
-            execute.assert_called_once_with(['apt-get', 'update'], check=True, timeout=120)
+            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
             self.assertEqual(SOURCE.replace('azure.archive.', 'archive.'), source.read_text())
             self.assertEqual(0o640, source.stat().st_mode & 0o777)
             prepare(root)
@@ -120,6 +156,7 @@ class BrowserArchiveTests(unittest.TestCase):
                 with self.assertRaises(type(failure)):
                     prepare(root)
                 self.assertEqual(1, execute.call_count)
+                self.assertEqual(SOURCE, source.read_text())
 
     def test_Given_workflow_When_provisioning_Then_selection_precedes_each_first_apt_command(self):
         """All browser jobs share the same setup while existing deadlines and native installers stay intact."""
@@ -143,4 +180,4 @@ class BrowserArchiveTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(7)
+    run(8)
