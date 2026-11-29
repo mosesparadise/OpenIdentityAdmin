@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using IdentityPlatform.AppHost.Tests.Features.Samples;
 using Microsoft.Playwright;
 
 namespace IdentityPlatform.AppHost.Tests.Features;
@@ -51,7 +52,7 @@ internal static class LocalDemoFailureEvidence
             AggregateException => Category.Aggregate,
             _ => Category.Unexpected
         };
-        return string.Format(CultureInfo.InvariantCulture, Summary, category, string.Join(Separator, locations), BrowserFailure(error));
+        return string.Format(CultureInfo.InvariantCulture, Summary, category, string.Join(Separator, locations), BrowserFailure(error)) + SampleConsentNavigation.Describe(error);
     }
 
     /// <summary>Maps only closed native Chromium failure identifiers; unknown messages, URLs, form values and call logs are never returned.</summary>

@@ -75,7 +75,7 @@ internal static class SampleBrowserJourney
         await Assertions.Expect(page.Locator(ScopeList)).ToContainTextAsync(EmailScope);
         if (allow)
         {
-            await LocalDemoNavigation.SubmitAsync(page, Button(page, Allow), Address);
+            await SampleConsentNavigation.SubmitAsync(page, Button(page, Allow), Address);
             await page.GetByText(SignedIn, new()
             {
                 Exact = false

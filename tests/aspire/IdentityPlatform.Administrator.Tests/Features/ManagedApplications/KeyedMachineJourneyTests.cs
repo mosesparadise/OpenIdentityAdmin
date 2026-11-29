@@ -81,7 +81,7 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         using var result = await ExchangeAsync(http, signed);
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);
         using var body = JsonDocument.Parse(await result.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
-        await MachineClientJourneyTests.VerifyAsync(http, body.RootElement.GetProperty(Access).GetString()!, id);
+        await MachineClientProtocol.VerifyAsync(http.IssuerClient, body.RootElement.GetProperty(Access).GetString()!, id);
     }
 
     /// <summary>Confirms a formatted native authentication refusal after reuse or replacement.</summary>

@@ -21,4 +21,11 @@ public sealed class ApplicationEditorBrowserTests(BootstrapFixture fixture)
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
     public Task Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(string provider) =>
         AdministratorBrowserEvidence.RunAsync(() => ApplicationDeviceEditorJourney.RunAsync(fixture, provider));
+
+    /// <summary>Redeems the editor’s one-time machine credential and calls the assigned orders API after explicit scope assignment.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public Task Given_EditorRegisteredMachine_When_OrdersScopeIsAssigned_Then_ItsServiceTokenReadsOrders(string provider) =>
+        AdministratorBrowserEvidence.RunAsync(() => ApplicationMachineEditorJourney.RunAsync(fixture, provider));
 }
