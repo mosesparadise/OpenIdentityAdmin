@@ -13,7 +13,7 @@ using OpenIddict.EntityFrameworkCore.Models;
 namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 
 /// <summary>Checks the public-only registration contract and the saved signing settings displayed to the service owner.</summary>
-internal static class ApplicationMachinePublicKey
+internal static class ApplicationEditorPublicKey
 {
     private const string KeyId = "#editor-kid";
     private const string Modulus = "#editor-modulus";
@@ -29,7 +29,7 @@ internal static class ApplicationMachinePublicKey
     }
 
     /// <summary>Requires the exact approved request shape and waits for the editor to render the saved key metadata.</summary>
-    internal static async Task RequireCreatedAsync(IPage page, IRequest request, ApplicationKeyMachineCreate expected)
+    internal static async Task RequireCreatedAsync<T>(IPage page, IRequest request, T expected)
     {
         using var posted = JsonDocument.Parse(request.PostDataBuffer!);
         Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(expected, JsonSerializerOptions.Web), posted.RootElement));
@@ -54,7 +54,7 @@ internal static class ApplicationMachinePublicKey
     }
 
     /// <summary>Requires the reopened service example to identify only the saved client, grant, proof method and algorithm.</summary>
-    internal static void RequireIntegration(JsonElement settings, string clientId)
+    internal static void RequireMachineIntegration(JsonElement settings, string clientId)
     {
         var expected = new
         {

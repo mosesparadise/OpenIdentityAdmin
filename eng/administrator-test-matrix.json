@@ -1140,6 +1140,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredMachine_When_OrdersScopeIsAssigned_Then_ItsServiceTokenReadsOrders(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredKeyedMachine_When_OrdersScopeIsAssigned_Then_ItsSignedRequestObtainsOrdersAccess(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationConsentBrowserTests.Given_UiCreatedAndEditedRegistration_When_BrowserConsentIsCancelled_Then_NoCredentialsOrNewAuthorityAreIssued(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_OneTimeApplicationOutput_When_HistoryOrVisibilityChanges_Then_SecretIsErasedWithoutPersistence(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_PendingApplicationWrite_When_LifecycleSessionOrOriginalDeadlineEnds_Then_LateOutputCannotReturn(provider: \"PostgreSql\")",
@@ -2765,6 +2766,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_RegisteringPublicDevice_Then_EditorSendsOnlyIdentityAndDisplaysDeviceIntegration(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredMachine_When_OrdersScopeIsAssigned_Then_ItsServiceTokenReadsOrders(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredKeyedMachine_When_OrdersScopeIsAssigned_Then_ItsSignedRequestObtainsOrdersAccess(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationConsentBrowserTests.Given_UiCreatedAndEditedRegistration_When_BrowserConsentIsCancelled_Then_NoCredentialsOrNewAuthorityAreIssued(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_OneTimeApplicationOutput_When_HistoryOrVisibilityChanges_Then_SecretIsErasedWithoutPersistence(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationLifecycleBrowserTests.Given_PendingApplicationWrite_When_LifecycleSessionOrOriginalDeadlineEnds_Then_LateOutputCannotReturn(provider: \"SqlServer\")",
@@ -51948,6 +51950,33 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ApplicationEditorBrowserTests",
+        "methodName": "Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_AuthenticatedAdministrator_When_EditorCreationConflictAndReplacementRun_Then_RealMutationsAndBoundedAccessibleOutputAreObserved(provider: \"SqlServer\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -52035,6 +52064,33 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
         "typeName": "ApplicationEditorBrowserTests",
         "methodName": "Given_EditorRegisteredKeyedMachine_When_OrdersScopeIsAssigned_Then_ItsSignedRequestObtainsOrdersAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ApplicationEditorBrowserTests.Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "ApplicationEditorBrowserTests",
+        "methodName": "Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

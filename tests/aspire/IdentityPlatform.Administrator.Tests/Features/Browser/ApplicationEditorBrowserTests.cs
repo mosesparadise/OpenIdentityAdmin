@@ -35,4 +35,11 @@ public sealed class ApplicationEditorBrowserTests(BootstrapFixture fixture)
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
     public Task Given_EditorRegisteredKeyedMachine_When_OrdersScopeIsAssigned_Then_ItsSignedRequestObtainsOrdersAccess(string provider) =>
         AdministratorBrowserEvidence.RunAsync(() => ApplicationMachineEditorJourney.RunAsync(fixture, provider, useSigningKey: true));
+
+    /// <summary>Exchanges the browser-approved code using the registered web client's private key and original S256 verifier.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public Task Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens(string provider) =>
+        AdministratorBrowserEvidence.RunAsync(() => ApplicationManagedBrowserEvidence.RunKeyedAsync(fixture, provider));
 }
