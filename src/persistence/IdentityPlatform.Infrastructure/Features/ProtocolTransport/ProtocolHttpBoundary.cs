@@ -49,8 +49,12 @@ internal static class ProtocolHttpBoundary
                 await PublishAsync(response, features.Body, capture, request, outcome);
             }
         }
-        catch
+        catch (Exception error)
         {
+            if (context.Request.Path == "/account/application/sign-in" && HttpMethods.IsPost(context.Request.Method))
+            {
+                WriteSyntheticFailure(error);
+            }
             request.Fail();
             try
             {
@@ -70,6 +74,41 @@ internal static class ProtocolHttpBoundary
             }
         }
         finally { features.Restore(); }
+    }
+
+    /// <summary>Records only implementation file names and numeric line/IL offsets for this isolated synthetic run.</summary>
+    private static void WriteSyntheticFailure(Exception error)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "ManagedHumanOperation", "ManagedHumanInvariant", "ManagedHumanSnapshot", "ManagedRegistrationState", "ManagedHumanCandidates",
+            "ManagedHumanBinding", "ManagedAuthentication", "ManagedScopeBinding", "ManagedScopeReferences", "ManagedLoginRules",
+            "ProtocolStorageOwner", "ProtocolStorageRequest", "ProtocolStorageOperation", "ProtocolStorageTransaction", "ProtocolStorageScope",
+            "ProtocolResponseCapture", "ProtocolResponseTransfer", "ManagedResponseFreeze", "ManagedAccountBoundary",
+            "ManagedAccountRequest", "ManagedCeremonyLocks", "CeremonyLocks", "CeremonyTransaction", "FactorTransaction", "ProtocolStorageRows",
+            "ProtocolHttpBoundary", "ManagedFormPolicy", "ManagedDemand", "ManagedLoginInteraction", "ProtocolResponseFeatures"
+        };
+        var frames = new List<string>();
+        for (var current = error; current is not null && frames.Count < 48; current = current.InnerException)
+        {
+            foreach (var frame in new System.Diagnostics.StackTrace(current, true).GetFrames())
+            {
+                var name = System.IO.Path.GetFileNameWithoutExtension(frame.GetFileName());
+                if (name is not null && names.Contains(name) && frames.Count < 48)
+                {
+                    frames.Add(FormattableString.Invariant($"{name}.{frame.GetFileLineNumber()}.{frame.GetILOffset()}"));
+                }
+            }
+        }
+        var kind = error switch
+        {
+            OperationCanceledException => "Cancellation",
+            TimeoutException => "Timeout",
+            Microsoft.EntityFrameworkCore.DbUpdateException => "Persistence",
+            System.Data.Common.DbException => "Database",
+            _ => "Other"
+        };
+        Console.Error.WriteLine("OIDCONSENTCHECK " + kind + " " + string.Join(",", frames));
     }
 
     /// <summary>Keeps native callbacks and their owned services together before the request owner begins disposal.</summary>
