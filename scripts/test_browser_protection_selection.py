@@ -36,7 +36,7 @@ class BrowserProtectionSelectionTests(unittest.TestCase):
         """Preserve all 40 cases per provider, their reviewed traits and the complete 80-case browser inventory."""
         require_native_inventory(json.dumps(self.raw), self.inventory, complete=True)
         for provider in ('PostgreSql', 'SqlServer'):
-            expected = [(STORY, 'Sessions', 15), (STORY, 'Applications', 23), (STORY, 'Retirement', 2)]
+            expected = [(STORY, 'Sessions', 16), (STORY, 'Applications', 22), (STORY, 'Retirement', 2)]
             self.assertEqual(expected, browser_execution_invocations(self.matrix, provider, STORY))
             all_groups = browser_execution_invocations(self.matrix, provider)
             self.assertEqual(expected, [row for row in all_groups if row[0] == STORY])
@@ -45,7 +45,7 @@ class BrowserProtectionSelectionTests(unittest.TestCase):
             require_group_selections(self.tests, selections, provider, STORY, self.matrix, self.inventory)
             self.assertFalse(selections['Sessions'].keys() & selections['Applications'].keys())
             self.assertEqual(40, sum(map(len, selections.values())))
-            for group, count in [('Sessions',15),('Applications',23),('Retirement',2)]:
+            for group, count in [('Sessions',16),('Applications',22),('Retirement',2)]:
                 self.assertEqual([(STORY,group,count)], browser_execution_invocations(self.matrix, provider, STORY, group))
                 expression = group_filter(self.matrix, provider, STORY, group)
                 self.assertTrue(expression.startswith(f'Provider={provider}&Category=Browser&BrowserStory=BrowserProtection&('))

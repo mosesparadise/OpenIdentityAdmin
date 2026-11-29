@@ -61,7 +61,11 @@ internal static class LocalDemoDocumentation
         }
         else
         {
-            await Assertions.Expect(page.GetByLabel(ContractLabel)).ToHaveValueAsync(BrowserVersion).WaitAsync(token);
+            var selector = page.GetByLabel(ContractLabel, new()
+            {
+                Exact = true
+            });
+            await Assertions.Expect(selector).ToHaveValueAsync(BrowserVersion).WaitAsync(token);
         }
     }
 

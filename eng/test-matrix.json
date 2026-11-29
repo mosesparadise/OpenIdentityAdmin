@@ -466,6 +466,7 @@
   "browser_protection_groups": {
     "Sessions": {
       "classes": [
+        "ProtectedViewerBrowserTests",
         "SessionCredentialBrowserTests",
         "SessionHistoryBrowserTests",
         "SessionLoginPresentationBrowserTests",
@@ -475,8 +476,8 @@
         "WorkspaceBrowserTests"
       ],
       "counts": {
-        "PostgreSql": 15,
-        "SqlServer": 15
+        "PostgreSql": 16,
+        "SqlServer": 16
       }
     },
     "Applications": {
@@ -492,12 +493,11 @@
         "ApplicationPresentationBrowserTests",
         "ApplicationProxyBrowserTests",
         "ApplicationScopeBrowserTests",
-        "CatalogueBrowserTests",
-        "ProtectedViewerBrowserTests"
+        "CatalogueBrowserTests"
       ],
       "counts": {
-        "PostgreSql": 23,
-        "SqlServer": 23
+        "PostgreSql": 22,
+        "SqlServer": 22
       }
     },
     "Retirement": {
