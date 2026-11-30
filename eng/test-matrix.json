@@ -49,7 +49,7 @@
   },
   "browser": {
     "Issuer": 30,
-    "Administrator": 83
+    "Administrator": 84
   },
   "lifecycle_stories": {
     "Restart": {
@@ -139,7 +139,7 @@
     "Accounts": 8,
     "Security": 5,
     "BrowserSessions": 13,
-    "BrowserProtection": 43,
+    "BrowserProtection": 44,
     "BrowserLogin": 9,
     "ApplicationEditor": 1,
     "ApplicationAuthority": 1,
@@ -496,8 +496,8 @@
         "CatalogueBrowserTests"
       ],
       "counts": {
-        "PostgreSql": 25,
-        "SqlServer": 25
+        "PostgreSql": 26,
+        "SqlServer": 26
       }
     },
     "Retirement": {

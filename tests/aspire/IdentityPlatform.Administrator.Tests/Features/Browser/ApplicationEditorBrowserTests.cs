@@ -42,4 +42,11 @@ public sealed class ApplicationEditorBrowserTests(BootstrapFixture fixture)
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
     public Task Given_EditorRegisteredKeyedWebClient_When_UserApprovesSignIn_Then_ItsSignedExchangeObtainsUserTokens(string provider) =>
         AdministratorBrowserEvidence.RunAsync(() => ApplicationManagedBrowserEvidence.RunKeyedAsync(fixture, provider));
+
+    /// <summary>Follows a saved public native registration through fresh browser consent and a secretless S256 exchange at the issuer.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public Task Given_EditorRegisteredPublicNativeClient_When_UserApprovesSignIn_Then_SecretlessExchangeObtainsUserTokens(string provider) =>
+        AdministratorBrowserEvidence.RunAsync(() => ApplicationManagedBrowserEvidence.RunNativeAsync(fixture, provider));
 }

@@ -34,6 +34,13 @@ internal sealed class BrowserHttpsFixture : IAsyncDisposable
     internal AdministratorProtocolScenario Issuer { get; private set; } = null!;
     internal NativeClientProfile Profile { get; private set; } = null!;
     internal IServiceProvider IssuerServices => issuerHost!.Services;
+    /// <summary>Arms an isolated app-link handoff on the test issuer after password and MFA, immediately before native consent.</summary>
+    internal NativeAppLinkDispatch ArmAppLink()
+    {
+        Assert.Null(issuerEndpoint.AppLink);
+        return issuerEndpoint.AppLink = new(Profile.Issuer);
+    }
+
     internal int ParRequests => issuerEndpoint.ParRequests;
     internal int TokenRequests => issuerEndpoint.TokenRequests;
     internal int EndSessionGets => issuerEndpoint.EndSessionGets;
