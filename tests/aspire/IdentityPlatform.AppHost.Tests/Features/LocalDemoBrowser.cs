@@ -249,18 +249,28 @@ internal sealed class LocalDemoBrowser : IAsyncDisposable
     /// <summary>Checks the same protected-session contract for the live browser or an isolated replay context.</summary>
     private static async Task RequireStatusAsync(IPage page, bool authenticated)
     {
-        var response = await page.GotoAsync(Client + SessionPath);
-        Assert.Equal(SuccessStatus, response!.Status);
-        using var body = JsonDocument.Parse(await response.TextAsync());
+        const string statusUrl = Client + SessionPath;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(LocalDemoNavigation.NavigationTimeoutMilliseconds);
+        var response = await page.GotoAsync(statusUrl, new()
+        {
+            WaitUntil = WaitUntilState.Commit,
+            Timeout = LocalDemoNavigation.NavigationTimeoutMilliseconds
+        });
+        Assert.NotNull(response);
+        Assert.True(response.Request.RedirectedFrom is null && string.Equals(response.Url, statusUrl, StringComparison.Ordinal));
+        Assert.Equal(SuccessStatus, response.Status);
+        using var body = JsonDocument.Parse(await response.BodyAsync().WaitAsync(deadline.Token));
         Assert.Equal(authenticated, body.RootElement.GetProperty(AuthenticatedField).GetBoolean());
     }
 
-    /// <summary>Replays stale cookies separately so the main browser retains the logout generation required for its next sign-in.</summary>
-    internal async Task RequireClientReplayDeniedAsync(Cookie[] cookies)
+    /// <summary>Checks the copied cookies in an isolated context while the original browser retains its own session.</summary>
+    internal async Task RequireClientReplayAsync(Cookie[] cookies, bool authenticated)
     {
         await using var replay = await browser.NewContextAsync();
+        LocalDemoNavigation.Configure(replay);
         await replay.AddCookiesAsync(cookies);
-        await RequireStatusAsync(await replay.NewPageAsync(), false);
+        await RequireStatusAsync(await replay.NewPageAsync(), authenticated);
     }
 
     /// <summary>Uses native browser Origin/antiforgery and separately confirms issuer logout after local success.</summary>

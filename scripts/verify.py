@@ -190,7 +190,9 @@ for project, expected_count, story, browser_story, administrator_group in invoca
         environment["DOTNET_ENVIRONMENT"] = "Development"
     report = results / f"{project}.trx"
     report.unlink(missing_ok=True)
-    execute(command, environment, timeout=180 if args.profile == "unit" else 660)
+    timeout = 180 if args.profile == "unit" else 660
+    print(f"Running {project}/{label} with a {timeout}-second deadline", flush=True)
+    execute(command, environment, timeout=timeout)
     count = require_complete_trx(report, expected_count=expected_count)
     if selected is not None:
         require_execution_names(report, selected)
