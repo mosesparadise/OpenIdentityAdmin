@@ -49,4 +49,11 @@ public sealed class ApplicationEditorBrowserTests(BootstrapFixture fixture)
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
     public Task Given_EditorRegisteredPublicNativeClient_When_UserApprovesSignIn_Then_SecretlessExchangeObtainsUserTokens(string provider) =>
         AdministratorBrowserEvidence.RunAsync(() => ApplicationManagedBrowserEvidence.RunNativeAsync(fixture, provider));
+
+    /// <summary>Registers a public browser origin through React, then uses browser-enforced CORS to redeem and read the approved user.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public Task Given_EditorRegisteredPublicBrowserClient_When_UserApprovesSignIn_Then_ItsOriginRedeemsTheCodeAndReadsUserInfo(string provider) =>
+        AdministratorBrowserEvidence.RunAsync(() => ApplicationManagedBrowserEvidence.RunPublicBrowserAsync(fixture, provider));
 }
