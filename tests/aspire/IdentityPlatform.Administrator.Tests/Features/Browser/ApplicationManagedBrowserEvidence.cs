@@ -1,3 +1,4 @@
+using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
@@ -94,7 +95,7 @@ internal static class ApplicationManagedBrowserEvidence
         var page = await browser.Context.NewPageAsync();
         await ApplicationAccessFixture.SignInAsync(environment, page);
         await using var observation = await ApplicationLifecycleObservation.CreateAsync(page);
-        var registration = await ApplicationNativeEditor.RegisterAsync(page, environment.Profile.ClientUri);
+        var registration = await ApplicationPublicCodeEditor.RegisterNativeAsync(page, environment.Profile.ClientUri);
         using var transport = CreateTransport();
         var evidence = await BorrowAsync(environment, transport, registration);
         var authority = await ManagedHumanEvidence.AuthorityAsync(evidence);
@@ -103,6 +104,32 @@ internal static class ApplicationManagedBrowserEvidence
         Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(evidence));
         await page.GotoAsync(new Uri(environment.Profile.ClientUri, ApplicationsPath).AbsoluteUri);
         string[] privateValues = [flow.Verifier, .. flow.Secrets];
+        await BrowserSecretOracle.StorageAsync(page, privateValues);
+        await observation.RequireAsync(privateValues);
+    }
+
+    /// <summary>Follows a saved public browser registration across a separate user agent, checking its tokens and durable issuance evidence.</summary>
+    internal static async Task RunPublicBrowserAsync(BootstrapFixture fixture, string provider)
+    {
+        var clock = new FactorClock(TimeProvider.System);
+        await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, managed: true, clock: clock);
+        RequireClock(environment, clock);
+        await using var host = BrowserClientHost.Create();
+        var origin = await PublicBrowserSignIn.StartAsync(host, environment.Profile.Issuer);
+        await using var admin = await BrowserSession.CreateAsync();
+        var page = await admin.Context.NewPageAsync();
+        await ApplicationAccessFixture.SignInAsync(environment, page);
+        await using var observation = await ApplicationLifecycleObservation.CreateAsync(page);
+        var app = await ApplicationPublicCodeEditor.RegisterBrowserAsync(page, environment.Profile.ClientUri,
+            new Uri(origin, PublicBrowserSignIn.Callback).AbsoluteUri, origin.GetLeftPart(UriPartial.Authority));
+        using var verifier = CreateTransport();
+        var evidence = await BorrowAsync(environment, verifier, app);
+        var authority = await ManagedHumanEvidence.AuthorityAsync(evidence);
+        await using var consumer = await BrowserSession.CreateAsync();
+        var (nonce, tokens) = await PublicBrowserSignIn.RunAsync(environment, await consumer.Context.NewPageAsync(), origin, verifier, app);
+        await VerifyInteractionAsync(evidence, nonce, tokens, approve: true);
+        Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(evidence));
+        string[] privateValues = [tokens.GetProperty(AccessField).GetString()!, tokens.GetProperty(OpenIddictConstants.Parameters.IdToken).GetString()!];
         await BrowserSecretOracle.StorageAsync(page, privateValues);
         await observation.RequireAsync(privateValues);
     }
@@ -164,11 +191,18 @@ internal static class ApplicationManagedBrowserEvidence
     /// <summary>Requires exact native interaction, code/token and authority outcomes, then verifies genuine managed credentials cannot call the Admin API.</summary>
     private static async Task VerifyAsync(ManagedTokenEvidenceContext evidence, ManagedBrowserFlow flow, bool approve, string? priorRequest = null)
     {
+        Assert.Equal(evidence.Id, flow.Registration.Id);
+        await VerifyInteractionAsync(evidence, flow.Nonce, approve ? flow.Body : default, approve, priorRequest);
+    }
+
+    /// <summary>Verifies saved interaction ownership, redeemed inputs, issued tokens and the management API boundary.</summary>
+    private static async Task VerifyInteractionAsync(ManagedTokenEvidenceContext evidence, string nonce, JsonElement tokens, bool approve, string? priorRequest = null)
+    {
         var snapshot = await evidence.SnapshotAsync(applicationOnly: true);
         var journeys = priorRequest is null ? 1 : RepeatedJourneys;
         Assert.Equal(journeys, snapshot.Interactions.Length);
         var interaction = Assert.Single(snapshot.Interactions, row => row.RequestId != priorRequest);
-        Assert.True(interaction.ApplicationId == flow.Registration.Id && interaction.UserId == evidence.Environment.Issuer.Account.ActorId &&
+        Assert.True(interaction.ApplicationId == evidence.Id && interaction.UserId == evidence.Environment.Issuer.Account.ActorId &&
             interaction.PasswordVerifiedAt is not null && interaction.MfaVerifiedAt is not null);
         if (!approve)
         {
@@ -187,9 +221,9 @@ internal static class ApplicationManagedBrowserEvidence
         var consumed = snapshot.Tokens.Where(row => row.Id == interaction.RequestId || row.Id == interaction.CodeId).ToArray();
         Assert.Equal(ConsumedInputCount, consumed.Length);
         Assert.All(consumed, row => Assert.True(row.Status == OpenIddictConstants.Statuses.Redeemed));
-        await ManagedTokenOracle.ValidateAsync(evidence, flow.Nonce, interaction.RequestId!, flow.Body, interaction.UserId!, applicationOnly: true, multipleFlows: priorRequest is not null);
+        await ManagedTokenOracle.ValidateAsync(evidence, nonce, interaction.RequestId!, tokens, interaction.UserId!, applicationOnly: true, multipleFlows: priorRequest is not null);
         await ManagedTokenEvidence.IssuanceAuditAsync(evidence, applicationOnly: true, requestId: interaction.RequestId);
-        await ApplicationAccessFixture.RequireAsync(evidence.Environment.Api!.Address, flow.Body.GetProperty(AccessField).GetString(), Unauthorized);
+        await ApplicationAccessFixture.RequireAsync(evidence.Environment.Api!.Address, tokens.GetProperty(AccessField).GetString(), Unauthorized);
     }
 
     /// <summary>Uses existing native Razor theme, keyboard/reflow and sanitized axe checks on password, MFA, consent and cancellation pages.</summary>

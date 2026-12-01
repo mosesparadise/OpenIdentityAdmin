@@ -4,14 +4,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Browser;
@@ -55,11 +49,11 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
     private const string SetCookie = "Set-Cookie";
     private const string CompleteDocument = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Application sign-in complete</title></head><body><main><h1>Application sign-in complete</h1></main></body></html>";
     private const int BackchannelSeconds = 12;
-    private const int ShutdownSeconds = 10;
     private const int MaximumTokenBytes = 65536;
     private const int LifetimeSeconds = 300;
     private const int CallbackFields = 3;
     private static readonly string[] CallbackNames = [CodeField, IssuerField, StateField];
+    private const string UnexpectedField = "<unexpected field>";
     private static readonly string[] TokenFields = [AccessField, ExpiryField, IdentityField, ScopeField, TypeField];
     private readonly HttpClient transport = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
     {
@@ -78,11 +72,7 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
     internal async Task StartAsync(Uri issuer)
     {
         Issuer = issuer;
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Development });
-        builder.Logging.ClearProviders();
-        builder.Services.Configure<HostOptions>(options => options.ShutdownTimeout = TimeSpan.FromSeconds(ShutdownSeconds));
-        builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, 0, listener => listener.UseHttps()));
-        application = builder.Build();
+        application = BrowserClientHost.Create();
         application.Use(async (context, next) =>
         {
             context.Response.Headers.CacheControl = NoStore;
@@ -93,9 +83,7 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
         application.MapGet(StartPath, (Delegate)Begin);
         application.MapGet(CallbackPath, (Delegate)CallbackAsync);
         application.MapGet(CompletePath, () => Results.Content(CompleteDocument, HtmlMediaType));
-        await application.StartAsync(TestContext.Current.CancellationToken);
-        var bound = new Uri(application.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
-        Origin = new UriBuilder(Uri.UriSchemeHttps, HostName, bound.Port).Uri;
+        Origin = await BrowserClientHost.StartAsync(application, HostName);
     }
 
     /// <summary>Binds exactly the client and current secret returned by the actual editor; it never creates a replacement registration.</summary>
@@ -221,7 +209,8 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
     /// <summary>Rejects every missing, duplicated or extra token-response member before cryptographic verification.</summary>
     internal static void RequireResponse(JsonElement body, ManagedTokenProjection? projection)
     {
-        Assert.True(body.EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal).SequenceEqual(TokenFields));
+        var fields = body.EnumerateObject().Select(field => TokenFields.Contains(field.Name, StringComparer.Ordinal) ? field.Name : UnexpectedField);
+        Assert.Equal(TokenFields, fields.Order(StringComparer.Ordinal));
         Assert.True(body.GetProperty(TypeField).GetString() == Bearer && body.GetProperty(ScopeField).GetString() == (projection?.Scope ?? OpenId) &&
             body.GetProperty(ExpiryField).GetInt64() is > 0 and <= LifetimeSeconds);
     }

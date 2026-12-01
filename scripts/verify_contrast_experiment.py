@@ -57,7 +57,7 @@ def execute(command, environment, *, timeout=660, cleanup_timeout=10, capture=Fa
         else:
             exit_code = process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
-        raise RuntimeError('Focused contrast experiment exceeded its execution deadline') from None
+        raise RuntimeError(f'Verification process exceeded its {timeout}-second execution deadline') from None
     finally:
         # Clean surviving descendants even after the leader has already exited.
         for action in (signal.SIGTERM, signal.SIGKILL):

@@ -17,6 +17,7 @@ public sealed class LocalDemoRuntimeTests
     private const string IssuerPositivePhase = "issuer cookie positive control";
     private const string IssuerLogoutPhase = "issuer logout confirmation and return";
     private const string IssuerDeniedPhase = "old issuer cookie denial";
+    private const string LiveReplayPhase = "live session replay on the original run";
     private const string DisposalPhase = "owned graph disposal";
     private const string RestartPhase = "new disposable run invalidation";
     private const string FailurePrefix = "Local demo verification failed during ";
@@ -66,7 +67,7 @@ public sealed class LocalDemoRuntimeTests
         var cookies = await browser.CookiesAsync();
         phase(LocalLogoutPhase);
         await browser.LogoutAsync(issuer: false);
-        await browser.RequireClientReplayDeniedAsync(cookies);
+        await browser.RequireClientReplayAsync(cookies, authenticated: false);
         phase(SecondLoginPhase);
         await browser.SignInAsync(runtime);
         cookies = await browser.CookiesAsync();
@@ -80,6 +81,8 @@ public sealed class LocalDemoRuntimeTests
         await browser.SignInAsync(runtime);
         await browser.RequireStatusAsync(true);
         var live = await browser.CookiesAsync();
+        phase(LiveReplayPhase);
+        await browser.RequireClientReplayAsync(live, authenticated: true);
         phase(DisposalPhase);
         return live;
     }

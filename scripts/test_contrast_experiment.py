@@ -112,7 +112,7 @@ time.sleep(60)
 '''
             started = time.monotonic()
             try:
-                with self.assertRaisesRegex(RuntimeError, 'deadline'):
+                with self.assertRaisesRegex(RuntimeError, r'^Verification process exceeded its 1-second execution deadline$'):
                     execute([sys.executable, '-c', program, str(pidfile)], os.environ.copy(), timeout=1, cleanup_timeout=0.2, capture=True)
                 self.assertLess(time.monotonic() - started, 3)
                 self.require_terminated(int(pidfile.read_text()))

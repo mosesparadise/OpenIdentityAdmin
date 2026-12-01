@@ -35,6 +35,7 @@ internal static class ManagedTokenOracle
     private static readonly string[] AccessClaims = ["iss", Subject, "iat", "exp", "nbf", "jti", ClientId, Scope, AuthorizationId, TokenId, Presenter];
 
 
+    private const string BrowserProfile = "managed-browser-v1";
     private const string NativeProfile = "managed-native-v1";
 
     /// <summary>Retains the original native caller contract while borrowing its already-created registration and flow bindings.</summary>
@@ -88,7 +89,7 @@ internal static class ManagedTokenOracle
         await using var scope = test.Scope();
         var policy = await scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Set<ApplicationPolicy>()
             .AsNoTracking().SingleAsync(value => value.ApplicationId == test.Id, TestContext.Current.CancellationToken);
-        if (policy.Profile == NativeProfile)
+        if (policy.Profile is NativeProfile or BrowserProfile)
         {
             Assert.Null(policy.CredentialExpiresAt);
             Assert.Null(policy.CredentialIssuedAt);
