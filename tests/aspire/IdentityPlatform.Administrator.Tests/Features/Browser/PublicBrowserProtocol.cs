@@ -40,7 +40,7 @@ internal static class PublicBrowserProtocol
             if (response.type !== 'cors' || response.status !== 200) throw new Error('Browser UserInfo failed.');
             const body = await response.json();
             if (Object.keys(body).length !== 1 || typeof body.sub !== 'string') throw new Error('Unexpected UserInfo claims.');
-            return {tokens, subject: body.sub};
+            return JSON.stringify({tokens, subject: body.sub});
         }
         """;
 }

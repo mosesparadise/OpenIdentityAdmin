@@ -65,13 +65,13 @@ internal static class PublicBrowserSignIn
             Exact = true
         }).ClickAsync();
         await page.WaitForURLAsync(url => Uri.TryCreate(url, UriKind.Absolute, out var actual) && actual.GetLeftPart(UriPartial.Path) == registration.Callback);
-        var result = await page.EvaluateAsync<JsonElement>(PublicBrowserProtocol.Redeem);
-        var tokens = result.GetProperty(Tokens);
+        using var result = JsonDocument.Parse(await page.EvaluateAsync<string>(PublicBrowserProtocol.Redeem));
+        var tokens = result.RootElement.GetProperty(Tokens).Clone();
         Assert.True(page.Url == registration.Callback);
         ManagedBrowserRelyingParty.RequireResponse(tokens, projection: null);
         await ManagedIdentityTokenOracle.ValidateAsync(verifier, issuer, registration.ClientId, nonce, account.ActorId, tokens);
         var access = tokens.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!;
-        Assert.Equal(account.ActorId, result.GetProperty(Subject).GetString());
+        Assert.Equal(account.ActorId, result.RootElement.GetProperty(Subject).GetString());
         await BrowserSecretOracle.StorageAsync(page, [access, tokens.GetProperty(OpenIddictConstants.Parameters.IdToken).GetString()!]);
         return (nonce, tokens);
     }

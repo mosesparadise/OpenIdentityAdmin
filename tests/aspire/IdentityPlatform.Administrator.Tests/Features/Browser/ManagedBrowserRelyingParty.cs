@@ -53,6 +53,7 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
     private const int LifetimeSeconds = 300;
     private const int CallbackFields = 3;
     private static readonly string[] CallbackNames = [CodeField, IssuerField, StateField];
+    private const string UnexpectedField = "<unexpected field>";
     private static readonly string[] TokenFields = [AccessField, ExpiryField, IdentityField, ScopeField, TypeField];
     private readonly HttpClient transport = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
     {
@@ -208,7 +209,8 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
     /// <summary>Rejects every missing, duplicated or extra token-response member before cryptographic verification.</summary>
     internal static void RequireResponse(JsonElement body, ManagedTokenProjection? projection)
     {
-        Assert.True(body.EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal).SequenceEqual(TokenFields));
+        var fields = body.EnumerateObject().Select(field => TokenFields.Contains(field.Name, StringComparer.Ordinal) ? field.Name : UnexpectedField);
+        Assert.Equal(TokenFields, fields.Order(StringComparer.Ordinal));
         Assert.True(body.GetProperty(TypeField).GetString() == Bearer && body.GetProperty(ScopeField).GetString() == (projection?.Scope ?? OpenId) &&
             body.GetProperty(ExpiryField).GetInt64() is > 0 and <= LifetimeSeconds);
     }
