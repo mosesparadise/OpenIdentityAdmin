@@ -1,6 +1,10 @@
 # Delivery roadmap and task register
 
-## Latest completed delivery — managed client profiles, credentials and documentation, 1 December 2026
+## Latest completed delivery — searchable user directory, 2 December 2026
+
+M05-A’s first increment is on main at `0396272d`. In the Development administration workspace, administrators with the current `users.read` grant can search Identity accounts by username and see each account’s ID, username and enabled state. PostgreSQL, SQL Server, Chromium and WebKit verified the directory. The next M05-A increment is account creation and profile editing. [PR #170](https://github.com/mosesparadise/OpenIdentityAdmin/pull/170) · [Directory acceptance and usage](../specs/027-user-directory/verification.md)
+
+## Previous delivery — managed client profiles, credentials and documentation, 1 December 2026
 
 The user selected M04-B, M04-C and M04-D. The [feature specification](../specs/026-managed-client-profiles/spec.md) and [task register](../specs/026-managed-client-profiles/tasks.md) track protocol prerequisites, credential management, integration examples and protected documentation.
 
@@ -835,7 +839,7 @@ Prerequisites: milestone 001 and secure administration from 002; administrator p
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M05-A | In progress. The [first increment](../specs/027-user-directory/tasks.md) covers a searchable, read-only Identity user directory under the current `users.read` grant. Remaining work includes creation and edits, roles, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. |
+| M05-A | In progress. The [first increment](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) delivered the searchable, read-only Identity user directory under the current `users.read` grant. Remaining work includes creation and edits, roles, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. |
 | M05-B | Themed login/logout, confirmation/reset, optional registration disabled by default, generic recovery responses, protected mail delivery and rate/abuse controls. |
 | M05-C | Full TOTP, recovery-code and passkey enrollment/use/change/recovery lifecycle, replay resistance, origin/RP-ID/user-verification checks and credential-loss paths. |
 | M05-D | Fixed operator-configured OIDC federation, issuer/subject binding, proof before linking existing accounts, collision/SSRF defenses and controlled Aspire mail/provider fixtures. |
@@ -898,8 +902,8 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-02 client profiles | M01-D, M02-B, M04-B/E, M07-A/B/D | Partial. The fixed pilot, managed confidential web profile (PR120), public native profile (PR143), public browser profile (PR146), confidential machine profile (PR149) and public device profile (PR152) are delivered. PR150 adds asymmetric authentication to the machine and confidential web profiles. |
 | FR-03 credentials | M04-C/E, M07-A | Partial. PR120 delivers expiring one-time shared secrets and explicit replacement. PR150 delivers public-key registration, rotation and replay-resistant client authentication. Broader credential lifecycle work remains open. |
 | FR-04 scopes/audiences/claims | M01-D, M03-A/B/C, M06-A/B | Approved managed-profile scope delivered in PR128/PR130/PR132/PR134: catalogue, assignment, current policy, explicit consent, finite email claims and UserInfo; broader profile/release gates remain open |
-| FR-05 users | M05-A/B, M06-B/C | Planned |
-| FR-06 roles/permissions | M02-A/D, M05-A | Planned |
+| FR-05 users | M05-A/B, M06-B/C | Directory and search accepted. Account lifecycle operations remain open. |
+| FR-06 roles/permissions | M02-A/D, M05-A | Current grants govern directory reads. Role, claim and permission administration remain open. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Partial: pilot login/lockout and administrator TOTP enrollment/login/restricted recovery accepted; full account/passkey lifecycle remains planned |
 | FR-08 consent/grants | M06-A/C | Partial: explicit requested-scope managed consent in PR134 and application-wide grant revocation in PR124; broader consent/grant lifecycle remains open |
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. Refresh and broader protocol work remain open |
