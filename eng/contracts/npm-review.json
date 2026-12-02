@@ -47,7 +47,6 @@
   "matcherSignatureReview": {
     "reviewedDate": "2026-12-02",
     "keySource": "https://registry.npmjs.org/-/npm/v1/keys",
-    "keySetSha256": "faf23d8753d5bb79df250f10391ac89b63ecf7743e48487a544a99c847f9c8df",
     "signingKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
     "result": "Registry ECDSA signatures for both changed package@version:integrity records verify. The actual archives independently match their locked SHA512 integrity. This does not assert Sigstore attestation verification.",
     "metadataSha256": {
