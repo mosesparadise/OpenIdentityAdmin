@@ -11,6 +11,11 @@ REGIONAL = 'azure.archive.ubuntu.com'
 OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
 SNAPSHOT_URL = 'https://snapshot.ubuntu.com/ubuntu/%Y%m%dT000000Z/'
+# Cold signed indexes can take several minutes across concurrent hosted browser jobs.
+INDEX_REFRESH_SECONDS = 420
+INDEX_CONFIG = 'apt.conf.d/99identity-browser-indexes'
+INDEX_SETTINGS = ('Acquire::IndexTargets::deb::Translations::DefaultEnabled "false";\n'
+                  'Acquire::IndexTargets::deb::CNF::DefaultEnabled "false";\n')
 
 
 def targets_archive(value):
@@ -60,8 +65,8 @@ def rewrite(source, deb822, day):
     return ''.join(result)
 
 
-def prepare(root):
-    """Validate all sources before writing; refresh signed indexes once after any replacement."""
+def source_changes(root):
+    """Validate every source and retain original contents for rollback."""
     paths = sorted([*root.glob('sources.list'), *root.glob('sources.list.d/*.list'),
                     *root.glob('sources.list.d/*.sources')])
     if not paths:
@@ -75,19 +80,41 @@ def prepare(root):
         updated = rewrite(original, path.suffix == '.sources', day)
         if updated != original:
             changes.append((path, original, updated))
+    return changes
+
+
+def prepare(root):
+    """Configure both the initial refresh and the subsequent native browser installation."""
+    changes = source_changes(root)
+    config = root / INDEX_CONFIG
+    if config.parent.is_symlink() or not config.parent.is_dir():
+        raise ValueError('Unexpected apt configuration directory')
+    if config.is_symlink() or (config.exists() and
+                               (not config.is_file() or config.read_bytes() != INDEX_SETTINGS.encode())):
+        raise ValueError('Conflicting browser apt configuration')
+    created = False
     written = []
     try:
+        if not config.exists():
+            with config.open('x', encoding='ascii') as stream:
+                created = True
+                stream.write(INDEX_SETTINGS)
         for path, original, updated in changes:
             written.append((path, original))
             path.write_bytes(updated.encode('utf-8'))
-        if changes:
-            subprocess.run(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+        if changes or created:
+            subprocess.run(['apt-get', '--error-on=any', 'update'], check=True, timeout=INDEX_REFRESH_SECONDS)
     except (OSError, subprocess.SubprocessError) as failure:
         for path, original in reversed(written):
             try:
                 path.write_bytes(original.encode('utf-8'))
             except OSError as error:
                 failure.add_note(f'Could not restore {path}: {error}')
+        if created:
+            try:
+                config.unlink()
+            except OSError as error:
+                failure.add_note(f'Could not remove {config}: {error}')
         raise
     print(f'Ubuntu browser provisioning: updated {len(changes)} archive source files.')
 

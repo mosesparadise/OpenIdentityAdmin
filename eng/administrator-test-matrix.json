@@ -1521,7 +1521,13 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ProtectedDocumentHttpTests.Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_CurrentBearer_When_DirectoryAuthorityChanges_Then_OnlyCurrentPersistedUsersReadGrantsDiscloseData(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_LiveDirectorySession_When_QueryOrBrowserCredentialIsInvalid_Then_OnlySafeProblemsAreReturned(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"SqlServer\")",
@@ -3149,7 +3155,13 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedMachineJourneyTests.Given_KeyedMachine_When_ExchangingThenRotating_Then_OnlyFreshCurrentProofsReachTheApi(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.KeyedWebJourneyTests.Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ProtectedDocumentHttpTests.Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.ProtectedViewerBrowserTests.Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_CurrentBearer_When_DirectoryAuthorityChanges_Then_OnlyCurrentPersistedUsersReadGrantsDiscloseData(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_LiveDirectorySession_When_QueryOrBrowserCredentialIsInvalid_Then_OnlySafeProblemsAreReturned(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"PostgreSql\")": {
@@ -67815,6 +67827,250 @@
         {
           "key": "BrowserStory",
           "value": "BrowserProtection"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_CurrentBearer_When_DirectoryAuthorityChanges_Then_OnlyCurrentPersistedUsersReadGrantsDiscloseData(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_CurrentBearer_When_DirectoryAuthorityChanges_Then_OnlyCurrentPersistedUsersReadGrantsDiscloseData",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_CurrentBearer_When_DirectoryAuthorityChanges_Then_OnlyCurrentPersistedUsersReadGrantsDiscloseData(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_CurrentBearer_When_DirectoryAuthorityChanges_Then_OnlyCurrentPersistedUsersReadGrantsDiscloseData",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_LiveDirectorySession_When_QueryOrBrowserCredentialIsInvalid_Then_OnlySafeProblemsAreReturned(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_LiveDirectorySession_When_QueryOrBrowserCredentialIsInvalid_Then_OnlySafeProblemsAreReturned",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_LiveDirectorySession_When_QueryOrBrowserCredentialIsInvalid_Then_OnlySafeProblemsAreReturned(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_LiveDirectorySession_When_QueryOrBrowserCredentialIsInvalid_Then_OnlySafeProblemsAreReturned",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "UserDirectoryHttpTests",
+        "methodName": "Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "UserDirectoryBrowserTests",
+        "methodName": "Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "UserDirectoryBrowserTests",
+        "methodName": "Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
         },
         {
           "key": "Category",

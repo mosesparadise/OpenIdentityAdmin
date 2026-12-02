@@ -1,14 +1,39 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generatorVersion": "7.13.0",
   "parserVersion": "1.34.23",
-  "matcherVersion": "11.0.4",
+  "matcherVersion": "11.0.9",
   "target": "node_modules/openapi-typescript/node_modules/@redocly/openapi-core/lib/utils.js",
   "upstreamIntegrity": "sha512-si5RAEgXylHljgfvUr5k3b+doRmLcWaF8X5RLtPmZSBt3paskSXauqJ6DDx7IChInlUnXz0SHQSXI/5xff61oA==",
   "originalSha256": "896a9acce92e3e5905aa267e895985d57888a87f500d58c29da9c8f9d488ff1c",
-  "patchedSha256": "825736f13fb67dc4a1e2157bb51396209c7343cfd00376ed5d923e3e9ff82a18",
+  "patchedSha256": "228212956f51f5dfa79e20ad07eb26ac464ca2ac7f468036b79db5d632266409",
   "before": "const minimatch = require(\"minimatch\");",
-  "after": "const { minimatch } = require(\"minimatch\");",
-  "scope": "Development-only generator parser compatibility. One import adaptation for fixed minimatch11; no validation, URL matching policy or audit suppression.",
-  "removeWhen": "A maintained openapi-typescript release supports a fixed matcher through its parser without this adaptation; regenerate and rerun all contract/security controls before removing the exact override/patch together."
+  "scope": "Build-time parser header rules use the pinned matcher and its bounded brace expansion for the permitted destination set.",
+  "removeWhen": "A maintained openapi-typescript release supports a fixed matcher through its parser without this adaptation; regenerate and rerun all contract/security controls before removing the exact override/patch together.",
+  "matcherUpgradeReview": {
+    "reviewedDate": "2026-12-02",
+    "previousVersion": "11.0.4",
+    "selectedPublishedUtc": "2026-11-16T21:52:08.927Z",
+    "selection": "Stable 11.0.9 is not deprecated and is outside all reported affected ranges. Version 11.0.10 is unnecessary for this correction. Only minimatch and its required nonrecursive matcher dependency change.",
+    "advisories": [
+      {
+        "id": "GHSA-cf2h-pxjq-68xw",
+        "affected": ">=11.0.0 <=11.0.6",
+        "firstPatched": "11.0.7"
+      },
+      {
+        "id": "GHSA-c859-jr93-m5j4",
+        "affected": ">=7.4.0 <=11.0.7",
+        "firstPatched": "11.0.8"
+      },
+      {
+        "id": "GHSA-hqmv-qgp3-jx75",
+        "affected": ">=11.0.3 <=11.0.7",
+        "firstPatched": "11.0.8"
+      }
+    ],
+    "source": "https://github.com/isaacs/minimatch/tree/e89926755f3f79cf79f1087bd5730ed4d7eba60e",
+    "boundary": "Build-time URL and header matching in the generator parser. The reviewed adapter preserves bounded destination membership for brace expressions."
+  },
+  "adapterSha256": "b3a54837975f53223c58b107997e7a9065afdfe74223690874021e4d13951213"
 }

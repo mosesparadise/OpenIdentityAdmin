@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
 import { addressable } from "./Editor/input";
-import { useApplications } from "./useApplications";
+import { useCollection } from "../Collection/useCollection";
+import { readApplications, readRetiredApplications } from "./client";
+import { observe } from "./observation";
 
 /** Presents actual registered applications and finite permission, expiry, empty and dependency states. */
 export function ApplicationsPanel({ onDetails, retired = false }: { onDetails?: (id: string) => void; retired?: boolean }) {
-  const { state, check } = useApplications(retired);
+  const { state, check } = useCollection(retired ? readRetiredApplications : readApplications, observe);
   const heading = useRef<HTMLHeadingElement>(null);
   const requested = useRef(false);
   const reload: typeof check = query => { requested.current = true; check(query); };

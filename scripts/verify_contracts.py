@@ -18,15 +18,18 @@ MATRIX = json.loads((ROOT / 'eng/contract-test-matrix.json').read_text())
 
 
 def run(command, **kwargs):
-    destination = kwargs.pop('stdout', None)
-    capture = kwargs.pop('capture_output', False) or destination is not None
+    capture = kwargs.pop('capture_output', False)
     kwargs.pop('text', None)
     output = execute(command, kwargs.pop('env', os.environ.copy()), timeout=kwargs.pop('timeout', 180), capture=capture)
     if kwargs:
         raise ValueError('Unsupported contract runner options')
-    if destination is not None:
-        destination.write(output)
     return subprocess.CompletedProcess(command, 0, stdout=output)
+
+
+def run_node_tests(report, files):
+    """Let the native reporter write its results even if a completed test fails."""
+    report.unlink(missing_ok=True)
+    run(['node', '--test', '--test-reporter=junit', f'--test-reporter-destination={report}', *map(str, files)])
 
 
 def catalogue(expression=None):
@@ -74,8 +77,7 @@ def main():
         run(['node', str(PACKAGE / 'tooling/validate.mjs'), *files])
         run(['node', str(PACKAGE / 'tooling/baseline.mjs')])
         node_report = output / 'node.xml'
-        with node_report.open('w') as stream:
-            run(['node', '--test', '--test-reporter=junit', str(PACKAGE / 'tests/compatibility.test.mjs'), str(PACKAGE / 'tests/generator-compatibility.test.mjs')], stdout=stream)
+        run_node_tests(node_report, [PACKAGE / 'tests/compatibility.test.mjs', PACKAGE / 'tests/generator-compatibility.test.mjs'])
         if len(MATRIX['nodeIdentities']) != MATRIX['node']:
             raise ValueError('Node identity manifest count differs')
         require_node_report(node_report, MATRIX['nodeIdentities'])

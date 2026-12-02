@@ -12,6 +12,8 @@ using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 
@@ -45,6 +47,12 @@ internal sealed class ApplicationHttpFixture(BrowserHttpsFixture environment, Ht
     }
     internal string SourceSession { get; private set; } = string.Empty;
     internal string Access { private get; set; } = string.Empty;
+
+    /// <summary>Provides the server-signed deadline independently of the browser ticket's retained expires-in estimate.</summary>
+    internal DateTimeOffset SignedAccessExpiry => new JsonWebToken(Access).ValidTo;
+
+    /// <summary>Identifies the exact persisted token entry corresponding to the original signed credential.</summary>
+    internal string AccessEntryId => new JsonWebToken(Access).GetClaim(OpenIddictConstants.Claims.Private.TokenId).Value;
 
     /// <summary>Uses the genuine fixed-administrator credential only against the supplied issuer route for wrong-profile protocol controls.</summary>
     internal async Task<HttpResponseMessage> FixedIssuerBearerAsync(string path)

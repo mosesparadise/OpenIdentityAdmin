@@ -39,7 +39,14 @@ test('Given reviewed parser When URL patterns select headers Then only intended 
     ['https://api.example.test/schema.json?mode=xml', 'api.example.test/*?mode=json', false],
     ['https://api.example.test.evil.invalid/schema.json', 'api.example.test/**', false],
     ['https://api.example.test/other/schema.json', 'api.example.test/schema.json', false],
-    ['https://API.example.test/schema.json', 'api.example.test/**', false]
+    ['https://API.example.test/schema.json', 'api.example.test/**', false],
+    ['https://api.example.test/5', 'api.example.test/{3..5}', true],
+    ['https://api.example.test/6', 'api.example.test/{3..5}', false],
+    ['https://api.example.test/schema.yaml', 'api.example.test/schema.{json,yaml}', true],
+    ['https://api.example.test/schema.json', '!api.example.test/schema.{json,yaml}', false],
+    ['https://api.example.test/other', '!api.example.test/schema.{json,yaml}', true],
+    ['https://api.example.test/101', 'api.example.test/{1..101}', true],
+    ['https://api.example.test/102', 'api.example.test/{1..101}', false]
   ]) await request(readFileFromUrl, url, pattern, expected);
 });
 

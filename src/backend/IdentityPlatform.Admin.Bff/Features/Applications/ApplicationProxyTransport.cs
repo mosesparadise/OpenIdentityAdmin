@@ -4,8 +4,10 @@ using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
+using IdentityPlatform.Admin.Bff.Features.Users;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Users;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace IdentityPlatform.Admin.Bff.Features.Applications;
@@ -42,12 +44,7 @@ internal sealed class ApplicationProxyTransport : IDisposable
     /// <summary>Injects only a retained credential and finite encoded query, then projects the bounded response without forwarding headers.</summary>
     internal async Task<(int Status, ApplicationPage? Page)> ReadAsync(BrowserAccessCredential access, ApplicationListQuery query, CancellationToken token, bool retired = false)
     {
-        var uri = QueryHelpers.AddQueryString(retired ? new Uri(target, VersionRoot + ApplicationRetirementRules.ListPath).AbsoluteUri : target.AbsoluteUri, new Dictionary<string, string?>
-        {
-            [ApplicationListQuery.SearchParameter] = query.Search,
-            [ApplicationListQuery.PageParameter] = query.Page.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            [ApplicationListQuery.SizeParameter] = query.PageSize.ToString(System.Globalization.CultureInfo.InvariantCulture)
-        });
+        var uri = ListUri(retired ? new Uri(target, VersionRoot + ApplicationRetirementRules.ListPath) : target, query);
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access.Value);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(JsonType));
@@ -72,6 +69,19 @@ internal sealed class ApplicationProxyTransport : IDisposable
         page.PageSize == query.PageSize && page.Items is not null && page.Items.Count <= query.PageSize &&
         (!page.HasNextPage || page.Items.Count == query.PageSize) && page.Items.All(item => item is not null && ApplicationProjection.IsValid(item)) &&
         page.Items.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() == page.Items.Count;
+
+    /// <summary>Encodes the same validated search and paging grammar for fixed management collection endpoints.</summary>
+    internal static string ListUri(Uri collection, ApplicationListQuery query) => QueryHelpers.AddQueryString(collection.AbsoluteUri,
+        new Dictionary<string, string?>
+        {
+            [ApplicationListQuery.SearchParameter] = query.Search,
+            [ApplicationListQuery.PageParameter] = query.Page.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            [ApplicationListQuery.SizeParameter] = query.PageSize.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        });
+
+    /// <summary>Passes the existing redirect-free transport and fixed API origin to the read-only directory.</summary>
+    internal Task<UserPage> ReadUsersAsync(BrowserAccessCredential access, ApplicationListQuery query, CancellationToken token) =>
+        UserDirectoryTransport.SendAsync(client, target, access, query, token);
 
     private const string IfMatchHeader = "If-Match";
 

@@ -1,6 +1,9 @@
 using System.Globalization;
+using System.Net;
 using System.Text;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Playwright;
+using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.AppHost.Tests.Features.Samples;
 
@@ -8,15 +11,17 @@ namespace IdentityPlatform.AppHost.Tests.Features.Samples;
 internal sealed class SampleConsentNavigation
 {
     private const string Callback = SampleBrowserJourney.Address + "callback";
+    private const string HomeRequired = "The sample callback completed without returning to the sample home.";
     private const string ConsentPath = "/account/application/sign-in";
     private const string AuthorizePath = "/connect/authorize";
     private static readonly Uri Consent = new(SampleCloneJourney.Issuer, ConsentPath);
     private static readonly Uri Authorize = new(SampleCloneJourney.Issuer, AuthorizePath);
     private static readonly CompositeFormat Summary = CompositeFormat.Parse(
-        " Sample navigation requested={0}, failed={1}, page={2}, consent={3}, authorize={4}, callback={5}, home={6}, parsed={7}, loaded={8}.");
+        " Sample navigation requested={0}, failed={1}, page={2}, consent={3}, authorize={4}, callback={5}, home={6}, parsed={7}, loaded={8}, callbackFields={9}.");
     private volatile Route requested;
     private volatile Route failed;
     private readonly int[] statuses = new int[Enum.GetValues<Route>().Length];
+    private volatile CallbackFields callbackFields;
     private volatile bool homeParsed;
     private volatile bool homeLoaded;
 
@@ -31,9 +36,12 @@ internal sealed class SampleConsentNavigation
         page.Load += evidence.Loaded;
         try
         {
-            await LocalDemoNavigation.SubmitAsync(page, allow, destination);
+            await LocalDemoNavigation.SubmitAsync(page, allow, address => address == destination || evidence.IsCallbackDocument(address));
+            Assert.True(page.Url == destination, HomeRequired);
+            Assert.Equal((int)HttpStatusCode.Found, evidence.Status(Route.Callback));
+            Assert.Equal(CallbackFields.Code | CallbackFields.State, evidence.callbackFields);
         }
-        catch (TimeoutException error)
+        catch (Exception error)
         {
             error.Data[typeof(SampleConsentNavigation)] = evidence.Capture(page.Url);
             throw;
@@ -48,14 +56,22 @@ internal sealed class SampleConsentNavigation
         }
     }
 
-    /// <summary>Formats only the private typed snapshot attached to a sample timeout, ignoring other exception data.</summary>
+    /// <summary>A terminal callback document signals denial. A redirect response must continue to the sample home.</summary>
+    private bool IsCallbackDocument(string address)
+    {
+        var status = Status(Route.Callback);
+        return Classify(address) == Route.Callback && (status >= (int)HttpStatusCode.BadRequest ||
+            status >= (int)HttpStatusCode.OK && status < (int)HttpStatusCode.MultipleChoices);
+    }
+
+    /// <summary>Formats only the private typed snapshot attached to a sample navigation failure, ignoring other exception data.</summary>
     internal static string Describe(Exception error) => error.Data[typeof(SampleConsentNavigation)] is Snapshot s
-        ? string.Format(CultureInfo.InvariantCulture, Summary, s.Requested, s.Failed, s.Page, s.Consent, s.Authorize, s.Callback, s.Home, s.Parsed, s.Loaded)
+        ? string.Format(CultureInfo.InvariantCulture, Summary, s.Requested, s.Failed, s.Page, s.Consent, s.Authorize, s.Callback, s.Home, s.Parsed, s.Loaded, s.Fields)
         : string.Empty;
 
     /// <summary>Freezes only the navigation state and HTTP statuses of the four expected routes.</summary>
     private Snapshot Capture(string address) => new(requested, failed, Classify(address),
-        Status(Route.Consent), Status(Route.Authorize), Status(Route.Callback), Status(Route.Home), homeParsed, homeLoaded);
+        Status(Route.Consent), Status(Route.Authorize), Status(Route.Callback), Status(Route.Home), homeParsed, homeLoaded, callbackFields);
 
     /// <summary>Reads zero for an unobserved route or its most recent native HTTP response status.</summary>
     private int Status(Route route) => Volatile.Read(ref statuses[(int)route]);
@@ -78,6 +94,28 @@ internal sealed class SampleConsentNavigation
         };
     }
 
+    /// <summary>Recognizes only the native parameter names. Unknown names and every value stay outside the snapshot.</summary>
+    internal static CallbackFields ReadCallbackFields(string address)
+    {
+        var fields = CallbackFields.None;
+        foreach (var parameter in new QueryStringEnumerable(new Uri(address).Query))
+        {
+            var field = parameter.DecodeName().Span switch
+            {
+                OpenIddictConstants.Parameters.Code => CallbackFields.Code,
+                OpenIddictConstants.Parameters.Error => CallbackFields.Error,
+                OpenIddictConstants.Parameters.State => CallbackFields.State,
+                _ => CallbackFields.None
+            };
+            if ((fields & field) != CallbackFields.None)
+            {
+                fields |= CallbackFields.Repeated;
+            }
+            fields |= field;
+        }
+        return fields;
+    }
+
     /// <summary>Ignores navigations whose frame the browser has not exposed yet.</summary>
     private static bool IsMainNavigation(object? sender, IRequest request)
     {
@@ -98,6 +136,10 @@ internal sealed class SampleConsentNavigation
         if (IsMainNavigation(sender, request))
         {
             requested = Classify(request.Url);
+            if (requested == Route.Callback)
+            {
+                callbackFields = ReadCallbackFields(request.Url);
+            }
         }
     }
 
@@ -130,5 +172,11 @@ internal sealed class SampleConsentNavigation
         None, Consent, Authorize, Callback, Home, Other
     }
 
-    private sealed record Snapshot(Route Requested, Route Failed, Route Page, int Consent, int Authorize, int Callback, int Home, bool Parsed, bool Loaded);
+    [Flags]
+    internal enum CallbackFields
+    {
+        None = 0, Code = 1, Error = 2, State = 4, Repeated = 8
+    }
+
+    private sealed record Snapshot(Route Requested, Route Failed, Route Page, int Consent, int Authorize, int Callback, int Home, bool Parsed, bool Loaded, CallbackFields Fields);
 }

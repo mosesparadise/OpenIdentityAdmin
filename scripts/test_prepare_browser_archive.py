@@ -46,6 +46,7 @@ class BrowserArchiveTests(unittest.TestCase):
                 archive_uri(invalid, DAY)
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             path = root / 'sources.list.d' / 'ubuntu.sources'
             path.parent.mkdir()
             before = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
@@ -61,7 +62,7 @@ class BrowserArchiveTests(unittest.TestCase):
                 self.assertEqual(expected.replace('20261231', stamp), path.read_text())
                 self.assertEqual(f'deb https://snapshot.ubuntu.com/ubuntu/{stamp}T000000Z/ noble main\n',
                                  other.read_text())
-                execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+                execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
                 execute.reset_mock()
 
     def test_Given_legacy_sources_When_rewriting_Then_options_and_comments_are_preserved(self):
@@ -94,6 +95,7 @@ class BrowserArchiveTests(unittest.TestCase):
         """Validate the full set before mutation and reject missing files or symbolic source redirection."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             with self.assertRaises(ValueError):
                 prepare(root)
             first = root / 'sources.list'
@@ -116,6 +118,7 @@ class BrowserArchiveTests(unittest.TestCase):
         """A file that stays unwritable must not prevent rollback of earlier changes."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             first = root / 'sources.list'
             second = root / 'sources.list.d' / 'ubuntu.sources'
             second.parent.mkdir()
@@ -139,17 +142,18 @@ class BrowserArchiveTests(unittest.TestCase):
         """One bounded index refresh follows validated writes; an already prepared tree is idempotent."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             source = root / 'sources.list.d' / 'ubuntu.sources'
             source.parent.mkdir()
             source.write_text(SOURCE)
             source.chmod(0o640)
             prepare(root)
-            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
             self.assertEqual(SOURCE.replace('azure.archive.', 'archive.'), source.read_text())
             self.assertEqual(0o640, source.stat().st_mode & 0o777)
             prepare(root)
             self.assertEqual(1, execute.call_count)
-            for failure in [subprocess.CalledProcessError(1, 'apt-get'), subprocess.TimeoutExpired('apt-get', 120)]:
+            for failure in [subprocess.CalledProcessError(1, 'apt-get'), subprocess.TimeoutExpired('apt-get', 420)]:
                 source.write_text(SOURCE)
                 execute.reset_mock()
                 execute.side_effect = failure
@@ -158,15 +162,65 @@ class BrowserArchiveTests(unittest.TestCase):
                 self.assertEqual(1, execute.call_count)
                 self.assertEqual(SOURCE, source.read_text())
 
+    def test_Given_native_index_settings_When_preparing_Then_only_optional_targets_are_disabled(self):
+        """Install persistently before refreshing, preserve existing identical bytes and reject conflicts."""
+        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
+            root = Path(directory)
+            config = root / 'apt.conf.d' / '99identity-browser-indexes'
+            config.parent.mkdir()
+            source = root / 'sources.list'
+            source.write_text('deb https://archive.ubuntu.com/ubuntu noble main\n')
+            settings = ('Acquire::IndexTargets::deb::Translations::DefaultEnabled "false";\n'
+                        'Acquire::IndexTargets::deb::CNF::DefaultEnabled "false";\n')
+            execute.side_effect = lambda *args, **kwargs: self.assertEqual(settings, config.read_text())
+            prepare(root)
+            prepare(root)
+            self.assertEqual(1, execute.call_count)
+
+            original = 'deb http://azure.archive.ubuntu.com/ubuntu noble main\n'
+            source.write_text(original)
+            execute.reset_mock()
+            execute.side_effect = subprocess.TimeoutExpired('apt-get', 420)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                prepare(root)
+            self.assertEqual(settings, config.read_text())
+            self.assertEqual(original, source.read_text())
+            config.unlink()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                prepare(root)
+            self.assertFalse(config.exists())
+            self.assertEqual(original, source.read_text())
+
+            config.write_text('preexisting setting')
+            execute.reset_mock()
+            with self.assertRaises(ValueError):
+                prepare(root)
+            self.assertEqual('preexisting setting', config.read_text())
+            config.unlink()
+            config.symlink_to(source)
+            with self.assertRaises(ValueError):
+                prepare(root)
+            self.assertEqual(original, source.read_text())
+            execute.assert_not_called()
+
     def test_Given_workflow_When_provisioning_Then_selection_precedes_each_first_apt_command(self):
-        """All browser jobs share the same setup while existing deadlines and native installers stay intact."""
+        """Allow setup headroom only in browser jobs and check the original execution deadlines separately."""
         workflow = (ROOT / '.github/workflows/verify.yml').read_text()
         jobs = dict(re.findall(r'(?ms)^  ([a-z][a-z-]*):\n(.*?)(?=^  [a-z][a-z-]*:\n|\Z)', workflow))
         selected = {name for name, body in jobs.items() if 'sudo python3 scripts/prepare_browser_archive.py' in body}
         self.assertEqual({'verify', 'browser', 'contrast-experiment', 'contracts'}, selected)
-        for name, minutes in [('verify', 20), ('browser', 20), ('contrast-experiment', 20), ('contracts', 15)]:
+        # Native image and package preparation can consume most of a cold hosted job.
+        limits = {
+            'verify': ("${{ (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample')) && 40 || 20 }}", 20, ['Test with child-process coverage']),
+            'browser': ('40', 20, ['Test native window lifecycle with child-process coverage', 'Test with child-process coverage']),
+            'contrast-experiment': ('40', 20, ['Compare bounded synthetic scanner and page lifecycles']),
+            'contracts': ("${{ matrix.partition == 'core' && 15 || 35 }}", 15, ['Verify isolated contract evidence and coverage']),
+        }
+        for name, (job_limit, test_limit, steps) in limits.items():
             body = jobs[name]
-            self.assertIn(f'timeout-minutes: {minutes}\n', body)
+            self.assertIn(f'\n    timeout-minutes: {job_limit}\n', body)
+            for step in steps:
+                self.assertIn(f'      - name: {step}\n        timeout-minutes: {test_limit}\n', body)
             self.assertEqual(1, body.count('sudo python3 scripts/prepare_browser_archive.py'))
             setup = body.index('sudo python3 scripts/prepare_browser_archive.py')
             first = min(match.start() for match in re.finditer(r'apt-get install|dotnet run --project tests/tooling/IdentityPlatform.BrowserInstaller', body))
@@ -180,4 +234,4 @@ class BrowserArchiveTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(8)
+    run(9)

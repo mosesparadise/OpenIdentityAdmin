@@ -2,6 +2,7 @@
   <ItemGroup>
     <Compile Include="../Shared/Features/Documentation/*.cs" Link="Features/Documentation/Contracts/%(Filename)%(Extension)" />
     <Compile Include="../Shared/Features/Applications/*.cs" Link="Features/Applications/Contracts/%(Filename)%(Extension)" />
+    <Compile Include="../Shared/Features/Users/*.cs" Link="Features/Users/Contracts/%(Filename)%(Extension)" />
     <Compile Include="../Shared/Features/Catalogue/*.cs" Link="Features/Catalogue/Contracts/%(Filename)%(Extension)" />
     <Compile Include="../Shared/Features/ApplicationGrants/*.cs" Link="Features/ApplicationGrants/Contracts/%(Filename)%(Extension)" />
   </ItemGroup>

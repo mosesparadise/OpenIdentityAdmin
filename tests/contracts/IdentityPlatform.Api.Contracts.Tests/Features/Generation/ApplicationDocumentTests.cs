@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Api.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
+using IdentityPlatform.Admin.Api.Features.Users;
 using IdentityPlatform.Api.Contracts.Tests.Fixtures;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
@@ -16,7 +17,7 @@ namespace IdentityPlatform.Api.Contracts.Tests.Features.Generation;
 public sealed class ApplicationDocumentTests
 {
     private const int QueryFields = 3;
-    private const int PathCount = 25;
+    private const int PathCount = 26;
     private const int MaximumIdentifier = 400;
     private const int MaximumClientId = 100;
     private const int MaximumDisplayName = 200;
@@ -73,6 +74,7 @@ public sealed class ApplicationDocumentTests
         app.MapApplications();
         app.MapGrantRevocations();
         app.MapCatalogue();
+        app.MapUsers();
         app.MapOpenApi(DocumentPath).WithDocumentPerVersion();
         await app.StartAsync(TestContext.Current.CancellationToken);
         using var client = app.GetTestClient();
@@ -91,6 +93,7 @@ public sealed class ApplicationDocumentTests
         GrantContractAssertions.Require(document, browser: false);
         ApplicationScopeContractAssertions.Require(document, browser: false);
         CatalogueContractAssertions.Require(document, browser: false);
+        UserDirectoryContractAssertions.Require(document, browser: false);
         var operation = document[Paths]![CollectionPath]![Get]!;
         Assert.Equal(Operation, operation[OperationId]!.GetValue<string>());
         Assert.Equal(Permission, operation[PermissionExtension]!.GetValue<string>());

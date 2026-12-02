@@ -1,10 +1,13 @@
 import copy
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from contract_evidence import catalogue, require_node_report
 from export_api_contracts import require_no_socket_effects, native_tool_path
+from verify_contracts import run_node_tests
 
 
 class ContractEvidenceTests(unittest.TestCase):
@@ -47,6 +50,21 @@ class ContractEvidenceTests(unittest.TestCase):
             for candidate in changes:
                 path.write_text(candidate)
                 with self.assertRaises(ValueError): require_node_report(path, ['A'])
+
+    def test_failed_node_case_preserves_the_original_report_and_nonzero_exit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            test = Path(directory) / 'ordinary.test.mjs'
+            report = Path(directory) / 'node.xml'
+            report.write_text('previous result')
+            test.write_text("import test from 'node:test';\n"
+                            "test('passing case', () => {});\n"
+                            "test('failed case', () => { throw Error('synthetic failure') });\n")
+            with self.assertRaises(subprocess.CalledProcessError):
+                run_node_tests(report, [test])
+            cases = {case.get('name'): case for case in ET.parse(report).iter('testcase')}
+            self.assertEqual({'passing case', 'failed case'}, set(cases))
+            self.assertIsNone(cases['passing case'].find('failure'))
+            self.assertIsNotNone(cases['failed case'].find('failure'))
 
     def test_socket_trace_allows_only_runtime_descriptor_allocation(self):
         require_no_socket_effects([])

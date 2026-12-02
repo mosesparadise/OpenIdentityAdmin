@@ -8,7 +8,6 @@ using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Admin.Api.Features.Catalogue;
 
@@ -35,23 +34,10 @@ internal static class CatalogueReadOperation
         {
             throw new ApplicationHttpRejected(access.Status);
         }
-        var expiry = await ExpiryAsync(services, identity, access.SourceExpiry, clock, transaction.Token);
+        var expiry = await ApiCurrentAccess.ExpiryAsync(services, identity, access.SourceExpiry, clock, transaction.Token);
         var result = await ProjectAsync(services, database, kind, id, job, query, expiry, transaction.Token);
         transaction.RequireApiRead(database, identity.Subject);
         return result;
-    }
-
-    /// <summary>Includes current native expiry as well as original signed and source expiry; a read never lengthens an observed lifetime.</summary>
-    private static async Task<DateTimeOffset> ExpiryAsync(IServiceProvider services, ApiIdentity identity, long sourceExpiry, TimeProvider clock, CancellationToken token)
-    {
-        var manager = services.GetRequiredService<IOpenIddictTokenManager>();
-        var native = await manager.FindByIdAsync(identity.TokenId, token);
-        var nativeExpiry = native is null ? null : await manager.GetExpirationDateAsync(native, token);
-        if (nativeExpiry is null || nativeExpiry <= clock.GetUtcNow())
-        {
-            throw new ApplicationHttpRejected(StatusCodes.Status401Unauthorized);
-        }
-        return new[] { identity.ExpiresAt, nativeExpiry.Value, DateTimeOffset.FromUnixTimeSeconds(sourceExpiry) }.Min();
     }
 
     /// <summary>Selects exactly one typed projection; durable job status remains independent of a target that has already been deleted.</summary>
