@@ -9,4 +9,4 @@
 
 Later M05-A increments cover account creation and editing, roles and claims, permission administration, disablement, unlocking, controlled deletion and recovery initiation. The directory grants no mutation permission.
 
-T001–T003 are implemented. T004 awaits review of the hosted provider, browser, deployed demo and coverage reports. The [verification record](verification.md) maps requirements to permanent tests.
+T001–T004 are complete for the Development directory. [Hosted acceptance](verification.md#hosted-acceptance-on-main) records the merged revision, required checks, provider and browser evidence, and coverage.
