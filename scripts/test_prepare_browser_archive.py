@@ -46,6 +46,7 @@ class BrowserArchiveTests(unittest.TestCase):
                 archive_uri(invalid, DAY)
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             path = root / 'sources.list.d' / 'ubuntu.sources'
             path.parent.mkdir()
             before = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
@@ -94,6 +95,7 @@ class BrowserArchiveTests(unittest.TestCase):
         """Validate the full set before mutation and reject missing files or symbolic source redirection."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             with self.assertRaises(ValueError):
                 prepare(root)
             first = root / 'sources.list'
@@ -116,6 +118,7 @@ class BrowserArchiveTests(unittest.TestCase):
         """A file that stays unwritable must not prevent rollback of earlier changes."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             first = root / 'sources.list'
             second = root / 'sources.list.d' / 'ubuntu.sources'
             second.parent.mkdir()
@@ -139,6 +142,7 @@ class BrowserArchiveTests(unittest.TestCase):
         """One bounded index refresh follows validated writes; an already prepared tree is idempotent."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
             source = root / 'sources.list.d' / 'ubuntu.sources'
             source.parent.mkdir()
             source.write_text(SOURCE)
@@ -157,6 +161,47 @@ class BrowserArchiveTests(unittest.TestCase):
                     prepare(root)
                 self.assertEqual(1, execute.call_count)
                 self.assertEqual(SOURCE, source.read_text())
+
+    def test_Given_native_index_settings_When_preparing_Then_only_optional_targets_are_disabled(self):
+        """Install persistently before refreshing, preserve existing identical bytes and reject conflicts."""
+        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
+            root = Path(directory)
+            config = root / 'apt.conf.d' / '99identity-browser-indexes'
+            config.parent.mkdir()
+            source = root / 'sources.list'
+            source.write_text('deb https://archive.ubuntu.com/ubuntu noble main\n')
+            settings = ('Acquire::IndexTargets::deb::Translations::DefaultEnabled "false";\n'
+                        'Acquire::IndexTargets::deb::CNF::DefaultEnabled "false";\n')
+            execute.side_effect = lambda *args, **kwargs: self.assertEqual(settings, config.read_text())
+            prepare(root)
+            prepare(root)
+            self.assertEqual(1, execute.call_count)
+
+            original = 'deb http://azure.archive.ubuntu.com/ubuntu noble main\n'
+            source.write_text(original)
+            execute.reset_mock()
+            execute.side_effect = subprocess.TimeoutExpired('apt-get', 420)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                prepare(root)
+            self.assertEqual(settings, config.read_text())
+            self.assertEqual(original, source.read_text())
+            config.unlink()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                prepare(root)
+            self.assertFalse(config.exists())
+            self.assertEqual(original, source.read_text())
+
+            config.write_text('preexisting setting')
+            execute.reset_mock()
+            with self.assertRaises(ValueError):
+                prepare(root)
+            self.assertEqual('preexisting setting', config.read_text())
+            config.unlink()
+            config.symlink_to(source)
+            with self.assertRaises(ValueError):
+                prepare(root)
+            self.assertEqual(original, source.read_text())
+            execute.assert_not_called()
 
     def test_Given_workflow_When_provisioning_Then_selection_precedes_each_first_apt_command(self):
         """Allow setup headroom only in browser jobs and check the original execution deadlines separately."""
@@ -189,4 +234,4 @@ class BrowserArchiveTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(8)
+    run(9)
