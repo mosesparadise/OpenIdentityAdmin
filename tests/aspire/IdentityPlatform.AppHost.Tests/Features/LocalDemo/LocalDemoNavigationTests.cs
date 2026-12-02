@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Net;
-using CallbackFields = IdentityPlatform.AppHost.Tests.Features.Samples.SampleConsentNavigation.CallbackFields;
 using IdentityPlatform.AppHost.Tests.Features.Samples;
+using CallbackFields = IdentityPlatform.AppHost.Tests.Features.Samples.SampleConsentNavigation.CallbackFields;
 
 namespace IdentityPlatform.AppHost.Tests.Features.LocalDemo;
 

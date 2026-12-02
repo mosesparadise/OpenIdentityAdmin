@@ -36,6 +36,8 @@ On CI785 all four deployed sample jobs passed. Their ordinary and clone journeys
 
 CI786’s SQL Server WebKit sample received HTTP 302 on all three factor submissions. In the second browser the consent and authorization responses also redirected, then the sample callback returned HTTP 400 before reaching home. Its neighboring clone case passed. This locates the observed failure after consent. The recorded statuses could not distinguish an issuer error redirect from rejection of a code response by the sample client. The browser fixture now stops when a callback error document commits and records only which of the expected parameter names appeared. A successful journey must observe a redirect with code and state, followed by the exact home page and its existing session checks. All 162 Accounts tests, including all four real directory browser journeys, passed in CI786. [SQL Server WebKit sample](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46888102731/job/143484909950)
 
+CI787 built successfully. The SDK style check identified an out-of-order import alias in the new callback fixture control. The SDK formatter reordered it. [Static analysis job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46894469236/job/143507465578)
+
 ## Using the directory
 
 In the Development administration workspace, sign in with a current `users.read` grant and select **Users**. Enter the beginning of a username under **Username starts with** and select **Search**. An empty search lists all matching accounts in username order. The page size selector and **Previous** and **Next** controls navigate larger results. **Disabled** describes the target account's enabled flag. Other account and credential details remain private.
