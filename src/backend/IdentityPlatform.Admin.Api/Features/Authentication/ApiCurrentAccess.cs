@@ -1,6 +1,8 @@
 using System.Collections.Frozen;
 using System.Text.Json.Nodes;
+using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Core.Features.Documentation;
+using IdentityPlatform.Core.Features.Users;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -68,6 +70,19 @@ internal static class ApiCurrentAccess
         return finished >= started && finished.ToUnixTimeSeconds() < deadline ? new(filtered, deadline) : null;
     }
 
+    /// <summary>Includes current native expiry as well as original signed and source expiry; a read never lengthens an observed lifetime.</summary>
+    internal static async Task<DateTimeOffset> ExpiryAsync(IServiceProvider services, ApiIdentity identity, long sourceExpiry, TimeProvider clock, CancellationToken token)
+    {
+        var manager = services.GetRequiredService<IOpenIddictTokenManager>();
+        var native = await manager.FindByIdAsync(identity.TokenId, token);
+        var nativeExpiry = native is null ? null : await manager.GetExpirationDateAsync(native, token);
+        if (nativeExpiry is null || nativeExpiry <= clock.GetUtcNow())
+        {
+            throw new ApplicationHttpRejected(StatusCodes.Status401Unauthorized);
+        }
+        return new[] { identity.ExpiresAt, nativeExpiry.Value, DateTimeOffset.FromUnixTimeSeconds(sourceExpiry) }.Min();
+    }
+
     internal sealed record ReaderDocument(JsonObject Document, long ExpiresAt);
 
     private sealed record GrantObservation(FrozenSet<string> Grants, long ExpiresAt);
@@ -78,6 +93,7 @@ internal static class ApiCurrentAccess
         ApiReadResource.Applications => ReadPermission,
         ApiReadResource.Scopes => ScopePermission,
         ApiReadResource.Audiences => AudiencePermission,
+        ApiReadResource.Users => UserDirectoryRules.Permission,
         _ => throw new InvalidOperationException()
     };
 
@@ -86,5 +102,5 @@ internal static class ApiCurrentAccess
 /// <summary>Enumerates fixed management read authority without accepting route-selected permission strings.</summary>
 internal enum ApiReadResource
 {
-    Applications, Scopes, Audiences
+    Applications, Scopes, Audiences, Users
 }

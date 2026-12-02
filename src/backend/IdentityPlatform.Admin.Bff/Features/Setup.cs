@@ -7,6 +7,7 @@ using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
 using IdentityPlatform.Admin.Bff.Features.LocalDemo;
 using IdentityPlatform.Admin.Bff.Features.Storage;
+using IdentityPlatform.Admin.Bff.Features.Users;
 using IdentityPlatform.ServiceDefaults;
 
 namespace IdentityPlatform.Admin.Bff.Features;
@@ -35,7 +36,7 @@ internal static class Setup
             endpoints.MapPlatformHealthEndpoints();
             if (startup.Enabled)
             {
-                endpoints.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy();
+                endpoints.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy();
             }
         });
         return app;

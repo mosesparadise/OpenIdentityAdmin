@@ -16,6 +16,7 @@ internal static class AdministratorUiAssets
     private const string Applications = "/applications";
     private const string RetiredApplications = "/retired-applications";
     private const string Scopes = "/scopes";
+    private const string Users = "/users";
     private const string Audiences = "/audiences";
     private const string Prefix = "/admin-assets/";
     private const string Resource = "IdentityPlatform.Admin.Ui.";
@@ -79,6 +80,7 @@ internal static class AdministratorUiAssets
             [RetiredApplications] = document,
             [Scopes] = document,
             [Audiences] = document,
+            [Users] = document,
             [Prefix + AppScript] = Read(AppScript, JavaScript),
             [Prefix + AppStyle] = Read(AppStyle, Css),
             [Prefix + ThemeScript] = Read(ThemeScript, JavaScript),

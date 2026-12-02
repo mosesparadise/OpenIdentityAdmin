@@ -1,0 +1,23 @@
+# User directory verification
+
+## Scope and scenarios
+
+FR-05 covers finding Identity accounts. FR-06 requires the caller's current persisted grant. The directory includes accounts without administrator enrollment. Each row exposes its opaque ID, username and enabled flag. This increment uses the existing schema.
+
+| Requirement | Scenario and permanent evidence |
+| --- | --- |
+| FR-05, T001 | `UserDirectoryHttpTests` searches composed and decomposed username prefixes, literal pattern characters and mixed case on each provider. It checks page boundaries, exact fields and enabled and disabled targets. A malformed lookahead row invalidates the entire page. |
+| FR-06, T001/T002 | The same HTTP suite checks live role and grant changes, missing browser authority, validation errors and stored-token expiry at both endpoints. `UserDirectoryTransportTests` independently checks bounded request and response handling and observation expiry. |
+| FR-05/06, T002 | `ApplicationDocumentTests` and `BrowserSessionDocumentTests` generate native management documents. `UserDirectoryContractAssertions` verifies both operations, query parameters, permission filtering and data minimization. The browser bindings come from the generated BFF contract. |
+| FR-05/06, T003 | `UserDirectoryBrowserTests` uses fresh password/MFA login, searches as an auditor and checks the table after removal of the persisted grant. `LocalDemoRuntimeTests` searches for the provisioned account through the deployed Users link and observes the filtered response. |
+| NFR-12, T003 | React component tests exercise focus, expiry, denial, session loss, paging and browser-history restoration. Chromium and WebKit layout checks exercise the production bundle with synthetic responses. |
+
+## Local results
+
+The native contract exporter, generated TypeScript verification and compatibility comparison passed. All 60 core contract tests and 47 Node contract tests passed. The 35 focused Host cases passed, including all five new BFF transport cases. The React verifier passed all 159 cases with zero skips and reproduced the committed assets. Chromium and WebKit passed the component checks at 320, 768 and 1,366 pixels in light and dark themes.
+
+Native test discovery found 3,159 administrator identities, including ten new provider HTTP identities and two browser identities dispatched to each retained engine. The provider tests use disposable synthetic accounts.
+
+## Using the directory
+
+In the Development administration workspace, sign in with a current `users.read` grant and select **Users**. Enter the beginning of a username under **Username starts with** and select **Search**. An empty search lists all matching accounts in username order. The page size selector and **Previous** and **Next** controls navigate larger results. **Disabled** describes the target account's enabled flag. Other account and credential details remain private.

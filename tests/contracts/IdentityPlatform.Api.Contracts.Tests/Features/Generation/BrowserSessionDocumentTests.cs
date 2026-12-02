@@ -3,6 +3,7 @@ using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
+using IdentityPlatform.Admin.Bff.Features.Users;
 using IdentityPlatform.Api.Contracts.Tests.Fixtures;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
@@ -21,7 +22,7 @@ public sealed class BrowserSessionDocumentTests
     private const string TokenField = "requestToken";
     private const string TokenSchema = "ApplicationAntiforgeryToken";
 
-    private const int OperationCount = 29;
+    private const int OperationCount = 30;
     private const string ApplicationsPath = "/bff/api/v1/applications";
     private const string ListOperation = "ListBrowserApplications";
     private const string ReadPermission = "applications.read";
@@ -72,6 +73,7 @@ public sealed class BrowserSessionDocumentTests
         app.MapApplicationProxy();
         app.MapGrantProxy();
         app.MapCatalogueProxy();
+        app.MapUsersProxy();
         app.MapOpenApi(DocumentPath).WithDocumentPerVersion();
         await app.StartAsync(TestContext.Current.CancellationToken);
         using var client = app.GetTestClient();
@@ -79,6 +81,7 @@ public sealed class BrowserSessionDocumentTests
         Assert.Equal(text, await client.GetStringAsync(DocumentUri, TestContext.Current.CancellationToken));
         var document = JsonNode.Parse(text)!;
         RequireContract(document);
+        UserDirectoryContractAssertions.Require(document, browser: true);
         PermissionContractAssertions.Require(document.AsObject(), browser: true);
         foreach (var method in new[] { HttpMethod.Post, HttpMethod.Head })
         {
