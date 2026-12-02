@@ -131,7 +131,7 @@ jobs:
     if: needs.scope.outputs.scope == 'full'
     name: ${{ matrix.label }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: ${{ (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample')) && 40 || 20 }}
     strategy:
       fail-fast: false
       matrix:
@@ -267,6 +267,7 @@ jobs:
       - name: Bind coverage build before execution
         run: python3 scripts/coverage_identity.py before ${{ matrix.label }}
       - name: Test with child-process coverage
+        timeout-minutes: 20
         run: dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/${{ matrix.label }}.cobertura.xml -f cobertura python3 scripts/verify.py ${{ matrix.profile }} --partition ${{ matrix.partition }} ${{ matrix.story && format('--story {0}', matrix.story) || '' }} ${{ matrix.issuer_group && format('--issuer-group {0}', matrix.issuer_group) || '' }} ${{ matrix.apphost_group && format('--apphost-group {0}', matrix.apphost_group) || '' }} ${{ matrix.browser_session_group && format('--browser-session-group {0}', matrix.browser_session_group) || '' }} ${{ matrix.managed_application_group && format('--managed-application-group {0}', matrix.managed_application_group) || '' }} ${{ matrix.protocol_admission_group && format('--protocol-admission-group {0}', matrix.protocol_admission_group) || '' }} ${{ matrix.application_group && format('--application-group {0}', matrix.application_group) || '' }}
       - name: Bind original coverage report after execution
         run: python3 scripts/coverage_identity.py after ${{ matrix.label }}
@@ -286,7 +287,7 @@ jobs:
     if: needs.scope.outputs.scope == 'full'
     name: Browser ${{ matrix.partition }} ${{ matrix.browser_story }}${{ matrix.browser_protection_group && format(' {0}', matrix.browser_protection_group) || '' }} / ${{ matrix.provider }} / ${{ matrix.browser }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.browser-plan.outputs.matrix) }}
@@ -360,9 +361,11 @@ jobs:
       - name: Bind coverage build before execution
         run: python3 scripts/coverage_identity.py before ${{ matrix.label }}
       - name: Test native window lifecycle with child-process coverage
+        timeout-minutes: 20
         if: matrix.browser_story == 'ApplicationLifecycle'
         run: python3 scripts/run_native_visibility.py ${{ matrix.provider }} ${{ matrix.browser }}
       - name: Test with child-process coverage
+        timeout-minutes: 20
         if: matrix.browser_story != 'ApplicationLifecycle'
         run: dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/${{ matrix.label }}.cobertura.xml -f cobertura python3 scripts/verify.py ${{ matrix.provider }} --partition ${{ matrix.partition }} --browser ${{ matrix.browser }} ${{ matrix.browser_story && format('--browser-story {0}', matrix.browser_story) || '' }} ${{ matrix.browser_protection_group && format('--browser-protection-group {0}', matrix.browser_protection_group) || '' }}
       - name: Bind original coverage report after execution
@@ -383,7 +386,7 @@ jobs:
     if: needs.scope.outputs.scope == 'full'
     name: Focused WebKit contrast experiment
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
@@ -402,6 +405,7 @@ jobs:
         run: sudo python3 scripts/prepare_browser_archive.py
       - run: dotnet run --project tests/tooling/IdentityPlatform.BrowserInstaller --no-build -- install --with-deps webkit
       - name: Compare bounded synthetic scanner and page lifecycles
+        timeout-minutes: 20
         run: python3 scripts/verify_contrast_experiment.py
       - name: Retain separate synthetic experiment evidence
         if: always()
@@ -824,7 +828,7 @@ jobs:
     if: needs.scope.outputs.scope == 'full'
     name: Contracts ${{ matrix.partition }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.partition == 'core' && 15 || 35 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.browser-plan.outputs.contracts) }}
@@ -875,6 +879,7 @@ jobs:
       - name: Bind coverage build before execution
         run: python3 scripts/coverage_identity.py before contracts-${{ matrix.partition }}
       - name: Verify isolated contract evidence and coverage
+        timeout-minutes: 15
         env:
           IDENTITY_CONTRACT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
         run: dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/contracts-${{ matrix.partition }}.cobertura.xml -f cobertura python3 scripts/verify_contracts.py ${{ matrix.partition }}

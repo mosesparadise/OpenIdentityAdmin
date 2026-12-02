@@ -20,7 +20,9 @@ Native test discovery found 3,159 administrator identities, including ten new pr
 
 ## Hosted runner setup
 
-The first hosted run reached the 120-second Ubuntu index-refresh deadline on multiple runners while Canonical’s dated snapshot was serving signed indexes. The focused WebKit job reached the English translation index and the SQL Server sample job reached security package metadata. Both exited during setup. The runner now allows seven minutes for that single signed-index refresh. The browser installer, test deadlines and overall job limits continue to apply. [WebKit setup log](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46863141066/job/143397576574) · [SQL Server setup log](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46863141066/job/143397578138)
+The first hosted run reached the 120-second Ubuntu index-refresh deadline on multiple runners while Canonical’s dated snapshot was serving signed indexes. The focused WebKit job reached the English translation index and the SQL Server sample job reached security package metadata. Both exited during setup. The runner now allows seven minutes for that single signed-index refresh. CI781 completed the focused WebKit index refresh in 2 minutes 48 seconds. [WebKit setup log](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46863141066/job/143397576574) · [SQL Server setup log](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46863141066/job/143397578138)
+
+On CI781 the SQL Server sample WebKit runner took 17 minutes 20 seconds to provision its browser, including 12 minutes 18 seconds downloading packages. The 20-minute job limit interrupted the native test 15 seconds after it started. Browser jobs now have 20 minutes of additional setup allowance. Their native test steps retain the prior 20-minute limit, or 15 minutes for contracts. Other verify matrix cells and core contract jobs keep their existing budgets. [SQL Server sample timing](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46864248237/job/143401827614)
 
 ## Using the directory
 

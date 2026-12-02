@@ -159,14 +159,23 @@ class BrowserArchiveTests(unittest.TestCase):
                 self.assertEqual(SOURCE, source.read_text())
 
     def test_Given_workflow_When_provisioning_Then_selection_precedes_each_first_apt_command(self):
-        """All browser jobs share the same setup while existing deadlines and native installers stay intact."""
+        """Allow setup headroom only in browser jobs and check the original execution deadlines separately."""
         workflow = (ROOT / '.github/workflows/verify.yml').read_text()
         jobs = dict(re.findall(r'(?ms)^  ([a-z][a-z-]*):\n(.*?)(?=^  [a-z][a-z-]*:\n|\Z)', workflow))
         selected = {name for name, body in jobs.items() if 'sudo python3 scripts/prepare_browser_archive.py' in body}
         self.assertEqual({'verify', 'browser', 'contrast-experiment', 'contracts'}, selected)
-        for name, minutes in [('verify', 20), ('browser', 20), ('contrast-experiment', 20), ('contracts', 15)]:
+        # Native image and package preparation can consume most of a cold hosted job.
+        limits = {
+            'verify': ("${{ (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample')) && 40 || 20 }}", 20, ['Test with child-process coverage']),
+            'browser': ('40', 20, ['Test native window lifecycle with child-process coverage', 'Test with child-process coverage']),
+            'contrast-experiment': ('40', 20, ['Compare bounded synthetic scanner and page lifecycles']),
+            'contracts': ("${{ matrix.partition == 'core' && 15 || 35 }}", 15, ['Verify isolated contract evidence and coverage']),
+        }
+        for name, (job_limit, test_limit, steps) in limits.items():
             body = jobs[name]
-            self.assertIn(f'timeout-minutes: {minutes}\n', body)
+            self.assertIn(f'\n    timeout-minutes: {job_limit}\n', body)
+            for step in steps:
+                self.assertIn(f'      - name: {step}\n        timeout-minutes: {test_limit}\n', body)
             self.assertEqual(1, body.count('sudo python3 scripts/prepare_browser_archive.py'))
             setup = body.index('sudo python3 scripts/prepare_browser_archive.py')
             first = min(match.start() for match in re.finditer(r'apt-get install|dotnet run --project tests/tooling/IdentityPlatform.BrowserInstaller', body))
