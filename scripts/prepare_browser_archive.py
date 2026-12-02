@@ -11,6 +11,8 @@ REGIONAL = 'azure.archive.ubuntu.com'
 OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
 SNAPSHOT_URL = 'https://snapshot.ubuntu.com/ubuntu/%Y%m%dT000000Z/'
+# Cold signed indexes can take several minutes across concurrent hosted browser jobs.
+INDEX_REFRESH_SECONDS = 420
 
 
 def targets_archive(value):
@@ -81,7 +83,7 @@ def prepare(root):
             written.append((path, original))
             path.write_bytes(updated.encode('utf-8'))
         if changes:
-            subprocess.run(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+            subprocess.run(['apt-get', '--error-on=any', 'update'], check=True, timeout=INDEX_REFRESH_SECONDS)
     except (OSError, subprocess.SubprocessError) as failure:
         for path, original in reversed(written):
             try:

@@ -16,7 +16,11 @@ FR-05 covers finding Identity accounts. FR-06 requires the caller's current pers
 
 The native contract exporter, generated TypeScript verification and compatibility comparison passed. All 60 core contract tests and 47 Node contract tests passed. The 35 focused Host cases passed, including all five new BFF transport cases. The React verifier passed all 159 cases with zero skips and reproduced the committed assets. Chromium and WebKit passed the component checks at 320, 768 and 1,366 pixels in light and dark themes.
 
-Native test discovery found 3,159 administrator identities, including ten new provider HTTP identities and two browser identities dispatched to each retained engine. The provider tests use disposable synthetic accounts.
+Native test discovery found 3,159 administrator identities, including ten new provider HTTP identities and two browser identities dispatched to each retained engine. All five new HTTPS cases passed on each database. The real Chromium and WebKit journeys passed on both databases, for 14 local passes and zero skips. All six cells used the same test assembly. The full static analysis, formatting and selector controls passed. The provider tests use disposable synthetic accounts.
+
+## Hosted runner setup
+
+The first hosted run reached the 120-second Ubuntu index-refresh deadline on multiple runners while Canonical’s dated snapshot was serving signed indexes. The focused WebKit job reached the English translation index and the SQL Server sample job reached security package metadata. Both exited during setup. The runner now allows seven minutes for that single signed-index refresh. The browser installer, test deadlines and overall job limits continue to apply. [WebKit setup log](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46863141066/job/143397576574) · [SQL Server setup log](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46863141066/job/143397578138)
 
 ## Using the directory
 

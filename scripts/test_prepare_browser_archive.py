@@ -61,7 +61,7 @@ class BrowserArchiveTests(unittest.TestCase):
                 self.assertEqual(expected.replace('20261231', stamp), path.read_text())
                 self.assertEqual(f'deb https://snapshot.ubuntu.com/ubuntu/{stamp}T000000Z/ noble main\n',
                                  other.read_text())
-                execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+                execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
                 execute.reset_mock()
 
     def test_Given_legacy_sources_When_rewriting_Then_options_and_comments_are_preserved(self):
@@ -144,12 +144,12 @@ class BrowserArchiveTests(unittest.TestCase):
             source.write_text(SOURCE)
             source.chmod(0o640)
             prepare(root)
-            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=120)
+            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
             self.assertEqual(SOURCE.replace('azure.archive.', 'archive.'), source.read_text())
             self.assertEqual(0o640, source.stat().st_mode & 0o777)
             prepare(root)
             self.assertEqual(1, execute.call_count)
-            for failure in [subprocess.CalledProcessError(1, 'apt-get'), subprocess.TimeoutExpired('apt-get', 120)]:
+            for failure in [subprocess.CalledProcessError(1, 'apt-get'), subprocess.TimeoutExpired('apt-get', 420)]:
                 source.write_text(SOURCE)
                 execute.reset_mock()
                 execute.side_effect = failure
