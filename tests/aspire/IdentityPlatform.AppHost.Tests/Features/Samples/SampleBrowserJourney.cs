@@ -15,6 +15,8 @@ internal static class SampleBrowserJourney
     private const string Username = "#username";
     private const string Submit = "#submit";
     private const string Factor = "#code";
+    private const string FactorAction = "https://issuer.dev.localhost:17443/account/application/sign-in";
+    private const string FactorResponseStatus = "Sample factor POST returned HTTP {0}.";
     private const string Consent = "Review access";
     private const string Allow = "Allow sign-in";
     private const string Cancel = "Cancel";
@@ -56,16 +58,15 @@ internal static class SampleBrowserJourney
     }
 
     /// <summary>Requires password and MFA even with an existing issuer cookie, then explicitly allows or cancels the visible scopes.</summary>
-    internal static async Task SignInAsync(IPage page, LocalDemoRuntime runtime, Func<Task<string>> factor, bool allow)
+    internal static async Task SignInAsync(IPage page, LocalDemoRuntime runtime, LocalDemoBrowser browser, bool allow, CancellationToken token)
     {
         await page.GotoAsync(Address);
+        await browser.PrepareSampleFactorAsync(token);
         await Button(page, SignIn).PressAsync(Enter);
         await page.Locator(Username).FillAsync(LocalDemoRuntime.Username);
         await page.Locator(Password).FillAsync(runtime.Password);
         await page.Locator(Submit).PressAsync(Enter);
-        await page.Locator(Factor).WaitForAsync();
-        await page.Locator(Factor).FillAsync(await factor());
-        await page.Locator(Submit).PressAsync(Enter);
+        await SubmitFactorAsync(page, browser);
         await page.GetByRole(AriaRole.Heading, new()
         {
             Name = Consent,
@@ -93,6 +94,19 @@ internal static class SampleBrowserJourney
             }).WaitForAsync();
             Assert.DoesNotContain(await page.Context.CookiesAsync(Address), cookie => cookie.Name == SampleCookie);
         }
+    }
+
+    /// <summary>Records only the status of the one native factor submission before requiring the resulting consent form.</summary>
+    private static async Task SubmitFactorAsync(IPage page, LocalDemoBrowser browser)
+    {
+        var field = page.Locator(Factor);
+        await field.WaitForAsync();
+        await field.FillAsync(browser.SelectSampleFactor());
+        var response = await page.RunAndWaitForResponseAsync(() => page.Locator(Submit).PressAsync(Enter),
+            reply => reply.Url == FactorAction && reply.Request.Method == HttpMethod.Post.Method &&
+                reply.Request.IsNavigationRequest && reply.Request.Frame == page.MainFrame);
+        TestContext.Current.TestOutputHelper?.WriteLine(FactorResponseStatus, response.Status);
+        Assert.Equal((int)HttpStatusCode.Found, response.Status);
     }
 
     /// <summary>Fetches profile and genuine API data only through protected sample actions; validates both themes and browser storage.</summary>

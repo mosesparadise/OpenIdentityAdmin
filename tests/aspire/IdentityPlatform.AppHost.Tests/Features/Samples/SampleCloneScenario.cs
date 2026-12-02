@@ -41,7 +41,7 @@ internal static class SampleCloneScenario
             await ApplicationCredentialEvidence.RequireAsync(SampleCloneJourney.Issuer, clone.ClientId, clone.Secret, clone.Callback, rejectedSecret: source.Secret);
             await runtime.ConfigureSampleAsync(clone.ClientId, clone.Secret, deadline.Token);
             phase = SignIn;
-            await SampleBrowserJourney.SignInAsync(browser.Page, runtime, browser.SampleFactorAsync, allow: true);
+            await SampleBrowserJourney.SignInAsync(browser.Page, runtime, browser, allow: true, deadline.Token);
             phase = Resources;
             await SampleBrowserJourney.ResourcesAsync(browser.Page, [.. source.Secrets, clone.Secret]);
             await ApplicationCredentialEvidence.RequireAsync(SampleCloneJourney.Issuer, source.ClientId, source.Secret, source.Callback);

@@ -92,11 +92,17 @@ internal sealed class LocalDemoBrowser : IAsyncDisposable
         return Task.FromResult(code);
     }
 
-    /// <summary>Prepares a genuinely unused authenticator value for the sample's independent fresh ceremony.</summary>
-    internal async Task<string> SampleFactorAsync()
+    /// <summary>Reserves time for one real counter rollover before the sample starts its native sign-in ceremony.</summary>
+    internal Task PrepareSampleFactorAsync(CancellationToken token) =>
+        FactorOracle.PrepareUnusedCodeAsync(seed!, usedCodes, token, validAfterRollover: true);
+
+    /// <summary>Selects an unused code at the form that remains valid across the next native counter transition.</summary>
+    internal string SelectSampleFactor()
     {
-        await FactorOracle.PrepareUnusedCodeAsync(seed!, usedCodes, TestContext.Current.CancellationToken);
-        return await ManagedFactorAsync();
+        var code = FactorOracle.AvailableCode(seed!, usedCodes, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), validAfterRollover: true);
+        Assert.NotNull(code);
+        usedCodes.Add(code);
+        return code;
     }
 
     /// <summary>Retains sensitive browser state only in memory until the context closes.</summary>

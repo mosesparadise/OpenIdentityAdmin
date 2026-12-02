@@ -122,16 +122,16 @@ internal static class FactorOracle
     }
 
     /// <summary>Prepares a new ceremony before its protocol deadline starts, allowing at most one real counter rollover when proof is exhausted.</summary>
-    internal static async Task PrepareUnusedCodeAsync(string seed, IReadOnlySet<string> accepted, CancellationToken token)
+    internal static async Task PrepareUnusedCodeAsync(string seed, IReadOnlySet<string> accepted, CancellationToken token, bool validAfterRollover = false)
     {
         const int BoundaryMarginSeconds = 1;
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        if (AvailableCode(seed, accepted, now) is not null)
+        if (AvailableCode(seed, accepted, now, validAfterRollover) is not null)
         {
             return;
         }
         await Task.Delay(TimeSpan.FromSeconds(StepSeconds - now % StepSeconds + BoundaryMarginSeconds), token);
-        _ = UnusedCode(seed, accepted);
+        Assert.NotNull(AvailableCode(seed, accepted, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), validAfterRollover));
     }
 
     /// <summary>Builds the documented wire representation independently of the production incremental hash implementation.</summary>
