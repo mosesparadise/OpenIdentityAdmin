@@ -24,6 +24,8 @@ The first hosted run reached the 120-second Ubuntu index-refresh deadline on mul
 
 On CI781 the SQL Server sample WebKit runner took 17 minutes 20 seconds to provision its browser, including 12 minutes 18 seconds downloading packages. The 20-minute job limit interrupted the native test 15 seconds after it started. Browser jobs now have 20 minutes of additional setup allowance. Their native test steps retain the prior 20-minute limit, or 15 minutes for contracts. Other verify matrix cells and core contract jobs keep their existing budgets. [SQL Server sample timing](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46864248237/job/143401827614)
 
+CI781 also stopped at the mandatory npm audit for the build-time contract generator. Its nested parser resolved minimatch 11.0.4, which matched three published advisory ranges. The reviewed dependency update pins 11.0.9 and updates the required nonrecursive matcher. [Contract audit job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46864248237/job/143401968349) · [Dependency review and advisory IDs](../../eng/contracts/generator-compatibility.md)
+
 ## Using the directory
 
 In the Development administration workspace, sign in with a current `users.read` grant and select **Users**. Enter the beginning of a username under **Username starts with** and select **Search**. An empty search lists all matching accounts in username order. The page size selector and **Previous** and **Next** controls navigate larger results. **Disabled** describes the target account's enabled flag. Other account and credential details remain private.

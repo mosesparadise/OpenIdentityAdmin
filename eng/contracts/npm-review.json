@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "4978a5eeafd23169ed846dcb8c98b2ede8c2c21e3b1c2d3ba0d73d495314f7f3",
+  "lockSha256": "e1d072d0e12036d85265e28f7fbbb8910ee4afac9d9c8deaec08ee2a297f2293",
   "allowedExpressions": [
     "MIT",
     "Apache-2.0",
@@ -24,6 +24,35 @@
   ],
   "generatorCompatibilityReview": "generator-compatibility.json",
   "licenseReview": {
-    "BlueOak-1.0.0": "Read shipped LICENSE.md in minimatch11.0.4 and @isaacs/nonrecursive-glob-match1.0.3. Copyright/patent permission and notice/link preservation apply. Keep shipped notices; this private tooling review does not authorize redistribution or close public-release legal/provenance gates."
+    "BlueOak-1.0.0": "Read shipped LICENSE.md in minimatch 11.0.9 and @isaacs/nonrecursive-glob-match 1.1.0. Copyright/patent permission and notice/link preservation apply. Keep shipped notices; this private tooling review does not authorize redistribution or close public-release legal/provenance gates."
+  },
+  "matcherNoticeBindings": [
+    {
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.0",
+      "archiveUrl": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+      "archiveSha256": "d8eab172188bcaa83b950160fcd7c0b9dc68f44f7c470660e5d7f4c8a437d658",
+      "noticePath": "package/LICENSE.md",
+      "noticeSha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+    },
+    {
+      "name": "minimatch",
+      "version": "11.0.9",
+      "archiveUrl": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
+      "archiveSha256": "fc8a4ba8a9ad37a4c8163fc170336bb22514597d247663d148d5435dda60c661",
+      "noticePath": "package/LICENSE.md",
+      "noticeSha256": "2c7c5d22ed5a8ee968c64757710979afcd77438c48b4a265b94e615babd8a901"
+    }
+  ],
+  "matcherSignatureReview": {
+    "reviewedDate": "2026-12-02",
+    "keySource": "https://registry.npmjs.org/-/npm/v1/keys",
+    "keySetSha256": "faf23d8753d5bb79df250f10391ac89b63ecf7743e48487a544a99c847f9c8df",
+    "signingKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+    "result": "Registry ECDSA signatures for both changed package@version:integrity records verify. The actual archives independently match their locked SHA512 integrity. This does not assert Sigstore attestation verification.",
+    "metadataSha256": {
+      "minimatch@11.0.9": "c52299c747e033d8bf72e22fadc923f17f29addfb94cc1be3de1a7860a210468",
+      "@isaacs/nonrecursive-glob-match@1.1.0": "0ef0f0449d7d1cc22d51d324c973fa18a3d117745111e96c4ccce8d2992c7bd7"
+    }
   }
 }
