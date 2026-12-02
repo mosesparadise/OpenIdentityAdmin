@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Net;
+using CallbackFields = IdentityPlatform.AppHost.Tests.Features.Samples.SampleConsentNavigation.CallbackFields;
 using IdentityPlatform.AppHost.Tests.Features.Samples;
 
 namespace IdentityPlatform.AppHost.Tests.Features.LocalDemo;
@@ -49,6 +51,7 @@ public sealed class LocalDemoNavigationTests
         Assert.Contains(provider, new[] { PostgreSql, SqlServer });
         await using var fixture = await LocalDemoNavigationFixture.CreateAsync();
         await RequireUnavailableActionAsync(fixture);
+        await RequireTerminalCallbackAsync(fixture);
         await using (var hanging = await fixture.ContextAsync())
         {
             var current = await hanging.NewPageAsync();
@@ -75,10 +78,44 @@ public sealed class LocalDemoNavigationTests
             page.Locator(LocalDemoNavigationFixture.SubmitSelector), fixture.Destination));
         Assert.Contains(ActionDeadline, error.Message, StringComparison.Ordinal);
         RequireSafeFailureEvidence(error);
-        const string NoNavigation = "requested=None, failed=None, page=Other, consent=0, authorize=0, callback=0, home=0, parsed=False, loaded=False.";
+        const string NoNavigation = "requested=None, failed=None, page=Other, consent=0, authorize=0, callback=0, home=0, parsed=False, loaded=False, callbackFields=None.";
         Assert.EndsWith(NoNavigation, LocalDemoFailureEvidence.Describe(error), StringComparison.Ordinal);
         Assert.True(elapsed.Elapsed >= JoinedNavigationLowerBound, AbandonedNavigation);
         Assert.Equal(0, fixture.Submissions);
+    }
+
+    /// <summary>Requires a failed callback document to end the one-click journey with its status and safe parameter shape.</summary>
+    private static async Task RequireTerminalCallbackAsync(LocalDemoNavigationFixture fixture)
+    {
+        const string Callback = "https://sample.dev.localhost:17446/callback";
+        const string Canary = "synthetic-callback-value";
+        const string Submit = "button";
+        const string ErrorDocument = "<p>Sign-in ended</p>";
+        const string Html = "text/html";
+        const string Form = "<form action='" + Callback + "'><input name='error' value='" + Canary +
+            "'><input name='state' value='" + Canary + "'><button>Continue</button></form>";
+        const string QueryGlob = "?*";
+        const string Expected = "callback=400, home=0, parsed=False, loaded=False, callbackFields=Error, State.";
+        await using var context = await fixture.ContextAsync();
+        var page = await context.NewPageAsync();
+        var requests = 0;
+        await page.RouteAsync(Callback + QueryGlob, async route =>
+        {
+            requests++;
+            await route.FulfillAsync(new()
+            {
+                Status = (int)HttpStatusCode.BadRequest,
+                ContentType = Html,
+                Body = ErrorDocument
+            });
+        });
+        await page.SetContentAsync(Form);
+        var error = await Assert.ThrowsAsync<Xunit.Sdk.TrueException>(() =>
+            SampleConsentNavigation.SubmitAsync(page, page.Locator(Submit), SampleBrowserJourney.Address));
+        Assert.Equal(1, requests);
+        var evidence = LocalDemoFailureEvidence.Describe(error);
+        Assert.EndsWith(Expected, evidence, StringComparison.Ordinal);
+        Assert.DoesNotContain(Canary, evidence, StringComparison.Ordinal);
     }
 
     /// <summary>Requires the original twenty-second native navigation failure instead of accepting click completion or resetting the wait.</summary>
@@ -117,6 +154,12 @@ public sealed class LocalDemoNavigationTests
         const string Callback = "https://sample.dev.localhost:17446/callback";
         const string Consent = "https://issuer.dev.localhost:17443/account/application/sign-in";
         const string Query = "?private=synthetic-private-demo-canary#fragment";
+        const string SuccessFields = "?code=x&state=y";
+        const string AmbiguousFields = "?code=x&error=y&%63ode=z";
+        Assert.Equal(CallbackFields.None, SampleConsentNavigation.ReadCallbackFields(Callback + Query));
+        Assert.Equal(CallbackFields.Code | CallbackFields.State, SampleConsentNavigation.ReadCallbackFields(Callback + SuccessFields));
+        Assert.Equal(CallbackFields.Code | CallbackFields.Error | CallbackFields.Repeated,
+            SampleConsentNavigation.ReadCallbackFields(Callback + AmbiguousFields));
         Assert.Equal(SampleConsentNavigation.Route.Callback, SampleConsentNavigation.Classify(Callback + Query));
         Assert.Equal(SampleConsentNavigation.Route.Consent, SampleConsentNavigation.Classify(Consent + Query));
         Assert.Equal(SampleConsentNavigation.Route.Other, SampleConsentNavigation.Classify(Private));

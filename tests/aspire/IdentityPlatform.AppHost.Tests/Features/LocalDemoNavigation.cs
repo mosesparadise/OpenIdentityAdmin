@@ -17,9 +17,13 @@ internal static class LocalDemoNavigation
     }
 
     /// <summary>Arms the existing navigation budget before one click; observes both tasks and retains an action failure as primary.</summary>
-    internal static async Task SubmitAsync(IPage page, ILocator submit, string destination)
+    internal static Task SubmitAsync(IPage page, ILocator submit, string destination) =>
+        SubmitAsync(page, submit, value => string.Equals(value, destination, StringComparison.Ordinal));
+
+    /// <summary>Waits for the designated terminal document under the same single action and navigation deadlines.</summary>
+    internal static async Task SubmitAsync(IPage page, ILocator submit, Func<string, bool> terminal)
     {
-        var navigation = page.WaitForURLAsync(value => string.Equals(value, destination, StringComparison.Ordinal),
+        var navigation = page.WaitForURLAsync(terminal,
             new()
             {
                 Timeout = NavigationTimeoutMilliseconds
