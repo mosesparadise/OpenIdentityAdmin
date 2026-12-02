@@ -26,6 +26,10 @@ On CI781 the SQL Server sample WebKit runner took 17 minutes 20 seconds to provi
 
 CI781 also stopped at the mandatory npm audit for the build-time contract generator. Its nested parser resolved minimatch 11.0.4, which matched three published advisory ranges. The reviewed dependency update pins 11.0.9 and updates the required nonrecursive matcher. [Contract audit job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46864248237/job/143401968349) · [Dependency review and advisory IDs](../../eng/contracts/generator-compatibility.md)
 
+CI782’s source scan classified a recorded digest of the public npm registry signing key set as a generic API key. Removing the redundant digest retained the registry key identity and package archive hashes. The pinned scanner then passed on the complete source snapshot. [Source scan](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46869357908/job/143419436851)
+
+CI783 passed the source scan, the 60 native contract cases and the npm audit. The Node command exited with a failure. Its JUnit file was empty because the runner copied output only on successful exit. Local diagnostics identified a change in header selection for a numeric range in the patched generator dependency. The parser adaptation preserves the previous bounded set of destinations. The native Node reporter now writes its result directly. A regression test verifies that an ordinary failed assertion leaves a readable report and a failed process exit. [Contract job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/46869799351/job/143421204270)
+
 ## Using the directory
 
 In the Development administration workspace, sign in with a current `users.read` grant and select **Users**. Enter the beginning of a username under **Username starts with** and select **Search**. An empty search lists all matching accounts in username order. The page size selector and **Previous** and **Next** controls navigate larger results. **Disabled** describes the target account's enabled flag. Other account and credential details remain private.

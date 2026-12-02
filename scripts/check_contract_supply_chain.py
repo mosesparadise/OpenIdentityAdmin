@@ -61,7 +61,7 @@ def require_generator_compatibility(package=None, policy=None):
     review = json.loads((policy / 'generator-compatibility.json').read_text())
     parser = 'node_modules/openapi-typescript/node_modules/@redocly/openapi-core'
     target = parser + '/lib/utils.js'
-    if review.get('schemaVersion') != 1 or review.get('target') != target:
+    if review.get('schemaVersion') != 2 or review.get('target') != target:
         raise ValueError('Unreviewed generator compatibility target')
     lock = json.loads((package / 'package-lock.json').read_text())['packages']
     expected = {parser: review['parserVersion'], 'node_modules/openapi-typescript': review['generatorVersion'],
@@ -74,9 +74,12 @@ def require_generator_compatibility(package=None, policy=None):
     source = (package / target).read_bytes()
     if hashlib.sha256(source).hexdigest() != review['patchedSha256']:
         raise ValueError('Generator compatibility patch is missing or changed')
-    before, after = review['before'].encode(), review['after'].encode()
+    adapter = (package / 'tooling/generator-header-matcher.cjs').read_bytes()
+    if hashlib.sha256(adapter).hexdigest() != review['adapterSha256']:
+        raise ValueError('Generator header matcher differs from its review')
+    before, after = review['before'].encode(), adapter.rstrip()
     if source.count(after) != 1 or hashlib.sha256(source.replace(after, before)).hexdigest() != review['originalSha256']:
-        raise ValueError('Generator compatibility patch is not the reviewed single import adaptation')
+        raise ValueError('Generator compatibility patch is not the reviewed header matcher adaptation')
 
 
 def reviewed_file(directory, binding):

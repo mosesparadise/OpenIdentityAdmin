@@ -5,17 +5,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const policyFile = new URL('../../../../eng/contracts/generator-compatibility.json', import.meta.url);
+const adapterFile = new URL('./generator-header-matcher.cjs', import.meta.url);
 const target = 'node_modules/openapi-typescript/node_modules/@redocly/openapi-core/lib/utils.js';
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 
 /** Load the reviewed single-file adaptation, never a general dependency patch language. */
 export function policy() {
   const review = JSON.parse(fs.readFileSync(policyFile));
-  if (review.schemaVersion !== 1 || review.target !== target ||
+  const adapter = fs.readFileSync(adapterFile, 'utf8');
+  if (review.schemaVersion !== 2 || review.target !== target ||
       !/^[a-f0-9]{64}$/.test(review.originalSha256) || !/^[a-f0-9]{64}$/.test(review.patchedSha256) ||
       review.before !== 'const minimatch = require("minimatch");' ||
-      review.after !== 'const { minimatch } = require("minimatch");') throw new Error('Unreviewed generator adaptation');
-  return review;
+      sha256(adapter) !== review.adapterSha256) throw new Error('Unreviewed generator adaptation');
+  return { ...review, after: adapter.trimEnd() };
 }
 
 /** Accept only exact upstream or already adapted bytes; any unrelated change requires review. */

@@ -1,15 +1,14 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generatorVersion": "7.13.0",
   "parserVersion": "1.34.23",
   "matcherVersion": "11.0.9",
   "target": "node_modules/openapi-typescript/node_modules/@redocly/openapi-core/lib/utils.js",
   "upstreamIntegrity": "sha512-si5RAEgXylHljgfvUr5k3b+doRmLcWaF8X5RLtPmZSBt3paskSXauqJ6DDx7IChInlUnXz0SHQSXI/5xff61oA==",
   "originalSha256": "896a9acce92e3e5905aa267e895985d57888a87f500d58c29da9c8f9d488ff1c",
-  "patchedSha256": "825736f13fb67dc4a1e2157bb51396209c7343cfd00376ed5d923e3e9ff82a18",
+  "patchedSha256": "228212956f51f5dfa79e20ad07eb26ac464ca2ac7f468036b79db5d632266409",
   "before": "const minimatch = require(\"minimatch\");",
-  "after": "const { minimatch } = require(\"minimatch\");",
-  "scope": "Development-only generator parser compatibility. One import adaptation for fixed minimatch11; no validation, URL matching policy or audit suppression.",
+  "scope": "Build-time parser header rules use the pinned matcher and its bounded brace expansion for the permitted destination set.",
   "removeWhen": "A maintained openapi-typescript release supports a fixed matcher through its parser without this adaptation; regenerate and rerun all contract/security controls before removing the exact override/patch together.",
   "matcherUpgradeReview": {
     "reviewedDate": "2026-12-02",
@@ -34,6 +33,7 @@
       }
     ],
     "source": "https://github.com/isaacs/minimatch/tree/e89926755f3f79cf79f1087bd5730ed4d7eba60e",
-    "boundary": "Build-only URL/header-pattern matching in the generator parser. No runtime API, document/version, generated client or matcher-policy change."
-  }
+    "boundary": "Build-time URL and header matching in the generator parser. The reviewed adapter preserves bounded destination membership for brace expressions."
+  },
+  "adapterSha256": "b3a54837975f53223c58b107997e7a9065afdfe74223690874021e4d13951213"
 }
