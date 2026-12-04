@@ -8,3 +8,5 @@
 | T004 | Integrated provider and browser acceptance | FR-17, NFR-11/12. Review provider results, real browser journeys, generated artifacts, coverage floors and hosted checks for the delivered revision. |
 
 [Scenario specification](spec.md) · [Verification](verification.md)
+
+T001–T003 have passing functional evidence for both providers and the two retained engines on `13a25a70`. T004 remains open for the required full workflow and the Swagger viewer dependency findings recorded in the verification report.
