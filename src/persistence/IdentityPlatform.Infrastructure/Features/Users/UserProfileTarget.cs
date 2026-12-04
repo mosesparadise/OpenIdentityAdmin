@@ -49,7 +49,10 @@ internal static class UserProfileTarget
 internal sealed record UserProfileView(UserProfileDetails Details, string Version);
 
 /// <summary>Identifies only finite validation, resource, concurrency or eligibility rejections.</summary>
-internal enum UserProfileFailure { Invalid, Missing, Conflict, Stale }
+internal enum UserProfileFailure
+{
+    Invalid, Missing, Conflict, Stale
+}
 
 /// <summary>Prevents native exception text or submitted identifier fields from entering HTTP errors.</summary>
 internal sealed class UserProfileRejected(UserProfileFailure failure) : Exception

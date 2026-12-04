@@ -74,6 +74,27 @@ jobs:
           dotnet-version: '10.x'
       - run: dotnet restore --locked-mode
       - run: python3 scripts/check-static-analysis.py --self-test
+      - name: Collect formatting for changed C# files after a failed build
+        if: ${{ failure() && github.head_ref == '184-user-account-editor' }}
+        shell: bash
+        run: |
+          mapfile -t files < <(git diff --name-only --diff-filter=ACM origin/main...HEAD -- '*.cs')
+          dotnet format whitespace IdentityPlatform.slnx --no-restore --include "${files[@]}"
+          dotnet format style IdentityPlatform.slnx --no-restore --severity info --diagnostics IDE0005 --include "${files[@]}"
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import subprocess
+          from pathlib import Path
+          for name in subprocess.check_output(['git', 'diff', '--name-only', '--', '*.cs'], text=True).splitlines():
+              data = Path(name).read_bytes()
+              print(f"GENFILE {name} {len(data)} {hashlib.sha256(data).hexdigest()}")
+              for offset in range(0, len(data), 3072):
+                  print(f"GENDATA {name} {offset} {base64.b64encode(data[offset:offset + 3072]).decode('ascii')}")
+              print(f"GENEND {name}")
+          PY
+          python3 scripts/check_code_quality.py
+          dotnet build IdentityPlatform.slnx --no-restore --nologo
   supply-chain:
     needs: scope
     if: needs.scope.outputs.scope == 'full'

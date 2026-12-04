@@ -20,8 +20,15 @@ internal static class UserProfileAudit
         var action = creating ? Created : Updated;
         database.Add(new SecurityAuditIntent
         {
-            Id = id, Event = action, ActorType = User, ActorId = actor, TargetType = User,
-            TargetId = subject, Outcome = Accepted, CorrelationId = correlation, OccurredAt = occurredAt
+            Id = id,
+            Event = action,
+            ActorType = User,
+            ActorId = actor,
+            TargetType = User,
+            TargetId = subject,
+            Outcome = Accepted,
+            CorrelationId = correlation,
+            OccurredAt = occurredAt
         });
         await database.SaveChangesAsync(token);
         var audit = await database.Set<SecurityAuditIntent>().AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token);
