@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — ordinary account creation and profile editing, 4 December 2026
+
+The second M05-A increment adds creation and editing of ordinary Identity account records in the Development Users workspace. Profile access requires the current `users.write` grant. Changes also require recent MFA and an atomic audit. The directory keeps its existing read permission and fields. Credential delivery and ordinary-user sign-in remain in the later account milestones. Provider and browser acceptance for the editor is pending. [Account editor specification](../specs/028-user-account-editor/spec.md) · [Verification status](../specs/028-user-account-editor/verification.md)
+
 ## Latest completed delivery — searchable user directory, 2 December 2026
 
 M05-A’s first increment is on main at `0396272d`. In the Development administration workspace, administrators with the current `users.read` grant can search Identity accounts by username and see each account’s ID, username and enabled state. PostgreSQL, SQL Server, Chromium and WebKit verified the directory. The next M05-A increment is account creation and profile editing. [PR #170](https://github.com/mosesparadise/OpenIdentityAdmin/pull/170) · [Directory acceptance and usage](../specs/027-user-directory/verification.md)
