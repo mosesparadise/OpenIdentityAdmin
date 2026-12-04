@@ -1,0 +1,118 @@
+name: Supplemental non-browser account editor contracts
+on:
+  push:
+    branches: [ci/probe-pr172-contract-core-13a25a70]
+permissions:
+  contents: read
+jobs:
+  nonbrowser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+      DOTNET_ENVIRONMENT: Development
+      IDENTITY_CONTRACT_BASE: '67a35a4a562134053d8825961dea2c3861b79d55'
+      IDENTITY_CONTRACT_OUTPUT: ${{ github.workspace }}/artifacts/contracts
+      CONTRACT_PACKAGE: src/frontend/IdentityPlatform.Admin.Contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 13a25a70b203f03e1e13c1e4678ed0e0e1af50a7
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: '10.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.19.0'
+      - name: Restore reviewed dependencies and build the selected source
+        run: |
+          test "$(git rev-parse HEAD)" = 13a25a70b203f03e1e13c1e4678ed0e0e1af50a7
+          git merge-base --is-ancestor "$IDENTITY_CONTRACT_BASE" HEAD
+          npm install --global npm@11.9.0
+          npm ci --prefix "$CONTRACT_PACKAGE" --ignore-scripts --strict-peer-deps
+          npm run prepare:generator --prefix "$CONTRACT_PACKAGE"
+          npm run bundle --prefix "$CONTRACT_PACKAGE"
+          dotnet restore --locked-mode
+          dotnet build --no-restore --nologo
+      - name: Check exact native non-browser execution and export the mapped fixtures
+        run: |
+          python3 scripts/test_contract_evidence.py
+          python3 scripts/test_contract_supply_chain.py
+          PYTHONPATH=scripts python3 - <<'PY'
+          import os
+          from verify_contracts import ROOT, MATRIX, PROJECT, catalogue, run
+          from test_evidence import require_complete_trx
+          from test_selection import require_execution_names, require_lifecycle_execution
+          from verify_contrast_experiment import install_cancellation_handler
+
+          install_cancellation_handler()
+          ordinary, browser = catalogue('Category!=Browser'), catalogue('Category=Browser')
+          if ordinary.keys() & browser.keys() or ordinary | browser != catalogue():
+              raise ValueError('Contract partitions omit/duplicate cases')
+          if len(ordinary) != MATRIX['core'] or len(browser) != MATRIX['browser']:
+              raise ValueError('Contract discovery differs from the reviewed matrix')
+          output = ROOT / 'artifacts/tests/contracts-core'
+          output.mkdir(parents=True, exist_ok=True)
+          report = output / 'Contracts.trx'
+          report.unlink(missing_ok=True)
+          run(['dotnet', 'test', '--project', str(PROJECT), '--no-build', '--no-restore',
+               '--filter', 'Category!=Browser', '--pre-enumerate-theories', 'on', '--report-trx',
+               '--report-trx-filename', report.name, '--results-directory', str(output)], env=os.environ.copy(), timeout=240)
+          require_complete_trx(report, expected_count=len(ordinary))
+          require_execution_names(report, ordinary)
+          require_lifecycle_execution(report, ordinary)
+          print(f'Native core: {len(ordinary)} reviewed cases passed, with exact identities and lifecycle counters.')
+          PY
+      - name: Export canonical host documents under syscall auditing when available
+        run: |
+          if ! command -v strace >/dev/null; then
+            sudo apt-get install -y --no-install-recommends strace || {
+              sudo apt-get --error-on=any update && sudo apt-get install -y --no-install-recommends strace;
+            } || true
+          fi
+          if command -v strace >/dev/null; then
+            python3 scripts/export_api_contracts.py
+            echo 'Host export scope: both canonical hosts, syscall audit and determinism verified.'
+          else
+            mkdir -p "$IDENTITY_CONTRACT_OUTPUT/actual"
+            cp "$CONTRACT_PACKAGE/generated/v1.json" "$CONTRACT_PACKAGE/generated/bff-v1.json" "$IDENTITY_CONTRACT_OUTPUT/actual/"
+            echo '::warning::Host export was unavailable: strace missing. The two unchanged host inventories come from the selected commit; browser and synthetic fixtures were generated natively.'
+          fi
+      - name: Check generated TypeScript, all five documents, and baseline compatibility
+        run: |
+          python3 scripts/install_contract_tools.py
+          npm run check --prefix "$CONTRACT_PACKAGE"
+          PYTHONPATH=scripts python3 - <<'PY'
+          from verify_contracts import PACKAGE, run
+          files = sorted(str(p) for folder in ('generated', 'tests/generated') for p in (PACKAGE / folder).glob('*.json'))
+          if len(files) != 5:
+              raise ValueError('Expected five contract documents')
+          run(['node', str(PACKAGE / 'tooling/validate.mjs'), *files])
+          run(['node', str(PACKAGE / 'tooling/baseline.mjs')])
+          PY
+      - name: Verify every reviewed Node case by identity
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          from verify_contracts import ROOT, PACKAGE, MATRIX, run_node_tests
+          from contract_evidence import require_node_report
+          output = ROOT / 'artifacts/tests/contracts-core/node.xml'
+          run_node_tests(output, [PACKAGE / 'tests/compatibility.test.mjs', PACKAGE / 'tests/generator-compatibility.test.mjs'])
+          if len(MATRIX['nodeIdentities']) != MATRIX['node']:
+              raise ValueError('Node identity manifest count differs')
+          require_node_report(output, MATRIX['nodeIdentities'])
+          print(f'Node: all {MATRIX["node"]} exact identities passed.')
+          PY
+          git diff --exit-code HEAD --
+      - name: Retain bounded contract evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: supplemental-pr172-contract-core-13a25a70
+          path: |
+            artifacts/tests/contracts-core/
+            artifacts/contracts/
+          retention-days: 7
+          if-no-files-found: warn
