@@ -80,7 +80,7 @@ internal static class BrowserHttpsJourney
             Exact = true
         }).WaitForAsync();
         var landing = workspace ? fixture.Profile.ClientUri : new Uri(fixture.Profile.ClientUri, Login);
-        Assert.Equal(landing.AbsoluteUri, page.Url);
+        Assert.True(page.Url == landing.AbsoluteUri);
         await RequireStatusAsync(fixture, page, true);
     }
 
