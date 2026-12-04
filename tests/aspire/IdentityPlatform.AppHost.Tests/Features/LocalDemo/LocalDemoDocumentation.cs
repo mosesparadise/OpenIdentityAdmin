@@ -46,7 +46,11 @@ internal static class LocalDemoDocumentation
     {
         var workspace = await page.GotoAsync(Workspace).WaitAsync(token);
         Assert.Equal(Success, workspace?.Status);
-        var link = page.GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
+        var link = page.GetByRole(AriaRole.Link, new()
+        {
+            Name = name,
+            Exact = true
+        });
         var document = await page.RunAndWaitForResponseAsync(async () =>
         {
             var response = await page.RunAndWaitForResponseAsync(() => link.ClickAsync(),

@@ -12,6 +12,7 @@ public sealed class ReviewedRendererAssetTests
 {
     private const string Scalar = "scalar";
     private const string Swagger = "swagger";
+    private const string AssemblyPath = "assemblyPath";
     private const string Resources = "resources";
     private const string Name = "name";
     private const string HttpPath = "httpPath";
@@ -53,7 +54,7 @@ public sealed class ReviewedRendererAssetTests
 
     /// <summary>Resolve the assembly by its reviewed library filename, including the private NuGet package.</summary>
     private static Assembly ReviewedAssembly(JsonNode renderer) =>
-        Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(renderer["assemblyPath"]!.GetValue<string>())));
+        Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(renderer[AssemblyPath]!.GetValue<string>())));
 
     /// <summary>Read the renderer's selected version and resource evidence from the repository policy.</summary>
     private static JsonNode RendererReview(string renderer)

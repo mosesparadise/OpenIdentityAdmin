@@ -25,6 +25,7 @@ public sealed class AdministratorUiTests
     private const string TransferFault = "transfer";
     private const string UnknownBodyFault = "http2-body";
     private const string QueryValue = "?returnUrl=https://foreign.example";
+    private const string HtmlType = "text/html; charset=utf-8";
     private const string JsonType = "application/json";
     private const string Chunked = "chunked";
     private const string RootPath = "/";
@@ -32,8 +33,8 @@ public sealed class AdministratorUiTests
 
     /// <summary>Every reviewed resource serves real embedded bytes with its independent media type and no credential mutation.</summary>
     [Theory]
-    [InlineData(RootPath, "text/html; charset=utf-8")]
-    [InlineData("/session", "text/html; charset=utf-8")]
+    [InlineData(RootPath, HtmlType)]
+    [InlineData("/session", HtmlType)]
     [InlineData("/admin-assets/app.js", "text/javascript; charset=utf-8")]
     [InlineData("/admin-assets/app.css", "text/css; charset=utf-8")]
     [InlineData("/admin-assets/appearance.js", "text/javascript; charset=utf-8")]
@@ -43,7 +44,7 @@ public sealed class AdministratorUiTests
     {
         Assert.True(AdministratorUiAssets.TryGet(path, out var asset));
         Assert.True(AdministratorUiAssets.TryGet(path, out var enabled, documentation: true));
-        if (type == "text/html; charset=utf-8")
+        if (type == HtmlType)
         {
             Assert.Contains("data-documentation=\"disabled\"", Encoding.UTF8.GetString(asset.Bytes), StringComparison.Ordinal);
             Assert.Contains("data-documentation=\"enabled\"", Encoding.UTF8.GetString(enabled.Bytes), StringComparison.Ordinal);
