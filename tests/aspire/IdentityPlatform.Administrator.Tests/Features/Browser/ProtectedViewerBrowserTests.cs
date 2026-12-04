@@ -74,7 +74,8 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
             var page = await browser.Context.NewPageAsync();
             var origin = environment.Profile.ClientUri;
             await RequireDeniedAsync(page, origin);
-            await page.Clock.SetFixedTimeAsync(environment.Issuer.Account.Journey.Clock.Now.UtcDateTime);
+            // Keep the fixture time aligned while allowing the viewer to schedule updates as time advances.
+            await page.Clock.SetSystemTimeAsync(environment.Issuer.Account.Journey.Clock.Now.UtcDateTime);
             await BrowserHttpsJourney.SignInAsync(environment, page, workspace: true);
             var external = new ConcurrentQueue<bool>();
             page.Request += (_, request) =>
