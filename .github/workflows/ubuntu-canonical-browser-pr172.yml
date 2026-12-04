@@ -1,0 +1,71 @@
+name: Canonical browser installation for PR 172
+on:
+  push:
+    branches: [ci/probe-pr172-canonical-800-13a25a70]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 13a25a70b203f03e1e13c1e4678ed0e0e1af50a7
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: 10.x
+      - name: Select canonical archives on the disposable runner while preserving suite and signed-by declarations
+        shell: bash
+        run: |
+          sudo python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          source = Path('/etc/apt/sources.list.d/ubuntu.sources')
+          selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
+          trusted = '/usr/share/keyrings/ubuntu-archive-keyring.gpg'
+          if source.is_symlink() or not source.is_file():
+              raise ValueError('Expected the Ubuntu hosted sources file')
+          original = source.read_bytes().decode('utf-8')
+          parts = re.split(r'(?m)(^[ \t]*\r?\n)', original)
+          suites = set()
+          for index, part in enumerate(parts):
+              if selector not in part:
+                  continue
+              if not re.search(r'(?m)^Signed-By:[ \t]+' + re.escape(trusted) + r'[ \t]*\r?$', part):
+                  raise ValueError('Expected the Ubuntu archive keyring')
+              matches = re.findall(r'(?m)^Suites:[ \t]+([^\r\n]+)$', part)
+              if len(matches) != 1:
+                  raise ValueError('Expected one hosted Suites field')
+              selected = frozenset(matches[0].split())
+              if selected == {'noble-security'}:
+                  host = 'security.ubuntu.com'
+              elif selected and selected <= {'noble', 'noble-updates', 'noble-backports'}:
+                  host = 'archive.ubuntu.com'
+              else:
+                  raise ValueError('Unrecognized hosted suite')
+              pattern = r'(?m)^(URIs:[ \t]+)' + re.escape(selector) + r'([ \t]*\r?)$'
+              updated, replacements = re.subn(pattern, lambda m: m[1] + 'https://' + host + '/ubuntu/' + m[2], part)
+              if replacements != 1 or selector in updated:
+                  raise ValueError('Expected one exact hosted URIs field')
+              parts[index] = updated
+              suites.update(selected)
+          if suites != {'noble', 'noble-updates', 'noble-backports', 'noble-security'}:
+              raise ValueError('Expected all four hosted Ubuntu suites')
+          source.write_bytes(''.join(parts).encode('utf-8'))
+          PY
+          sudo python3 scripts/prepare_browser_archive.py
+      - name: Install the pinned browser and signed repository packages
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          project=tests/tooling/IdentityPlatform.BrowserInstaller
+          dotnet restore "$project" --locked-mode
+          dotnet run --project "$project" --no-restore -- install --with-deps "$ENGINE"
+          sudo apt-get install -y libnss3-tools
