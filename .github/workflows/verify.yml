@@ -74,27 +74,6 @@ jobs:
           dotnet-version: '10.x'
       - run: dotnet restore --locked-mode
       - run: python3 scripts/check-static-analysis.py --self-test
-      - name: Collect formatting for changed C# files after a failed build
-        if: ${{ failure() && github.head_ref == '184-user-account-editor' }}
-        shell: bash
-        run: |
-          mapfile -t files < <(git diff --name-only --diff-filter=ACM origin/main...HEAD -- '*.cs')
-          dotnet format whitespace IdentityPlatform.slnx --no-restore --include "${files[@]}"
-          dotnet format style IdentityPlatform.slnx --no-restore --severity info --diagnostics IDE0005 --include "${files[@]}"
-          python3 - <<'PY'
-          import base64
-          import hashlib
-          import subprocess
-          from pathlib import Path
-          for name in subprocess.check_output(['git', 'diff', '--name-only', '--', '*.cs'], text=True).splitlines():
-              data = Path(name).read_bytes()
-              print(f"GENFILE {name} {len(data)} {hashlib.sha256(data).hexdigest()}")
-              for offset in range(0, len(data), 3072):
-                  print(f"GENDATA {name} {offset} {base64.b64encode(data[offset:offset + 3072]).decode('ascii')}")
-              print(f"GENEND {name}")
-          PY
-          python3 scripts/check_code_quality.py
-          dotnet build IdentityPlatform.slnx --no-restore --nologo
   supply-chain:
     needs: scope
     if: needs.scope.outputs.scope == 'full'
@@ -906,22 +885,32 @@ jobs:
         run: dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/contracts-${{ matrix.partition }}.cobertura.xml -f cobertura python3 scripts/verify_contracts.py ${{ matrix.partition }}
       - name: Bind original coverage report after execution
         run: python3 scripts/coverage_identity.py after contracts-${{ matrix.partition }}
-      - name: Collect generated contract after a failed verification
+      - name: Diagnose the protected viewer advisory on the account-editor branch
         if: ${{ failure() && github.head_ref == '184-user-account-editor' && matrix.partition == 'core' }}
-        working-directory: src/frontend/IdentityPlatform.Admin.Contracts
+        env:
+          IDENTITY_CONTRACT_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          npm run generate
           python3 - <<'PY'
-          import base64
-          import hashlib
+          import json
+          import urllib.request
           from pathlib import Path
-          for name in ["generated/bff-v1.browser.json","generated/bff-v1.browser.d.ts"]:
-              data = Path(name).read_bytes()
-              print(f"GENFILE {name} {len(data)} {hashlib.sha256(data).hexdigest()}")
-              for offset in range(0, len(data), 3072):
-                  print(f"GENDATA {name} {offset} {base64.b64encode(data[offset:offset + 3072]).decode('ascii')}")
-              print(f"GENEND {name}")
+          root = Path("eng/contracts")
+          review = json.loads((root / "viewer-review.json").read_bytes())
+          assessment = root / review["selectedPackagesAssessment"]
+          binding = json.loads(assessment.read_bytes())["advisoryRequest"]
+          payload = (assessment.parent / binding["path"]).read_bytes()
+          query = urllib.request.Request("https://registry.npmjs.org/-/npm/v1/security/advisories/bulk", data=payload, headers={"Content-Type":"application/json"}, method="POST")
+          with urllib.request.urlopen(query, timeout=30) as response:
+              result = json.load(response)
+          for name, records in result.items():
+              for record in records:
+                  print("VIEWER", name, {k: record.get(k) for k in ("id", "url", "severity", "vulnerable_versions", "title")})
           PY
+          cd src/frontend/IdentityPlatform.Admin.Contracts
+          npm run check
+          node tooling/validate.mjs generated/*.json tests/generated/*.json
+          node tooling/baseline.mjs
+          node --test tests/compatibility.test.mjs tests/generator-compatibility.test.mjs
       - name: Retain contract evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -949,22 +938,6 @@ jobs:
       - run: npm install --global npm@11.9.0
       - run: npm ci --prefix src/frontend/IdentityPlatform.Admin.Ui --ignore-scripts --strict-peer-deps
       - run: python3 scripts/verify_admin_ui.py
-      - name: Collect generated UI assets after a failed verification
-        if: ${{ failure() && github.head_ref == '184-user-account-editor' }}
-        working-directory: src/frontend/IdentityPlatform.Admin.Ui
-        run: |
-          npm run build
-          python3 - <<'PY'
-          import base64
-          import hashlib
-          from pathlib import Path
-          for name in ["generated/app.css","generated/app.js"]:
-              data = Path(name).read_bytes()
-              print(f"GENFILE {name} {len(data)} {hashlib.sha256(data).hexdigest()}")
-              for offset in range(0, len(data), 3072):
-                  print(f"GENDATA {name} {offset} {base64.b64encode(data[offset:offset + 3072]).decode('ascii')}")
-              print(f"GENEND {name}")
-          PY
       - name: Retain frontend verification
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
