@@ -1,0 +1,98 @@
+name: Ubuntu package availability for PR 172
+on:
+  push:
+    branches: [ci/probe-ubuntu-pr172-799-c8136af4]
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Read and authenticate Noble release metadata without changing apt sources
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import subprocess
+
+          today = datetime.now(timezone.utc).date()
+          snapshot = 'https://snapshot.ubuntu.com/ubuntu/'
+          origins = {
+              'today': snapshot + today.strftime('%Y%m%dT000000Z/'),
+              'previous-day': snapshot + (today - timedelta(days=1)).strftime('%Y%m%dT000000Z/'),
+              'primary': 'https://archive.ubuntu.com/ubuntu/',
+              'security': 'https://security.ubuntu.com/ubuntu/',
+          }
+          for label, origin in origins.items():
+              suites = ['noble', 'noble-updates', 'noble-backports', 'noble-security']
+              if label == 'security':
+                  suites = ['noble-security']
+              if label == 'primary':
+                  suites = suites[:-1]
+              for suite in suites:
+                  with TemporaryDirectory() as temp:
+                      target = Path(temp) / 'InRelease'
+                      get = subprocess.run(['curl', '--proto', '=https', '--fail', '--silent', '--show-error',
+                          '--connect-timeout', '5', '--max-time', '20', '--output', str(target),
+                          '--write-out', '%{http_code}', origin + 'dists/' + suite + '/InRelease'],
+                          capture_output=True, text=True)
+                      verified = get.returncode == 0 and subprocess.run(['gpgv', '--keyring',
+                          '/usr/share/keyrings/ubuntu-archive-keyring.gpg', str(target)], capture_output=True).returncode == 0
+                      print(f'{label} {suite}: HTTP {get.stdout}, curl={get.returncode}, signature={verified}', flush=True)
+          PY
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c8136af43a071989c4bc8d4391dc03ef71a0f52e
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: 10.x
+      - name: Run current Ubuntu package setup with at most one same-snapshot retry
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timezone
+          import re
+          import subprocess
+          import time
+
+          def date():
+              return datetime.now(timezone.utc).strftime('%Y%m%dT000000Z')
+
+          stamp = date()
+          origin = 'https://snapshot.ubuntu.com/ubuntu/' + stamp + '/dists/'
+          transient = re.compile(r'E: Failed to fetch ' + re.escape(origin) + r'\S+\s+(?:500|502|503)\s+[^\n]+')
+          summary = 'E: Some index files failed to download. They have been ignored, or old ones used instead.'
+          command = ['sudo', 'python3', 'scripts/prepare_browser_archive.py']
+          result = subprocess.run(command, capture_output=True, text=True, timeout=450)
+          print(result.stdout, flush=True)
+          print(result.stderr, flush=True)
+          if result.returncode:
+              lines = [line.strip() for line in result.stderr.splitlines() if line.startswith(('W:', 'E:')) and line != summary]
+              if not lines or not all(transient.fullmatch(line) for line in lines):
+                  raise SystemExit(result.returncode)
+              time.sleep(30)
+              if date() != stamp:
+                  raise SystemExit('UTC snapshot date changed')
+              print('Repeating one refresh on the same signed snapshot after server failures.', flush=True)
+              subprocess.run(command, check=True, timeout=450)
+          PY
+      - name: Install the repository-pinned browser and native dependencies
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          project=tests/tooling/IdentityPlatform.BrowserInstaller
+          dotnet restore "$project" --locked-mode
+          dotnet run --project "$project" --no-restore -- install --with-deps "$ENGINE"
+          sudo apt-get install -y libnss3-tools
