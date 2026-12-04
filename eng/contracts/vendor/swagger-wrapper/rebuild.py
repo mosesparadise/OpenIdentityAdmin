@@ -31,7 +31,8 @@ def stage_wrapper(archive, dest):
     sources = json.loads((HERE / 'sources.json').read_text())
     with tarfile.open(archive) as tar:
         members = {m.name.partition('/')[2]: m for m in tar if m.isfile()}
-        for name, digest in sources.items():
+        for source in sources:
+            name, digest = source['path'], source['sha256']
             filename = Path(name).name
             data = tar.extractfile(members[name]).read()
             if not filename.endswith('.snk'):

@@ -1827,11 +1827,11 @@
     },
     {
       "path": "swagger-wrapper/sources.json",
-      "sha256": "cb34e01e8239a7cc840cbfa8240bf41ee81dd15d18fb65423648f965a5b3b48a"
+      "sha256": "a1f076a3b4ee58e43538d25c5411fb7fb1f6320d26a94aab404fed4580ee5878"
     },
     {
       "path": "swagger-wrapper/rebuild.py",
-      "sha256": "0875f183bc8be4da54df2e5e84577dec3f7810ef0c4c2923858f403c49e6ae88"
+      "sha256": "6159240fd3578a9ea70f2c3e60d5e5ac2ebb46f18930c344bff72e8817e878bd"
     }
   ],
   "packagedNotices": {

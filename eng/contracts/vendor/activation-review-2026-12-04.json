@@ -75,7 +75,7 @@
       "archiveSha256": "fd4482640f97aba7bce3d6bb1697535b18c9c4df81cb67ab9619420c292f1ee2",
       "inventory": {
         "path": "swagger5341-dompurify351-inventory.json",
-        "sha256": "6a3438736aed6480b821d383535302ec6dd9c169f63ce51b2734765cba59a663"
+        "sha256": "03e37c63f08a5a6a30c4b8948f4869d606443bf614e8fe0a9df3ad3ce5471d01"
       },
       "assemblyPath": "lib/net10.0/Swashbuckle.AspNetCore.SwaggerUI.dll",
       "assemblySha256": "29cb78d43f65a8a4f2afc2b82a5ada24eb92ca8ed79778e36d55b7751078499e",

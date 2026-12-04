@@ -1,22 +1,82 @@
-{
-  "LICENSE": "c87a9ab2520595bc7c31343b5250e8f3779a65c6051612118b0accd200f24d07",
-  "src/Shared/EmbeddedResourceProvider.cs": "d3dbcb6bf88e8595e8cd9539adf1e270f6f483a6fbe66f842dab4de2712834f2",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/ConfigObject.cs": "92fb35525ac7bd48c9abc4288fc5db5b7e234d1aef98d1724435bb3791e2e4ac",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/DocExpansion.cs": "4d829fa11a51a83d6d11840760d4960a33ca0ee5760bd57fd18f3fd23f037d30",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/InterceptorFunctions.cs": "3450750ec65a18d12719ac17c387a34e2a8190fb1d7b73c723e88422cd8d533a",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/JavascriptStringEnumConverter.cs": "4acfa6c29c4b49e3824a2e8865c10119657fcde8ee49285ada6c7512d3636803",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/JavascriptStringEnumEnumerableConverter.cs": "adb099a723991b64308611c85ca7d2093e832ed340a1474f6a559ee6e9435530",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/ModelRendering.cs": "2be459a4bb466ca2756978b92cdb593457a92b9b994be4a1e6aef7499338576a",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/OAuthConfigObject.cs": "bbf69d29521581550b095cb3298ae03e901ee7291c026490f70cac4aa8840b35",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/ResourceHelper.cs": "43529ad3bbf2d0bf34b88cd050e3b29a26935fee455886b2b007a4176a1c9b47",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/SubmitMethod.cs": "0a56f6d1dec8f61a5d477984ac5a3bd187234e05797e0c051a327fe47c7df793",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIBuilderExtensions.cs": "829b87315dfc2ff8e00c03f3472e19bea033a2d63e0fbf0fb00f40278ff5a31f",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIJsonSerializerContext.cs": "27d9366eeb8a9a08dc873df2767d0cbfcc0c69a0c753fe350449bdd7abd09d93",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIMiddleware.cs": "26ec466bf1d45df25b8386e1e57341abcdd8acdc22641031ded3ba06e0d06c31",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIOptions.cs": "3907c12bbfbfa0b297ebe4fedc7f5d674834d7200bfa85cc2928c2d41af577ff",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIOptionsExtensions.cs": "282517ae4cd0b72c55ea4ffd7fd62259033931390ad9523c4e4fb4f8a45402d8",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/Swashbuckle.AspNetCore.SwaggerUI.snk": "2b1fac7ce56cc5012556537ba1c1316695a775c35b995787542f533d89cfb544",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/UrlDescriptor.cs": "293f23d1b70ce6082118cc5e88530255ffddab51412335759ba2549d00a47f79",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/index.html": "f8456a797e450aca358335335e4bdf04b04f3ceca03e413e4540364913216474",
-  "src/Swashbuckle.AspNetCore.SwaggerUI/index.js": "c99d95e29510e9db79a29d139db87faa8e7af69179b855b2887489b056022885"
-}
+[
+  {
+    "path": "LICENSE",
+    "sha256": "c87a9ab2520595bc7c31343b5250e8f3779a65c6051612118b0accd200f24d07"
+  },
+  {
+    "path": "src/Shared/EmbeddedResourceProvider.cs",
+    "sha256": "d3dbcb6bf88e8595e8cd9539adf1e270f6f483a6fbe66f842dab4de2712834f2"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/ConfigObject.cs",
+    "sha256": "92fb35525ac7bd48c9abc4288fc5db5b7e234d1aef98d1724435bb3791e2e4ac"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/DocExpansion.cs",
+    "sha256": "4d829fa11a51a83d6d11840760d4960a33ca0ee5760bd57fd18f3fd23f037d30"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/InterceptorFunctions.cs",
+    "sha256": "3450750ec65a18d12719ac17c387a34e2a8190fb1d7b73c723e88422cd8d533a"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/JavascriptStringEnumConverter.cs",
+    "sha256": "4acfa6c29c4b49e3824a2e8865c10119657fcde8ee49285ada6c7512d3636803"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/JavascriptStringEnumEnumerableConverter.cs",
+    "sha256": "adb099a723991b64308611c85ca7d2093e832ed340a1474f6a559ee6e9435530"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/ModelRendering.cs",
+    "sha256": "2be459a4bb466ca2756978b92cdb593457a92b9b994be4a1e6aef7499338576a"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/OAuthConfigObject.cs",
+    "sha256": "bbf69d29521581550b095cb3298ae03e901ee7291c026490f70cac4aa8840b35"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/ResourceHelper.cs",
+    "sha256": "43529ad3bbf2d0bf34b88cd050e3b29a26935fee455886b2b007a4176a1c9b47"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/SubmitMethod.cs",
+    "sha256": "0a56f6d1dec8f61a5d477984ac5a3bd187234e05797e0c051a327fe47c7df793"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIBuilderExtensions.cs",
+    "sha256": "829b87315dfc2ff8e00c03f3472e19bea033a2d63e0fbf0fb00f40278ff5a31f"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIJsonSerializerContext.cs",
+    "sha256": "27d9366eeb8a9a08dc873df2767d0cbfcc0c69a0c753fe350449bdd7abd09d93"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIMiddleware.cs",
+    "sha256": "26ec466bf1d45df25b8386e1e57341abcdd8acdc22641031ded3ba06e0d06c31"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIOptions.cs",
+    "sha256": "3907c12bbfbfa0b297ebe4fedc7f5d674834d7200bfa85cc2928c2d41af577ff"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/SwaggerUIOptionsExtensions.cs",
+    "sha256": "282517ae4cd0b72c55ea4ffd7fd62259033931390ad9523c4e4fb4f8a45402d8"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/Swashbuckle.AspNetCore.SwaggerUI.snk",
+    "sha256": "2b1fac7ce56cc5012556537ba1c1316695a775c35b995787542f533d89cfb544"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/UrlDescriptor.cs",
+    "sha256": "293f23d1b70ce6082118cc5e88530255ffddab51412335759ba2549d00a47f79"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/index.html",
+    "sha256": "f8456a797e450aca358335335e4bdf04b04f3ceca03e413e4540364913216474"
+  },
+  {
+    "path": "src/Swashbuckle.AspNetCore.SwaggerUI/index.js",
+    "sha256": "c99d95e29510e9db79a29d139db87faa8e7af69179b855b2887489b056022885"
+  }
+]
