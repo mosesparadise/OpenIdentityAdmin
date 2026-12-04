@@ -98,7 +98,7 @@ class ContractSupplyChainTests(unittest.TestCase):
         manifest = {'packageRecords': records, 'uniqueNoticeSections': 1}
         bundle = header + notice
         guard.require_notices(manifest, bundle, required)
-        for changed in [records[:1], records * 2, [dict(records[0], version='1.1'), records[1]],
+        for changed in [records[:1], records * 2, [*records, dict(records[0], version='obsolete')], [dict(records[0], version='1.1'), records[1]],
                         [dict(records[0], sections=[]), records[1]]]:
             with self.assertRaises(ValueError): guard.require_notices(dict(manifest, packageRecords=changed), bundle, required)
         for changed in [bundle * 2, notice, bundle[:-1], bundle[:-1] + b'?']:
@@ -149,9 +149,14 @@ class ContractSupplyChainTests(unittest.TestCase):
             sha = hashlib.sha256(notice.encode()).hexdigest()
             section = {'sectionSha256': sha, 'sectionBytes': len(notice)}
             selected['notices']['bundle'] = reviewed('notices.txt', 'Section SHA256 ' + sha + '\n' + '=' * 72 + '\n' + notice)
+            bff = root / 'src/backend/IdentityPlatform.Admin.Bff/IdentityPlatform.Admin.Bff.csproj'
+            bff.parent.mkdir(parents=True)
+            project_xml = ('<Project><Content Include="../../../vendor/notices.txt" Link="third-party-notices/viewers.txt" '
+                       'CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></Project>')
+            bff.write_text(project_xml)
             request = {'example': ['1.0.0']}
             selected['advisoryRequest'] = reviewed('request.json', json.dumps(request))
-            packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'Swashbuckle.AspNetCore.SwaggerUI'}
+            packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'IdentityPlatform.Vendor.SwaggerUI'}
             identities = [('npm', 'example', '1.0.0'), *(('nuget', name, '1.0') for name in packages.values())]
             notices = [{'type': kind, 'name': name, 'version': version, 'sections': [section]} for kind, name, version in identities]
             manifest = {'bundleSha256': selected['notices']['bundle']['sha256'], 'packageRecords': notices, 'uniqueNoticeSections': 1}
@@ -162,7 +167,8 @@ class ContractSupplyChainTests(unittest.TestCase):
             path = vendor / 'selected.json'
             for key, name in packages.items():
                 (vendor / (key + '.json')).write_text('{"notices":[]}')
-                dll = f'lib/net10.0/{name}.dll'
+                assembly_name = name if key == 'scalar' else 'Swashbuckle.AspNetCore.SwaggerUI'
+                dll = f'lib/net10.0/{assembly_name}.dll'
                 installed = cache / name.lower() / '1.0'
                 (installed / dll).parent.mkdir(parents=True)
                 (installed / dll).write_bytes(name.encode())
@@ -171,12 +177,20 @@ class ContractSupplyChainTests(unittest.TestCase):
                     content.write(installed / dll, dll)
                 inventory = {'inventoryComplete': True, 'components': [{'type': 'npm', 'name': 'example', 'version': '1.0.0'},
                     {'type': 'nuget', 'name': name, 'version': '1.0'}], 'advisoryPackages': request}
+                if key == 'swagger':
+                    vendor_archive = vendor / archive.name
+                    vendor_archive.write_bytes(archive.read_bytes())
+                    inventory['localPackage'] = {'path': archive.name, 'sha256': guard.digest(vendor_archive)}
+                    inventory['rebuildEvidence'] = [reviewed('source-receipt.json', 'fixture')]
                 selected['renderers'][key] = {'packageId': name, 'version': '1.0', 'archiveSha256': guard.digest(archive),
                     'assemblyPath': dll, 'assemblySha256': guard.digest(installed / dll),
                     'inventory': reviewed(key + '-inventory.json', json.dumps(inventory))}
             with patch.object(guard, 'POLICY', root), patch.object(guard, 'ROOT', root), patch.dict(guard.os.environ, NUGET_PACKAGES=str(cache)):
                 path.write_text(json.dumps(selected))
                 self.assertEqual((selected, vendor), guard.verify_renderers())
+                bff.write_text(project_xml.replace('CopyToPublishDirectory="PreserveNewest"', 'CopyToPublishDirectory="Never"'))
+                with self.assertRaisesRegex(ValueError, 'must ship the selected'): guard.verify_renderers()
+                bff.write_text(project_xml)
                 for binding in ['version', 'assemblyPath', 'packageId', 'archiveSha256', 'assemblySha256']:
                     changed = copy.deepcopy(selected)
                     changed['renderers']['scalar'][binding] = 'unreviewed'
@@ -195,11 +209,37 @@ class ContractSupplyChainTests(unittest.TestCase):
                 path.write_text(json.dumps(changed))
                 with self.assertRaises(ValueError): guard.verify_renderers()
                 path.write_text(json.dumps(selected))
+                (vendor / 'source-receipt.json').write_text('altered rebuild source')
+                with self.assertRaisesRegex(ValueError, 'evidence differs'): guard.verify_renderers()
+                (vendor / 'source-receipt.json').write_text('fixture')
                 (installed / dll).write_bytes(b'unreviewed installed assembly')
                 with self.assertRaisesRegex(ValueError, 'Installed renderer assembly'): guard.verify_renderers()
                 (installed / dll).write_bytes(name.encode())
                 (vendor / 'notices.txt').write_text('changed notice')
                 with self.assertRaisesRegex(ValueError, 'evidence differs'): guard.verify_renderers()
+
+    def test_new_upstream_nuget_advisory_is_detected_under_the_local_package_identity(self):
+        package = 'IdentityPlatform.Vendor.SwaggerUI'
+        upstream = 'Swashbuckle.AspNetCore.SwaggerUI'
+        known = {'url': 'https://example.test/old', 'versions': '(, 1.0)'}
+        receipt = {'selectedPackages': {package: 'local'}, 'upstreamPackages': {upstream: '11.0.1'},
+                   'pages': [{'selectedPackageEntries': {upstream.lower(): [known]}}]}
+        index = [{'@name': 'base', '@id': guard.NUGET_VULNERABILITY_PAGES + 'test'}]
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            path = directory / 'review.json'
+            path.write_text(json.dumps(receipt))
+            assessment = {'renderers': {'swagger': {'packageId': package, 'version': 'local'}},
+                          'nugetAdvisoryAssessment': {'path': path.name, 'sha256': guard.digest(path)}}
+            with patch.object(guard, 'fetch_nuget_json', side_effect=[index, {upstream.lower(): [known]}]):
+                self.assertEqual(index, guard.check_nuget_advisories(assessment, directory)['index'])
+            for responses in [[[]], [[dict(index[0], **{'@id': 'https://example.test/invalid'})]],
+                              [index, []], [index, {upstream.lower(): [dict(known, versions='(, 12.0)')]}],
+                              [index, {package.lower(): [known]}]]:
+                with self.subTest(responses=responses), patch.object(guard, 'fetch_nuget_json', side_effect=responses):
+                    with self.assertRaises(ValueError):
+                        guard.check_nuget_advisories(assessment, directory)
+
 
     def test_lock_installed_identity_license_integrity_and_registry_cannot_drift(self):
         with tempfile.TemporaryDirectory() as directory:

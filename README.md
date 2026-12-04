@@ -16,6 +16,10 @@ dotnet run --project src/aspire/IdentityPlatform.AppHost --launch-profile local-
 
 Use Docker Desktop with Linux containers and a trusted .NET development certificate. Open **https://bff.dev.localhost:17444/** after the dashboard resources become healthy. Initialize the administrator from the dashboard and enroll an authenticator using the [local quickstart](specs/014-local-b3-demo/quickstart.md). The workspace then offers **Sign in**, **Applications**, **Scopes**, **Audiences**, **Your session**, **Check session** and **Sign out**, with light/dark/system appearance. Applications shows actual registrations, including `identity-admin-bff`, with search and paging. No custom PowerShell or frontend build command is required. The run is disposable. Applications also offers **Create application**, **Edit application** and **Replace secret**; follow the [editor quickstart and acceptance limits](specs/019-application-editor/quickstart.md). Managed application details also offer **Disable** and **Re-enable**, with reason/confirmation and current status; use the [lifecycle walkthrough](specs/020-application-lifecycle/quickstart.md). For disabled managed applications, **Revoke grants** shows committed progress and explicit recovery; use the [grant walkthrough and offline-token limits](specs/021-application-grant-revocation/quickstart.md).
 
+### Read the management API documentation
+
+After signing in to the local workspace, open **Scalar** or **Swagger UI**. Both viewers let you switch between **Browser BFF v1** and **Downstream Admin API v1**. Each shows the operations your administrator account can access. The direct routes are `/docs/scalar/` and `/docs/swagger/index.html` on the BFF origin. [Management contract walkthrough](specs/026-managed-client-profiles/quickstart.md#read-the-versioned-management-contracts)
+
 ## Approved design
 
 - [Living roadmap and complete task register](docs/roadmap.md)

@@ -8,6 +8,7 @@ namespace IdentityPlatform.AppHost.Tests.Features;
 /// <summary>Exercises normal demo pages over real browser TLS without authority fixtures, certificate overrides or screenshots.</summary>
 internal sealed class LocalDemoBrowser : IAsyncDisposable
 {
+    private const string DocumentationLinks = "nav a[href^='/docs/']";
     private const string ChromiumEngine = "chromium";
     private const string WebKitEngine = "webkit";
     private const string UnsupportedEngine = "Unsupported retained browser.";
@@ -218,6 +219,7 @@ internal sealed class LocalDemoBrowser : IAsyncDisposable
             Name = WorkspaceSignedOut,
             Exact = true
         }).WaitForAsync();
+        Assert.Equal(0, await page.Locator(DocumentationLinks).CountAsync());
         await page.GetByRole(AriaRole.Link, new()
         {
             Name = WorkspaceSignIn,
