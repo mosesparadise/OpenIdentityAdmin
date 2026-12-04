@@ -1,6 +1,8 @@
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Users;
+using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
@@ -62,6 +64,14 @@ internal sealed class ApiMutationAuthority
         var fresh = registeringKey || command.Kind is ApplicationMutationKind.Replace or ApplicationMutationKind.ReplaceKey or ApplicationMutationKind.Disable or ApplicationMutationKind.Enable or ApplicationMutationKind.AssignScopes or ApplicationMutationKind.Clone;
         var observation = await ObserveAsync(scope, ownership, identity, permission, fresh, callback, token, additional);
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, permission, fresh, additional);
+    }
+
+    /// <summary>Requires the original persisted user editor grant and fresh MFA for every account mutation.</summary>
+    internal static async Task<ApiMutationAuthority> AcquireUserProfileAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
+        ApiIdentity identity, UserProfileIntent command, string callback, CancellationToken token)
+    {
+        var observation = await ObserveAsync(scope, ownership, identity, UserProfileRules.Permission, true, callback, token);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, UserProfileRules.Permission, true);
     }
 
     /// <summary>Admits only a validated grant intent with current persisted revocation permission and original fresh MFA bounds.</summary>

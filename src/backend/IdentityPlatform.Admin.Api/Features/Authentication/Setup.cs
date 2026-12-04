@@ -2,6 +2,7 @@ using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
+using IdentityPlatform.Infrastructure.Features.Users;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using OpenIddict.Validation;
 using Polly;
@@ -25,6 +26,7 @@ internal static class Setup
         services.AddSingleton(new ApiResourceProfile(callback));
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<NativeOperation>();
+        services.AddScoped<UserProfileManager>();
         services.AddProtocolStorageSelection();
         services.AddOpenIddict().AddValidation(options =>
         {

@@ -13,10 +13,10 @@ internal static class ApplicationMutationInput
     private const string ContentEncoding = "Content-Encoding";
 
     /// <summary>Reads actual bytes once after path, method and header validation; caller retains strict action-specific DTO validation.</summary>
-    internal static async Task<(byte[] Bytes, string? Version)> ReadAsync(HttpContext http, string path, string method, bool precondition, Func<string?, bool>? canonical = null, int malformedStatus = StatusCodes.Status412PreconditionFailed)
+    internal static async Task<(byte[] Bytes, string? Version)> ReadAsync(HttpContext http, string path, string method, bool precondition, Func<string?, bool>? canonical = null, int malformedStatus = StatusCodes.Status412PreconditionFailed, bool escapedSegment = false)
     {
         var request = http.Request;
-        if (!ApplicationHttpBoundary.Exact(http, path) || request.Method != method ||
+        if (!ApplicationHttpBoundary.Exact(http, path, escapedSegment) || request.Method != method ||
             request.ContentType is not (JsonType or JsonUtf8) || request.ContentLength is < 0 or > BodyBytes ||
             request.Headers.ContainsKey(TransferEncoding) || request.Headers.ContainsKey(ContentEncoding) ||
             http.Features.Get<IFormFeature>() is not null)
