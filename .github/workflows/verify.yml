@@ -1,59 +1,47 @@
-name: Isolated issuer availability comparison
+name: Historical coverage input diagnostic
 on:
   push:
     branches: [diag-173-issuer-availability]
 permissions:
   contents: read
+  actions: read
 jobs:
-  clone:
-    name: Sample Chromium / ${{ matrix.profile }} / ${{ matrix.replica }}
+  replay:
+    name: Read previously collected attempt 4 evidence
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        profile: [SqlServer]
-        replica: [1, 2, 3, 4]
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
-      TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
-      DOTNET_COVERAGE_TELEMETRY_OPTOUT: '1'
-      DOTNET_NOLOGO: '1'
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: 0ee2fd11327da7604575db485e1c47ba596e337c
           persist-credentials: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          dotnet-version: '10.x'
-      - run: dotnet tool restore
-      - run: dotnet restore --locked-mode
-      - run: dotnet build --no-restore --nologo
-      - name: Prepare pinned native database image
-        run: python3 scripts/prepare_native_image.py ${{ matrix.profile }}
-      - name: Trust local HTTPS certificate
-        shell: bash
+          github-token: ${{ github.token }}
+          run-id: '47354598513'
+          pattern: 'foundation-!(coverage)'
+          path: historical/inputs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47354598513'
+          artifact-ids: '15899876488'
+          path: historical/aggregate
+      - name: Compare reports with the original build identity and original merged output
         run: |
-          mkdir -p "$RUNNER_TEMP/identity-https-trust"
-          dotnet dev-certs https --export-path "$RUNNER_TEMP/identity-https-trust/localhost.pem" --format PEM
-          openssl rehash "$RUNNER_TEMP/identity-https-trust"
-          echo "SSL_CERT_DIR=$RUNNER_TEMP/identity-https-trust:/usr/lib/ssl/certs" >> "$GITHUB_ENV"
-      - name: Prepare real local demo browser
-        shell: bash
-        run: |
-          sudo python3 scripts/prepare_browser_archive.py
-          dotnet run --project tests/tooling/IdentityPlatform.BrowserInstaller --no-build -- install --with-deps chromium
-          sudo apt-get install -y libnss3-tools
-          # The browser uses the ephemeral runner's OS bundle; trust only this public synthetic leaf.
-          sudo cp "$RUNNER_TEMP/identity-https-trust/localhost.pem" /usr/local/share/ca-certificates/identityplatform-development.crt
-          sudo update-ca-certificates
-          mkdir -p "$HOME/.pki/nssdb"
-          certutil -N -d "sql:$HOME/.pki/nssdb" --empty-password
-          certutil -A -d "sql:$HOME/.pki/nssdb" -n identityplatform-development -t "P,," -i "$RUNNER_TEMP/identity-https-trust/localhost.pem"
-      - name: Run the existing sample cell and record only bounded diagnostic markers
-        run: |
-          python3 scripts/observe_synthetic_consent.py &
-          observer=$!
-          trap 'kill "$observer" 2>/dev/null || true' EXIT
-          mkdir -p artifacts/coverage
-          dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/sample.cobertura.xml -f cobertura python3 scripts/verify.py ${{ matrix.profile }} --partition apphost --apphost-group SampleChromium
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from browser_matrix import select
+          from check_coverage_bounds import evaluate, read_json
+          from coverage_identity import command, digest
+          aggregate, = Path('historical/aggregate').rglob('merged.cobertura.xml')
+          original = dict(commit=command('git','rev-parse','HEAD'), tree=command('git','rev-parse','HEAD^{tree}'),
+                          runId='47354598513', runAttempt='4', configuration='Debug', framework='net10.0', format='cobertura',
+                          collectorSettingsSha256=digest(Path('eng/coverage.xml')),
+                          toolManifestSha256=digest(Path('dotnet-tools.json')))
+          result = evaluate(Path('historical/inputs'), select(), aggregate, original, read_json(Path('eng/coverage-policy.json')))
+          assert result['build']['collector'].split('+')[0] == read_json(Path('dotnet-tools.json'))['tools']['dotnet-coverage']['version']
+          print(f"Historical attempt 4: {len(result['inputs'])} original reports and {len(result['modules'])} module floors verified")
+          PY
