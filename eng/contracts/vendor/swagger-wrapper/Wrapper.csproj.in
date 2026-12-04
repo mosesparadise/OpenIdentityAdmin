@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>IdentityPlatform.Vendor.SwaggerUI</PackageId>
+    <Version>11.0.1-identityplatform.1</Version>
+    <AssemblyName>Swashbuckle.AspNetCore.SwaggerUI</AssemblyName>
+    <RootNamespace>Swashbuckle.AspNetCore.SwaggerUI</RootNamespace>
+    <Authors>IdentityPlatform contributors, Richard Morris</Authors>
+    <Description>Project-local Swashbuckle 11.0.1 middleware with the IdentityPlatform Swagger UI asset selection.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <DeterministicTimestamp>true</DeterministicTimestamp>
+    <PathMap>$(MSBuildProjectDirectory)=/_/wrapper</PathMap>
+    <DebugType>none</DebugType>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>Swashbuckle.AspNetCore.SwaggerUI.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <AssemblyMetadata Include="SwaggerUIVersion" Value="5.34.1" />
+    <EmbeddedResource Include="index.html;index.js" />
+    <EmbeddedResource Include="swagger-ui-bundle.js.gz" LogicalName="$(AssemblyName).node_modules.swagger_ui_dist.swagger-ui-bundle.js" />
+    <EmbeddedResource Include="swagger-ui.css.gz" LogicalName="$(AssemblyName).node_modules.swagger_ui_dist.swagger-ui.css" />
+    <None Update="README.md;notices/*" Pack="true" PackagePath="%(Identity)" />
+  </ItemGroup>
+</Project>

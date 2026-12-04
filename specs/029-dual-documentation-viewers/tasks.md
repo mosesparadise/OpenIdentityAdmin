@@ -1,0 +1,23 @@
+# Scalar and Swagger UI in the administrator workspace
+
+## Scope and acceptance
+
+FR-16 and NFR-14 require two documentation viewers for the versioned management APIs. The signed-in user of the opt-in Development demo can open either viewer from the workspace, select Browser BFF v1 or Downstream Admin API v1, and read the operations their current grants permit. The BFF serves the UI assets and both documents on its own origin. The downstream API and BFF each own their native contract. [Approved contract design](../../docs/approved-v0.2/04-data-api-contracts.md) · [Operator walkthrough](../026-managed-client-profiles/quickstart.md#read-the-versioned-management-contracts)
+
+## Delivery tasks
+
+- Expose Scalar and Swagger UI from the signed-in workspace when documentation is enabled. Exercise both links in the deployed local demo.
+- Preserve the current authentication, permission filtering, read-only controls and asset allowlist. Exercise both viewers and both documents with the existing protected-viewer tests.
+- Pin DOMPurify 3.5.1 inside the Swagger UI bundle. Preserve the official Swashbuckle middleware implementation and bind the project-built package, its resources and their licenses to the selected inventory.
+- Verify locked restore, the native asset and contract tests, live dependency audit, frontend build and deployed browser matrix. The pull request records the hosted results.
+
+## Maintaining the private package
+
+Review future upstream Swashbuckle packages against the shipped resource bytes and their component inventory. When an upstream package includes a reviewed sanitizer fix, replace the local package and regenerate its locked dependency, resource and notice evidence together. [Browser bundle rebuild](../../eng/contracts/vendor/swagger5341-dompurify351/README.md) · [Middleware package](../../eng/contracts/vendor/swagger-wrapper/README.md)
+
+## Verification on 4 December 2026
+
+- Two clean webpack builds produced identical JavaScript. Only `dist/purify.es.mjs` changed among the 1,514 third-party inputs.
+- Independent middleware package builds produced the same SHA-256. The full solution restored in locked mode. The BFF Release publish included both renderer assemblies and the selected notices. A Docker build-context check verified the package and notices reach the local demo build.
+- The npm registry returned an empty response for the 301 component versions. The NuGet vulnerability check covered all 33 solution projects. The license inventory covered 265 NuGet package versions.
+- The pinned frontend toolchain rebuilt seven workspace assets. All 159 UI tests passed. The CI browser setup uses the signed Ubuntu archives already exercised on the account-editor branch. Ten provisioning tests passed.

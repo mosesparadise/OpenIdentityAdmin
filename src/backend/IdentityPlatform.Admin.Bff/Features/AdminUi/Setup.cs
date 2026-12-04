@@ -11,14 +11,14 @@ internal static class Setup
     internal static IServiceCollection AddAdministratorUi(this IServiceCollection services) => services.AddSingleton<BrowserWorkspaceNavigation>();
 
     /// <summary>Serves exact immutable workspace resources after native browser route ownership, never as a catch-all.</summary>
-    internal static IApplicationBuilder UseAdministratorUi(this IApplicationBuilder app)
+    internal static IApplicationBuilder UseAdministratorUi(this IApplicationBuilder app, bool documentation = false)
     {
         if (!app.ApplicationServices.GetRequiredService<IHostEnvironment>().IsDevelopment())
         {
             throw new InvalidOperationException(Invalid);
         }
         _ = app.ApplicationServices.GetRequiredService<BrowserWorkspaceNavigation>();
-        return app.Use((http, next) => AdministratorUiAssets.TryGet(http.Request.Path, out var asset)
+        return app.Use((http, next) => AdministratorUiAssets.TryGet(http.Request.Path, out var asset, documentation)
             ? AdministratorUiAssets.SendAsync(http, asset) : next(http));
     }
 }

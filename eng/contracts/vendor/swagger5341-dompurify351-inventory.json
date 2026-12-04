@@ -1,0 +1,1849 @@
+{
+  "schema": 2,
+  "scope": "Protected Swagger UI JavaScript and CSS, and the upstream .NET middleware built for the local NuGet feed.",
+  "inventoryComplete": true,
+  "components": [
+    {
+      "type": "npm",
+      "name": "lodash",
+      "version": "4.18.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/lodash",
+      "lockIntegrity": "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==",
+      "installedIntegrity": "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==",
+      "sourceInputFiles": 275,
+      "sourceInputSetSha256": "0c43c5c0b859e242309717e78152aedf7ed3ab08abb76fd977c7b6f1b5035655"
+    },
+    {
+      "type": "npm",
+      "name": "core-js-pure",
+      "version": "3.40.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/core-js-pure",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-AtDzVIgRrmRKQai62yuSIN5vNiQjcJakJb4fbhVw3ehxx7Lohphvw9SGNWKhLFqSxC4ilD0g/L1huAYFQU3Q6A==",
+      "sourceInputFiles": 142,
+      "sourceInputSetSha256": "a2978f6e579e9e29e88cea8a5fdd2a81080719c70a2cb65298638f8a9b3a6ba9"
+    },
+    {
+      "type": "npm",
+      "name": "minim",
+      "version": "0.23.8",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/minim",
+      "lockIntegrity": "sha512-bjdr2xW1dBCMsMGGsUeqM4eFI60m94+szhxWys+B1ztIt6gWSfeGBdSVCIawezeHYLYn0j6zrsXdQS/JllBzww==",
+      "installedIntegrity": "sha512-bjdr2xW1dBCMsMGGsUeqM4eFI60m94+szhxWys+B1ztIt6gWSfeGBdSVCIawezeHYLYn0j6zrsXdQS/JllBzww==",
+      "sourceInputFiles": 18,
+      "sourceInputSetSha256": "917fad2648aaddbf63094b0da662ff4040bf0cceef8fbbe50c83743023d8f748"
+    },
+    {
+      "type": "npm",
+      "name": "readable-stream",
+      "version": "3.6.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/readable-stream",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-9u/sniCrY3D5WdsERHzHE4G2YCXqoG5FTHUiCC4SIbr6XcLZBY05ya9EKjYek9O5xOAwjGq+1JdGBAS7Q9ScoA==",
+      "sourceInputFiles": 14,
+      "sourceInputSetSha256": "9304884c20a5b93c57d1f32936b720d97384638e863e4f15cfd354ee70822c2b"
+    },
+    {
+      "type": "npm",
+      "name": "highlight.js",
+      "version": "10.7.3",
+      "license": "BSD-3-Clause",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/highlight.js",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-tzcUFauisWKNHaRkN4Wjl/ZA07gENAjFl3J/c480dprkGTg5EQstgaNFqBfUqCq54kZRIEcreTsAgF/m2quD7A==",
+      "sourceInputFiles": 8,
+      "sourceInputSetSha256": "6a2f21469a22c687f4dceac755425385843b06bcd26735473d5eac84d3a28557"
+    },
+    {
+      "type": "npm",
+      "name": "math-intrinsics",
+      "version": "1.1.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/math-intrinsics",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==",
+      "sourceInputFiles": 8,
+      "sourceInputSetSha256": "eb421d8d65c5a63ba2c5c915746b1eb23bc370867bf997133332b353a1ceb073"
+    },
+    {
+      "type": "npm",
+      "name": "sha.js",
+      "version": "2.4.12",
+      "license": "(MIT AND BSD-3-Clause)",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/sha.js",
+      "lockIntegrity": "sha512-8LzC5+bvI45BjpfXU8V5fdU2mfeKiQe1D1gIMn7XUlF3OTUrpdJpPPH4EMAnF0DsHHdSZqCdSss5qCmJKuiO3w==",
+      "installedIntegrity": "sha512-8LzC5+bvI45BjpfXU8V5fdU2mfeKiQe1D1gIMn7XUlF3OTUrpdJpPPH4EMAnF0DsHHdSZqCdSss5qCmJKuiO3w==",
+      "sourceInputFiles": 8,
+      "sourceInputSetSha256": "ca977cb8f83db0d057f43d51cd6c75587c1a871d742bf70b681cbf12be8a033b"
+    },
+    {
+      "type": "npm",
+      "name": "es-errors",
+      "version": "1.3.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/es-errors",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==",
+      "sourceInputFiles": 7,
+      "sourceInputSetSha256": "96c3d9763eb3deca9de59f4a2055febd6f70c9cc814b9471d3bd1e1538e44fa3"
+    },
+    {
+      "type": "npm",
+      "name": "call-bind-apply-helpers",
+      "version": "1.0.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/call-bind-apply-helpers",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-Sp1ablJ0ivDkSzjcaJdxEunN5/XvksFJ2sMBFfq6x0ryhQV/2b/KwFe21cMpmHtPOSij8K99/wSfoEuTObmuMQ==",
+      "sourceInputFiles": 6,
+      "sourceInputSetSha256": "2d567743dad93d0074292b1b695f3549a18974713ffe24e71aaa75c6f5327e5a"
+    },
+    {
+      "type": "npm",
+      "name": "ret",
+      "version": "0.2.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/ret",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-M0b3YWQs7R3Z917WRQy1HHA7Ba7D8hvZg6UE5mLykJxQVE2ju0IXbGlaHPPlkY+WN7wFP+wUMXmBFA0aV6vYGQ==",
+      "sourceInputFiles": 5,
+      "sourceInputSetSha256": "0fc36b81577acd4d5dc9ba1acca9abfedc52ab10f9b83dcf96530ab5dda7f29e"
+    },
+    {
+      "type": "npm",
+      "name": "@babel/runtime-corejs3",
+      "version": "7.27.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@babel/runtime-corejs3",
+      "lockIntegrity": "sha512-909rVuj3phpjW6y0MCXAZ5iNeORePa6ldJvp2baWGcTjwqbBDDz6xoS5JHJ7lS88NlwLYj07ImL/8IUMtDZzTA==",
+      "installedIntegrity": "sha512-909rVuj3phpjW6y0MCXAZ5iNeORePa6ldJvp2baWGcTjwqbBDDz6xoS5JHJ7lS88NlwLYj07ImL/8IUMtDZzTA==",
+      "sourceInputFiles": 3,
+      "sourceInputSetSha256": "cb49371f3f6d5eef5793fd7ff63929fd2019ca091825a08da9c28df0549dc760"
+    },
+    {
+      "type": "npm",
+      "name": "get-proto",
+      "version": "1.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/get-proto",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==",
+      "sourceInputFiles": 3,
+      "sourceInputSetSha256": "ef88cfad249ef099a659b902a572b005fd2650a0a68d5fdaaf3e35c9e5a1d20a"
+    },
+    {
+      "type": "npm",
+      "name": "prop-types",
+      "version": "15.8.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/prop-types",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-oj87CgZICdulUohogVAR7AjlC0327U4el4L6eAvOqCeudMDVU0NThNaV+b9Df4dXgSP1gXMTnPdhfe/2qDH5cg==",
+      "sourceInputFiles": 3,
+      "sourceInputSetSha256": "bc67ed91d83271ecc332037e9625e4a984ecbe17a05a468c65ef3f5467ddbe28"
+    },
+    {
+      "type": "npm",
+      "name": "function-bind",
+      "version": "1.1.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/function-bind",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "0fb41c2f7ca4ea95d21b423e5111c4c0b691ec887305a42455c351cab4e807c2"
+    },
+    {
+      "type": "npm",
+      "name": "gopd",
+      "version": "1.2.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/gopd",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "20ae57af8832b1aa1b16627347d46f8a3f72a81f32c745413c36b2f6be009edd"
+    },
+    {
+      "type": "npm",
+      "name": "has-symbols",
+      "version": "1.1.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/has-symbols",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "912d83f9cdfa08f5534ea9e92cf84e094f6946874f9844a22da2060896d3da74"
+    },
+    {
+      "type": "npm",
+      "name": "react-copy-to-clipboard",
+      "version": "5.1.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react-copy-to-clipboard",
+      "lockIntegrity": "sha512-s+HrzLyJBxrpGTYXF15dTgMjAJpEPZT/Yp6NytAtZMRngejxt6Pt5WrfFxLAcsqUDU6sY1Jz6tyHwIicE1U2Xg==",
+      "installedIntegrity": "sha512-s+HrzLyJBxrpGTYXF15dTgMjAJpEPZT/Yp6NytAtZMRngejxt6Pt5WrfFxLAcsqUDU6sY1Jz6tyHwIicE1U2Xg==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "a68e2cfe968bbc73766e73319a3db5247e78965834a56e2963a7dfc2d8f9ba23"
+    },
+    {
+      "type": "npm",
+      "name": "react-debounce-input",
+      "version": "3.3.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react-debounce-input",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-VEqkvs8JvY/IIZvh71Z0TC+mdbxERvYF33RcebnodlsUZ8RSgyKe2VWaHXv4+/8aoOgXLxWrdsYs2hDhcwbUgA==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "2c4c6f65a51b1343f7885547c23951a105466974f010f17a6dd162c03e91daed"
+    },
+    {
+      "type": "npm",
+      "name": "react-dom",
+      "version": "18.3.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react-dom",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "90b3f1a5b0ba9da5f782c7105b157f860af6252033a5073616d43c75ccd5a7c9"
+    },
+    {
+      "type": "npm",
+      "name": "react",
+      "version": "18.3.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "62b0cd0e7c4add2df7fa92c3b8384d5dab8d1e1b821aaf4a73ce7256bed58d4b"
+    },
+    {
+      "type": "npm",
+      "name": "scheduler",
+      "version": "0.23.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/scheduler",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-UOShsPwz7NrMUqhR6t0hWjFduvOzbtv7toDH1/hIrfRNIDBnnBWd0CwJTGvTpngVlmwGCdP9/Zl/tVrDqcuYzQ==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "c74f42d0c25ddeabc287415e96b87a5d5435eff2b70ebbc84dccda0ddf57cff3"
+    },
+    {
+      "type": "npm",
+      "name": "use-sync-external-store",
+      "version": "1.4.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/use-sync-external-store",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-9WXSPC5fMv61vaupRkCKCxsPxBocVnwakBEkMIHHpkTTg6icbJtg6jzgtLDm4bl3cSHAca52rYWih0k4K3PfHw==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "edd0d579efd8f76e31e836e6429e6fd0fbb3af95432f3375c8efaf2a0d3eed37"
+    },
+    {
+      "type": "npm",
+      "name": "xml",
+      "version": "1.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/xml",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-huCv9IH9Tcf95zuYCsQraZtWnJvBtLVE0QHMOs8bWyZAFZNDcYjsPq1nEx8jKA9y+Beo9v+7OBPRisQTjinQMw==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "90c4fa2e1d36fc26696cbb9aff1e45ee924e8a5e1d9338f9ab07ce05f4a7a258"
+    },
+    {
+      "type": "npm",
+      "name": "available-typed-arrays",
+      "version": "1.0.7",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/available-typed-arrays",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "381b84a8a88f3bdf3c8261ea95961e6f2dec47da981d1ab8693e9ed571662dc3"
+    },
+    {
+      "type": "npm",
+      "name": "base64-js",
+      "version": "1.5.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/base64-js",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "173e75341ed8b47388564d41f1b0198ed53564bf2cf3df81c772380a0f0d49f0"
+    },
+    {
+      "type": "npm",
+      "name": "buffer",
+      "version": "6.0.3",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/buffer",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "866545eacbb5e81a750f95c9668b60908968aa37b5eba7c5b392eacf53736f5b"
+    },
+    {
+      "type": "npm",
+      "name": "call-bind",
+      "version": "1.0.8",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/call-bind",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-oKlSFMcMwpUg2ednkhQ454wfWiU/ul3CkJe/PEHcTKuiX6RpbehUiFMXu13HalGZxfUwCQzZG747YXBn1im9ww==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "b4a30baf8c0416913bbd8d58e894b30f218f386f33b8de6d3ae4e1fb653edc98"
+    },
+    {
+      "type": "npm",
+      "name": "call-bound",
+      "version": "1.0.3",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/call-bound",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-YTd+6wGlNlPxSuri7Y6X8tY2dmm12UMH66RpKMhiX6rsk5wXXnYgbUcOt8kiS31/AjfoTOvCsE+w8nZQLQnzHA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "3434002c3a5b69cb28305f5f9382127d43d6d6e111b9cfa5639565387e2f11f5"
+    },
+    {
+      "type": "npm",
+      "name": "classnames",
+      "version": "2.5.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/classnames",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-saHYOzhIQs6wy2sVxTM6bUDsQO4F50V9RQ22qBpEdCW+I+/Wmke2HOl6lS6dTpdxVhb88/I6+Hs+438c3lfUow==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "f5357cde5fb1d0e3118b94a3c73627462f3bb7b078bffe4f51b67b9ec703397e"
+    },
+    {
+      "type": "npm",
+      "name": "copy-to-clipboard",
+      "version": "3.3.3",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/copy-to-clipboard",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-2KV8NhB5JqC3ky0r9PMCAZKbUHSwtEo4CwCs0KXgruG43gX5PMqDEBbVU4OUzw2MuAWUfsuFmWvEKG5QRfSnJA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "237103b71a580f287f6b74cd39ff4915dd1bfb10b8827777c8cfa726495be6be"
+    },
+    {
+      "type": "npm",
+      "name": "css.escape",
+      "version": "1.5.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/css.escape",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "48656de2d4bef77ee3d561619a5affdcb484a18fca8e310687eea930a38d9c11"
+    },
+    {
+      "type": "npm",
+      "name": "deep-extend",
+      "version": "0.6.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/deep-extend",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-LOHxIOaPYdHlJRtCQfDIVZtfw/ufM8+rVj649RIHzcm/vGwQRXFt6OPqIFWsm2XEMrNIEtWR64sY1LEKD2vAOA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "e4128fc54bf04e6320495ab07820c8f2b7cbd02641c05f6d66ad691a82a44989"
+    },
+    {
+      "type": "npm",
+      "name": "deepmerge",
+      "version": "4.3.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/deepmerge",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "9236a4bc52b8bbe4ad6cbbf68741ad60de8e4098abbec99a0fa56a9277648f89"
+    },
+    {
+      "type": "npm",
+      "name": "define-data-property",
+      "version": "1.1.4",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/define-data-property",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-rBMvIzlpA8v6E+SJZoo++HAYqsLrkg7MSfIinMPFhmkorw7X+dOXVJQs+QT69zGkzMyfDnIMN2Wid1+NbL3T+A==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "7ebb7f32c43e702d94b6143320ed4b59c842acdc8865a4b9a7a5e41535b29bd7"
+    },
+    {
+      "type": "npm",
+      "name": "drange",
+      "version": "1.1.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/drange",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-pYxfDYpued//QpnLIm4Avk7rsNtAtQkUES2cwAYSvD/wd2pKD71gN2Ebj3e7klzXwjocvE8c5vx/1fxwpqmSxA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "4afc484510d34384880ff9abc09cbc72f6d093fdec7bfda3078c5762a14d30ad"
+    },
+    {
+      "type": "npm",
+      "name": "dunder-proto",
+      "version": "1.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/dunder-proto",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "a69f9d739c5d62f8d7f3a6b662be9a42d2a96f4a3016bf53ae5a12ce5406e35f"
+    },
+    {
+      "type": "npm",
+      "name": "es-define-property",
+      "version": "1.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/es-define-property",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "f5aa82875b8d498063b780ae8e8e106a2719b4b5162fc89b030b35c1d309f5f3"
+    },
+    {
+      "type": "npm",
+      "name": "es-object-atoms",
+      "version": "1.1.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/es-object-atoms",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-FGgH2h8zKNim9ljj7dankFPcICIK9Cp5bm+c2gQSYePhpaG5+esrLODihIorn+Pe6FGJzWhXQotPv73jTaldXA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "bee91738119f6c88d5113b6ec15a86bccb3bc6da04c2edcbdaecac39e5cbacdc"
+    },
+    {
+      "type": "npm",
+      "name": "events",
+      "version": "3.3.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/events",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-mQw+2fkQbALzQ7V0MY0IqdnXNOeTtP4r0lN9z7AAawCXgqea7bDii20AYrIBrFd/Hx0M2Ocz6S111CaFkUcb0Q==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "6ff1934147c0ae6917665374d36845dcb8ea66ce3a00ab0c1221672bd09f8490"
+    },
+    {
+      "type": "npm",
+      "name": "fault",
+      "version": "1.0.4",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/fault",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-CJ0HCB5tL5fYTEA7ToAq5+kTwd++Borf1/bifxd9iT70QcXr4MRrO3Llf8Ifs70q+SJcGHFtnIE/Nw6giCtECA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "157a3054ea36b8d446373af54ceec3d0f855cc779d3fe98e4f7f239625ebbb34"
+    },
+    {
+      "type": "npm",
+      "name": "for-each",
+      "version": "0.3.5",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/for-each",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "c773b4b52c1662a18c2b46d2b8c498d67402fbf81cfae42368fd901af7d6899c"
+    },
+    {
+      "type": "npm",
+      "name": "format",
+      "version": "0.2.2",
+      "license": [
+        {
+          "type": "MIT",
+          "url": "http://sjs.mit-license.org"
+        }
+      ],
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/format",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-wzsgA6WOq+09wrU1tsJ09udeR/YZRaeArL9e1wPbFg3GG2yDnC2ldKpxs4xunpFF9DgqCqOIra3bc1HWrJ37Ww==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "3d48e50015635d13c8166ac2072f7129d0dbc400ffe45b5e2cae68ae45f13a72"
+    },
+    {
+      "type": "npm",
+      "name": "get-intrinsic",
+      "version": "1.2.7",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/get-intrinsic",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-VW6Pxhsrk0KAOqs3WEd0klDiF/+V7gQOpAvY1jVU/LHmaD/kQO4523aiJuikX/QAKYiW6x8Jh+RJej1almdtCA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "0a9c69c9b7d0f41ae16e26b5d378c0b6b155ed0614abdfa2d625e6119f752c83"
+    },
+    {
+      "type": "npm",
+      "name": "has-property-descriptors",
+      "version": "1.0.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/has-property-descriptors",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-55JNKuIW+vq4Ke1BjOTjM2YctQIvCT7GFzHwmfZPGo5wnrgkid0YQtnAleFSqumZm4az3n2BS+erby5ipJdgrg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "0fb0e97dfce73a3b52b1fbedb9a9e221273dd2db877e332caf7204e690536f4c"
+    },
+    {
+      "type": "npm",
+      "name": "has-tostringtag",
+      "version": "1.0.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/has-tostringtag",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-NqADB8VjPFLM2V0VvHUewwwsw0ZWBaIdgo+ieHtK3hasLz4qeCRjYcqfB6AQrBggRKppKF8L52/VqdVsO47Dlw==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "9844210281a3ee98ea387a6a36ce72d190e51e0d20b13df6ac30e4dbed11a366"
+    },
+    {
+      "type": "npm",
+      "name": "hasown",
+      "version": "2.0.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/hasown",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "529f2193ea1ac397b85ef90bcec364779a46f2cb45bca0167f07d78b685fad72"
+    },
+    {
+      "type": "npm",
+      "name": "ieee754",
+      "version": "1.2.1",
+      "license": "BSD-3-Clause",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/ieee754",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "6d15427f9f130b31946e6151e47035e31398b215f38f0842c4e71419ab5faec0"
+    },
+    {
+      "type": "npm",
+      "name": "immutable",
+      "version": "5.1.9",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/immutable",
+      "lockIntegrity": "sha512-m8nVez3rwrgmWxtLMt1ZYXB2Lv7OKYn/disyxAlSDYAlKSlFoPPfIAmAM/M5xqL4m4C/wAPw7S2/CNaUii1Hxg==",
+      "installedIntegrity": "sha512-m8nVez3rwrgmWxtLMt1ZYXB2Lv7OKYn/disyxAlSDYAlKSlFoPPfIAmAM/M5xqL4m4C/wAPw7S2/CNaUii1Hxg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "a8a4e7a3ef512062a9354cfd270c4fb443bcb8c396d21f91c27940e83c17ea57"
+    },
+    {
+      "type": "npm",
+      "name": "inherits",
+      "version": "2.0.4",
+      "license": "ISC",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/inherits",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "f7509906331a1617a40ae61959f665d76bf33800eb6c1f9c79c9f8be0b5fd12e"
+    },
+    {
+      "type": "npm",
+      "name": "is-callable",
+      "version": "1.2.7",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/is-callable",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-1BC0BVFhS/p0qtw6enp8e+8OD0UrK0oFLztSjNzhcKA3WDuJxxAPXzPuPtKkjEY9UUoEWlX/8fgKeu2S8i9JTA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "d14e7e822c9fbf67110c73f0f46c40e72d4e519e8393c594c85af190244c5b33"
+    },
+    {
+      "type": "npm",
+      "name": "is-typed-array",
+      "version": "1.1.15",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/is-typed-array",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-p3EcsicXjit7SaskXHs1hA91QxgTw46Fv6EFKKGS5DRFLD8yKnohjF3hxoju94b/OcMZoQukzpPpBE9uLVKzgQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "8d015189d4a077207b6cef9688838a89fb3aa53a1965dcf32ec51a6b98bfac1f"
+    },
+    {
+      "type": "npm",
+      "name": "isarray",
+      "version": "2.0.5",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/isarray",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-xHjhDr3cNBK0BzdUJSPXZntQUx/mwMS5Rw4A7lPJ90XGAO6ISP/ePDNuo0vhqOZU+UD5JoodwCAAoZQd3FeAKw==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "d1e3a5bc085d08183f242c63359f226a3ab77e50ab554e5c59a0021975d24da3"
+    },
+    {
+      "type": "npm",
+      "name": "js-file-download",
+      "version": "0.4.12",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/js-file-download",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-rML+NkoD08p5Dllpjo0ffy4jRHeY6Zsapvr/W86N7E0yuzAO6qa5X9+xog6zQNlH102J7IXljNY2FtS6Lj3ucg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "da6b96e2a66eff20cb1dff530f697e82e8e126991dd820501632422334bcede6"
+    },
+    {
+      "type": "npm",
+      "name": "lodash.debounce",
+      "version": "4.0.8",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/lodash.debounce",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "894baad2303b0e4ef69b9f0a3e22c94ca97da760d81b630b155dde49da97bb84"
+    },
+    {
+      "type": "npm",
+      "name": "lowlight",
+      "version": "1.20.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/lowlight",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-8Ktj+prEb1RoCPkEOrPMYUN/nCggB7qAWe3a7OpMjWQkh3l2RD5wKRQ+o8Q8YuI9RG/xs95waaI/E6ym/7NsTw==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "a25cdb887870f6bc7277ef1fce047b7286ed6af0a5b21dc0642b1f36d5c0607c"
+    },
+    {
+      "type": "npm",
+      "name": "possible-typed-array-names",
+      "version": "1.1.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/possible-typed-array-names",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "be993a6c848d40ba1de2bd5cdd6d7ac5eaf32b5c986f4a9856a84c0e0e208002"
+    },
+    {
+      "type": "npm",
+      "name": "process",
+      "version": "0.11.10",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/process",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-cdGef/drWFoydD1JsMzuFf8100nZl+GT+yacc2bEced5f9Rjk4z+WtFUTBu9PhOi9j/jfmBPu0mMEY4wIdAF8A==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "0081d5a0abd76e2a970012aace328c85dc709ca5d8f526175600da142de77056"
+    },
+    {
+      "type": "npm",
+      "name": "querystringify",
+      "version": "2.2.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/querystringify",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-FIqgj2EUvTa7R50u0rGsyTftzjYmv/a3hO345bZNrqabNqjtgiDMgmo4mkUjd+nzU5oF3dClKqFIPUKybUyqoQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "fd20245344b3c3f013007823d4e1f6ca9d58922f8539c7fbafcacdc996f61f1f"
+    },
+    {
+      "type": "npm",
+      "name": "randexp",
+      "version": "0.5.3",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/randexp",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-U+5l2KrcMNOUPYvazA3h5ekF80FHTUG+87SEAmHZmolh1M+i/WyTCxVzmi+tidIa1tM4BSe8g2Y/D3loWDjj+w==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "b27dbaace81b17536239f10a812f6a8167597bf3640049633562e90a9df4d651"
+    },
+    {
+      "type": "npm",
+      "name": "randombytes",
+      "version": "2.1.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/randombytes",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-vYl3iOX+4CKUWuxGi9Ukhie6fsqXqS9FE2Zaic4tNFD2N2QQaXOMFbuKK4QmDHC0JO6B1Zp41J0LpT0oR68amQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "50cc0348ebe003c071bc4f23ca948a62021cda898ec1e258e9a165dd10a8b010"
+    },
+    {
+      "type": "npm",
+      "name": "react-immutable-proptypes",
+      "version": "2.2.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react-immutable-proptypes",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-Vf4gBsePlwdGvSZoLSBfd4HAP93HDauMY4fDjXhreg/vg6F3Fj/MXDNyTbltPC/xZKmZc+cjLu3598DdYK6sgQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "45eb90237acb96dc1ab8f4a8e609524e9876eaaa1cdcfac74241d163313a4cf7"
+    },
+    {
+      "type": "npm",
+      "name": "repeat-string",
+      "version": "1.6.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/repeat-string",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-PV0dzCYDNfRi1jCDbJzpW7jNNDRuCOG/jI5ctQcGKt/clZD+YcPS3yIlWuTJMmESC8aevCFmWJy5wjAFgNqN6w==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "1ebe7cd280bd2a37c2c182a01ccc450770aa5dea673163766358c30f9d184293"
+    },
+    {
+      "type": "npm",
+      "name": "requires-port",
+      "version": "1.0.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/requires-port",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-KigOCHcocU3XODJxsu8i/j8T9tzT4adHiecwORRQ0ZZFcp7ahwXuRU1m+yuO90C5ZUyGeGfocHDI14M3L3yDAQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "11721f83cde19c85141c226580da71f0940997b16a2f376688b0abc874113e2a"
+    },
+    {
+      "type": "npm",
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/safe-buffer",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "6f894d89345f54a29dc9375d36296f62ba41ff1163414a2289d2740fb126ef96"
+    },
+    {
+      "type": "npm",
+      "name": "serialize-error",
+      "version": "8.1.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/serialize-error",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-3NnuWfM6vBYoy5gZFvHiYsVbafvI9vZv/+jlIigFn4oP4zjNPK3LhcY0xSCgeb1a5L8jO71Mit9LlNoi2UfDDQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "493235782d93d52bdc518fc4f7cdfa22cbf5673fdcc4360ae120e33010e53aea"
+    },
+    {
+      "type": "npm",
+      "name": "set-function-length",
+      "version": "1.2.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/set-function-length",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "b43da16d8f8e74d3755397082f903760ba16f40c9da0797ff267807a6c84c0f9"
+    },
+    {
+      "type": "npm",
+      "name": "short-unique-id",
+      "version": "5.3.2",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/short-unique-id",
+      "lockIntegrity": "sha512-KRT/hufMSxXKEDSQujfVE0Faa/kZ51ihUcZQAcmP04t00DvPj7Ox5anHke1sJYUtzSuiT/Y5uyzg/W7bBEGhCg==",
+      "installedIntegrity": "sha512-KRT/hufMSxXKEDSQujfVE0Faa/kZ51ihUcZQAcmP04t00DvPj7Ox5anHke1sJYUtzSuiT/Y5uyzg/W7bBEGhCg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "05ee31cd2123c528afac45715ecbd25311e64b2e580f21f4bc3f1bb8407be565"
+    },
+    {
+      "type": "npm",
+      "name": "stream-browserify",
+      "version": "3.0.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/stream-browserify",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-H73RAHsVBapbim0tU2JwwOiXUj+fikfiaoYAKHF3VJfA0pe2BCzkhAHBlLG6REzE+2WNZcxOXjK7lkso+9euLA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "4cadd52fe5d46f7205d30146a4fb068a19465edf9b83db1634075ded0533d9f7"
+    },
+    {
+      "type": "npm",
+      "name": "string_decoder",
+      "version": "1.3.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/string_decoder",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "6f1c14e9c399404c57fbe28377f212599d19da36669d0ee0e73540f0efab85e9"
+    },
+    {
+      "type": "npm",
+      "name": "to-buffer",
+      "version": "1.2.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/to-buffer",
+      "lockIntegrity": "sha512-tB82LpAIWjhLYbqjx3X4zEeHN6M8CiuOEy2JY8SEQVdYRe3CCHOFaqrBW1doLDrfpWhplcW7BL+bO3/6S3pcDQ==",
+      "installedIntegrity": "sha512-tB82LpAIWjhLYbqjx3X4zEeHN6M8CiuOEy2JY8SEQVdYRe3CCHOFaqrBW1doLDrfpWhplcW7BL+bO3/6S3pcDQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "99b983077765c0c1af732d78f22e23ee636a0db1475612255a634f2b2a9f0c22"
+    },
+    {
+      "type": "npm",
+      "name": "toggle-selection",
+      "version": "1.0.6",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/toggle-selection",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-BiZS+C1OS8g/q2RRbJmy59xpyghNBqrr6k5L/uKBGRsTfxmu3ffiRnd8mlGPUVayg8pvfi5urfnu8TU7DVOkLQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "b9e7d0e99382c94199a52a1cac08832426f2d02269e89364c11563abff382184"
+    },
+    {
+      "type": "npm",
+      "name": "typed-array-buffer",
+      "version": "1.0.3",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/typed-array-buffer",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-nAYYwfY3qnzX30IkA6AQZjVbtK6duGontcQm1WSG1MD94YLqK0515GNApXkoxKOWMusVssAHWLh9SeaoefYFGw==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "5ee1f622a53e1559f2212fd5f8f6446b7fec4f0077c15fb3310473f4f3700bdf"
+    },
+    {
+      "type": "npm",
+      "name": "url-parse",
+      "version": "1.5.10",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/url-parse",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-WypcfiRhfeUP9vvF0j6rw0J3hrWrw6iZv3+22h6iRMJ/8z1Tj6XfLP4DsUix5MhMPnXpiHDoKyoZ/bdCkwBCiQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "fa35f50b2e6d1c66269878e1bfaa125678abdd6c357c845b871c523328ec4a64"
+    },
+    {
+      "type": "npm",
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/util-deprecate",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "370938c91979e3f5676589d3927dd0d13bd1b1f5d2c67547779f6437d4f5854c"
+    },
+    {
+      "type": "npm",
+      "name": "which-typed-array",
+      "version": "1.1.18",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/which-typed-array",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-qEcY+KJYlWyLH9vNbsr6/5j59AXk5ni5aakf8ldzBvGde6Iz4sxZGkJyWSAueTG7QhOvNRYb1lDdFmL5Td0QKA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "f0dce4f9196d14f6eacb17690833259aa02c0b4f9d86108acabc7ace5a25c6fc"
+    },
+    {
+      "type": "npm",
+      "name": "xml-but-prettier",
+      "version": "1.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/xml-but-prettier",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-C2CJaadHrZTqESlH03WOyw0oZTtoy2uEg6dSDF6YRg+9GnYNub53RRemLpnvtbHDFelxMx4LajiFsYeR6XJHgQ==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "3095a9cdb65ff3f824bef32677691c54c5727a557d6a5c84eb5e26c35249748a"
+    },
+    {
+      "type": "npm",
+      "name": "zenscroll",
+      "version": "4.0.2",
+      "license": "Unlicense",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/zenscroll",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-jEA1znR7b4C/NnaycInCU6h/d15ZzCd1jmsruqOKnZP6WXQSMH3W2GL+OXbkruslU4h+Tzuos0HdswzRUk/Vgg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "ddbbb56edbeb3fca09ba84e2dcd8ecc9fe20894fcba36f9f4edae64a4fb03b10"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-openapi-3-0",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-openapi-3-0",
+      "lockIntegrity": "sha512-EO2c552sMDtZXllLSQVI5u1+gpo654LW1apmi9YvblCrRek2Gyejoj3otBfo9IFdBEuczbt+Rll3hRnZx3aqeA==",
+      "installedIntegrity": "sha512-EO2c552sMDtZXllLSQVI5u1+gpo654LW1apmi9YvblCrRek2Gyejoj3otBfo9IFdBEuczbt+Rll3hRnZx3aqeA==",
+      "sourceInputFiles": 169,
+      "sourceInputSetSha256": "89a26fb90cba9b372db35acbcc5142f205fb51776f6035ca5a04e6900666efa1"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-openapi-3-2",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-openapi-3-2",
+      "lockIntegrity": "sha512-H0VmiegQhWc+53xypcxS3T7qUVcfJKX+DYmiPx9FZvvSOp77Ctvc2/RtztGQ5531oFWDWtPt0Ad0VwxmEcfL8w==",
+      "installedIntegrity": "sha512-H0VmiegQhWc+53xypcxS3T7qUVcfJKX+DYmiPx9FZvvSOp77Ctvc2/RtztGQ5531oFWDWtPt0Ad0VwxmEcfL8w==",
+      "sourceInputFiles": 95,
+      "sourceInputSetSha256": "8350e6368c8a632164819bcd944acbf7164a9017e726676a196c0530f01edf76"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-openapi-3-1",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-openapi-3-1",
+      "lockIntegrity": "sha512-qDJ6rGUTMLQ5MHWqAQ+3/+VGBjS7je5pYkP3hiF2AeXTESh1/MOjPICxDWE6XDwcvkVOIcXX+xEDt7ulnzvrtA==",
+      "installedIntegrity": "sha512-qDJ6rGUTMLQ5MHWqAQ+3/+VGBjS7je5pYkP3hiF2AeXTESh1/MOjPICxDWE6XDwcvkVOIcXX+xEDt7ulnzvrtA==",
+      "sourceInputFiles": 90,
+      "sourceInputSetSha256": "0595408ba283fb506c3aa9c1c324731bd5bb5420767b5d3f2b45bbbcb9de6407"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-reference",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-reference",
+      "lockIntegrity": "sha512-2Au0z4AwwpqKia09p87xCTOWRHAoLuwgSY+082FOcyyOev8ICBUFd6vQXBL5wGKOgwsn6hShkvopj5dObGcKUA==",
+      "installedIntegrity": "sha512-2Au0z4AwwpqKia09p87xCTOWRHAoLuwgSY+082FOcyyOev8ICBUFd6vQXBL5wGKOgwsn6hShkvopj5dObGcKUA==",
+      "sourceInputFiles": 44,
+      "sourceInputSetSha256": "2362569febf4fb2258228741dc9275cac6e0bb0307aa99879155c09c8421af16"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-draft-4",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-json-schema-draft-4",
+      "lockIntegrity": "sha512-szwBlRH0jey/FtJ25f8k3rVUuQFg66c9FyLozZzEkMu5MFFGcl/NK2AZ9TRATmcIrpNFuK8FSz9PaPmNEUbnMw==",
+      "installedIntegrity": "sha512-szwBlRH0jey/FtJ25f8k3rVUuQFg66c9FyLozZzEkMu5MFFGcl/NK2AZ9TRATmcIrpNFuK8FSz9PaPmNEUbnMw==",
+      "sourceInputFiles": 38,
+      "sourceInputSetSha256": "e6de4cc42e8eee5307ecc50a7571fd13b51d65a55337db337d65e394fca8104c"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-core",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-core",
+      "lockIntegrity": "sha512-aBTAjJ0YzxFccXe5kB3nnVuHxRyPYEaE8eLEs/kJFmbv8UdMji1AVnNSk61MfJ4nodyoMYLfp6AoPa9fWXFgiQ==",
+      "installedIntegrity": "sha512-aBTAjJ0YzxFccXe5kB3nnVuHxRyPYEaE8eLEs/kJFmbv8UdMji1AVnNSk61MfJ4nodyoMYLfp6AoPa9fWXFgiQ==",
+      "sourceInputFiles": 29,
+      "sourceInputSetSha256": "446ef57b0aebab98db27164d1668f1462d00d1109cd178e8cb528047b5ed3629"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-2019-09",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-json-schema-2019-09",
+      "lockIntegrity": "sha512-HlzTVQZV1d2twOGcZd7h2LUm/KAaWy0il1Bcwy6pGkdyHcP3lm85xgSbeGuJgn0sE9j0IuZrMuMMwAzcqhMAGA==",
+      "installedIntegrity": "sha512-HlzTVQZV1d2twOGcZd7h2LUm/KAaWy0il1Bcwy6pGkdyHcP3lm85xgSbeGuJgn0sE9j0IuZrMuMMwAzcqhMAGA==",
+      "sourceInputFiles": 22,
+      "sourceInputSetSha256": "f4de313c1c0eefdc7ba8c5fad022c6d57a24ece7d4d4010f42fbde09aa9579c9"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-draft-6",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-json-schema-draft-6",
+      "lockIntegrity": "sha512-HvV5NHiqGNLI4M3BS1RJcRyxVCK4jJd4T2UaSKhZOezy3MaKguGI8oDgwix8eyw+6OwhxuXNQpRMobYb+WaseQ==",
+      "installedIntegrity": "sha512-HvV5NHiqGNLI4M3BS1RJcRyxVCK4jJd4T2UaSKhZOezy3MaKguGI8oDgwix8eyw+6OwhxuXNQpRMobYb+WaseQ==",
+      "sourceInputFiles": 13,
+      "sourceInputSetSha256": "bd7afd29ff529c11cb16469b2d745536055d703ba3ad80c1a4311bf4ab98d1ab"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-2020-12",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-json-schema-2020-12",
+      "lockIntegrity": "sha512-0C5I+0MwE/fPueRoHnbFjUF2v1I85PRRUtlmifRM9NZgbCPJ6X/u5TDhllDmu0UDnvFjrSAGMvS/vw+i77qtdA==",
+      "installedIntegrity": "sha512-0C5I+0MwE/fPueRoHnbFjUF2v1I85PRRUtlmifRM9NZgbCPJ6X/u5TDhllDmu0UDnvFjrSAGMvS/vw+i77qtdA==",
+      "sourceInputFiles": 12,
+      "sourceInputSetSha256": "a8a846fa60a3bafa836850c137a8dd10b4e6fa21cbebd6711e3069272bd5a3cc"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ns-json-schema-draft-7",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ns-json-schema-draft-7",
+      "lockIntegrity": "sha512-t7LqogFYGN1ocxFTkJIXsqM4M66WAWIFW/yBbaGOO//OiuVuRe5wVXzpbJttT3cA2peotQbpKxlBL/GuvxWguA==",
+      "installedIntegrity": "sha512-t7LqogFYGN1ocxFTkJIXsqM4M66WAWIFW/yBbaGOO//OiuVuRe5wVXzpbJttT3cA2peotQbpKxlBL/GuvxWguA==",
+      "sourceInputFiles": 11,
+      "sourceInputSetSha256": "7cb8c4ee66d260791eaab586fd6e02b1ba3ab15aa235945380c3cec2b603bbb1"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-error",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-error",
+      "lockIntegrity": "sha512-y44fOaleXZGIEX+MIUIksA704naPjhvpHEMfadWY/D9DW2JTdwv2edpyZEFjyK1jwchp/b3aQ+XG9MDvfwb8HQ==",
+      "installedIntegrity": "sha512-y44fOaleXZGIEX+MIUIksA704naPjhvpHEMfadWY/D9DW2JTdwv2edpyZEFjyK1jwchp/b3aQ+XG9MDvfwb8HQ==",
+      "sourceInputFiles": 5,
+      "sourceInputSetSha256": "102c7e8a4ebb95e05427f035e8b4be4cadfd516b90a5b98f23a7c478c458bf85"
+    },
+    {
+      "type": "npm",
+      "name": "@swagger-api/apidom-ast",
+      "version": "1.12.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swagger-api/apidom-ast",
+      "lockIntegrity": "sha512-h1wIHNZ+4eQ00aXgX5VsTFLyi/9JWywK2CNOfZ3xzEfi9Qh/sDNHB9i4pbaGdlE8oxZa8HwqPl7+6M0fLCXfbA==",
+      "installedIntegrity": "sha512-h1wIHNZ+4eQ00aXgX5VsTFLyi/9JWywK2CNOfZ3xzEfi9Qh/sDNHB9i4pbaGdlE8oxZa8HwqPl7+6M0fLCXfbA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "f76f5f14c2a2cb0f87491f2ed388c31ea22896ee89b11db5bee666467a1ea9b5"
+    },
+    {
+      "type": "npm",
+      "name": "ramda",
+      "version": "0.30.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/ramda",
+      "lockIntegrity": "sha512-tEF5I22zJnuclswcZMc8bDIrwRHRzf+NqVEmqg50ShAZMP7MWeR/RGDthfM/p+BlqvF2fXAzpn8i+SJcYD3alw==",
+      "installedIntegrity": "sha512-tEF5I22zJnuclswcZMc8bDIrwRHRzf+NqVEmqg50ShAZMP7MWeR/RGDthfM/p+BlqvF2fXAzpn8i+SJcYD3alw==",
+      "sourceInputFiles": 142,
+      "sourceInputSetSha256": "20f56035ca0a8768a127ff2804fa44c298fc62498133d87798b711bb39532bda"
+    },
+    {
+      "type": "npm",
+      "name": "swagger-client",
+      "version": "3.38.4",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/swagger-client",
+      "lockIntegrity": "sha512-uY92350FG2Nc54rZ9hClmRMXa7hKyEGL08iERCAXLAODS0d3RjTrttVyV/T0pM0HknCc2S1gi2whyZcGMx4FSQ==",
+      "installedIntegrity": "sha512-uY92350FG2Nc54rZ9hClmRMXa7hKyEGL08iERCAXLAODS0d3RjTrttVyV/T0pM0HknCc2S1gi2whyZcGMx4FSQ==",
+      "sourceInputFiles": 78,
+      "sourceInputSetSha256": "9f5324c9080d4cbe8b2fa6a055311679648335a701afb5e7fac00f10b50a6d2c"
+    },
+    {
+      "type": "npm",
+      "name": "@swaggerexpert/json-pointer",
+      "version": "2.10.2",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swaggerexpert/json-pointer",
+      "lockIntegrity": "sha512-qMx1nOrzoB+PF+pzb26Q4Tc2sOlrx9Ba2UBNX9hB31Omrq+QoZ2Gly0KLrQWw4Of1AQ4J9lnD+XOdwOdcdXqqw==",
+      "installedIntegrity": "sha512-qMx1nOrzoB+PF+pzb26Q4Tc2sOlrx9Ba2UBNX9hB31Omrq+QoZ2Gly0KLrQWw4Of1AQ4J9lnD+XOdwOdcdXqqw==",
+      "sourceInputFiles": 33,
+      "sourceInputSetSha256": "b633bfef24b236c06aac95a720774f315d01ff544bcda1393741da273dd13245"
+    },
+    {
+      "type": "npm",
+      "name": "@swaggerexpert/cookie",
+      "version": "2.0.2",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@swaggerexpert/cookie",
+      "lockIntegrity": "sha512-DPI8YJ0Vznk4CT+ekn3rcFNq1uQwvUHZhH6WvTSPD0YKBIlMS9ur2RYKghXuxxOiqOam/i4lHJH4xTIiTgs3Mg==",
+      "installedIntegrity": "sha512-DPI8YJ0Vznk4CT+ekn3rcFNq1uQwvUHZhH6WvTSPD0YKBIlMS9ur2RYKghXuxxOiqOam/i4lHJH4xTIiTgs3Mg==",
+      "sourceInputFiles": 26,
+      "sourceInputSetSha256": "7aefe40639175967d4e3aa868cc5d280d850a1a000586338419ac14505717b4c"
+    },
+    {
+      "type": "npm",
+      "name": "ramda-adjunct",
+      "version": "5.1.0",
+      "license": "BSD-3-Clause",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/ramda-adjunct",
+      "lockIntegrity": "sha512-8qCpl2vZBXEJyNbi4zqcgdfHtcdsWjOGbiNSEnEBrM6Y0OKOT8UxJbIVGm1TIcjaSu2MxaWcgtsNlKlCk7o7qg==",
+      "installedIntegrity": "sha512-8qCpl2vZBXEJyNbi4zqcgdfHtcdsWjOGbiNSEnEBrM6Y0OKOT8UxJbIVGm1TIcjaSu2MxaWcgtsNlKlCk7o7qg==",
+      "sourceInputFiles": 30,
+      "sourceInputSetSha256": "c26bc7456ce5e8094f3ff11ce7e8f353ecfe4f5a33f12993541fab7f5cdb6065"
+    },
+    {
+      "type": "npm",
+      "name": "autolinker",
+      "version": "3.16.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/autolinker",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-JiYl7j2Z19F9NdTmirENSUUIIL/9MytEWtmzhfmsKPCp9E+G35Y0UNCMoM9tFigxT59qSc8Ml2dlZXOCVTYwuA==",
+      "sourceInputFiles": 27,
+      "sourceInputSetSha256": "745285dcbd19ea17b1d9e4027b2e975584fc87f042cb1e7bfff53eb13dab2d8c"
+    },
+    {
+      "type": "npm",
+      "name": "react-syntax-highlighter",
+      "version": "16.0.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react-syntax-highlighter",
+      "lockIntegrity": "sha512-xFteM6h1e6xzuHESS45eh5Nq84K2tnP9xsnzHMAuQyQjhVJFMp2CntURH4Hux/z1SyQf6cKSc2dR6LpxpetoGw==",
+      "installedIntegrity": "sha512-xFteM6h1e6xzuHESS45eh5Nq84K2tnP9xsnzHMAuQyQjhVJFMp2CntURH4Hux/z1SyQf6cKSc2dR6LpxpetoGw==",
+      "sourceInputFiles": 18,
+      "sourceInputSetSha256": "d7798cfe00f8f186a5d10f91b9637de3f51303967884324d56ddc7d726da8dc9"
+    },
+    {
+      "type": "npm",
+      "name": "openapi-path-templating",
+      "version": "2.2.1",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/openapi-path-templating",
+      "lockIntegrity": "sha512-eN14VrDvl/YyGxxrkGOHkVkWEoPyhyeydOUrbvjoz8K5eIGgELASwN1eqFOJ2CTQMGCy2EntOK1KdtJ8ZMekcg==",
+      "installedIntegrity": "sha512-eN14VrDvl/YyGxxrkGOHkVkWEoPyhyeydOUrbvjoz8K5eIGgELASwN1eqFOJ2CTQMGCy2EntOK1KdtJ8ZMekcg==",
+      "sourceInputFiles": 15,
+      "sourceInputSetSha256": "0e2766dc3816f7891c0bb4948ada7d0c249dd754f80b7444fb0767599034a3d0"
+    },
+    {
+      "type": "npm",
+      "name": "@babel/runtime",
+      "version": "7.27.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@babel/runtime",
+      "lockIntegrity": "sha512-VtPOkrdPHZsKc/clNqyi9WUA8TINkZ4cGk63UUE3u4pmB2k+ZMQRDuIOagv8UVd6j7k0T3+RRIb7beKTebNbcw==",
+      "installedIntegrity": "sha512-VtPOkrdPHZsKc/clNqyi9WUA8TINkZ4cGk63UUE3u4pmB2k+ZMQRDuIOagv8UVd6j7k0T3+RRIb7beKTebNbcw==",
+      "sourceInputFiles": 13,
+      "sourceInputSetSha256": "5ef13a82d31f1db8859fd5b2e1118c187e7291aa075c2954a83e030fc2628292"
+    },
+    {
+      "type": "npm",
+      "name": "openapi-server-url-templating",
+      "version": "1.3.0",
+      "license": "Apache-2.0",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/openapi-server-url-templating",
+      "lockIntegrity": "sha512-DPlCms3KKEbjVQb0spV6Awfn6UWNheuG/+folQPzh/wUaKwuqvj8zt5gagD7qoyxtE03cIiKPgLFS3Q8Bz00uQ==",
+      "installedIntegrity": "sha512-DPlCms3KKEbjVQb0spV6Awfn6UWNheuG/+folQPzh/wUaKwuqvj8zt5gagD7qoyxtE03cIiKPgLFS3Q8Bz00uQ==",
+      "sourceInputFiles": 9,
+      "sourceInputSetSha256": "fb14e6bc078a217241533429413dd529c2c18108898c4441d0c31e81ba043f09"
+    },
+    {
+      "type": "npm",
+      "name": "@tanstack/react-virtual",
+      "version": "3.14.10",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@tanstack/react-virtual",
+      "lockIntegrity": "sha512-SRyoUbdFMRHuYXMijV5H4ZarQWpXkj3iANq8OFre+pybeVap8ZJjZ3Nz9bVjx4d8PfobVUQUdKyyyHYk3E+djw==",
+      "installedIntegrity": "sha512-SRyoUbdFMRHuYXMijV5H4ZarQWpXkj3iANq8OFre+pybeVap8ZJjZ3Nz9bVjx4d8PfobVUQUdKyyyHYk3E+djw==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "c9fa2aae6e8767300e503334c134aa14055880e0f762c3984a541a5d31669ead"
+    },
+    {
+      "type": "npm",
+      "name": "@tanstack/virtual-core",
+      "version": "3.17.8",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/@tanstack/virtual-core",
+      "lockIntegrity": "sha512-BfEvehNpOT75r5Ksc5xW6NZuXujTfb7nlSEyVu4XHG3gdxNg1KqXruWbDewXOUaUYIo4oRbSfkjIajz4MAT8tA==",
+      "installedIntegrity": "sha512-BfEvehNpOT75r5Ksc5xW6NZuXujTfb7nlSEyVu4XHG3gdxNg1KqXruWbDewXOUaUYIo4oRbSfkjIajz4MAT8tA==",
+      "sourceInputFiles": 3,
+      "sourceInputSetSha256": "c6de531d3637a80d90c18c244d16f272859e203bdccb445d90ae2474dac7c028"
+    },
+    {
+      "type": "npm",
+      "name": "fast-json-patch",
+      "version": "3.1.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/fast-json-patch",
+      "lockIntegrity": "sha512-vf6IHUX2SBcA+5/+4883dsIjpBTqmfBjmYiWK1savxQmFk4JfBMLa7ynTYOs1Rolp/T1betJxHiGD3g1Mn8lUQ==",
+      "installedIntegrity": "sha512-vf6IHUX2SBcA+5/+4883dsIjpBTqmfBjmYiWK1savxQmFk4JfBMLa7ynTYOs1Rolp/T1betJxHiGD3g1Mn8lUQ==",
+      "sourceInputFiles": 4,
+      "sourceInputSetSha256": "743edaea7435f0668d437336de3fd46b5e285c89a941f0095d3bb1848fe71940"
+    },
+    {
+      "type": "npm",
+      "name": "remarkable",
+      "version": "2.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/remarkable",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-YJyMcOH5lrR+kZdmB0aJJ4+93bEojRZ1HGDn9Eagu6ibg7aVZhc3OWbbShRid+Q5eAfsEqWxpe+g5W5nYNfNiA==",
+      "sourceInputFiles": 2,
+      "sourceInputSetSha256": "f37d8cc291e7f40a4dff4380d51b9af02db90352ea4fe33be542ac9aabda44bf"
+    },
+    {
+      "type": "npm",
+      "name": "redux",
+      "version": "5.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/redux",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-M9/ELqF6fy8FwmkpnF0S3YKOqMyoWJ4+CS5Efg2ct3oY9daQvd/Pc71FpGZsVsbl3Cpb+IIcjBDUnnyBdQbq4w==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "b9dd9815082639c6045098aa376b5d9c8af0af65d702166f33c14ffc030ec4b3"
+    },
+    {
+      "type": "npm",
+      "name": "reselect",
+      "version": "5.1.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/reselect",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-K/BG6eIky/SBpzfHZv/dd+9JBFiS4SWV7FIujVyJRux6e45+73RaUHXLmIR1f7WOMaQ0U1km6qwklRQxpJJY0w==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "7ce958c8380bcfa585d64deba2a94c87da92f67c3db042b1c584299255b21aec"
+    },
+    {
+      "type": "npm",
+      "name": "js-yaml",
+      "version": "4.3.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/js-yaml",
+      "lockIntegrity": "sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==",
+      "installedIntegrity": "sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "ea36530f2bfc7de6929f517b665b84e13ea0e92dc1787e7fb9783a794e10dfac"
+    },
+    {
+      "type": "npm",
+      "name": "react-immutable-pure-component",
+      "version": "2.2.2",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react-immutable-pure-component",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-vkgoMJUDqHZfXXnjVlG3keCxSO/U6WeDQ5/Sl0GK2cH8TOxEzQ5jXqDXHEL/jqk6fsNxV05oH5kD7VNMUE2k+A==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "78caec566632f38100cb3c5657b456b560eb531af5757261c0343a5f35033e30"
+    },
+    {
+      "type": "npm",
+      "name": "react-redux",
+      "version": "9.3.0",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/react-redux",
+      "lockIntegrity": "sha512-KQopgqFo/p/fgmAs5qz6p5RWaNAzq40WAu7fJIXnQpYxFPbJYtsJPWvGeF2rOBaY/kEuV77AVsX8TsQzKm+A/g==",
+      "installedIntegrity": "sha512-KQopgqFo/p/fgmAs5qz6p5RWaNAzq40WAu7fJIXnQpYxFPbJYtsJPWvGeF2rOBaY/kEuV77AVsX8TsQzKm+A/g==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "db60bb10b4ba8007d6aa910ea4061a156bf60aecff994dac2c94fded5e3af063"
+    },
+    {
+      "type": "npm",
+      "name": "dompurify",
+      "version": "3.5.1",
+      "license": "(MPL-2.0 OR Apache-2.0)",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/dompurify",
+      "lockIntegrity": "sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==",
+      "installedIntegrity": "sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "5b08859ce42a9af93a1e2460d1bee15093a43a3cb111f7427aa1e5f43f9b4767",
+      "archiveSha256": "a13c474a366d6541480de303d81602ee7c5c2f1f4f343e8ccb0cc004a4e9e7ca"
+    },
+    {
+      "type": "npm",
+      "name": "apg-lite",
+      "version": "1.0.5",
+      "license": "BSD-2-Clause",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/apg-lite",
+      "lockIntegrity": "sha512-SlI+nLMQDzCZfS39ihzjGp3JNBQfJXyMi6cg9tkLOCPVErgFsUIAEdO9IezR7kbP5Xd0ozcPNQBkf9TO5cHgWw==",
+      "installedIntegrity": "sha512-SlI+nLMQDzCZfS39ihzjGp3JNBQfJXyMi6cg9tkLOCPVErgFsUIAEdO9IezR7kbP5Xd0ozcPNQBkf9TO5cHgWw==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "95cf1b7a91fa8a1fa4f020bf7a1959e42854c53c9578db4067859e50f5e6a132"
+    },
+    {
+      "type": "npm",
+      "name": "neotraverse",
+      "version": "1.0.1",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/neotraverse",
+      "lockIntegrity": "sha512-WmmLty1YWwJl9yZi77v2dVIV6X2kuYV8YYBI/G3LWGKdGHmHUvL1z7FW0iDvEvGAwNEoc5x1tOOOyDnf5jJw/w==",
+      "installedIntegrity": "sha512-WmmLty1YWwJl9yZi77v2dVIV6X2kuYV8YYBI/G3LWGKdGHmHUvL1z7FW0iDvEvGAwNEoc5x1tOOOyDnf5jJw/w==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "46026930998aa9792fe6b665cb14a18d9726da6b32084c693f070dfbcb1da32b"
+    },
+    {
+      "type": "npm",
+      "name": "ts-mixer",
+      "version": "6.0.4",
+      "license": "MIT",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/ts-mixer",
+      "lockIntegrity": "sha512-ufKpbmrugz5Aou4wcr5Wc1UUFWOLhq+Fm6qa6P0w0K5Qw2yhaUoiWszhCVuNQyNwrlGiscHOmqYoAox1PtvgjA==",
+      "installedIntegrity": "sha512-ufKpbmrugz5Aou4wcr5Wc1UUFWOLhq+Fm6qa6P0w0K5Qw2yhaUoiWszhCVuNQyNwrlGiscHOmqYoAox1PtvgjA==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "3da4287e558295e7702ebb9b507e08199783f26f8f8189cc9fb03006ccf3ba9c"
+    },
+    {
+      "type": "npm",
+      "name": "tslib",
+      "version": "2.8.1",
+      "license": "0BSD",
+      "role": "emitted JavaScript package",
+      "lockPath": "node_modules/tslib",
+      "lockIntegrity": null,
+      "installedIntegrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==",
+      "sourceInputFiles": 1,
+      "sourceInputSetSha256": "524348ec843eacc370cd1a88f0907589311cd56ab83c15ea61e81763b23b8270"
+    },
+    {
+      "type": "npm",
+      "name": "tachyons-sass",
+      "version": "4.9.5",
+      "license": "MIT",
+      "role": "generated stylesheet contributor",
+      "lockPath": "node_modules/tachyons-sass"
+    },
+    {
+      "type": "npm",
+      "name": "webpack",
+      "version": "5.105.2",
+      "license": "MIT",
+      "role": "generated runtime contributor",
+      "lockPath": "node_modules/webpack"
+    },
+    {
+      "type": "npm",
+      "name": "swagger-ui-dist",
+      "version": "5.34.1",
+      "license": "Apache-2.0",
+      "role": "Renderer first-party source at the pinned commit, built with the DOMPurify override. The upstream archive supplies the stylesheet and reference outputs.",
+      "sourceCommit": "2d2d0b07b87beb4de38f99c6fcc813383e3f4dd9",
+      "npmArchiveSha256": "8e7286de0230e431fc8a5a75490d28117af3d0c306413b6f9e17f7bb55045fb6"
+    },
+    {
+      "type": "nuget",
+      "name": "IdentityPlatform.Vendor.SwaggerUI",
+      "version": "11.0.1-identityplatform.1",
+      "license": "MIT",
+      "role": ".NET middleware; custom first-party HTML/bootstrap replaces vendor index.js in protected delivery",
+      "upstreamPackageId": "Swashbuckle.AspNetCore.SwaggerUI",
+      "upstreamVersion": "11.0.1",
+      "sourceCommit": "5e0111cb0742acd1fea0cbbf32d2aa5e8b67a3cb"
+    }
+  ],
+  "advisoryPackages": {
+    "@babel/runtime": [
+      "7.27.0"
+    ],
+    "@babel/runtime-corejs3": [
+      "7.27.1"
+    ],
+    "@swagger-api/apidom-ast": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-core": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-error": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-json-schema-2019-09": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-json-schema-2020-12": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-json-schema-draft-4": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-json-schema-draft-6": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-json-schema-draft-7": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-openapi-3-0": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-openapi-3-1": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-ns-openapi-3-2": [
+      "1.12.1"
+    ],
+    "@swagger-api/apidom-reference": [
+      "1.12.1"
+    ],
+    "@swaggerexpert/cookie": [
+      "2.0.2"
+    ],
+    "@swaggerexpert/json-pointer": [
+      "2.10.2"
+    ],
+    "@tanstack/react-virtual": [
+      "3.14.10"
+    ],
+    "@tanstack/virtual-core": [
+      "3.17.8"
+    ],
+    "apg-lite": [
+      "1.0.5"
+    ],
+    "autolinker": [
+      "3.16.2"
+    ],
+    "available-typed-arrays": [
+      "1.0.7"
+    ],
+    "base64-js": [
+      "1.5.1"
+    ],
+    "buffer": [
+      "6.0.3"
+    ],
+    "call-bind": [
+      "1.0.8"
+    ],
+    "call-bind-apply-helpers": [
+      "1.0.2"
+    ],
+    "call-bound": [
+      "1.0.3"
+    ],
+    "classnames": [
+      "2.5.1"
+    ],
+    "copy-to-clipboard": [
+      "3.3.3"
+    ],
+    "core-js-pure": [
+      "3.40.0"
+    ],
+    "css.escape": [
+      "1.5.1"
+    ],
+    "deep-extend": [
+      "0.6.0"
+    ],
+    "deepmerge": [
+      "4.3.1"
+    ],
+    "define-data-property": [
+      "1.1.4"
+    ],
+    "dompurify": [
+      "3.5.1"
+    ],
+    "drange": [
+      "1.1.1"
+    ],
+    "dunder-proto": [
+      "1.0.1"
+    ],
+    "es-define-property": [
+      "1.0.1"
+    ],
+    "es-errors": [
+      "1.3.0"
+    ],
+    "es-object-atoms": [
+      "1.1.1"
+    ],
+    "events": [
+      "3.3.0"
+    ],
+    "fast-json-patch": [
+      "3.1.1"
+    ],
+    "fault": [
+      "1.0.4"
+    ],
+    "for-each": [
+      "0.3.5"
+    ],
+    "format": [
+      "0.2.2"
+    ],
+    "function-bind": [
+      "1.1.2"
+    ],
+    "get-intrinsic": [
+      "1.2.7"
+    ],
+    "get-proto": [
+      "1.0.1"
+    ],
+    "gopd": [
+      "1.2.0"
+    ],
+    "has-property-descriptors": [
+      "1.0.2"
+    ],
+    "has-symbols": [
+      "1.1.0"
+    ],
+    "has-tostringtag": [
+      "1.0.2"
+    ],
+    "hasown": [
+      "2.0.2"
+    ],
+    "highlight.js": [
+      "10.7.3"
+    ],
+    "ieee754": [
+      "1.2.1"
+    ],
+    "immutable": [
+      "5.1.9"
+    ],
+    "inherits": [
+      "2.0.4"
+    ],
+    "is-callable": [
+      "1.2.7"
+    ],
+    "is-typed-array": [
+      "1.1.15"
+    ],
+    "isarray": [
+      "2.0.5"
+    ],
+    "js-file-download": [
+      "0.4.12"
+    ],
+    "js-yaml": [
+      "4.3.2"
+    ],
+    "lodash": [
+      "4.18.1"
+    ],
+    "lodash.debounce": [
+      "4.0.8"
+    ],
+    "lowlight": [
+      "1.20.0"
+    ],
+    "math-intrinsics": [
+      "1.1.0"
+    ],
+    "minim": [
+      "0.23.8"
+    ],
+    "neotraverse": [
+      "1.0.1"
+    ],
+    "openapi-path-templating": [
+      "2.2.1"
+    ],
+    "openapi-server-url-templating": [
+      "1.3.0"
+    ],
+    "possible-typed-array-names": [
+      "1.1.0"
+    ],
+    "process": [
+      "0.11.10"
+    ],
+    "prop-types": [
+      "15.8.1"
+    ],
+    "querystringify": [
+      "2.2.0"
+    ],
+    "ramda": [
+      "0.30.1"
+    ],
+    "ramda-adjunct": [
+      "5.1.0"
+    ],
+    "randexp": [
+      "0.5.3"
+    ],
+    "randombytes": [
+      "2.1.0"
+    ],
+    "react": [
+      "18.3.1"
+    ],
+    "react-copy-to-clipboard": [
+      "5.1.1"
+    ],
+    "react-debounce-input": [
+      "3.3.0"
+    ],
+    "react-dom": [
+      "18.3.1"
+    ],
+    "react-immutable-proptypes": [
+      "2.2.0"
+    ],
+    "react-immutable-pure-component": [
+      "2.2.2"
+    ],
+    "react-redux": [
+      "9.3.0"
+    ],
+    "react-syntax-highlighter": [
+      "16.0.0"
+    ],
+    "readable-stream": [
+      "3.6.2"
+    ],
+    "redux": [
+      "5.0.1"
+    ],
+    "remarkable": [
+      "2.0.1"
+    ],
+    "repeat-string": [
+      "1.6.1"
+    ],
+    "requires-port": [
+      "1.0.0"
+    ],
+    "reselect": [
+      "5.1.1"
+    ],
+    "ret": [
+      "0.2.2"
+    ],
+    "safe-buffer": [
+      "5.2.1"
+    ],
+    "scheduler": [
+      "0.23.2"
+    ],
+    "serialize-error": [
+      "8.1.0"
+    ],
+    "set-function-length": [
+      "1.2.2"
+    ],
+    "sha.js": [
+      "2.4.12"
+    ],
+    "short-unique-id": [
+      "5.3.2"
+    ],
+    "stream-browserify": [
+      "3.0.0"
+    ],
+    "string_decoder": [
+      "1.3.0"
+    ],
+    "swagger-client": [
+      "3.38.4"
+    ],
+    "swagger-ui-dist": [
+      "5.34.1"
+    ],
+    "tachyons-sass": [
+      "4.9.5"
+    ],
+    "to-buffer": [
+      "1.2.1"
+    ],
+    "toggle-selection": [
+      "1.0.6"
+    ],
+    "ts-mixer": [
+      "6.0.4"
+    ],
+    "tslib": [
+      "2.8.1"
+    ],
+    "typed-array-buffer": [
+      "1.0.3"
+    ],
+    "url-parse": [
+      "1.5.10"
+    ],
+    "use-sync-external-store": [
+      "1.4.0"
+    ],
+    "util-deprecate": [
+      "1.0.2"
+    ],
+    "webpack": [
+      "5.105.2"
+    ],
+    "which-typed-array": [
+      "1.1.18"
+    ],
+    "xml": [
+      "1.0.1"
+    ],
+    "xml-but-prettier": [
+      "1.0.1"
+    ],
+    "zenscroll": [
+      "4.0.2"
+    ]
+  },
+  "deliveredResources": [
+    {
+      "name": "Swashbuckle.AspNetCore.SwaggerUI.node_modules.swagger_ui_dist.swagger-ui-bundle.js",
+      "sha256": "445ff3258f1bf494638606c7c9cc957635c57a72f34d81764cc6a0093ec957fa",
+      "bytes": 1687476,
+      "encodedSha256": "74e849368f3b58d45d11055d321be6e0e5b298695c58eb6f13ed86d8df8bb3bf",
+      "httpPath": "/docs/swagger/swagger-ui-bundle.js"
+    },
+    {
+      "name": "Swashbuckle.AspNetCore.SwaggerUI.node_modules.swagger_ui_dist.swagger-ui.css",
+      "sha256": "ff25647c497a0084f764e2683fad8c8092954c5f1bf090a7f0e7f5c8aad1e6c7",
+      "bytes": 187539,
+      "encodedSha256": "2f6d0e5c9ffa660e66cd6f359d1e857457e7d266750af77fc7362dfda9eacfee",
+      "httpPath": "/docs/swagger/swagger-ui.css"
+    }
+  ],
+  "upstreamPackage": {
+    "id": "Swashbuckle.AspNetCore.SwaggerUI",
+    "version": "11.0.1",
+    "sourceCommit": "5e0111cb0742acd1fea0cbbf32d2aa5e8b67a3cb"
+  },
+  "localPackage": {
+    "path": "swagger-wrapper/feed/IdentityPlatform.Vendor.SwaggerUI.11.0.1-identityplatform.1.nupkg",
+    "sha256": "fd4482640f97aba7bce3d6bb1697535b18c9c4df81cb67ab9619420c292f1ee2"
+  },
+  "rebuildEvidence": [
+    {
+      "path": "swagger5341-bundle-inventory.json",
+      "sha256": "7171299f1be2a697bc4f6ea4bde4393bcecfb80ae2d236d51532d592cdad86ba"
+    },
+    {
+      "path": "swagger5341-reproduction/component-inventories.json.gz",
+      "sha256": "cdd702d16337ad2e9db09e88e6dd8dfb361c4fee1e7233cc009c2917a650432b"
+    },
+    {
+      "path": "swagger5341-reproduction/delivered-assets.json",
+      "sha256": "db1e16b0bed35bd4ba7072bc19f582e04da651c7b1e26ecffbf861c541bfa3f2"
+    },
+    {
+      "path": "swagger5341-reproduction/prepare.py",
+      "sha256": "d9b507246887c2c3ae6a183c507c1f6037aba2e61bfaa80339aa6ef29e04cd34"
+    },
+    {
+      "path": "swagger5341-reproduction/rebuild.cjs",
+      "sha256": "c8d76a586bc512d95a2e1f89256fdb71de2511f8f13a0b073e1515034b26c049"
+    },
+    {
+      "path": "swagger5341-reproduction/rebuild-other.cjs",
+      "sha256": "f2de4ce71be007a84eb2a58fa9743cc4268bfbe94ba7877ec7c188cb54614df2"
+    },
+    {
+      "path": "selected-source-notice-provenance-2026-11-28.json.gz",
+      "sha256": "3a8992cb8f9bbf306efd45921324b1002b537af64771b9f2725b4f22b6e70937"
+    },
+    {
+      "path": "swagger5341-dompurify351/build-receipt.json",
+      "sha256": "4aee511fe9ac8df986ca5a0cd2c58a01a354383a375e06ed175183562ea18b91"
+    },
+    {
+      "path": "swagger5341-dompurify351/dompurify.patch",
+      "sha256": "5793236b468f978cd94e03316b212b74d7184bad3bd7188bca69aac9d99debfe"
+    },
+    {
+      "path": "swagger5341-dompurify351/verify.py",
+      "sha256": "ecf91f43b29f3bc914c2d552420f3d1f408801d1574215bc6ec1d3cc381c32f7"
+    },
+    {
+      "path": "swagger-wrapper/PACKAGE.md",
+      "sha256": "2430fe06a2122fc60a097904f9e0972b2d9ac4e872b722dc6bb5874be374ac1a"
+    },
+    {
+      "path": "swagger-wrapper/Wrapper.csproj.in",
+      "sha256": "4669f2a5de0cbbae2a359e66f9b4c1625db4c459efc56c95e7c36bdd331b24f2"
+    },
+    {
+      "path": "swagger-wrapper/sources.json",
+      "sha256": "cb34e01e8239a7cc840cbfa8240bf41ee81dd15d18fb65423648f965a5b3b48a"
+    },
+    {
+      "path": "swagger-wrapper/rebuild.py",
+      "sha256": "0875f183bc8be4da54df2e5e84577dec3f7810ef0c4c2923858f403c49e6ae88"
+    }
+  ],
+  "packagedNotices": {
+    "notices/Swashbuckle-LICENSE.txt": "c87a9ab2520595bc7c31343b5250e8f3779a65c6051612118b0accd200f24d07",
+    "notices/SwaggerUI-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "notices/SwaggerUI-NOTICE.txt": "0d20d1adef18aee3f40dd258172155521ce702ac445cb5f7b7d60ed32dad2fb2",
+    "notices/swagger-ui-bundle.js.LICENSE.txt": "06bb831f20dcf85ed16d5667537e88099fcd73a0091c25ed1654e31d9145a797"
+  },
+  "method": "Compared the emitted graph of both fresh builds to the pinned upstream component inventory. DOMPurify dist/purify.es.mjs was the sole changed contribution among 1,514 third-party JavaScript source files. The wrapper uses the reviewed upstream CSS after its original source-map directive removal. The selected local archive and decompressed CLR manifest resources were independently inspected.",
+  "limits": [
+    "75 original lock entries omit integrity. The retained upstream verification binds eligible versions and actual source-file bytes to their npm archives. The patched DOMPurify entry has its own exact registry SRI.",
+    "The private package contains upstream default index.html and index.js. The protected BFF supplies its own HTML and bootstrap.",
+    "The browser and HTTP test suites check the protected host separately."
+  ]
+}

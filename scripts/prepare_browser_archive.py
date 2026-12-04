@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Select Ubuntu's official archive on disposable CI runners before browser provisioning."""
-from datetime import UTC, datetime
 from pathlib import Path
 import platform
 import re
@@ -10,7 +9,7 @@ from urllib.parse import urlsplit, urlunsplit
 REGIONAL = 'azure.archive.ubuntu.com'
 OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
-SNAPSHOT_URL = 'https://snapshot.ubuntu.com/ubuntu/%Y%m%dT000000Z/'
+SECURITY = 'security.ubuntu.com'
 # Cold signed indexes can take several minutes across concurrent hosted browser jobs.
 INDEX_REFRESH_SECONDS = 420
 INDEX_CONFIG = 'apt.conf.d/99identity-browser-indexes'
@@ -23,10 +22,10 @@ def targets_archive(value):
     return REGIONAL in value.lower() or 'apt-mirrors' in value.lower()
 
 
-def archive_uri(value, day):
+def archive_uri(value, security=False):
     """Replace only the exact Ubuntu archive origin; reject ambiguous matching references."""
     if value == HOSTED_MIRROR:
-        return day.strftime(SNAPSHOT_URL)
+        return f'https://{SECURITY if security else OFFICIAL}/ubuntu/'
     if not targets_archive(value):
         return value
     uri = urlsplit(value)
@@ -36,7 +35,19 @@ def archive_uri(value, day):
     return urlunsplit((uri.scheme, OFFICIAL, uri.path, '', ''))
 
 
-def rewrite(source, deb822, day):
+def rewrite(source, deb822):
+    """Choose a Canonical archive per stanza, retaining all suite, option and trust declarations."""
+    if not deb822:
+        return rewrite_declarations(source, False)
+    parts = re.split(r'(?m)(^[ \t]*\r?\n)', source)
+    for index, stanza in enumerate(parts):
+        suites = re.search(r'(?im)^Suites:[ \t]*([^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*)', stanza)
+        security = suites is not None and suites[1].split() == ['noble-security']
+        parts[index] = rewrite_declarations(stanza, True, security)
+    return ''.join(parts)
+
+
+def rewrite_declarations(source, deb822, security=False):
     """Preserve every byte except validated URI tokens in non-comment repository declarations."""
     result, field = [], None
     for line in source.splitlines(keepends=True):
@@ -52,12 +63,15 @@ def rewrite(source, deb822, day):
                 if targets_archive(line):
                     if field != 'uris':
                         raise ValueError('Regional archive outside a URIs field')
-                    line = re.sub(r'\S+', lambda match: archive_uri(match[0], day), line)
+                    line = re.sub(r'\S+', lambda match: archive_uri(match[0], security), line)
             elif targets_archive(line.split('#', 1)[0]):
                 declaration = re.match(r'^(deb(?:-src)?\s+(?:\[[^\]\r\n]+\]\s+)?)(\S+)(\s+.+)$', line)
                 if not declaration:
                     raise ValueError('Malformed regional archive declaration')
-                uri = archive_uri(declaration[2], day)
+                suites = declaration[3].split(maxsplit=1)
+                if not suites:
+                    raise ValueError('Missing Ubuntu archive suite')
+                uri = archive_uri(declaration[2], suites[0] == 'noble-security')
                 if uri == declaration[2] or targets_archive(declaration[1] + declaration[3]):
                     raise ValueError('Regional archive outside a repository URI')
                 line = line[:declaration.start(2)] + uri + line[declaration.end(2):]
@@ -71,13 +85,12 @@ def source_changes(root):
                     *root.glob('sources.list.d/*.sources')])
     if not paths:
         raise ValueError('Missing Ubuntu repository sources')
-    day = datetime.now(UTC).date()
     changes = []
     for path in paths:
         if path.is_symlink() or not path.is_file():
             raise ValueError('Unexpected repository source file')
         original = path.read_bytes().decode('utf-8')
-        updated = rewrite(original, path.suffix == '.sources', day)
+        updated = rewrite(original, path.suffix == '.sources')
         if updated != original:
             changes.append((path, original, updated))
     return changes

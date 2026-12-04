@@ -1,6 +1,7 @@
 **
 !src/**
-!eng/contracts/vendor/selected-viewer-notices-2026-11-28.txt
+!eng/contracts/vendor/swagger-wrapper/feed/*.nupkg
+!eng/contracts/vendor/selected-viewer-notices-2026-12-04.txt
 !Directory.Build.props
 !Directory.Packages.props
 !global.json

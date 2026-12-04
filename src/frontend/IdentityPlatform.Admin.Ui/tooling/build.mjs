@@ -38,7 +38,9 @@ try {
     "-i", "Features/Shell/app.css", "-o", path.join(scratch, "app.css"), "--minify"], { cwd: root, stdio: "pipe" });
   const files = new Map(result.outputFiles.map(file => [path.basename(file.path), file.contents]));
   files.set("app.css", await readFile(path.join(scratch, "app.css")));
-  files.set("index.html", await readFile(path.join(root, "index.html")));
+  const workspace = await readFile(path.join(root, "index.html"), "utf8");
+  files.set("index.html", Buffer.from(workspace));
+  files.set("index-documentation.html", Buffer.from(workspace.replace('data-documentation="disabled"', 'data-documentation="enabled"')));
   files.set("appearance.js", await readFile(path.join(root, "../IdentityPlatform.DesignTokens/theme.js")));
   files.set("notices.txt", Buffer.from(await notices()));
   await mkdir(generated, { recursive: true });

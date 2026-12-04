@@ -1030,12 +1030,12 @@
           "IdentityPlatform.Database.SqlServer": "[1.0.0, )",
           "IdentityPlatform.Infrastructure": "[1.0.0, )",
           "IdentityPlatform.ServiceDefaults": "[1.0.0, )",
+          "IdentityPlatform.Vendor.SwaggerUI": "[11.0.1-identityplatform.1, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.14, )",
           "Microsoft.OpenApi": "[2.13.0, )",
           "OpenIddict.Client.AspNetCore": "[7.7.2, )",
           "OpenIddict.Client.SystemNetHttp": "[7.7.2, )",
-          "Scalar.AspNetCore": "[2.19.0, )",
-          "Swashbuckle.AspNetCore.SwaggerUI": "[11.0.1, )"
+          "Scalar.AspNetCore": "[2.19.0, )"
         }
       },
       "identityplatform.authserver": {
@@ -1137,6 +1137,12 @@
           "Microsoft.AspNetCore.OpenApi": "10.0.10",
           "Microsoft.OpenApi": "[2.7.5, 3.0.0)"
         }
+      },
+      "IdentityPlatform.Vendor.SwaggerUI": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1-identityplatform.1, )",
+        "resolved": "11.0.1-identityplatform.1",
+        "contentHash": "9kET0DItLdZ+TmthB04ABuI2iJF6SlZCqxPjcAED8+rygzBt7t7reMqDWRT65heuwg28LfItQqu8EHGcbN1Gww=="
       },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
         "type": "CentralTransitive",
@@ -1344,12 +1350,6 @@
         "requested": "[2.19.0, )",
         "resolved": "2.19.0",
         "contentHash": "nTXL9wsg6UhQ27KPUhuMr3/BE02H3zjuii2I5x7vbx7myPHkJzvzGDj7hfd1lKZBmJgUcKI+W7wcIzDdV/N/Dg=="
-      },
-      "Swashbuckle.AspNetCore.SwaggerUI": {
-        "type": "CentralTransitive",
-        "requested": "[11.0.1, )",
-        "resolved": "11.0.1",
-        "contentHash": "Mu0j015xm7W/Axz6J6bXrh+/qEiyUGQUIGrWWvivv732yO1LtnmyV3zRwWB1dOFvlrU/CWUZqIYe1+hIcsCacg=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

@@ -14,7 +14,7 @@ Open **Applications**, select the saved registration, and expand **Client integr
 
 ## Read the versioned management contracts
 
-Start the disposable Development demo with `dotnet run --project src/aspire/IdentityPlatform.AppHost --launch-profile local-demo` and sign in to the administrator workspace. On the same BFF origin, open `/docs/scalar` or `/docs/swagger` and use the document selector. Both viewers are read-only. The demo guide covers local HTTPS setup and administrator enrollment. [Demo setup](../024-aspire-sample-client-api/quickstart.md)
+Start the disposable Development demo with `dotnet run --project src/aspire/IdentityPlatform.AppHost --launch-profile local-demo` and sign in to the administrator workspace. Open **Scalar** or **Swagger UI** from the workspace and use the document selector. You can also open `/docs/scalar/` or `/docs/swagger/index.html` directly on the same BFF origin. Both viewers are read-only. The demo guide covers local HTTPS setup and administrator enrollment. [Demo setup](../024-aspire-sample-client-api/quickstart.md)
 
 | Document | Same-origin JSON | Use |
 | --- | --- | --- |

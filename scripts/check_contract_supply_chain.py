@@ -1,4 +1,5 @@
 """Verify the development toolchain and the reviewed component inventories for the delivered renderers."""
+import gzip
 import hashlib
 import json
 import os
@@ -100,7 +101,8 @@ def verify_renderers():
     bundle = reviewed_file(directory, assessment['notices']['bundle'])
     if digest(bundle) != notices['bundleSha256']:
         raise ValueError('Selected notice manifest names a different delivered notice bundle')
-    packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'Swashbuckle.AspNetCore.SwaggerUI'}
+    require_shipped_notice(bundle)
+    packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'IdentityPlatform.Vendor.SwaggerUI'}
     versions = {node.get('Include'): node.get('Version') for node in ET.parse(ROOT / 'Directory.Packages.props').findall('.//PackageVersion')}
     cache = Path(os.environ.get('NUGET_PACKAGES', str(Path.home() / '.nuget/packages')))
     if assessment['renderers'].keys() != packages.keys():
@@ -112,7 +114,8 @@ def verify_renderers():
             raise ValueError('Renderer version changed without embedded-component provenance review')
         restored = cache / package.lower() / record['version']
         archive = restored / f"{package.lower()}.{record['version']}.nupkg"
-        assembly = f'lib/net10.0/{package}.dll'
+        assembly_name = package if name == 'scalar' else 'Swashbuckle.AspNetCore.SwaggerUI'
+        assembly = f'lib/net10.0/{assembly_name}.dll'
         if digest(archive) != record['archiveSha256'] or record['assemblyPath'] != assembly:
             raise ValueError('Renderer archive or assembly identity differs from review')
         with zipfile.ZipFile(archive) as content:
@@ -124,6 +127,8 @@ def verify_renderers():
         wrappers = [(item['name'], item['version']) for item in inventory['components'] if item['type'] == 'nuget']
         if inventory.get('inventoryComplete') is not True or wrappers != [(package, record['version'])]:
             raise ValueError('Renderer component inventory is incomplete or belongs to a different wrapper')
+        if name == 'swagger':
+            require_rebuild_evidence(directory, inventory, archive)
         components = {}
         for item in inventory['components']:
             if item['type'] == 'npm':
@@ -142,6 +147,26 @@ def verify_renderers():
     return assessment, directory
 
 
+def require_shipped_notice(bundle):
+    project = ROOT / 'src/backend/IdentityPlatform.Admin.Bff/IdentityPlatform.Admin.Bff.csproj'
+    entries = [node for node in ET.parse(project).findall('.//Content') if node.get('Link') == 'third-party-notices/viewers.txt']
+    copy_modes = {'PreserveNewest', 'Always', 'IfDifferent'}
+    if (len(entries) != 1 or (project.parent / entries[0].get('Include', '')).resolve() != bundle
+            or any(entries[0].get(key) not in copy_modes for key in ('CopyToOutputDirectory', 'CopyToPublishDirectory'))):
+        raise ValueError('BFF build and publish must ship the selected viewer notice bundle')
+
+
+def require_rebuild_evidence(directory, inventory, archive):
+    """Bind the selected frontend and middleware rebuild inputs to the local NuGet artifact."""
+    evidence = inventory['rebuildEvidence']
+    if not evidence or len({item['path'] for item in evidence}) != len(evidence):
+        raise ValueError('Missing or duplicate selected renderer rebuild evidence')
+    for item in evidence:
+        reviewed_file(directory, item)
+    if digest(reviewed_file(directory, inventory['localPackage'])) != digest(archive):
+        raise ValueError('Restored Swagger wrapper differs from the reviewed local package')
+
+
 def require_notices(manifest, bundle, required):
     with_notices = set()
     sections = {}
@@ -154,8 +179,8 @@ def require_notices(manifest, bundle, required):
             sha, length = section['sectionSha256'], section['sectionBytes']
             if type(length) is not int or length <= 0 or sections.setdefault(sha, length) != length:
                 raise ValueError('Invalid selected notice section length')
-    if not required.issubset(with_notices) or len(sections) != manifest['uniqueNoticeSections']:
-        raise ValueError('Missing notice for a delivered renderer component')
+    if required != with_notices or len(sections) != manifest['uniqueNoticeSections']:
+        raise ValueError('Notice inventory differs from the delivered renderer components')
     for sha, length in sections.items():
         marker = b'Section SHA256 ' + sha.encode('ascii') + b'\n' + b'=' * 72 + b'\n'
         offset = bundle.find(marker) + len(marker)
@@ -211,18 +236,58 @@ def check_viewer_advisories(assessment, directory):
             'selectedRequestSha256': digest(request_file), 'advisories': current}
 
 
+NUGET_VULNERABILITY_INDEX = 'https://api.nuget.org/v3/vulnerabilities/index.json'
+NUGET_VULNERABILITY_PAGES = 'https://api.nuget.org/v3-vulnerabilities/'
+
+
+def fetch_nuget_json(url):
+    with urllib.request.urlopen(url, timeout=30) as response:
+        data = response.read()
+        if response.headers.get('Content-Encoding') == 'gzip' or data.startswith(b'\x1f\x8b'):
+            data = gzip.decompress(data)
+        return json.loads(data)
+
+
+def check_nuget_advisories(assessment, directory):
+    """Scan the original wrapper ID as well as restored IDs after local repackaging."""
+    reviewed = json.loads(reviewed_file(directory, assessment['nugetAdvisoryAssessment']).read_bytes())
+    selected = {item['packageId']: item['version'] for item in assessment['renderers'].values()}
+    if reviewed['selectedPackages'] != selected or reviewed['upstreamPackages'] != {'Swashbuckle.AspNetCore.SwaggerUI': '11.0.1'}:
+        raise ValueError('NuGet advisory review does not cover the selected and upstream wrappers')
+    names = {name.lower() for name in selected | reviewed['upstreamPackages']}
+    accepted = {name: [finding for page in reviewed['pages'] for finding in page['selectedPackageEntries'].get(name, [])]
+                for name in names}
+    index = fetch_nuget_json(NUGET_VULNERABILITY_INDEX)
+    if not isinstance(index, list) or not any(page.get('@name') == 'base' for page in index):
+        raise ValueError('NuGet vulnerability catalog lacks the base page')
+    for page in index:
+        url = page['@id']
+        if not url.startswith(NUGET_VULNERABILITY_PAGES):
+            raise ValueError('Unexpected NuGet advisory page URL')
+        current = fetch_nuget_json(url)
+        if not isinstance(current, dict):
+            raise ValueError('Malformed NuGet advisory page')
+        for name in names.intersection(current):
+            if not isinstance(current[name], list) or any(item not in accepted[name] for item in current[name]):
+                raise ValueError('New or changed NuGet wrapper advisory requires review')
+    return {'queriedUtc': datetime.now(timezone.utc).isoformat(), 'selectedPackages': selected,
+            'upstreamPackages': reviewed['upstreamPackages'], 'index': index}
+
+
 def main():
     install_cancellation_handler()
     inventory = inventory_toolchain()
     require_generator_compatibility()
     assessment, directory = verify_renderers()
     viewer_advisories = check_viewer_advisories(assessment, directory)
+    nuget_advisories = check_nuget_advisories(assessment, directory)
     # A nonzero audit exit, acquisition error, absent report or any advisory fails this gate.
     audit = json.loads(execute(['npm', 'audit', '--prefix', str(PACKAGE), '--json'], os.environ.copy(), timeout=60, capture=True))
     if audit.get('auditReportVersion') != 2 or audit.get('vulnerabilities') != {} or audit.get('metadata', {}).get('vulnerabilities', {}).get('total') != 0:
         raise ValueError('npm advisory report is incomplete or contains vulnerabilities')
     output = ROOT / 'artifacts/contracts/supply-chain'
     output.mkdir(parents=True, exist_ok=True)
+    (output / 'viewer-nuget-advisories.json').write_text(json.dumps(nuget_advisories, indent=2) + '\n')
     (output / 'npm-audit.json').write_text(json.dumps(audit, indent=2) + '\n')
     (output / 'npm-inventory.json').write_text(json.dumps(inventory, indent=2) + '\n')
     (output / 'viewer-candidate-advisories.json').write_text(json.dumps(viewer_advisories, indent=2) + '\n')

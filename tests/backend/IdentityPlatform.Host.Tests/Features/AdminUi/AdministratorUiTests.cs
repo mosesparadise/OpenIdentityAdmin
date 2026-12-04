@@ -1,3 +1,4 @@
+using System.Text;
 using IdentityPlatform.Admin.Bff.Features.AdminUi;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using Microsoft.AspNetCore.Builder;
@@ -41,6 +42,16 @@ public sealed class AdministratorUiTests
     public async Task Given_ExactWorkspaceResource_When_GetOrHeadRuns_Then_EmbeddedBytesAndRestrictiveHeadersAreServed(string path, string type)
     {
         Assert.True(AdministratorUiAssets.TryGet(path, out var asset));
+        Assert.True(AdministratorUiAssets.TryGet(path, out var enabled, documentation: true));
+        if (type == "text/html; charset=utf-8")
+        {
+            Assert.Contains("data-documentation=\"disabled\"", Encoding.UTF8.GetString(asset.Bytes), StringComparison.Ordinal);
+            Assert.Contains("data-documentation=\"enabled\"", Encoding.UTF8.GetString(enabled.Bytes), StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Same(asset, enabled);
+        }
         foreach (var method in new[] { HttpMethods.Get, HttpMethods.Head })
         {
             var http = Context(method);

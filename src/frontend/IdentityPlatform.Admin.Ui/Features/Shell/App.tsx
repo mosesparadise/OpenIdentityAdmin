@@ -8,7 +8,7 @@ import { SessionPanel } from "../Session/SessionPanel";
 import { useSession } from "../Session/useSession";
 
 /** Presents real session and application journeys through the protected BFF. */
-export function App() {
+export function App({ documentation }: { documentation: boolean }) {
   const retired = window.location.pathname === "/retired-applications";
   const applications = retired || window.location.pathname === "/applications";
   const catalogue = window.location.pathname === "/scopes" ? "scope" : window.location.pathname === "/audiences" ? "audience" : undefined;
@@ -32,6 +32,11 @@ export function App() {
         <a href="/audiences" aria-current={catalogue === "audience" ? "page" : undefined}><Icon name="grid" />Audiences</a>
         <a href="/users" aria-current={users ? "page" : undefined}><Icon name="grid" />Users</a>
         <a href="/session" aria-current={detail ? "page" : undefined}><Icon name="shield" />Your session</a>
+        {documentation && state.kind === "authenticated" && <>
+          <p className="nav-label">API documentation</p>
+          <a href="/docs/scalar/"><Icon name="book" />Scalar</a>
+          <a href="/docs/swagger/index.html"><Icon name="book" />Swagger UI</a>
+        </>}
       </nav>
       <div className="sidebar-footer"><span className="environment-dot" /><span>Local development</span></div>
     </aside>

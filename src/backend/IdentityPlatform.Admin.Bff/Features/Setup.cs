@@ -27,7 +27,7 @@ internal static class Setup
         if (startup.Enabled)
         {
             app.UseBrowserLogin();
-            app.UseAdministratorUi();
+            app.UseAdministratorUi(documentation: true);
             app.UseProtectedDocumentation();
         }
         app.UseRouting();

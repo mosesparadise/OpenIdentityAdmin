@@ -50,7 +50,7 @@ internal sealed class BrowserHttpsClient(IHost host, BrowserHttpsEndpoint endpoi
                 app.UseBrowserLogin();
                 if (workspace)
                 {
-                    app.UseAdministratorUi();
+                    app.UseAdministratorUi(documentation: api is not null && protectedDocuments);
                 }
                 ApplicationClientSetup.Use(app, api, protectedDocuments);
                 app.Run(http =>

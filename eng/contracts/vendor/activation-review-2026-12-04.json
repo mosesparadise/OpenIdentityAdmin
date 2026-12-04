@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "reviewedDate": "2026-12-04",
+  "scope": "Authenticated, opt-in development documentation for the management API and browser BFF contracts.",
+  "inventoryComplete": true,
+  "protectedProfileAcceptance": "Runtime checks for the selected assets are recorded separately in the project verification register.",
+  "externalRelease": {
+    "scope": "Production deployment, public distribution and external declarations",
+    "status": "Not assessed or authorized by this internal qualification."
+  },
+  "advisoryRequest": {
+    "path": "selected-candidate-advisory-request-2026-12-04.json",
+    "sha256": "30d79498e1961fa24dcf32347d87e8f3cf6aa3e194d55b801672d0614b523125"
+  },
+  "advisoryResponse": {
+    "path": "selected-candidate-advisory-response-2026-12-04.json",
+    "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+  },
+  "advisoryQueryUtc": "2026-12-04T13:19:48.426423+00:00",
+  "advisoryResult": "npm returned an empty bulk response for all 301 selected npm package versions, including DOMPurify 3.5.1.",
+  "nugetAdvisoryAssessment": {
+    "path": "selected-nuget-advisories-2026-12-04.json",
+    "sha256": "b8d1c7bc54260d0f7f9d1516c60308f464617e9e79f0d4825717ba8cf92c0f97"
+  },
+  "notices": {
+    "manifest": {
+      "path": "selected-viewer-notices-2026-12-04.json",
+      "sha256": "fcf0af7a8a8e0ddcdde732d19bef7c24d91f42db4251e9d2d40d087b4ba4e38c"
+    },
+    "bundle": {
+      "path": "selected-viewer-notices-2026-12-04.txt",
+      "sha256": "12d51680200833157b68795a496cd0220f938ef9842bb1e5d759105456f11dbe"
+    }
+  },
+  "renderers": {
+    "scalar": {
+      "packageId": "Scalar.AspNetCore",
+      "version": "2.19.0",
+      "archiveSha256": "9a45d8ae3e0a1f38aedcf5d99ef7c6ff5d8bb8d92d8955f686c5da4027d4f140",
+      "assemblyPath": "lib/net10.0/Scalar.AspNetCore.dll",
+      "assemblySha256": "e4f43a4d941bc592c18cf6f4e29b397f25f6182d08d85139199df9ad2326968c",
+      "resourceName": "ScalarStaticAssets.scalar.js",
+      "resourceSha256": "4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3",
+      "inventory": {
+        "path": "scalar219-bundle-inventory.json",
+        "sha256": "7630fa0f1b7423ae27a217f7adf356b29ec508feab10efbe824a83bb1fef972c"
+      },
+      "resources": [
+        {
+          "name": "ScalarStaticAssets.favicon.svg",
+          "sha256": "fa72920db72b88ab188dddf9153fb8ce6365dd56f688585786174443bf83dd6f",
+          "bytes": 997,
+          "encodedSha256": "44d72519cabc6429b76582ad0a8de94e45278a1d063017ad8b3601f48e7bc2e7",
+          "httpPath": "/docs/scalar/favicon.svg"
+        },
+        {
+          "name": "ScalarStaticAssets.scalar.aspnetcore.js",
+          "sha256": "33728da79ad3d2f92dd75d85e0cfc45c364bf412ad8b62a9737088b159492427",
+          "bytes": 2632,
+          "encodedSha256": "685fe8ddf3cf6cc841e187a2d8123f1eb65481ec369d267de55841de4dbee77f",
+          "httpPath": "/docs/scalar/scalar.aspnetcore.js"
+        },
+        {
+          "name": "ScalarStaticAssets.scalar.js",
+          "sha256": "4f387c930903fe6b63b3497ebf02ca65005d52016c72dcc8bfc44ac662986cb3",
+          "bytes": 4930805,
+          "encodedSha256": "9a46ece4744903cd4d4bb440e78b4180c6d5a3f8b13c4f71bb6fadd8d4709b56",
+          "httpPath": "/docs/scalar/scalar.js"
+        }
+      ]
+    },
+    "swagger": {
+      "packageId": "IdentityPlatform.Vendor.SwaggerUI",
+      "version": "11.0.1-identityplatform.1",
+      "archiveSha256": "fd4482640f97aba7bce3d6bb1697535b18c9c4df81cb67ab9619420c292f1ee2",
+      "inventory": {
+        "path": "swagger5341-dompurify351-inventory.json",
+        "sha256": "6a3438736aed6480b821d383535302ec6dd9c169f63ce51b2734765cba59a663"
+      },
+      "assemblyPath": "lib/net10.0/Swashbuckle.AspNetCore.SwaggerUI.dll",
+      "assemblySha256": "29cb78d43f65a8a4f2afc2b82a5ada24eb92ca8ed79778e36d55b7751078499e",
+      "resources": [
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.index.html",
+          "sha256": "891fa98d05fe03dfda6b5dced19c64fc0e608d1e58189dbc1d504df05266ebce",
+          "bytes": 739,
+          "encodedSha256": "891fa98d05fe03dfda6b5dced19c64fc0e608d1e58189dbc1d504df05266ebce"
+        },
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.index.js",
+          "sha256": "ab67e6316510d6524006820c957791a41a0ddcdaea50a4940b61aa0e10eaeadd",
+          "bytes": 2840,
+          "encodedSha256": "ab67e6316510d6524006820c957791a41a0ddcdaea50a4940b61aa0e10eaeadd"
+        },
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.node_modules.swagger_ui_dist.swagger-ui-bundle.js",
+          "sha256": "445ff3258f1bf494638606c7c9cc957635c57a72f34d81764cc6a0093ec957fa",
+          "bytes": 1687476,
+          "encodedSha256": "74e849368f3b58d45d11055d321be6e0e5b298695c58eb6f13ed86d8df8bb3bf",
+          "httpPath": "/docs/swagger/swagger-ui-bundle.js"
+        },
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.node_modules.swagger_ui_dist.swagger-ui.css",
+          "sha256": "ff25647c497a0084f764e2683fad8c8092954c5f1bf090a7f0e7f5c8aad1e6c7",
+          "bytes": 187539,
+          "encodedSha256": "2f6d0e5c9ffa660e66cd6f359d1e857457e7d266750af77fc7362dfda9eacfee",
+          "httpPath": "/docs/swagger/swagger-ui.css"
+        }
+      ]
+    }
+  },
+  "priorSelection": {
+    "path": "activation-review-2026-11-28.json",
+    "sha256": "30d587b682bdcfd37b4a14e8f54156f0a623fc2f7043e95ab9466cd621368b44"
+  }
+}

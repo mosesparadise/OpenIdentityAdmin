@@ -25,7 +25,8 @@ internal static class LocalDemoDocumentation
     private const string NoStore = "no-store";
     private const int Success = 200;
     private const int Unauthorized = 401;
-    private static readonly string[] Viewers = [Scalar, "/docs/swagger/index.html"];
+    private const string Workspace = Client + "/";
+    private static readonly (string Name, string Path)[] Viewers = [("Scalar", Scalar), ("Swagger UI", "/docs/swagger/index.html")];
 
     /// <summary>Requires real route activation, two distinct filtered contracts and both rendered readers within the original case deadline.</summary>
     internal static async Task RequireAsync(IPage page, CancellationToken token)
@@ -34,19 +35,23 @@ internal static class LocalDemoDocumentation
         Assert.Equal(Unauthorized, anonymous!.Status);
         await RequireDocumentAsync(page, AdminDocument, AdminApplications, BrowserApplications, token);
         await RequireDocumentAsync(page, BrowserDocument, BrowserApplications, AdminApplications, token);
-        foreach (var path in Viewers)
+        foreach (var (name, path) in Viewers)
         {
-            await RequireViewerAsync(page, path, token);
+            await RequireViewerAsync(page, name, path, token);
         }
     }
 
-    /// <summary>Observes the viewer's own successful browser-contract response and its active source control.</summary>
-    private static async Task RequireViewerAsync(IPage page, string path, CancellationToken token)
+    /// <summary>Opens each viewer from the signed-in workspace and observes its own document request and source control.</summary>
+    private static async Task RequireViewerAsync(IPage page, string name, string path, CancellationToken token)
     {
+        var workspace = await page.GotoAsync(Workspace).WaitAsync(token);
+        Assert.Equal(Success, workspace?.Status);
+        var link = page.GetByRole(AriaRole.Link, new() { Name = name, Exact = true });
         var document = await page.RunAndWaitForResponseAsync(async () =>
         {
-            var response = await page.GotoAsync(Client + path).WaitAsync(token);
-            Assert.Equal(Success, response!.Status);
+            var response = await page.RunAndWaitForResponseAsync(() => link.ClickAsync(),
+                response => response.Url == Client + path && response.Request.IsNavigationRequest).WaitAsync(token);
+            Assert.Equal(Success, response.Status);
             Assert.StartsWith(Html, response.Headers[ContentType], StringComparison.Ordinal);
             Assert.Equal(NoStore, response.Headers[CacheControl]);
         }, response => response.Url == Client + BrowserDocument && response.Frame == page.MainFrame).WaitAsync(token);
