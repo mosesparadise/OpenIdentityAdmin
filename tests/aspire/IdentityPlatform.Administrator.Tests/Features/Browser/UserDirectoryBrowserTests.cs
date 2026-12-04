@@ -25,8 +25,11 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
     private const string Disabled = "Disabled";
     private const string Anonymous = "Sign in to view users";
     private const string Restricted = "User access is restricted";
+    private const string Appearance = "Appearance";
+    private const string Light = "light";
+    private const string Dark = "dark";
 
-    /// <summary>Finds a literal matching disabled account in the real table, then removes the reader grant and requires prior rows to disappear.</summary>
+    /// <summary>Searches as an auditor, edits an ordinary account as an identity administrator, and requires subsequent write and read revocations to take effect.</summary>
     [Theory]
     [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
@@ -52,6 +55,11 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
                 Exact = true
             });
             await RequireResponseAsync(page, () => link.ClickAsync(), HttpStatusCode.OK);
+            await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
+            await page.ReloadAsync();
+            var item = await UserProfileBrowserJourney.RequireAsync(page, RequirePresentationAsync);
+            await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
+            await UserProfileBrowserJourney.RequireDeniedAsync(page, item);
             await SearchAsync(page, LiteralPrefix, HttpStatusCode.OK);
             await RequireRowsAsync(page, ids[UserDirectoryData.Second]);
             await WorkspacePresentation.RequireStorageAsync(page);
@@ -65,6 +73,21 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             }).CountAsync());
             Assert.Equal(1, environment.TokenRequests);
         });
+
+    /// <summary>Checks each live editor in both themes across the retained keyboard, reflow and accessibility viewports.</summary>
+    private static async Task RequirePresentationAsync(IPage page)
+    {
+        var appearance = page.GetByRole(AriaRole.Combobox, new()
+        {
+            Name = Appearance
+        });
+        foreach (var theme in new[] { Light, Dark })
+        {
+            await appearance.SelectOptionAsync(theme);
+            await WorkspacePresentation.RequireStateAsync(page);
+        }
+        await WorkspacePresentation.RequireStorageAsync(page);
+    }
 
     /// <summary>Checks visible status and native identity for the disabled account, including literal exclusion of its unrelated neighbour.</summary>
     private static async Task RequireRowsAsync(IPage page, string disabledId)

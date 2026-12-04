@@ -33,6 +33,7 @@
   <ItemGroup><Compile Include="../IdentityPlatform.Administrator.Tests/Fixtures/FactorOracle.cs" Link="Fixtures/FactorOracle.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../IdentityPlatform.Administrator.Tests/Fixtures/FactorClock.cs" Link="Fixtures/FactorClock.cs" /></ItemGroup>
   <ItemGroup>
+    <Compile Include="../IdentityPlatform.Administrator.Tests/Features/Browser/UserProfileBrowserJourney.cs" Link="Features/LocalDemo/UserProfileBrowserJourney.cs" />
     <Compile Include="../IdentityPlatform.Administrator.Tests/Features/Browser/ApplicationEditorJourney.cs" Link="Features/LocalDemo/ApplicationEditorJourney.cs" />
     <Compile Include="../IdentityPlatform.Administrator.Tests/Features/Browser/ApplicationEditorBinding.cs" Link="Features/LocalDemo/ApplicationEditorBinding.cs" />
     <Compile Include="../IdentityPlatform.Administrator.Tests/Features/Browser/ApplicationCredentialEvidence.cs" Link="Features/LocalDemo/ApplicationCredentialEvidence.cs" />

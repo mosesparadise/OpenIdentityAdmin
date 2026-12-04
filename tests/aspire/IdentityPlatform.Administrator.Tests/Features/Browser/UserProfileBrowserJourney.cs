@@ -1,0 +1,131 @@
+using System.Net;
+using Microsoft.Playwright;
+
+namespace IdentityPlatform.Administrator.Tests.Features.Browser;
+
+/// <summary>Exercises the shipped ordinary-account forms using only the authenticated browser and same-origin BFF.</summary>
+internal static class UserProfileBrowserJourney
+{
+    private const string Collection = "/bff/api/v1/users";
+    private const string Username = "Username";
+    private const string Email = "Email address";
+    private const string Create = "Create user";
+    private const string Edit = "Edit ";
+    private const string Save = "Save changes";
+    private const string Search = "Search";
+    private const string Prefix = "Username starts with";
+    private const string SearchParameter = "search";
+    private const string Created = "User created.";
+    private const string Updated = "User updated.";
+    private const string Restricted = "User editing is restricted";
+    private const string Back = "Back to users";
+    private const string InitialName = "profile-test-member";
+    private const string SavedName = "profile-test-renamed";
+    private const string DeniedName = "profile-test-denied";
+    private const string SavedEmail = "profile-member@example.test";
+    private const string Version = "etag";
+    private const string Precondition = "if-match";
+    private const string Enter = "Enter";
+
+    /// <summary>Creates an ordinary user without email, adds its address while renaming it and verifies both persisted fields after reload.</summary>
+    internal static async Task<string> RequireAsync(IPage page, Func<IPage, Task>? presentation = null)
+    {
+        var collection = new Uri(new Uri(page.Url), Collection).AbsoluteUri;
+        await Button(page, Create).ClickAsync();
+        await HeadingAsync(page, Create);
+        if (presentation is not null)
+        {
+            await presentation(page);
+        }
+        await Field(page, Username).FillAsync(InitialName);
+        Assert.Equal(string.Empty, await Field(page, Email).InputValueAsync());
+        var created = await SubmitAsync(page, Create, HttpMethod.Post, collection, HttpStatusCode.Created);
+        var initialVersion = await created.HeaderValueAsync(Version);
+        Assert.False(string.IsNullOrEmpty(initialVersion));
+        await NoticeAsync(page, Created);
+        var details = await OpenAsync(page, collection, InitialName);
+        Assert.True(initialVersion == await details.HeaderValueAsync(Version));
+        Assert.Equal(string.Empty, await Field(page, Email).InputValueAsync());
+        if (presentation is not null)
+        {
+            await presentation(page);
+        }
+        await Field(page, Username).FillAsync(SavedName);
+        await Field(page, Email).FillAsync(SavedEmail);
+        var saved = await SubmitAsync(page, Save, HttpMethod.Put, details.Url, HttpStatusCode.OK);
+        Assert.True(initialVersion == await saved.Request.HeaderValueAsync(Precondition));
+        var savedVersion = await saved.HeaderValueAsync(Version);
+        Assert.True(!string.IsNullOrEmpty(savedVersion) && savedVersion != initialVersion);
+        await NoticeAsync(page, Updated);
+        await page.ReloadAsync();
+        var reloaded = await OpenAsync(page, collection, SavedName);
+        Assert.True(details.Url == reloaded.Url);
+        Assert.True(savedVersion == await reloaded.HeaderValueAsync(Version));
+        Assert.Equal(SavedEmail, await Field(page, Email).InputValueAsync());
+        return reloaded.Url;
+    }
+
+    /// <summary>Submits an already-open form after its actor loses write permission and observes the server's refusal and unchanged directory row.</summary>
+    internal static async Task RequireDeniedAsync(IPage page, string item)
+    {
+        await Field(page, Username).FillAsync(DeniedName);
+        await SubmitAsync(page, Save, HttpMethod.Put, item, HttpStatusCode.Forbidden);
+        await HeadingAsync(page, Restricted);
+        await Button(page, Back).ClickAsync();
+        await SearchAsync(page, SavedName);
+        await page.GetByRole(AriaRole.Cell, new()
+        {
+            Name = SavedName,
+            Exact = true
+        }).WaitForAsync();
+    }
+
+    /// <summary>Searches for the exact saved username and opens the profile through the returned row's accessible action.</summary>
+    private static async Task<IResponse> OpenAsync(IPage page, string collection, string name)
+    {
+        await SearchAsync(page, name);
+        var prefix = collection + '/';
+        var response = await page.RunAndWaitForResponseAsync(
+            () => Button(page, Edit + name).ClickAsync(),
+            item => item.Request.Method == HttpMethod.Get.Method && item.Url.StartsWith(prefix, StringComparison.Ordinal) &&
+                !item.Url[prefix.Length..].Contains('/'));
+        Assert.Equal((int)HttpStatusCode.OK, response.Status);
+        await Assertions.Expect(Field(page, Username)).ToHaveValueAsync(name);
+        return response;
+    }
+
+    /// <summary>Uses the ordinary directory filter to find rows independently of page ordering and the previously active search.</summary>
+    private static async Task SearchAsync(IPage page, string name)
+    {
+        await Field(page, Prefix).FillAsync(name);
+        var collection = new Uri(new Uri(page.Url), Collection).AbsoluteUri;
+        var found = await page.RunAndWaitForResponseAsync(() => Button(page, Search).ClickAsync(), item =>
+        {
+            var address = new Uri(item.Url);
+            return item.Request.Method == HttpMethod.Get.Method && address.GetLeftPart(UriPartial.Path) == collection &&
+                System.Web.HttpUtility.ParseQueryString(address.Query)[SearchParameter] == name;
+        });
+        Assert.Equal((int)HttpStatusCode.OK, found.Status);
+    }
+
+    /// <summary>Submits with the keyboard and captures the real response for this exact same-origin resource and method.</summary>
+    private static async Task<IResponse> SubmitAsync(IPage page, string action, HttpMethod method, string target, HttpStatusCode expected)
+    {
+        var response = await page.RunAndWaitForResponseAsync(() => Button(page, action).PressAsync(Enter),
+            item => item.Request.Method == method.Method && item.Url == target);
+        Assert.Equal((int)expected, response.Status);
+        return response;
+    }
+
+    /// <summary>Locates a single labelled field through its accessible name.</summary>
+    private static ILocator Field(IPage page, string name) => page.GetByLabel(name, new() { Exact = true });
+
+    /// <summary>Locates an exact action in the current form or directory.</summary>
+    private static ILocator Button(IPage page, string name) => page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+
+    /// <summary>Waits for the visible title of the expected form or access decision.</summary>
+    private static Task HeadingAsync(IPage page, string name) => page.GetByRole(AriaRole.Heading, new() { Name = name, Exact = true }).WaitForAsync();
+
+    /// <summary>Waits for the interface to finish committing its result before continuing.</summary>
+    private static Task NoticeAsync(IPage page, string name) => page.GetByText(name, new() { Exact = true }).WaitForAsync();
+}
