@@ -1,0 +1,96 @@
+using System.Text.Json.Nodes;
+using IdentityPlatform.Core.Features.Identity.Authentication;
+using IdentityPlatform.Core.Features.Users;
+using Microsoft.OpenApi;
+
+namespace IdentityPlatform.Management.Features.Users;
+
+/// <summary>Describes the versioned account editor, including the exact browser proof and the resource-bound concurrency precondition.</summary>
+internal static class UserProfileContract
+{
+    private const string DetailsSuffix = "/{id}";
+    private const string ProofSuffix = "/antiforgery/token";
+    private const string ProofSchema = "UserAntiforgeryToken";
+    private const string Id = "id";
+    private const string UserName = "userName";
+    private const string UserNamePattern = "^[A-Za-z0-9._@+-]{1,256}$";
+    private const string IfMatch = "If-Match";
+    private const string EntityTag = "ETag";
+    private const string Csrf = "X-CSRF-TOKEN";
+    private const string FreshMfa = "x-persisted-mfa-max-age-exclusive-seconds";
+    private const string Ok = "200";
+    private const string Created = "201";
+    private const string VersionPattern = "^\"[0-9a-f]{64}\"$";
+    private const int VersionLength = 66;
+    private const int ProofLength = 4096;
+    private const string VersionDescription = "Strong ETag bound to this account and its current Identity version.";
+    private const string Precondition = "Use the strong ETag from the latest account response. A missing header returns 428. A malformed or stale value returns 412.";
+    private const string ProofDescription = "Native request token issued for this browser session and the account mutation purpose.";
+
+    /// <summary>Adds metadata only to the operations present on the current host's versioned user routes.</summary>
+    internal static void Apply(OpenApiDocument document, bool browser)
+    {
+        var path = browser ? UserDirectoryRules.BrowserPath : UserDirectoryRules.ApiPath;
+        Describe(document, path, HttpMethod.Post, browser);
+        Describe(document, path + DetailsSuffix, HttpMethod.Get, browser);
+        Describe(document, path + DetailsSuffix, HttpMethod.Put, browser);
+        if (browser)
+        {
+            Describe(document, path + ProofSuffix, HttpMethod.Get, browser, proof: true);
+            UserContract.CloseSchema(document, ProofSchema);
+        }
+        UserContract.CloseSchema(document, nameof(UserProfileInput));
+        UserContract.CloseSchema(document, nameof(UserProfileDetails));
+        if (document.Components?.Schemas?.TryGetValue(nameof(UserProfileInput), out var input) == true &&
+            input is OpenApiSchema { Properties: { } fields } && fields.TryGetValue(UserName, out var property) && property is OpenApiSchema name)
+        {
+            name.Pattern = UserNamePattern;
+        }
+    }
+
+    /// <summary>Classifies session-local token acquisition separately from the downstream observations and authenticated mutations.</summary>
+    private static void Describe(OpenApiDocument document, string path, HttpMethod method, bool browser, bool proof = false)
+    {
+        if (!document.Paths.TryGetValue(path, out var item) || item.Operations?.TryGetValue(method, out var operation) != true || operation is null)
+        {
+            return;
+        }
+        UserContract.Describe(document, operation, UserProfileRules.Permission, browser, local: proof);
+        if (proof)
+        {
+            return;
+        }
+        operation.Parameters = [];
+        if (method != HttpMethod.Post)
+        {
+            operation.Parameters.Add(new OpenApiParameter { Name = Id, In = ParameterLocation.Path, Required = true,
+                Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = UserDirectoryRules.IdLength } });
+        }
+        if (method != HttpMethod.Get)
+        {
+            Mutation(operation, method, browser);
+        }
+        var success = method == HttpMethod.Post ? Created : Ok;
+        var response = (OpenApiResponse)operation.Responses![success];
+        response.Headers![EntityTag] = new OpenApiHeader { Description = VersionDescription, Required = true, Schema = Version() };
+    }
+
+    /// <summary>Documents persisted MFA for both mutations and requires a conditional account version only for replacement.</summary>
+    private static void Mutation(OpenApiOperation operation, HttpMethod method, bool browser)
+    {
+        operation.Extensions![FreshMfa] = new JsonNodeExtension(JsonValue.Create(AdministratorPolicy.FreshnessSeconds));
+        if (method == HttpMethod.Put)
+        {
+            operation.Parameters!.Add(new OpenApiParameter { Name = IfMatch, In = ParameterLocation.Header, Required = true,
+                Description = Precondition, Schema = Version() });
+        }
+        if (browser)
+        {
+            operation.Parameters!.Add(new OpenApiParameter { Name = Csrf, In = ParameterLocation.Header, Required = true,
+                Description = ProofDescription, Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = ProofLength } });
+        }
+    }
+
+    /// <summary>Accepts exactly one quoted lower-case hexadecimal SHA-256 digest on requests and responses.</summary>
+    private static OpenApiSchema Version() => new() { Type = JsonSchemaType.String, Pattern = VersionPattern, MinLength = VersionLength, MaxLength = VersionLength };
+}
