@@ -1,4 +1,4 @@
-name: Verify bounded signed-archive fallback for PR 172
+name: Verify direct Canonical package routing for PR 172
 on:
   push:
     branches: [ci/probe-pr172-canonical-800-13a25a70]
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
         with:
           dotnet-version: 10.x
-      - name: Prepare signed Ubuntu archives through the candidate script
+      - name: Select Canonical primary and security sources for all package reads
         run: sudo python3 scripts/prepare_browser_archive.py
       - name: Install the pinned browser and signed system dependencies
         env:

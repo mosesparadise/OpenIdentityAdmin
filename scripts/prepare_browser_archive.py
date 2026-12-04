@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """Select Ubuntu's official archive on disposable CI runners before browser provisioning."""
-from datetime import UTC, datetime
 from pathlib import Path
 import platform
 import re
 import subprocess
-import sys
 from urllib.parse import urlsplit, urlunsplit
 
 REGIONAL = 'azure.archive.ubuntu.com'
 OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
-SNAPSHOT_URL = 'https://snapshot.ubuntu.com/ubuntu/%Y%m%dT000000Z/'
+SECURITY = 'security.ubuntu.com'
 # Cold signed indexes can take several minutes across concurrent hosted browser jobs.
 INDEX_REFRESH_SECONDS = 420
 INDEX_CONFIG = 'apt.conf.d/99identity-browser-indexes'
@@ -24,10 +22,10 @@ def targets_archive(value):
     return REGIONAL in value.lower() or 'apt-mirrors' in value.lower()
 
 
-def archive_uri(value, day, hosted=None):
+def archive_uri(value, security=False):
     """Replace only the exact Ubuntu archive origin; reject ambiguous matching references."""
     if value == HOSTED_MIRROR:
-        return hosted or day.strftime(SNAPSHOT_URL)
+        return f'https://{SECURITY if security else OFFICIAL}/ubuntu/'
     if not targets_archive(value):
         return value
     uri = urlsplit(value)
@@ -37,7 +35,19 @@ def archive_uri(value, day, hosted=None):
     return urlunsplit((uri.scheme, OFFICIAL, uri.path, '', ''))
 
 
-def rewrite(source, deb822, day, hosted=None):
+def rewrite(source, deb822):
+    """Choose a Canonical archive per stanza, retaining all suite, option and trust declarations."""
+    if not deb822:
+        return rewrite_declarations(source, False)
+    parts = re.split(r'(?m)(^[ \t]*\r?\n)', source)
+    for index, stanza in enumerate(parts):
+        suites = re.search(r'(?im)^Suites:[ \t]*([^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*)', stanza)
+        security = suites is not None and suites[1].split() == ['noble-security']
+        parts[index] = rewrite_declarations(stanza, True, security)
+    return ''.join(parts)
+
+
+def rewrite_declarations(source, deb822, security=False):
     """Preserve every byte except validated URI tokens in non-comment repository declarations."""
     result, field = [], None
     for line in source.splitlines(keepends=True):
@@ -53,12 +63,15 @@ def rewrite(source, deb822, day, hosted=None):
                 if targets_archive(line):
                     if field != 'uris':
                         raise ValueError('Regional archive outside a URIs field')
-                    line = re.sub(r'\S+', lambda match: archive_uri(match[0], day, hosted), line)
+                    line = re.sub(r'\S+', lambda match: archive_uri(match[0], security), line)
             elif targets_archive(line.split('#', 1)[0]):
                 declaration = re.match(r'^(deb(?:-src)?\s+(?:\[[^\]\r\n]+\]\s+)?)(\S+)(\s+.+)$', line)
                 if not declaration:
                     raise ValueError('Malformed regional archive declaration')
-                uri = archive_uri(declaration[2], day, hosted)
+                suites = declaration[3].split(maxsplit=1)
+                if not suites:
+                    raise ValueError('Missing Ubuntu archive suite')
+                uri = archive_uri(declaration[2], suites[0] == 'noble-security')
                 if uri == declaration[2] or targets_archive(declaration[1] + declaration[3]):
                     raise ValueError('Regional archive outside a repository URI')
                 line = line[:declaration.start(2)] + uri + line[declaration.end(2):]
@@ -66,7 +79,7 @@ def rewrite(source, deb822, day, hosted=None):
     return ''.join(result)
 
 
-def source_changes(root, day):
+def source_changes(root):
     """Validate every source and retain original contents for rollback."""
     paths = sorted([*root.glob('sources.list'), *root.glob('sources.list.d/*.list'),
                     *root.glob('sources.list.d/*.sources')])
@@ -77,66 +90,15 @@ def source_changes(root, day):
         if path.is_symlink() or not path.is_file():
             raise ValueError('Unexpected repository source file')
         original = path.read_bytes().decode('utf-8')
-        updated = rewrite(original, path.suffix == '.sources', day)
+        updated = rewrite(original, path.suffix == '.sources')
         if updated != original:
             changes.append((path, original, updated))
     return changes
 
 
-def canonical_sources(original, deb822, day):
-    """Retain suites, signing options and unrelated sources when substituting the exact hosted selector."""
-    if deb822:
-        parts = re.split(r'(?m)(^[ \t]*\r?\n)', original)
-    else:
-        parts = original.splitlines(keepends=True)
-    for index, part in enumerate(parts):
-        if HOSTED_MIRROR not in part:
-            parts[index] = rewrite(part, deb822, day)
-            continue
-        if deb822:
-            suites = re.search(r'(?im)^Suites:[ \t]*([^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*)', part)
-        else:
-            suites = re.match(r'^deb(?:-src)?\s+(?:\[[^\]\r\n]+\]\s+)?\S+\s+(\S+)', part)
-        security = suites is not None and suites[1].split() == ['noble-security']
-        host = 'security.ubuntu.com' if security else OFFICIAL
-        parts[index] = rewrite(part, deb822, day, f'https://{host}/ubuntu/')
-    return ''.join(parts)
-
-
-def snapshot_server_errors(diagnostic, day):
-    """Accept only dated Ubuntu snapshot server errors; let apt's trust, timeout and other errors fail."""
-    origin = re.escape(day.strftime(SNAPSHOT_URL) + 'dists/')
-    summary = 'E: Some index files failed to download. They have been ignored, or old ones used instead.'
-    issues = [line for line in (diagnostic or '').splitlines() if line.startswith(('E:', 'W:')) and line != summary]
-    return bool(issues) and all(re.fullmatch(r'E: Failed to fetch ' + origin + r'\S+\s+(?:500|502|503)\s+.+', line)
-                                for line in issues)
-
-
-def refresh_indexes(changes, day):
-    """Try the normal signed snapshot first; only recognized upstream failures permit one signed archive refresh."""
-    command = ['apt-get', '--error-on=any', 'update']
-    if any(HOSTED_MIRROR in original and day.strftime(SNAPSHOT_URL) in updated for _, original, updated in changes):
-        try:
-            result = subprocess.run(command, check=True, timeout=INDEX_REFRESH_SECONDS, stderr=subprocess.PIPE, text=True)
-        except subprocess.CalledProcessError as error:
-            if error.stderr:
-                print(error.stderr, end='', file=sys.stderr)
-            if error.returncode != 100 or not snapshot_server_errors(error.stderr, day):
-                raise
-            for path, original, _ in changes:
-                path.write_bytes(canonical_sources(original, path.suffix == '.sources', day).encode('utf-8'))
-            print('Ubuntu snapshot returned server errors. Refreshing the signed Canonical archives.', flush=True)
-        else:
-            if result.stderr:
-                print(result.stderr, end='', file=sys.stderr)
-            return
-    subprocess.run(command, check=True, timeout=INDEX_REFRESH_SECONDS)
-
-
 def prepare(root):
     """Configure both the initial refresh and the subsequent native browser installation."""
-    day = datetime.now(UTC).date()
-    changes = source_changes(root, day)
+    changes = source_changes(root)
     config = root / INDEX_CONFIG
     if config.parent.is_symlink() or not config.parent.is_dir():
         raise ValueError('Unexpected apt configuration directory')
@@ -154,7 +116,7 @@ def prepare(root):
             written.append((path, original))
             path.write_bytes(updated.encode('utf-8'))
         if changes or created:
-            refresh_indexes(changes, day)
+            subprocess.run(['apt-get', '--error-on=any', 'update'], check=True, timeout=INDEX_REFRESH_SECONDS)
     except (OSError, subprocess.SubprocessError) as failure:
         for path, original in reversed(written):
             try:

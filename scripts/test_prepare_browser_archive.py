@@ -1,7 +1,4 @@
 """Prove mirror preparation preserves repository trust and fails before partial configuration."""
-from contextlib import redirect_stderr
-from datetime import UTC, date, datetime
-from io import StringIO
 from pathlib import Path
 import re
 import subprocess
@@ -12,7 +9,6 @@ from control_runner import run
 from prepare_browser_archive import archive_uri, main, prepare, rewrite
 
 ROOT = Path(__file__).resolve().parents[1]
-DAY = date(2026, 12, 31)
 SOURCE = ('Types: deb deb-src\nURIs: http://azure.archive.ubuntu.com/ubuntu/\n'
           'Suites: noble noble-updates noble-backports\nComponents: main restricted universe multiverse\n'
           'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n')
@@ -28,46 +24,56 @@ class BrowserArchiveTests(unittest.TestCase):
                   ' https://security.ubuntu.com/ubuntu/\nSigned-By:\n inline-key-material\n')
         expected = source.replace('URIs: http://azure.archive.ubuntu.com', 'URIs: http://archive.ubuntu.com')
         expected = expected.replace('URIs: https://azure.archive.ubuntu.com', 'URIs: https://archive.ubuntu.com')
-        self.assertEqual(expected, rewrite(source, True, DAY))
-        self.assertEqual(expected, rewrite(expected, True, DAY))
+        self.assertEqual(expected, rewrite(source, True))
+        self.assertEqual(expected, rewrite(expected, True))
         continuation = 'URIs: https://security.ubuntu.com/ubuntu/\r\n http://azure.archive.ubuntu.com/ubuntu\r\n'
-        self.assertEqual(continuation.replace('azure.archive.', 'archive.'), rewrite(continuation, True, DAY))
+        self.assertEqual(continuation.replace('azure.archive.', 'archive.'), rewrite(continuation, True))
 
-    def test_Given_HostedMirrorList_When_Preparing_Then_OneUtcSnapshotServesAllHostedSources(self):
-        """The runner's local mirror list prioritizes Azure; replacing direct hostnames alone was a no-op."""
-        hosted_selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
-        hosted = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', hosted_selector)
-        expected = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', 'https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/')
-        self.assertEqual(expected, rewrite(hosted, True, DAY))
-        legacy = 'deb ' + hosted_selector + ' noble main\n'
-        self.assertEqual('deb https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/ noble main\n', rewrite(legacy, False, DAY))
-        for invalid in [hosted_selector + '?x=1', hosted_selector + '.other',
-                        hosted_selector.replace('mirror+file:', 'file:'),
-                        hosted_selector.replace('/etc/apt/', '/other/')]:
+    def test_Given_hosted_sources_When_preparing_Then_primary_and_security_keep_their_declared_suites(self):
+        """Route signed security-only stanzas to Canonical security, preserving comments, options and other origins."""
+        selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
+        primary = 'https://archive.ubuntu.com/ubuntu/'
+        security = 'https://security.ubuntu.com/ubuntu/'
+        ordinary = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', selector)
+        separate = ordinary.replace('Suites: noble noble-updates noble-backports', 'Suites:\n noble-security')
+        other = 'Types: deb\nURIs: https://other.example.test/ubuntu/\nSuites: noble-security\n'
+        hosted = ordinary + '\n# compare ' + selector + '\n' + separate + '\n' + other
+        expected = ordinary.replace(selector, primary) + '\n# compare ' + selector + '\n' + separate.replace(selector, security) + '\n' + other
+        legacy = ('deb [arch=amd64 signed-by=/keyring.gpg] ' + selector + ' noble main\r\n' +
+                  'deb-src ' + selector + ' noble-security main # retained\r\n')
+        for invalid in [selector + '?x=1', selector + '.other', selector.replace('mirror+file:', 'file:'),
+                        selector.replace('/etc/apt/', '/other/')]:
             with self.subTest(uri=invalid), self.assertRaises(ValueError):
-                archive_uri(invalid, DAY)
+                archive_uri(invalid)
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
             root = Path(directory)
             (root / 'apt.conf.d').mkdir()
             path = root / 'sources.list.d' / 'ubuntu.sources'
             path.parent.mkdir()
-            before = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
-            after = datetime(2027, 1, 1, tzinfo=UTC)
-            execute.return_value.stderr = ''
-            for instant, stamp in [(before, '20261231'), (after, '20270101')]:
-                path.write_text(hosted)
-                other = root / 'sources.list'
-                other.write_text(legacy)
-                with patch('prepare_browser_archive.datetime') as clock:
-                    clock.now.return_value = instant
-                    prepare(root)
-                    clock.now.assert_called_once_with(UTC)
-                self.assertEqual(expected.replace('20261231', stamp), path.read_text())
-                self.assertEqual(f'deb https://snapshot.ubuntu.com/ubuntu/{stamp}T000000Z/ noble main\n',
-                                 other.read_text())
-                execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420,
-                                              stderr=subprocess.PIPE, text=True)
-                execute.reset_mock()
+            path.write_text(hosted)
+            old = root / 'sources.list'
+            old.write_bytes(legacy.encode())
+            prepare(root)
+            self.assertEqual(expected, path.read_text())
+            self.assertEqual(legacy.replace(selector, primary, 1).replace(selector, security).encode(), old.read_bytes())
+            prepare(root)
+            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
+
+    def test_Given_hosted_sources_When_the_signed_refresh_fails_Then_original_configuration_is_restored(self):
+        """A failed canonical refresh must restore the hosted source bytes and remove only newly created apt settings."""
+        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
+            root = Path(directory)
+            config = root / 'apt.conf.d' / '99identity-browser-indexes'
+            config.parent.mkdir()
+            path = root / 'sources.list'
+            original = b'deb mirror+file:/etc/apt/apt-mirrors.txt noble-security main\r\n'
+            path.write_bytes(original)
+            execute.side_effect = subprocess.CalledProcessError(100, 'apt-get')
+            with self.assertRaises(subprocess.CalledProcessError):
+                prepare(root)
+            self.assertEqual(original, path.read_bytes())
+            self.assertFalse(config.exists())
+            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
 
     def test_Given_legacy_sources_When_rewriting_Then_options_and_comments_are_preserved(self):
         """Constrain changes to the URI after the optional apt options, without weakening signed-by."""
@@ -77,8 +83,8 @@ class BrowserArchiveTests(unittest.TestCase):
                   'deb https://security.ubuntu.com/ubuntu noble-security main\n')
         expected = source.replace('] http://azure.archive.', '] http://archive.')
         expected = expected.replace('deb-src https://azure.archive.', 'deb-src https://archive.')
-        self.assertEqual(expected, rewrite(source, False, DAY))
-        self.assertEqual(expected, rewrite(expected, False, DAY))
+        self.assertEqual(expected, rewrite(source, False))
+        self.assertEqual(expected, rewrite(expected, False))
 
     def test_Given_ambiguous_regional_references_When_rewriting_Then_preparation_rejects_them(self):
         """No credentials, ports, path/query substitution, lookalike host or misplaced field is accepted."""
@@ -87,13 +93,13 @@ class BrowserArchiveTests(unittest.TestCase):
                     'http://azure.archive.ubuntu.com/ubuntu?x=1', 'http://azure.archive.ubuntu.com/ubuntu#x',
                     'http://azure.archive.ubuntu.com.evil/ubuntu', 'http://AZURE.archive.ubuntu.com/ubuntu']:
             with self.subTest(uri=uri), self.assertRaises(ValueError):
-                archive_uri(uri, DAY)
+                archive_uri(uri)
         for source, deb822 in [('Signed-By: http://azure.archive.ubuntu.com/ubuntu\n', True),
                                (' http://azure.archive.ubuntu.com/ubuntu\n', True),
                                ('URIs: http://azure.archive.ubuntu.com/ubuntu\n', False),
                                ('deb http://other/ubuntu azure.archive.ubuntu.com main\n', False)]:
             with self.subTest(source=source), self.assertRaises(ValueError):
-                rewrite(source, deb822, DAY)
+                rewrite(source, deb822)
 
     def test_Given_multiple_files_When_one_is_invalid_Then_no_source_is_written(self):
         """Validate the full set before mutation and reject missing files or symbolic source redirection."""
@@ -165,68 +171,6 @@ class BrowserArchiveTests(unittest.TestCase):
                     prepare(root)
                 self.assertEqual(1, execute.call_count)
                 self.assertEqual(SOURCE, source.read_text())
-
-    def test_Given_dated_snapshot_server_errors_When_refreshing_Then_canonical_archives_preserve_each_source(self):
-        """Recover one time using authenticated apt configuration for both deb822 and legacy declarations."""
-        selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
-        hosted = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', selector)
-        security = hosted.replace('noble noble-updates noble-backports', 'noble-security')
-        legacy = 'deb [arch=amd64 signed-by=/keyring.gpg] ' + selector + ' noble-security main # preserved\n'
-        instant = datetime(2026, 12, 31, tzinfo=UTC)
-        base = 'E: Failed to fetch https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/dists/'
-        transient = base + 'noble/InRelease  502  Bad Gateway\n' + base + 'noble-updates/InRelease  503  Service Unavailable\n'
-        failure = subprocess.CalledProcessError(100, 'apt-get', stderr=transient)
-        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.datetime') as clock:
-            clock.now.return_value = instant
-            root = Path(directory)
-            (root / 'apt.conf.d').mkdir()
-            path = root / 'sources.list.d' / 'ubuntu.sources'
-            path.parent.mkdir()
-            path.write_text(hosted + '\n' + security)
-            old = root / 'sources.list'
-            old.write_text(legacy)
-            with patch('prepare_browser_archive.subprocess.run', side_effect=[failure, subprocess.CompletedProcess([], 0)]) as execute:
-                with redirect_stderr(StringIO()):
-                    prepare(root)
-            self.assertEqual(2, execute.call_count)
-            expected = hosted.replace(selector, 'https://archive.ubuntu.com/ubuntu/') + '\n'
-            self.assertEqual(expected + security.replace(selector, 'https://security.ubuntu.com/ubuntu/'), path.read_text())
-            self.assertEqual(legacy.replace(selector, 'https://security.ubuntu.com/ubuntu/'), old.read_text())
-            for call in execute.call_args_list:
-                self.assertEqual((['apt-get', '--error-on=any', 'update'],), call.args)
-                self.assertTrue(call.kwargs['check'])
-                self.assertEqual(420, call.kwargs['timeout'])
-
-    def test_Given_other_failures_or_failed_alternate_When_refreshing_Then_rollback_is_complete(self):
-        """Forbid alternative origins on trust and other errors and restore originals if the alternate also fails."""
-        hosted = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', 'mirror+file:/etc/apt/apt-mirrors.txt')
-        instant = datetime(2026, 12, 31, tzinfo=UTC)
-        upstream = 'E: Failed to fetch https://snapshot.ubuntu.com/ubuntu/20261231T000000Z/dists/noble/InRelease  503  Service Unavailable'
-        def error(text):
-            return subprocess.CalledProcessError(100, 'apt-get', stderr=text)
-
-        cases = [[error(upstream.replace('503', '403'))], [error(upstream.replace('20261231', '20261230'))],
-                 [error(upstream.replace('snapshot.ubuntu.com', 'archive.ubuntu.com'))], [error(upstream + '\nW: GPG error: NO_PUBKEY')],
-                 [error('E: Hash Sum mismatch')], [subprocess.TimeoutExpired('apt-get', 420)], [error(upstream), error('E: Hash Sum mismatch')]]
-        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.datetime') as clock:
-            clock.now.return_value = instant
-            root = Path(directory)
-            config = root / 'apt.conf.d' / '99identity-browser-indexes'
-            config.parent.mkdir()
-            path = root / 'sources.list'
-            original = 'deb mirror+file:/etc/apt/apt-mirrors.txt noble main\r\n'
-            path.write_bytes(original.encode())
-            second = root / 'sources.list.d' / 'ubuntu.sources'
-            second.parent.mkdir()
-            second.write_text(hosted)
-            for failures in cases:
-                with self.subTest(failures=len(failures)), patch('prepare_browser_archive.subprocess.run', side_effect=failures) as execute:
-                    with redirect_stderr(StringIO()), self.assertRaises(subprocess.SubprocessError):
-                        prepare(root)
-                    self.assertEqual(len(failures), execute.call_count)
-                    self.assertEqual(original.encode(), path.read_bytes())
-                    self.assertEqual(hosted, second.read_text())
-                    self.assertFalse(config.exists())
 
     def test_Given_native_index_settings_When_preparing_Then_only_optional_targets_are_disabled(self):
         """Install persistently before refreshing, preserve existing identical bytes and reject conflicts."""
@@ -300,4 +244,4 @@ class BrowserArchiveTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(11)
+    run(10)
