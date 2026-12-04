@@ -1,0 +1,85 @@
+using System.Net;
+using IdentityPlatform.Administrator.Tests.Features.Applications;
+using IdentityPlatform.Administrator.Tests.Features.Governance.Policy;
+using IdentityPlatform.Administrator.Tests.Fixtures;
+using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
+using static IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorWire;
+
+namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
+
+/// <summary>Checks live authority, the administrator account boundary and fresh MFA through the real API and BFF.</summary>
+[Collection("administrator-bootstrap")]
+public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
+{
+    private const string Write = "users.write";
+
+    /// <summary>Current IdentityAdministrator membership can create; removal of its write grant immediately withdraws editor reads and both mutations.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public async Task Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(string provider)
+    {
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider);
+        var account = test.Environment.Issuer.Account;
+        var proof = await ProofAsync(test);
+        await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
+        using var create = await SendAsync(test, HttpMethod.Post, true, name: Name);
+        var profile = await ProfileAsync(test, create, HttpStatusCode.Created, Name, null);
+        await DeniedAsync(SendAsync(test, HttpMethod.Get, true, profile.Id, authenticated: false), HttpStatusCode.Unauthorized);
+        await DeniedAsync(SendAsync(test, HttpMethod.Post, false, name: Renamed), HttpStatusCode.BadRequest);
+        await DeniedAsync(SendAsync(test, HttpMethod.Put, false, profile.Id, Renamed, version: profile.Tag), HttpStatusCode.BadRequest);
+        await GrantState.RemoveClaimAsync(account, GrantCases.Identity, Write);
+        foreach (var direct in new[] { true, false })
+        {
+            using var directory = await SendAsync(test, HttpMethod.Get, direct);
+            Assert.Equal(HttpStatusCode.OK, directory.StatusCode);
+            await DeniedAsync(SendAsync(test, HttpMethod.Get, direct, profile.Id), HttpStatusCode.Forbidden);
+            await DeniedAsync(SendAsync(test, HttpMethod.Post, direct, name: Renamed, proof: proof), HttpStatusCode.Forbidden);
+            await DeniedAsync(SendAsync(test, HttpMethod.Put, direct, profile.Id, Renamed, version: profile.Tag, proof: proof), HttpStatusCode.Forbidden);
+        }
+        await AccountEditorEvidence.RequireAuditsAsync(test, profile.Id, AccountEditorEvidence.Created);
+    }
+
+    /// <summary>Retained credentials and CSRF proof lose write authority at the original proof deadline on both transports.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public async Task Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired(string provider)
+    {
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider);
+        var proof = await ProofAsync(test);
+        using var create = await SendAsync(test, HttpMethod.Post, true, name: Name);
+        var profile = await ProfileAsync(test, create, HttpStatusCode.Created, Name, null);
+        test.Environment.Issuer.Account.Journey.Clock.Now = await ApplicationHttpUpdateEvidence.NativeDeadlineAsync(test);
+        foreach (var direct in new[] { true, false })
+        {
+            await DeniedAsync(SendAsync(test, HttpMethod.Post, direct, name: Renamed, proof: proof), HttpStatusCode.Unauthorized);
+            await DeniedAsync(SendAsync(test, HttpMethod.Put, direct, profile.Id, Renamed, version: profile.Tag, proof: proof), HttpStatusCode.Unauthorized);
+        }
+        await AccountEditorEvidence.RequireAuditsAsync(test, profile.Id, AccountEditorEvidence.Created);
+    }
+
+    /// <summary>Protects the permanent bootstrap account, another enrolled administrator and a separately created reserve-role member.</summary>
+    [Theory]
+    [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
+    [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
+    public async Task Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected(string provider)
+    {
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider);
+        var account = test.Environment.Issuer.Account;
+        var enrolled = await GovernanceAccounts.AddAsync(account, usable: false, platformMember: false);
+        var proof = await ProofAsync(test);
+        using var create = await SendAsync(test, HttpMethod.Post, true, name: Name);
+        var profile = await ProfileAsync(test, create, HttpStatusCode.Created, Name, null);
+        await AccountEditorEvidence.AddReservedRoleAsync(test, profile.Id);
+        foreach (var id in new[] { account.ActorId, enrolled, profile.Id })
+        {
+            foreach (var direct in new[] { true, false })
+            {
+                await DeniedAsync(SendAsync(test, HttpMethod.Get, direct, id), HttpStatusCode.Conflict);
+                await DeniedAsync(SendAsync(test, HttpMethod.Put, direct, id, Renamed, version: profile.Tag, proof: proof), HttpStatusCode.Conflict);
+            }
+        }
+        await AccountEditorEvidence.RequireAuditsAsync(test, profile.Id, AccountEditorEvidence.Created);
+    }
+}
