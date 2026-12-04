@@ -7,15 +7,38 @@ namespace IdentityPlatform.Admin.Bff.Features.Users;
 internal static class Setup
 {
     private const string ListUsers = "ListBrowserUsers";
+    private const string Detail = UserDirectoryRules.Collection + "/{id}";
+    private const string GetAntiforgery = "GetBrowserUserAntiforgery";
+    private const string GetProfile = "GetBrowserUserProfile";
+    private const string CreateProfile = "CreateBrowserUser";
+    private const string UpdateProfile = "UpdateBrowserUserProfile";
     private const string Summary = "Search users through the current browser session";
 
-    /// <summary>Maps the single read operation and its safe, finite success and error responses.</summary>
+    /// <summary>Maps the directory, user editor and local native proof to their shared supported API version.</summary>
     internal static IEndpointRouteBuilder MapUsersProxy(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapManagementGroup().MapGet(UserDirectoryRules.Collection, (Func<HttpContext, Task>)UserDirectoryProxy.HandleAsync)
+        var group = endpoints.MapManagementGroup();
+        group.MapGet(UserDirectoryRules.Collection, (Func<HttpContext, Task>)UserDirectoryProxy.HandleAsync)
             .WithName(ListUsers).WithSummary(Summary).Produces<UserPage>()
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        group.MapGet(UserDirectoryRules.Collection + UserProfileRequest.Antiforgery, (Func<HttpContext, Task>)UserProfileProxy.TokenAsync)
+            .WithName(GetAntiforgery).Produces<UserAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        var get = group.MapGet(Detail, (HttpContext http, string id) => UserProfileProxy.HandleAsync(http, HttpMethod.Get, id))
+            .WithName(GetProfile).Produces<UserProfileDetails>().ProducesProblem(StatusCodes.Status404NotFound);
+        var create = group.MapPost(UserDirectoryRules.Collection, (Func<HttpContext, Task>)(http => UserProfileProxy.HandleAsync(http, HttpMethod.Post)))
+            .WithName(CreateProfile).Accepts<UserProfileInput>(UserProfileRequest.Json).Produces<UserProfileDetails>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+        var update = group.MapPut(Detail, (HttpContext http, string id) => UserProfileProxy.HandleAsync(http, HttpMethod.Put, id))
+            .WithName(UpdateProfile).Accepts<UserProfileInput>(UserProfileRequest.Json).Produces<UserProfileDetails>()
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        foreach (var endpoint in new[] { get, create, update })
+        {
+            endpoint.ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        }
         return endpoints;
     }
 }

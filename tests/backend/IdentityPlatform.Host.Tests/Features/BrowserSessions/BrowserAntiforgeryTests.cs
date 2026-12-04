@@ -69,6 +69,35 @@ public sealed class BrowserAntiforgeryTests
         Assert.Equal(expected, await antiforgery.IsRequestValidAsync(request));
     }
 
+    /// <summary>Verifies native user tokens cannot substitute for catalogue, application or form tokens bound to the same live browser.</summary>
+    [Fact]
+    public async Task Given_UserProfileProof_When_ValidatingNativePurpose_Then_OnlyTheUserBindingSucceeds()
+    {
+        await using var services = Services();
+        var now = BffSessionFixture.Start;
+        var browser = SessionHandle.Create().Digest;
+        var row = Row(browser, 1);
+        var user = BrowserRequestBinding.ForUsers(browser, 1, row, now)!;
+        var antiforgery = services.GetRequiredService<IAntiforgery>();
+        BrowserRequestBinding[] bindings = [user, BrowserRequestBinding.ForApplications(browser, 1, row, now)!,
+            BrowserRequestBinding.ForCatalogue(browser, 1, row, now)!, Binding(browser, 1),
+            BrowserRequestBinding.ForUsers(browser, NextGeneration, Row(browser, NextGeneration), now)!];
+        foreach (var binding in bindings)
+        {
+            foreach (var (issue, validate) in new[] { (user, binding), (binding, user) })
+            {
+                var issuance = Context(services, issue);
+                var tokens = antiforgery.GetAndStoreTokens(issuance);
+                var request = Context(services, validate);
+                request.Request.Method = HttpMethods.Put;
+                request.Request.ContentType = JsonMedia;
+                request.Request.Headers[TokenHeader] = tokens.RequestToken;
+                request.Request.Headers.Cookie = string.Join(CookieSeparator, issuance.Response.Headers.SetCookie.Select(value => value!.Split(';')[0]));
+                Assert.Equal(binding == user, await antiforgery.IsRequestValidAsync(request));
+            }
+        }
+    }
+
     /// <summary>Actual application-purpose tokens retain native signature/cookie and durable-generation protection for JSON requests.</summary>
     [Theory]
     [InlineData(BrowserCsrfFault.None, true)]
