@@ -112,6 +112,6 @@ internal sealed class UserProfileRequest
         {
             throw new ApplicationProxyRejected(StatusCodes.Status428PreconditionRequired);
         }
-        return values.Count == 1 && UserProfileVersion.IsCanonical(values[0]) ? values[0] : throw new ApplicationProxyRejected(StatusCodes.Status400BadRequest);
+        return values.Count == 1 && UserProfileVersion.IsCanonical(values[0]) ? values[0] : throw new ApplicationProxyRejected(StatusCodes.Status412PreconditionFailed);
     }
 }

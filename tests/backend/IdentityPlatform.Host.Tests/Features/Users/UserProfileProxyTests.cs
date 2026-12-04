@@ -64,7 +64,6 @@ public sealed class UserProfileProxyTests
             http => http.Request.Headers.Origin = Issuer,
             http => http.Request.Headers.Authorization = Credential,
             http => http.Request.Headers.Remove(BrowserRequestPolicy.JsonAntiforgeryHeader),
-            http => http.Request.Headers.IfMatch = WeakPrefix + Tag,
             http => http.Request.ContentLength = 1,
             http => http.Features.Get<IHttpRequestFeature>()!.RawTarget = Path + Id,
             http => http.Request.Body = Stream(MissingEmail),
@@ -77,6 +76,10 @@ public sealed class UserProfileProxyTests
             var error = await Assert.ThrowsAsync<ApplicationProxyRejected>(() => UserProfileRequest.ReadAsync(http, HttpMethod.Put, Id));
             Assert.Equal(StatusCodes.Status400BadRequest, error.Status);
         }
+        var weakVersion = Incoming(services);
+        weakVersion.Request.Headers.IfMatch = WeakPrefix + Tag;
+        var weak = await Assert.ThrowsAsync<ApplicationProxyRejected>(() => UserProfileRequest.ReadAsync(weakVersion, HttpMethod.Put, Id));
+        Assert.Equal(StatusCodes.Status412PreconditionFailed, weak.Status);
         var missingVersion = Incoming(services);
         missingVersion.Request.Headers.Remove(HeaderNames.IfMatch);
         var missing = await Assert.ThrowsAsync<ApplicationProxyRejected>(() => UserProfileRequest.ReadAsync(missingVersion, HttpMethod.Put, Id));
@@ -116,6 +119,24 @@ public sealed class UserProfileProxyTests
             return response;
         }));
         await Assert.ThrowsAnyAsync<JsonException>(() => SendAsync(extra, input));
+    }
+
+    /// <summary>Preserves a protected target's finite conflict status on a detail read without exposing its upstream body.</summary>
+    [Fact]
+    public async Task Given_ProtectedAccount_When_ReadingProfile_Then_ConflictIsPreservedWithoutProfileData()
+    {
+        using var services = Services();
+        var http = Incoming(services);
+        http.Request.Method = HttpMethods.Get;
+        http.Request.Body = System.IO.Stream.Null;
+        http.Request.Headers.Remove(HeaderNames.IfMatch);
+        http.Request.Headers.Remove(BrowserRequestPolicy.JsonAntiforgeryHeader);
+        var input = await UserProfileRequest.ReadAsync(http, HttpMethod.Get, Id);
+        using var client = new HttpClient(new Probe(() => new HttpResponseMessage(HttpStatusCode.Conflict) { Content = Json(Output) }));
+        var result = await SendAsync(client, input);
+        Assert.Equal(StatusCodes.Status409Conflict, result.Status);
+        Assert.Null(result.Details);
+        Assert.Null(result.Version);
     }
 
     /// <summary>Uses synthetic destinations and no session database during boundary-only tests.</summary>
@@ -163,13 +184,21 @@ public sealed class UserProfileProxyTests
         /// <summary>Checks the fixed method, canonical encoded ID and server credential while ensuring browser proof remains local.</summary>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Assert.Equal(HttpMethod.Put, request.Method);
+            Assert.True(request.Method == HttpMethod.Get || request.Method == HttpMethod.Put);
             Assert.Equal(FullApiPath, request.RequestUri?.AbsoluteUri);
-            Assert.Equal(Tag, Assert.Single(request.Headers.IfMatch).ToString());
             Assert.Equal(Credential, request.Headers.Authorization?.Parameter);
             Assert.False(request.Headers.Contains(HeaderNames.Cookie));
             Assert.False(request.Headers.Contains(BrowserRequestPolicy.JsonAntiforgeryHeader));
-            Assert.Equal(Input, await request.Content!.ReadAsStringAsync(cancellationToken));
+            if (request.Method == HttpMethod.Put)
+            {
+                Assert.Equal(Tag, Assert.Single(request.Headers.IfMatch).ToString());
+                Assert.Equal(Input, await request.Content!.ReadAsStringAsync(cancellationToken));
+            }
+            else
+            {
+                Assert.Empty(request.Headers.IfMatch);
+                Assert.Null(request.Content);
+            }
             return respond();
         }
     }

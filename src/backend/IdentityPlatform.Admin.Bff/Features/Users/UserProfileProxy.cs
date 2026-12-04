@@ -11,7 +11,7 @@ internal static class UserProfileProxy
     private const string SignIn = "Sign in again to manage users.";
     private const string Forbidden = "User profile access is forbidden.";
     private const string Missing = "The user is unavailable.";
-    private const string Conflict = "The user profile conflicts with an existing account.";
+    private const string Conflict = "This account cannot be managed with the requested profile.";
     private const string Reload = "Reload the user profile before submitting a change.";
     private const string Unavailable = "The user profile result is unavailable. Do not automatically resubmit.";
 

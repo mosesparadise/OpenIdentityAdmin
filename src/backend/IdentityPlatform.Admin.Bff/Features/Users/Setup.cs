@@ -26,7 +26,7 @@ internal static class Setup
             .WithName(GetAntiforgery).Produces<UserAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         var get = group.MapGet(Detail, (HttpContext http, string id) => UserProfileProxy.HandleAsync(http, HttpMethod.Get, id))
-            .WithName(GetProfile).Produces<UserProfileDetails>().ProducesProblem(StatusCodes.Status404NotFound);
+            .WithName(GetProfile).Produces<UserProfileDetails>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         var create = group.MapPost(UserDirectoryRules.Collection, (Func<HttpContext, Task>)(http => UserProfileProxy.HandleAsync(http, HttpMethod.Post)))
             .WithName(CreateProfile).Accepts<UserProfileInput>(UserProfileRequest.Json).Produces<UserProfileDetails>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status409Conflict);

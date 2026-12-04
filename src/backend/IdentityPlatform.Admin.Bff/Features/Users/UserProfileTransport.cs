@@ -36,9 +36,8 @@ internal static class UserProfileTransport
     /// <summary>Requires a finite status, a single canonical ETag and complete JSON matching the submitted profile and target.</summary>
     private static async Task<UserProfileResponse> ReadAsync(HttpResponseMessage response, UserProfileRequest input, CancellationToken token)
     {
-        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden ||
+        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.Conflict ||
             input.Method != HttpMethod.Post && response.StatusCode == HttpStatusCode.NotFound ||
-            input.Method != HttpMethod.Get && response.StatusCode == HttpStatusCode.Conflict ||
             input.Method == HttpMethod.Put && response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.PreconditionRequired)
         {
             return new((int)response.StatusCode);
