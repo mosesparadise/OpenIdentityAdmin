@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -7,7 +8,7 @@ namespace IdentityPlatform.Core.Features.Users;
 /// <example><code>bool canonical = UserProfileVersion.IsCanonical(response.Headers.ETag);</code></example>
 public static class UserProfileVersion
 {
-    private const string LowerHex = "0123456789abcdef";
+    private static readonly SearchValues<char> LowerHex = SearchValues.Create("0123456789abcdef");
     private const int DigestLength = 64;
     private const int QuotedLength = DigestLength + 2;
 
