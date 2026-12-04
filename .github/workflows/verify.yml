@@ -15,12 +15,21 @@ jobs:
         with:
           ref: 0ee2fd11327da7604575db485e1c47ba596e337c
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          github-token: ${{ github.token }}
-          run-id: '47354598513'
-          pattern: 'foundation-!(coverage)'
-          path: historical/inputs
+          path: diagnostic
+          persist-credentials: false
+      - name: Fetch the historical artifacts selected by the tested matcher one at a time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while IFS=$'\t' read -r name artifact_id expected; do
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" > "$RUNNER_TEMP/input.zip"
+            echo "$expected  $RUNNER_TEMP/input.zip" | sha256sum --check --status
+            mkdir -p "historical/inputs/$name"
+            unzip -qo "$RUNNER_TEMP/input.zip" -d "historical/inputs/$name"
+            sleep 1
+          done < diagnostic/historical-diagnostic-inputs.tsv
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           github-token: ${{ github.token }}
