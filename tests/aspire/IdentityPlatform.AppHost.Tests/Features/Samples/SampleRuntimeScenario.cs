@@ -78,6 +78,15 @@ internal static class SampleRuntimeScenario
         phase(Resource);
         await SampleBrowserJourney.ResourcesAsync(browser.Page, registration.Secrets);
         phase(Isolation);
+        // Exercise additional independent sessions in this disposable diagnostic graph.
+        for (var observation = 0; observation < 3; observation++)
+        {
+            await using var comparison = await browser.Context.Browser!.NewContextAsync();
+            LocalDemoNavigation.Configure(comparison);
+            var page = await comparison.NewPageAsync();
+            await SampleBrowserJourney.SignInAsync(page, runtime, browser, allow: true, token);
+            await SampleBrowserJourney.RequireProfileAsync(page);
+        }
         await using var independent = await browser.Context.Browser!.NewContextAsync();
         LocalDemoNavigation.Configure(independent);
         var second = await independent.NewPageAsync();

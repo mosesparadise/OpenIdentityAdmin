@@ -17,6 +17,7 @@ internal static class ProtocolHttpBoundary
     internal static async Task RunAsync(HttpContext context, IServiceScopeFactory factory, ProtocolStorageRequest request,
         Func<HttpContext, ProtocolStorageScope, CancellationToken, ValueTask<ProtocolResponseOutcome>> operation)
     {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         using var capture = new ProtocolResponseCapture(request);
         request.BindResponse(capture);
         var features = new ProtocolResponseFeatures(context, capture);
@@ -57,7 +58,7 @@ internal static class ProtocolHttpBoundary
         {
             if (DiagnosticRoute(context) is { } route)
             {
-                WriteSyntheticFailure(route, error);
+                WriteSyntheticFailure(route, error, System.Diagnostics.Stopwatch.GetElapsedTime(started));
             }
             request.Fail();
             try
@@ -91,7 +92,7 @@ internal static class ProtocolHttpBoundary
     }
 
     /// <summary>Records only implementation file names and numeric line/IL offsets for this isolated synthetic run.</summary>
-    private static void WriteSyntheticFailure(string route, Exception error)
+    private static void WriteSyntheticFailure(string route, Exception error, TimeSpan elapsed)
     {
         var names = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -125,6 +126,7 @@ internal static class ProtocolHttpBoundary
             System.Data.Common.DbException => "Database",
             _ => "Other"
         };
+        Console.Error.WriteLine(FormattableString.Invariant($"OIDCHECKTIME {route} {(long)elapsed.TotalMilliseconds}"));
         Console.Error.WriteLine("OIDCONSENTCHECK " + route + " " + kind + " " + string.Join(",", frames));
     }
 

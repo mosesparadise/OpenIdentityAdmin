@@ -13,7 +13,7 @@ while True:
             continue
         output = subprocess.run(["docker", "logs", "--since", "8s", container], capture_output=True, text=True, errors="replace")
         for line in (output.stdout + output.stderr).splitlines():
-            if line not in seen and allowed.fullmatch(line):
+            if line not in seen and (allowed.fullmatch(line) or re.fullmatch(r"OIDCHECKTIME (?:Authorize|Form) [0-9]{1,7}", line)):
                 print(line, flush=True)
                 seen.add(line)
     time.sleep(2)
