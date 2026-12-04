@@ -885,32 +885,6 @@ jobs:
         run: dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/contracts-${{ matrix.partition }}.cobertura.xml -f cobertura python3 scripts/verify_contracts.py ${{ matrix.partition }}
       - name: Bind original coverage report after execution
         run: python3 scripts/coverage_identity.py after contracts-${{ matrix.partition }}
-      - name: Diagnose the protected viewer advisory on the account-editor branch
-        if: ${{ failure() && github.head_ref == '184-user-account-editor' && matrix.partition == 'core' }}
-        env:
-          IDENTITY_CONTRACT_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import urllib.request
-          from pathlib import Path
-          root = Path("eng/contracts")
-          review = json.loads((root / "viewer-review.json").read_bytes())
-          assessment = root / review["selectedPackagesAssessment"]
-          binding = json.loads(assessment.read_bytes())["advisoryRequest"]
-          payload = (assessment.parent / binding["path"]).read_bytes()
-          query = urllib.request.Request("https://registry.npmjs.org/-/npm/v1/security/advisories/bulk", data=payload, headers={"Content-Type":"application/json"}, method="POST")
-          with urllib.request.urlopen(query, timeout=30) as response:
-              result = json.load(response)
-          for name, records in result.items():
-              for record in records:
-                  print("VIEWER", name, {k: record.get(k) for k in ("id", "url", "severity", "vulnerable_versions", "title")})
-          PY
-          cd src/frontend/IdentityPlatform.Admin.Contracts
-          npm run check
-          node tooling/validate.mjs generated/*.json tests/generated/*.json
-          node tooling/baseline.mjs
-          node --test tests/compatibility.test.mjs tests/generator-compatibility.test.mjs
       - name: Retain contract evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

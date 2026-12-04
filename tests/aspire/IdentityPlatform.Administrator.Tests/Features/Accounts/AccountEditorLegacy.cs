@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
+using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -35,7 +36,7 @@ internal static class AccountEditorLegacy
             PhoneNumber = ExistingPhone,
             PhoneNumberConfirmed = true
         };
-        Assert.True((await users.CreateAsync(user, test.Environment.Issuer.Account.Password)).Succeeded);
+        Assert.True((await users.CreateAsync(user, GovernanceAccounts.Password(test.Environment.Issuer.Account))).Succeeded);
         Assert.True((await users.AddClaimAsync(user, new System.Security.Claims.Claim(ExistingClaim, ExistingClaim))).Succeeded);
         return user.PasswordHash!;
     }
