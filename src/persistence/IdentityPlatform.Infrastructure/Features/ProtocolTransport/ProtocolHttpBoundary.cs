@@ -42,6 +42,10 @@ internal static class ProtocolHttpBoundary
             features.Restore();
             if (outcome == ProtocolResponseOutcome.NativeError)
             {
+                if (DiagnosticRoute(context) is { } route)
+                {
+                    Console.Error.WriteLine("OIDCONSENTCHECK " + route + " NativeError");
+                }
                 await RejectAsync(response, features.Body, features.Cancellation);
             }
             else
@@ -49,8 +53,12 @@ internal static class ProtocolHttpBoundary
                 await PublishAsync(response, features.Body, capture, request, outcome);
             }
         }
-        catch
+        catch (Exception error)
         {
+            if (DiagnosticRoute(context) is { } route)
+            {
+                WriteSyntheticFailure(route, error);
+            }
             request.Fail();
             try
             {
@@ -70,6 +78,54 @@ internal static class ProtocolHttpBoundary
             }
         }
         finally { features.Restore(); }
+    }
+
+    /// <summary>Maps only the two synthetic diagnostic routes to finite labels.</summary>
+    private static string? DiagnosticRoute(HttpContext context)
+    {
+        if (context.Request.Path == "/connect/authorize" && HttpMethods.IsGet(context.Request.Method))
+        {
+            return "Authorize";
+        }
+        return context.Request.Path == "/account/application/sign-in" && HttpMethods.IsPost(context.Request.Method) ? "Form" : null;
+    }
+
+    /// <summary>Records only implementation file names and numeric line/IL offsets for this isolated synthetic run.</summary>
+    private static void WriteSyntheticFailure(string route, Exception error)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "ManagedHumanOperation", "ManagedHumanInvariant", "ManagedHumanSnapshot", "ManagedRegistrationState", "ManagedHumanCandidates",
+            "ManagedHumanBinding", "ManagedAuthentication", "ManagedScopeBinding", "ManagedScopeReferences", "ManagedLoginRules",
+            "ProtocolStorageOwner", "ProtocolStorageRequest", "ProtocolStorageOperation", "ProtocolStorageTransaction", "ProtocolStorageScope",
+            "ProtocolResponseCapture", "ProtocolResponseTransfer", "ManagedResponseFreeze", "ManagedAccountBoundary",
+            "ManagedAccountRequest", "ManagedCeremonyLocks", "CeremonyLocks", "CeremonyTransaction", "FactorTransaction", "ProtocolStorageRows",
+            "ManagedDecision", "ManagedIssuance", "ManagedEndpointDecision", "ManagedEntryPublication", "ManagedPublication",
+            "ManagedCredential", "ManagedAdmission", "ManagedRequestAdmission", "ManagedAuthorization", "ManagedIssuanceCoordinator",
+            "ProtocolStorageLifetime", "ProtocolStoragePhase", "ProtocolStorageCheckpoint", "ProtocolStorageChild", "ProtocolStorageSelection",
+            "ProtocolHttpBoundary", "ManagedFormPolicy", "ManagedDemand", "ManagedLoginInteraction", "ProtocolResponseFeatures"
+        };
+        var frames = new List<string>();
+        for (var current = error; current is not null && frames.Count < 48; current = current.InnerException)
+        {
+            foreach (var frame in new System.Diagnostics.StackTrace(current, true).GetFrames())
+            {
+                var name = System.IO.Path.GetFileNameWithoutExtension(frame.GetFileName());
+                if (name is not null && names.Contains(name) && frames.Count < 48)
+                {
+                    frames.Add(FormattableString.Invariant($"{name}.{frame.GetFileLineNumber()}.{frame.GetILOffset()}"));
+                }
+            }
+        }
+        var kind = error switch
+        {
+            OperationCanceledException => "Cancellation",
+            TimeoutException => "Timeout",
+            Microsoft.EntityFrameworkCore.DbUpdateException => "Persistence",
+            System.Data.Common.DbException => "Database",
+            _ => "Other"
+        };
+        Console.Error.WriteLine("OIDCONSENTCHECK " + route + " " + kind + " " + string.Join(",", frames));
     }
 
     /// <summary>Keeps native callbacks and their owned services together before the request owner begins disposal.</summary>
