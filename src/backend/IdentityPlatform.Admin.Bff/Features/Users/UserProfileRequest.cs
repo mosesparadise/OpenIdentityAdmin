@@ -16,10 +16,22 @@ internal sealed class UserProfileRequest
     internal const string Json = "application/json";
     private const string JsonUtf8 = "application/json; charset=utf-8";
     internal const string Antiforgery = "/antiforgery/token";
-    internal HttpMethod Method { get; }
-    internal string? Id { get; }
-    internal UserProfileInput? Input { get; }
-    internal string? Version { get; }
+    internal HttpMethod Method
+    {
+        get;
+    }
+    internal string? Id
+    {
+        get;
+    }
+    internal UserProfileInput? Input
+    {
+        get;
+    }
+    internal string? Version
+    {
+        get;
+    }
     internal string ApiPath => UserDirectoryRules.ApiPath + Segment(Id);
 
     /// <summary>Freezes the finite data obtained by the validated browser route.</summary>

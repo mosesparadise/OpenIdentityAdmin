@@ -36,7 +36,11 @@ internal static class AccountEditorWire
         string? name = null, string? email = null, string? version = null, string? proof = null, bool authenticated = true)
     {
         var path = direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection;
-        var body = name is null ? null : JsonSerializer.Serialize(new { userName = name, email });
+        var body = name is null ? null : JsonSerializer.Serialize(new
+        {
+            userName = name,
+            email
+        });
         return test.CatalogueAsync(method, id is null ? path : path + Separator + Uri.EscapeDataString(id),
             body, version, direct, authenticated, proof);
     }

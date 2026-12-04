@@ -1,4 +1,6 @@
 using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -53,7 +55,9 @@ internal static class AccountEditorLegacy
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var token = TestContext.Current.CancellationToken;
         var row = await db.Users.AsNoTracking().SingleAsync(user => user.Id == LegacyId, token);
-        Assert.True(string.Equals(originalHash, row.PasswordHash, StringComparison.Ordinal));
+        Assert.NotNull(row.PasswordHash);
+        // Compare fingerprints so a failed assertion cannot write a credential hash into the test report.
+        Assert.Equal(SHA256.HashData(Encoding.UTF8.GetBytes(originalHash)), SHA256.HashData(Encoding.UTF8.GetBytes(row.PasswordHash)));
         Assert.False(row.IsEnabled);
         Assert.False(row.EmailConfirmed);
         Assert.Null(row.Email);

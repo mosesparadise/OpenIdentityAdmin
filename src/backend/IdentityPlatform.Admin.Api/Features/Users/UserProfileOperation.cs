@@ -19,7 +19,13 @@ internal static class UserProfileOperation
         {
             var completed = await request.RunAsync(factory, (scope, token) => OwnedAsync(scope, identity, intent, profile, budget, token));
             completed.Authority.RequirePublication(clock, budget);
-            return completed.View with { Details = completed.View.Details with { ExpiresAt = completed.Authority.Deadline } };
+            return completed.View with
+            {
+                Details = completed.View.Details with
+                {
+                    ExpiresAt = completed.Authority.Deadline
+                }
+            };
         }
         catch (ApiMutationDenied denied) { throw new ApplicationHttpRejected(denied.Status); }
         finally { await request.DrainAsync(); }

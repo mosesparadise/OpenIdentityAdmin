@@ -42,7 +42,10 @@ internal static class UserProfileProxy
             {
                 throw new ApplicationProxyRejected(result.Status);
             }
-            var details = result.Details with { ExpiresAt = new[] { originalExpiry, currentExpiry, result.Details.ExpiresAt }.Min() };
+            var details = result.Details with
+            {
+                ExpiresAt = new[] { originalExpiry, currentExpiry, result.Details.ExpiresAt }.Min()
+            };
             http.Response.Headers.ETag = result.Version;
             await ApplicationMutationBoundary.WriteAsync(http, details, result.Status, budget, () => details.ExpiresAt > clock.GetUtcNow() &&
                 state.Expiry(clock.GetUtcNow()) is not null && current.Expiry(clock.GetUtcNow()) is not null);

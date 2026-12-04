@@ -63,8 +63,13 @@ internal static class UserProfileContract
         operation.Parameters = [];
         if (method != HttpMethod.Post)
         {
-            operation.Parameters.Add(new OpenApiParameter { Name = Id, In = ParameterLocation.Path, Required = true,
-                Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = UserDirectoryRules.IdLength } });
+            operation.Parameters.Add(new OpenApiParameter
+            {
+                Name = Id,
+                In = ParameterLocation.Path,
+                Required = true,
+                Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = UserDirectoryRules.IdLength }
+            });
         }
         if (method != HttpMethod.Get)
         {
@@ -81,13 +86,25 @@ internal static class UserProfileContract
         operation.Extensions![FreshMfa] = new JsonNodeExtension(JsonValue.Create(AdministratorPolicy.FreshnessSeconds));
         if (method == HttpMethod.Put)
         {
-            operation.Parameters!.Add(new OpenApiParameter { Name = IfMatch, In = ParameterLocation.Header, Required = true,
-                Description = Precondition, Schema = Version() });
+            operation.Parameters!.Add(new OpenApiParameter
+            {
+                Name = IfMatch,
+                In = ParameterLocation.Header,
+                Required = true,
+                Description = Precondition,
+                Schema = Version()
+            });
         }
         if (browser)
         {
-            operation.Parameters!.Add(new OpenApiParameter { Name = Csrf, In = ParameterLocation.Header, Required = true,
-                Description = ProofDescription, Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = ProofLength } });
+            operation.Parameters!.Add(new OpenApiParameter
+            {
+                Name = Csrf,
+                In = ParameterLocation.Header,
+                Required = true,
+                Description = ProofDescription,
+                Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = ProofLength }
+            });
         }
     }
 

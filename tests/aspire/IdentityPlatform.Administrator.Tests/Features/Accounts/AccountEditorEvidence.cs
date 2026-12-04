@@ -83,8 +83,14 @@ internal static class AccountEditorEvidence
 internal sealed class AccountEditorAuditFault : SaveChangesInterceptor
 {
     private const string Failure = "Synthetic account audit write failure.";
-    internal string? ArmedEvent { get; set; }
-    internal int Fired { get; private set; }
+    internal string? ArmedEvent
+    {
+        get; set;
+    }
+    internal int Fired
+    {
+        get; private set;
+    }
 
     /// <summary>Requires a tracked audit for the armed operation before simulating audit persistence failure.</summary>
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result,
