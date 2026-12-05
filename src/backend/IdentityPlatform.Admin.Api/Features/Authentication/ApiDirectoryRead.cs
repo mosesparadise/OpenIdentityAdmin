@@ -1,0 +1,34 @@
+using IdentityPlatform.Admin.Api.Features.Applications;
+using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
+using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+
+namespace IdentityPlatform.Admin.Api.Features.Authentication;
+
+/// <summary>Reads bounded Identity directory projections under the original bearer authority.</summary>
+internal static class ApiDirectoryRead
+{
+    /// <summary>Keeps the live account, token, grant and page projection within the existing rollback-only API read transaction.</summary>
+    internal static async Task<T> ReadAsync<T>(IServiceScopeFactory factory, ApiIdentity identity, ApplicationListQuery query,
+        ApiResourceProfile profile, TimeProvider clock, ApiReadResource resource,
+        Func<PlatformDbContext, ILookupNormalizer, ApplicationListQuery, DateTimeOffset, CancellationToken, Task<T>> projection, CancellationToken token)
+    {
+        await using var scope = factory.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var database = services.GetRequiredService<PlatformDbContext>();
+        await using var transaction = await CeremonyTransaction.OpenApiReadAsync(database, services.GetRequiredService<NativeOperation>(), identity.Subject, token);
+        await services.GetRequiredService<ProtocolStorageSelection>().SelectApiReadAsync(transaction, database, identity.Subject);
+        var access = await ApiCurrentAccess.ReadAsync(services, database, transaction, identity, profile.Callback, clock, resource);
+        if (access.Status != StatusCodes.Status200OK)
+        {
+            throw new ApplicationHttpRejected(access.Status);
+        }
+        var expiry = await ApiCurrentAccess.ExpiryAsync(services, identity, access.SourceExpiry, clock, transaction.Token);
+        var page = await projection(database, services.GetRequiredService<ILookupNormalizer>(), query, expiry, transaction.Token);
+        transaction.RequireApiRead(database, identity.Subject);
+        return page;
+    }
+}

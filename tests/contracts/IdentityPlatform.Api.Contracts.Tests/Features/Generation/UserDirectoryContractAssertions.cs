@@ -22,6 +22,9 @@ internal static class UserDirectoryContractAssertions
     private const string Grant = "users.read";
     private const string Components = "components";
     private const string Schemas = "schemas";
+    private const string ApiRoles = "/api/v1/roles", BrowserRoles = "/bff/api/v1/roles", RoleGrant = "roles.read";
+    private const string ListRoles = "ListRoles", ListBrowserRoles = "ListBrowserRoles", RoleSummary = "RoleSummary", RolePage = "RolePage";
+    private static readonly string[] RoleFields = ["id", "name", "reserved"];
     private const string Summary = "UserSummary";
     private const string Page = "UserPage";
     private const string Properties = "properties";
@@ -45,12 +48,20 @@ internal static class UserDirectoryContractAssertions
     internal static void Require(JsonNode document, bool browser)
     {
         UserProfileContractAssertions.Require(document, browser);
-        var path = browser ? BrowserPath : ApiPath;
+        Verify(document, browser, browser ? BrowserPath : ApiPath, Grant, browser ? ListBrowser : ListApi, Summary, SummaryFields, Page, CollectionMethods);
+        Verify(document, browser, browser ? BrowserRoles : ApiRoles, RoleGrant, browser ? ListBrowserRoles : ListRoles,
+            RoleSummary, RoleFields, RolePage, [Get]);
+    }
+
+    /// <summary>Checks a directory operation against its independent public field, method and authority inventory.</summary>
+    private static void Verify(JsonNode document, bool browser, string path, string grant, string operationId,
+        string summary, string[] summaryFields, string page, string[] methods)
+    {
         var route = document[Paths]![path]!.AsObject();
-        Assert.Equal(CollectionMethods, route.Select(operation => operation.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(methods, route.Select(operation => operation.Key).Order(StringComparer.Ordinal));
         var operation = route[Get]!;
-        Assert.Equal(browser ? ListBrowser : ListApi, operation[OperationId]!.GetValue<string>());
-        Assert.Equal(Grant, operation[Permission]!.GetValue<string>());
+        Assert.Equal(operationId, operation[OperationId]!.GetValue<string>());
+        Assert.Equal(grant, operation[Permission]!.GetValue<string>());
         Assert.Equal(browser ? BrowserSecurity : ApiSecurity, operation[Security]!.ToJsonString());
         Assert.Equal(browser ? 1 : (int?)null, operation[Downstream]?.GetValue<int>());
         Assert.Equal(QueryNames, operation[Parameters]!.AsArray().Select(p => p![Name]!.GetValue<string>()).Order(StringComparer.Ordinal));
@@ -58,14 +69,14 @@ internal static class UserDirectoryContractAssertions
         {
             Assert.Equal(NoStore, response.Value![Headers]![Cache]![Schema]![Constant]!.GetValue<string>());
         }
-        var visible = PermissionContract.Create(document.AsObject(), new HashSet<string>([Grant], StringComparer.Ordinal));
+        var visible = PermissionContract.Create(document.AsObject(), new HashSet<string>([grant], StringComparer.Ordinal));
         Assert.NotNull(visible[Paths]?[path]?[Get]);
-        RequireFields(visible[Components]![Schemas]![Summary]!, SummaryFields);
-        RequireFields(visible[Components]![Schemas]![Page]!, PageFields);
+        RequireFields(visible[Components]![Schemas]![summary]!, summaryFields);
+        RequireFields(visible[Components]![Schemas]![page]!, PageFields);
         var denied = PermissionContract.Create(document.AsObject(), new HashSet<string>([ApplicationGrant], StringComparer.Ordinal));
         Assert.Null(denied[Paths]?[path]);
-        Assert.Null(denied[Components]?[Schemas]?[Summary]);
-        Assert.Null(denied[Components]?[Schemas]?[Page]);
+        Assert.Null(denied[Components]?[Schemas]?[summary]);
+        Assert.Null(denied[Components]?[Schemas]?[page]);
     }
 
     /// <summary>Rejects extra fields, optional private data and schema definitions that permit unrecognized properties.</summary>

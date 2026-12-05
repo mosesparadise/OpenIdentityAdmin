@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — searchable role directory
+
+The next M05-A increment adds a Roles workspace and versioned read endpoints for administrators with the current `roles.read` grant. Hosted acceptance covers both database providers and browser engines. [Role directory specification](../specs/030-role-directory/spec.md) · [Verification](../specs/030-role-directory/verification.md)
+
 ## Completed — ordinary account creation and profile editing, 5 December 2026
 
 Administrators with current `users.write` authority can create ordinary accounts and edit their usernames and email addresses in the Development Users workspace. Writes require recent MFA. Conditional updates protect concurrent edits, and the profile change and audit event commit together. The account editor merged at `76d844a7` after all 149 checks passed. Roles, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation remain open in M05-A. [PR #172](https://github.com/mosesparadise/OpenIdentityAdmin/pull/172) · [Using the editor](../specs/028-user-account-editor/verification.md#using-the-editor) · [Hosted acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main)
@@ -847,7 +851,7 @@ Prerequisites: milestone 001 and secure administration from 002; administrator p
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M05-A | In progress. The directory supports search with `users.read`. The editor supports ordinary account creation and profile edits with `users.write` and recent MFA. Remaining work includes roles, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. [Directory acceptance](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) · [Editor acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main) |
+| M05-A | In progress. The directory supports search with `users.read`. The editor supports ordinary account creation and profile edits with `users.write` and recent MFA. The read-only role directory is in verification. Remaining work includes role management, assignments, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. [Directory acceptance](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) · [Editor acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main) |
 | M05-B | Themed login/logout, confirmation/reset, optional registration disabled by default, generic recovery responses, protected mail delivery and rate/abuse controls. |
 | M05-C | Full TOTP, recovery-code and passkey enrollment/use/change/recovery lifecycle, replay resistance, origin/RP-ID/user-verification checks and credential-loss paths. |
 | M05-D | Fixed operator-configured OIDC federation, issuer/subject binding, proof before linking existing accounts, collision/SSRF defenses and controlled Aspire mail/provider fixtures. |

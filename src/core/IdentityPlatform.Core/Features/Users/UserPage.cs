@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Directories;
 using IdentityPlatform.Core.Features.Identity.Governance;
 
 namespace IdentityPlatform.Core.Features.Users;
@@ -17,7 +18,7 @@ public sealed record UserPage(
     [property: MaxLength(ApplicationListQuery.MaximumSize)] IReadOnlyList<UserSummary> Items,
     [property: Range(1, ApplicationListQuery.MaximumPage)] int Page,
     [property: Range(1, ApplicationListQuery.MaximumSize)] int PageSize,
-    bool HasMore, DateTimeOffset ExpiresAt);
+    bool HasMore, DateTimeOffset ExpiresAt) : IDirectoryObservation;
 
 /// <summary>Defines the fixed read surface and finite native projection shared by the API and browser proxy.</summary>
 /// <example><code>bool display = UserDirectoryRules.IsValid(new UserSummary("sample-subject", "example-user", true));</code></example>

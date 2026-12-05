@@ -4,9 +4,11 @@ using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
+using IdentityPlatform.Admin.Bff.Features.Roles;
 using IdentityPlatform.Admin.Bff.Features.Users;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
 using Microsoft.AspNetCore.WebUtilities;
 
@@ -82,6 +84,10 @@ internal sealed class ApplicationProxyTransport : IDisposable
     /// <summary>Passes the existing redirect-free transport and fixed API origin to the read-only directory.</summary>
     internal Task<UserPage> ReadUsersAsync(BrowserAccessCredential access, ApplicationListQuery query, CancellationToken token) =>
         UserDirectoryTransport.SendAsync(client, target, access, query, token);
+
+    /// <summary>Passes the existing redirect-free transport and fixed API origin to the read-only directory.</summary>
+    internal Task<RolePage> ReadRolesAsync(BrowserAccessCredential access, ApplicationListQuery query, CancellationToken token) =>
+        RoleDirectoryTransport.SendAsync(client, target, access, query, token);
 
     /// <summary>Sends a bounded profile action through the configured fixed HTTPS origin and server-held credential.</summary>
     internal Task<UserProfileResponse> UserProfileAsync(BrowserAccessCredential access, UserProfileRequest input, CancellationToken token) =>

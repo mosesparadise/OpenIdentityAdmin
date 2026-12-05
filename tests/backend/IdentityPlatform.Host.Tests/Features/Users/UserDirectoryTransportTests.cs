@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
+using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Admin.Bff.Features.Users;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Users;
@@ -65,7 +66,7 @@ public sealed class UserDirectoryTransportTests
     {
         using var services = Services();
         var http = Incoming(services);
-        var query = await UserDirectoryProxy.QueryAsync(http);
+        var query = await DirectoryProxy.QueryAsync(http, UserDirectoryRules.BrowserPath);
         Assert.Equal(Search, query.Search);
         Assert.Equal(1, query.Page);
         Assert.Equal(1, query.PageSize);
@@ -93,7 +94,7 @@ public sealed class UserDirectoryTransportTests
         {
             var http = Incoming(services);
             change(http);
-            var failure = await Assert.ThrowsAsync<ApplicationProxyRejected>(() => UserDirectoryProxy.QueryAsync(http));
+            var failure = await Assert.ThrowsAsync<ApplicationProxyRejected>(() => DirectoryProxy.QueryAsync(http, UserDirectoryRules.BrowserPath));
             Assert.Equal(StatusCodes.Status400BadRequest, failure.Status);
         }
     }
@@ -103,7 +104,7 @@ public sealed class UserDirectoryTransportTests
     public async Task Given_ValidatedSearch_When_ReadingUsers_Then_OnlyTheFixedBearerGetAndFinitePageAreUsed()
     {
         using var services = Services();
-        var query = await UserDirectoryProxy.QueryAsync(Incoming(services));
+        var query = await DirectoryProxy.QueryAsync(Incoming(services), UserDirectoryRules.BrowserPath);
         using var client = new HttpClient(new Probe());
         var now = Expiry.AddMinutes(-1);
         var access = BrowserAccessCredential.Capture(SyntheticCredential, Expiry, now)!;
@@ -118,7 +119,7 @@ public sealed class UserDirectoryTransportTests
     public async Task Given_MalformedUserPage_When_ParsingTheUpstreamBody_Then_UnsafeFieldsAndPagingAreRejected()
     {
         using var services = Services();
-        var query = await UserDirectoryProxy.QueryAsync(Incoming(services));
+        var query = await DirectoryProxy.QueryAsync(Incoming(services), UserDirectoryRules.BrowserPath);
         foreach (var replacement in WrongSchema)
         {
             var bytes = Encoding.UTF8.GetBytes(Valid.Replace(Enabled, replacement, StringComparison.Ordinal));
@@ -141,16 +142,13 @@ public sealed class UserDirectoryTransportTests
         var now = Expiry.AddMinutes(-1);
         var next = now.AddSeconds(1);
         var page = new UserPage([], 1, 1, false, Expiry);
-        Assert.Equal(next, UserDirectoryProxy.Narrow(page, next, Expiry, now).ExpiresAt);
-        Assert.Equal(next, UserDirectoryProxy.Narrow(page, Expiry, next, now).ExpiresAt);
-        Assert.Equal(next, UserDirectoryProxy.Narrow(page with
-        {
-            ExpiresAt = next
-        }, Expiry, Expiry, now).ExpiresAt);
+        Assert.Equal(next, DirectoryProxy.Deadline(page.ExpiresAt, next, Expiry, now));
+        Assert.Equal(next, DirectoryProxy.Deadline(page.ExpiresAt, Expiry, next, now));
+        Assert.Equal(next, DirectoryProxy.Deadline(next, Expiry, Expiry, now));
         foreach (var (remote, first, current) in new (DateTimeOffset, DateTimeOffset?, DateTimeOffset?)[]
             { (now, Expiry, Expiry), (Expiry, now, Expiry), (Expiry, Expiry, now), (Expiry, null, Expiry), (Expiry, Expiry, null) })
         {
-            var failure = Assert.Throws<ApplicationProxyRejected>(() => UserDirectoryProxy.Narrow(page with { ExpiresAt = remote }, first, current, now));
+            var failure = Assert.Throws<ApplicationProxyRejected>(() => DirectoryProxy.Deadline(remote, first, current, now));
             Assert.Equal(StatusCodes.Status401Unauthorized, failure.Status);
         }
     }

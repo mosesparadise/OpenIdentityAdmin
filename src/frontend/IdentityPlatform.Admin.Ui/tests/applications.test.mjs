@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { observe } from './observation.mjs';
 import { CollectionController } from './controller.mjs';
 import { readApplications, readRetiredApplications } from './client.mjs';
+import { observeRoles } from './roles.mjs';
+import { readRoles } from './role-client.mjs';
 import { readUsers } from './user-client.mjs';
 import { observeUsers } from './users.mjs';
 
@@ -120,6 +122,18 @@ test('Given_users_When_page_is_read_Then_only_bounded_public_fields_are_retained
   assert.equal(observeUsers({ status: 200, value: { ...userPage, hasMore: true, pageSize: 1 } }, one, now).hasNextPage, true);
 });
 
+test('Given_role_directory_rows_When_observed_Then_only_bounded_role_identity_and_classification_are_retained', () => {
+  const role = { id: 'role-id', name: 'Auditor', reserved: true };
+  const read = (items, status = 200) => observeRoles({ status, value: { ...userPage, items } }, query, now);
+  assert.deepEqual(read([role]).items, [role]);
+  assert.deepEqual(read([{ ...role, name: 'Reports', reserved: false }]).items[0].reserved, false);
+  assert.equal(read([{ ...role, name: ' Reports ', reserved: false }]).items[0].name, ' Reports ');
+  for (const fields of [{ id: '' }, { name: '  ' }, { reserved: 1 }, { claims: [] }])
+    assert.deepEqual(read([{ ...role, ...fields }]), { kind: 'unavailable' });
+  assert.deepEqual(read([role, role]), { kind: 'unavailable' });
+  assert.deepEqual(read([role], 403), { kind: 'forbidden' });
+});
+
 test('Given_displayed_users_When_authority_expires_or_history_suspends_Then_previous_rows_are_cleared', async () => {
   let clock = now;
   let result = directory;
@@ -159,7 +173,10 @@ test('Given_user_and_retired_collections_When_requested_Then_each_uses_its_fixed
     const filter = { search: 'Na_%&', page: 2, pageSize: 50 };
     await readUsers(filter, new AbortController().signal);
     await readRetiredApplications(query, new AbortController().signal);
-    const [users, retired] = requests.map(request => new URL(request.url));
+    await readRoles(filter, new AbortController().signal);
+    const [users, retired, roles] = requests.map(request => new URL(request.url));
+    assert.equal(roles.pathname, '/bff/api/v1/roles');
+    assert.equal(roles.search, users.search);
     assert.equal(users.pathname, '/bff/api/v1/users');
     assert.deepEqual(Object.fromEntries(users.searchParams), { search: filter.search, page: '2', pageSize: '50' });
     assert.equal(retired.pathname, '/bff/api/v1/retired-applications');

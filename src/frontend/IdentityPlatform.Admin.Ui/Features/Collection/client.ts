@@ -31,7 +31,7 @@ async function boundedFetch(request: Request): Promise<Response> {
   return new Response(bytes, { status: 200, headers: response.headers });
 }
 
-type ListRoute = "/bff/api/v1/users" | "/bff/api/v1/applications" | "/bff/api/v1/retired-applications";
+type ListRoute = "/bff/api/v1/roles" | "/bff/api/v1/users" | "/bff/api/v1/applications" | "/bff/api/v1/retired-applications";
 /** Reads the generated same-origin BFF operation with cookies and no browser-held OAuth credential. */
 export async function readPage(route: ListRoute, query: Query, signal: AbortSignal): Promise<Result> {
   const client = createClient<paths>({ baseUrl: window.location.origin, fetch: boundedFetch });

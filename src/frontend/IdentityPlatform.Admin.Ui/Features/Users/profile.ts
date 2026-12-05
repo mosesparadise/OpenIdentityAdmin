@@ -1,6 +1,5 @@
 import type { components } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
-import { object, type Result } from "../Collection/observation";
-import { validText } from "./observation";
+import { object, validText, type Result } from "../Collection/observation";
 import { utc } from "../Applications/Editor/input";
 
 export type ProfileInput = components["schemas"]["UserProfileInput"];

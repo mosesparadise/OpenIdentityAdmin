@@ -2,6 +2,7 @@ using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
+using IdentityPlatform.Admin.Bff.Features.Roles;
 using IdentityPlatform.Admin.Bff.Features.Users;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -62,6 +63,6 @@ internal static class ApplicationClientSetup
             app.UseProtectedDocumentation();
         }
         app.UseRouting();
-        app.UseEndpoints(routes => routes.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy());
+        app.UseEndpoints(routes => routes.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy().MapRolesProxy());
     }
 }
