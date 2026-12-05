@@ -7510,7 +7510,7 @@
         "operationId": "CreateBrowserRole",
         "parameters": [
           {
-            "description": "Native request token issued for this browser session and the selected mutation purpose.",
+            "description": "Native request token issued for this browser session and the role creation purpose.",
             "in": "header",
             "name": "X-CSRF-TOKEN",
             "required": true,
@@ -9160,7 +9160,7 @@
         "operationId": "CreateBrowserUser",
         "parameters": [
           {
-            "description": "Native request token issued for this browser session and the selected mutation purpose.",
+            "description": "Native request token issued for this browser session and the account mutation purpose.",
             "in": "header",
             "name": "X-CSRF-TOKEN",
             "required": true,
@@ -9609,7 +9609,7 @@
             }
           },
           {
-            "description": "Native request token issued for this browser session and the selected mutation purpose.",
+            "description": "Native request token issued for this browser session and the account mutation purpose.",
             "in": "header",
             "name": "X-CSRF-TOKEN",
             "required": true,

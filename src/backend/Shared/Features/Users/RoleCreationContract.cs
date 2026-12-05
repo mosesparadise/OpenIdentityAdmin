@@ -8,6 +8,8 @@ internal static class RoleCreationContract
 {
     private const string ProofPath = "/antiforgery/token", ProofSchema = "RoleAntiforgeryToken";
 
+    private const string RoleProof = "Native request token issued for this browser session and the role creation purpose.";
+
     /// <summary>Defines authentication, original MFA freshness, cookie proof and closed request and result schemas for mapped operations.</summary>
     internal static void Apply(OpenApiDocument document, bool browser)
     {
@@ -16,7 +18,7 @@ internal static class RoleCreationContract
         {
             UserContract.Describe(document, create, RoleCreation.Permission, browser);
             create.Parameters = [];
-            UserProfileContract.Mutation(create, HttpMethod.Post, browser);
+            UserProfileContract.Mutation(create, HttpMethod.Post, browser, RoleProof);
             UserContract.CloseSchema(document, nameof(RoleCreation));
             UserContract.CloseSchema(document, nameof(CreatedRole));
         }

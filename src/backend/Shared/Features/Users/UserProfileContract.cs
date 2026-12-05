@@ -25,7 +25,7 @@ internal static class UserProfileContract
     private const int ProofLength = 4096;
     private const string VersionDescription = "Strong ETag bound to this account and its current Identity version.";
     private const string Precondition = "Use the strong ETag from the latest account response. A missing header returns 428. A malformed or stale value returns 412.";
-    private const string ProofDescription = "Native request token issued for this browser session and the selected mutation purpose.";
+    private const string ProofDescription = "Native request token issued for this browser session and the account mutation purpose.";
 
     /// <summary>Adds metadata only to the operations present on the current host's versioned user routes.</summary>
     internal static void Apply(OpenApiDocument document, bool browser)
@@ -81,7 +81,7 @@ internal static class UserProfileContract
     }
 
     /// <summary>Documents persisted MFA for both mutations and requires a conditional account version only for replacement.</summary>
-    internal static void Mutation(OpenApiOperation operation, HttpMethod method, bool browser)
+    internal static void Mutation(OpenApiOperation operation, HttpMethod method, bool browser, string proofDescription = ProofDescription)
     {
         operation.Extensions![FreshMfa] = new JsonNodeExtension(JsonValue.Create(AdministratorPolicy.FreshnessSeconds));
         if (method == HttpMethod.Put)
@@ -102,7 +102,7 @@ internal static class UserProfileContract
                 Name = Csrf,
                 In = ParameterLocation.Header,
                 Required = true,
-                Description = ProofDescription,
+                Description = proofDescription,
                 Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = ProofLength }
             });
         }

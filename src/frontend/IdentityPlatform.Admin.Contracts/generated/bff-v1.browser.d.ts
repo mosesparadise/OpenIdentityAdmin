@@ -3923,7 +3923,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Native request token issued for this browser session and the selected mutation purpose. */
+                /** @description Native request token issued for this browser session and the role creation purpose. */
                 "X-CSRF-TOKEN": string;
             };
             path?: never;
@@ -4731,7 +4731,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Native request token issued for this browser session and the selected mutation purpose. */
+                /** @description Native request token issued for this browser session and the account mutation purpose. */
                 "X-CSRF-TOKEN": string;
             };
             path?: never;
@@ -4949,7 +4949,7 @@ export interface operations {
             header: {
                 /** @description Use the strong ETag from the latest account response. A missing header returns 428. A malformed or stale value returns 412. */
                 "If-Match": string;
-                /** @description Native request token issued for this browser session and the selected mutation purpose. */
+                /** @description Native request token issued for this browser session and the account mutation purpose. */
                 "X-CSRF-TOKEN": string;
             };
             path: {
