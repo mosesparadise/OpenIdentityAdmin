@@ -208,3 +208,59 @@ test('Given_directory_views_When_rendered_Then_status_labels_and_rows_are_access
     assert.ok(!markup.includes('<table') && !markup.includes(user.id));
   }
 });
+
+test('Given_a_role_submission_When_proof_or_receipt_changes_Then_only_one_matching_creation_is_confirmed', async () => {
+  const { createRole, unknownOutcome } = await import('./create-role.mjs');
+  const original = globalThis.fetch;
+  const origin = 'https://bff.example.test';
+  const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+  const reply = (body, status) => new Response(JSON.stringify(body), { headers, status });
+  globalThis.window = { location: { origin } };
+  try {
+    const expires = Date.now() + 60_000;
+    const receipt = { name: 'Reports', id: 'r1', expiresAt: new Date(expires).toISOString() };
+    for (const [proof, result, status, expected, count] of [
+      ['proof', receipt, 201, null, 2], ['proof', { ...receipt, name: 'Other' }, 201, unknownOutcome, 2],
+      ['proof', { ...receipt, claims: [] }, 201, unknownOutcome, 2], ['proof', {}, 503, unknownOutcome, 2],
+      ['proof', {}, 401, 'Your session has expired. Check the role directory after signing in before submitting again.', 2],
+      ['proof', {}, 409, 'The name is already in use or the role catalogue is full.', 2],
+      ['bad proof', receipt, 201, 'The role service is unavailable. Open the form again to retry.', 1]
+    ]) {
+      const requests = [];
+      let sends = 0;
+      globalThis.fetch = async request => {
+        requests.push(request);
+        assert.equal(request.credentials, 'same-origin');
+        if (request.method === 'GET') {
+          assert.equal(request.url, origin + '/bff/api/v1/roles/antiforgery/token');
+          return reply({ requestToken: proof }, 200);
+        }
+        assert.equal(request.url, origin + '/bff/api/v1/roles');
+        assert.equal(request.headers.get('X-CSRF-TOKEN'), proof);
+        assert.deepEqual(await request.json(), { name: 'Reports' });
+        return reply(result, status);
+      };
+      assert.equal(await createRole('Reports', expires, new AbortController().signal, () => sends++), expected);
+      assert.equal(requests.length, count);
+      assert.equal(sends, count - 1);
+    }
+  } finally { globalThis.fetch = original; delete globalThis.window; }
+});
+
+test('Given_an_expired_role_form_When_proof_arrives_Then_no_mutation_is_sent', async () => {
+  const { createRole } = await import('./create-role.mjs');
+  const original = globalThis.fetch;
+  globalThis.window = { location: { origin: 'https://bff.example.test' } };
+  const owner = new AbortController();
+  let requests = 0;
+  const originalNow = Date.now;
+  const expires = originalNow() + 60_000;
+  try {
+    globalThis.fetch = async () => {
+      requests++; Date.now = () => expires;
+      return Response.json({ requestToken: 'proof' }, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    };
+    assert.match(await createRole('Reports', expires, owner.signal, () => assert.fail()), /expired/);
+    assert.equal(requests, 1);
+  } finally { Date.now = originalNow; globalThis.fetch = original; delete globalThis.window; }
+});

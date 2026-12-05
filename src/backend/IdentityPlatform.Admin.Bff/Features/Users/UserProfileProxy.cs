@@ -1,5 +1,5 @@
 using IdentityPlatform.Admin.Bff.Features.Applications;
-using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Admin.Bff.Features.Directories;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace IdentityPlatform.Admin.Bff.Features.Users;
@@ -20,7 +20,7 @@ internal static class UserProfileProxy
         ApplicationMutationBoundary.RunAsync(http, async (budget, clock) =>
         {
             var input = await UserProfileRequest.ReadAsync(http, method, id);
-            var state = await CurrentAsync(http, clock, budget);
+            var state = await IdentityBrowserProof.CurrentAsync(http, clock, budget, BrowserMutationPurpose.Users);
             if (input.Input is not null)
             {
                 http.Features.Set(state.Binding);
@@ -32,7 +32,7 @@ internal static class UserProfileProxy
                 throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
             }
             var result = await http.RequestServices.GetRequiredService<ApplicationProxyTransport>().UserProfileAsync(state.Access, input, budget.Token);
-            var current = await CurrentAsync(http, clock, budget);
+            var current = await IdentityBrowserProof.CurrentAsync(http, clock, budget, BrowserMutationPurpose.Users);
             var now = clock.GetUtcNow();
             if (!state.Same(current) || state.Expiry(now) is not { } originalExpiry || current.Expiry(now) is not { } currentExpiry)
             {
@@ -52,29 +52,8 @@ internal static class UserProfileProxy
         }, Title);
 
     /// <summary>Issues a native user-purpose request token after observing the same live browser and server-held credential twice.</summary>
-    internal static Task TokenAsync(HttpContext http) => ApplicationMutationBoundary.RunAsync(http, async (budget, clock) =>
-    {
-        await UserProfileRequest.TokenAsync(http);
-        var state = await CurrentAsync(http, clock, budget);
-        http.Features.Set(state.Binding);
-        var tokens = http.RequestServices.GetRequiredService<IAntiforgery>().GetAndStoreTokens(http);
-        var current = await CurrentAsync(http, clock, budget);
-        if (!state.Same(current))
-        {
-            throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
-        }
-        var output = new UserAntiforgeryToken(tokens.RequestToken ?? throw new InvalidOperationException());
-        await ApplicationMutationBoundary.WriteAsync(http, output, StatusCodes.Status200OK, budget,
-            () => state.Expiry(clock.GetUtcNow()) is not null && current.Expiry(clock.GetUtcNow()) is not null);
-    }, Title);
-
-    /// <summary>Reads durable session state in a short-lived scope and rechecks the original publication budget after storage cleanup.</summary>
-    private static async Task<ApplicationBrowserState> CurrentAsync(HttpContext http, TimeProvider clock, ApplicationReadBudget budget)
-    {
-        var state = await ApplicationBrowserState.ReadAsync(http, clock, BrowserMutationPurpose.Users);
-        budget.RequireCurrent();
-        return state?.Expiry(clock.GetUtcNow()) is not null ? state : throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
-    }
+    internal static Task TokenAsync(HttpContext http) => IdentityBrowserProof.TokenAsync(http, BrowserMutationPurpose.Users,
+        UserProfileRequest.TokenAsync, token => new UserAntiforgeryToken(token), Title);
 
     /// <summary>Maps finite statuses to static problems without disclosing personal data or remote failure content.</summary>
     private static string Title(int status) => status switch

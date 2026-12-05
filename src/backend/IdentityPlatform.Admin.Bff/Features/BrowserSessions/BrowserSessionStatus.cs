@@ -39,6 +39,10 @@ internal sealed class BrowserSessionReader(AdminSessionDbContext database, Brows
 /// <summary>Freezes an already authenticated read; later concurrent revocation does not promise cancellation of admitted reads.</summary>
 internal sealed class BrowserSessionRead(BrowserGenerationProof proof, BrowserContext browser, AdminSessionTicket ticket)
 {
+    /// <summary>Derives role creation proof from the original authenticated session.</summary>
+    internal BrowserRequestBinding? RoleBinding(DateTimeOffset now) => Status(now).Authenticated
+        ? BrowserRequestBinding.ForRoles(proof.Digest, proof.Generation, browser, now) : null;
+
     /// <summary>Derives user profile antiforgery from the authenticated generation used to retain this ticket.</summary>
     internal BrowserRequestBinding? UserBinding(DateTimeOffset now) => Status(now).Authenticated
         ? BrowserRequestBinding.ForUsers(proof.Digest, proof.Generation, browser, now) : null;

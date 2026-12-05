@@ -42,15 +42,43 @@ internal static class UserDirectoryContractAssertions
     private static readonly string[] SummaryFields = ["enabled", "id", "userName"];
     private static readonly string[] PageFields = ["expiresAt", "hasMore", "items", "page", "pageSize"];
 
+    private const string Post = "post", RoleWrite = "roles.write", Input = "RoleCreation", Receipt = "CreatedRole";
+    private const string Mfa = "x-persisted-mfa-max-age-exclusive-seconds", Csrf = "X-CSRF-TOKEN", Proof = "/antiforgery/token";
+    private const int FreshSeconds = 300;
+    private static readonly string[] CreateStatuses = ["201", "400", "401", "403", "409", "503"];
+    private static readonly string[] ReceiptFields = ["expiresAt", "id", Name];
     private static readonly string[] QueryNames = ["page", "pageSize", "search"];
 
     /// <summary>Requires the classified read method and matching security, field inventory and visibility on both surfaces.</summary>
     internal static void Require(JsonNode document, bool browser)
     {
         UserProfileContractAssertions.Require(document, browser);
+        RequireRoleWrite(document, browser);
         Verify(document, browser, browser ? BrowserPath : ApiPath, Grant, browser ? ListBrowser : ListApi, Summary, SummaryFields, Page, CollectionMethods);
         Verify(document, browser, browser ? BrowserRoles : ApiRoles, RoleGrant, browser ? ListBrowserRoles : ListRoles,
-            RoleSummary, RoleFields, RolePage, [Get]);
+            RoleSummary, RoleFields, RolePage, CollectionMethods);
+    }
+
+    /// <summary>Checks each transport's writer-only document, exact payloads, admission headers and finite outcomes.</summary>
+    private static void RequireRoleWrite(JsonNode document, bool browser)
+    {
+        var path = browser ? BrowserRoles : ApiRoles;
+        var visible = PermissionContract.Create(document.AsObject(), new HashSet<string>([RoleWrite], StringComparer.Ordinal));
+        Assert.Null(visible[Paths]![path]![Get]);
+        var create = visible[Paths]![path]![Post]!;
+        Assert.Equal(RoleWrite, create[Permission]!.GetValue<string>());
+        Assert.Equal(FreshSeconds, create[Mfa]!.GetValue<int>());
+        Assert.Equal(CreateStatuses, create[Responses]!.AsObject().Select(field => field.Key).Order(StringComparer.Ordinal));
+        var headers = create[Parameters]?.AsArray() ?? [];
+        Assert.Equal(browser ? new[] { Csrf } : Array.Empty<string>(), headers.Select(header => header![Name]!.GetValue<string>()));
+        if (browser)
+        {
+            Assert.True(headers.Single()![Required]!.GetValue<bool>());
+        }
+        Assert.Equal(browser, visible[Paths]![path + Proof]?[Get] is not null);
+        var schemas = visible[Components]![Schemas]!;
+        RequireFields(schemas[Input]!, [Name]);
+        RequireFields(schemas[Receipt]!, ReceiptFields);
     }
 
     /// <summary>Checks a directory operation against its independent public field, method and authority inventory.</summary>

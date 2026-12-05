@@ -38,6 +38,7 @@ internal static class RoleDirectoryPaging
         }).IsDisabledAsync());
         await checkPresentation(page);
         await SelectAsync(page, Previous, First);
+        await RoleDirectoryBrowserJourney.CreateAsync(page, allowed: false);
         await GrantState.RemoveClaimAsync(scenario, GrantCases.Auditor, RoleDirectoryBrowserJourney.ReadGrant);
         await RoleDirectoryBrowserJourney.RequireDeniedAsync(page);
     }

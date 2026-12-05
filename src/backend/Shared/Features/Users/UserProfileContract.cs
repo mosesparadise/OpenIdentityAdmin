@@ -81,7 +81,7 @@ internal static class UserProfileContract
     }
 
     /// <summary>Documents persisted MFA for both mutations and requires a conditional account version only for replacement.</summary>
-    private static void Mutation(OpenApiOperation operation, HttpMethod method, bool browser)
+    internal static void Mutation(OpenApiOperation operation, HttpMethod method, bool browser, string proofDescription = ProofDescription)
     {
         operation.Extensions![FreshMfa] = new JsonNodeExtension(JsonValue.Create(AdministratorPolicy.FreshnessSeconds));
         if (method == HttpMethod.Put)
@@ -102,7 +102,7 @@ internal static class UserProfileContract
                 Name = Csrf,
                 In = ParameterLocation.Header,
                 Required = true,
-                Description = ProofDescription,
+                Description = proofDescription,
                 Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = ProofLength }
             });
         }

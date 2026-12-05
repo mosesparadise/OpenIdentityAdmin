@@ -2,6 +2,7 @@ using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Identity.Authentication;
+using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
 using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
@@ -72,6 +73,14 @@ internal sealed class ApiMutationAuthority
     {
         var observation = await ObserveAsync(scope, ownership, identity, UserProfileRules.Permission, true, callback, token);
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, UserProfileRules.Permission, true);
+    }
+
+    /// <summary>Requires current role-write permission and fresh persisted MFA before creating an empty native role.</summary>
+    internal static async Task<ApiMutationAuthority> AcquireRoleAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
+        ApiIdentity identity, RoleCreation command, string callback, CancellationToken token)
+    {
+        var observation = await ObserveAsync(scope, ownership, identity, RoleCreation.Permission, true, callback, token);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, RoleCreation.Permission, true);
     }
 
     /// <summary>Admits only a validated grant intent with current persisted revocation permission and original fresh MFA bounds.</summary>

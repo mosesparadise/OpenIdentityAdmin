@@ -120,8 +120,11 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     /// <summary>Checks that directory reads and private editor operations follow independent grants on each served contract.</summary>
     private static void RequireUserOperations(JsonObject paths, string[] allowed, bool browser)
     {
-        Assert.Equal(allowed.Contains(RoleDirectoryContractJourney.RoleRead),
-            paths[browser ? RoleDirectoryContractJourney.BrowserPath : RoleDirectoryContractJourney.ApiPath]?[Get] is not null);
+        var roles = browser ? RoleDirectoryContractJourney.BrowserPath : RoleDirectoryContractJourney.ApiPath;
+        var roleWrite = allowed.Contains(RoleDirectoryContractJourney.RoleWrite);
+        Assert.Equal(allowed.Contains(RoleDirectoryContractJourney.RoleRead), paths[roles]?[Get] is not null);
+        Assert.Equal(roleWrite, paths[roles]?[Post] is not null);
+        Assert.Equal(roleWrite && browser, paths[roles + UserProof]?[Get] is not null);
         var users = browser ? BrowserUsers : ApiUsers;
         var write = allowed.Contains(UserWrite);
         Assert.Equal(allowed.Contains(UserRead), paths[users]?[Get] is not null);

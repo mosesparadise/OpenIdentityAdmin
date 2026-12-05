@@ -18,6 +18,7 @@ internal static class UserDirectoryContract
     /// <summary>Documents only the mapped route and keeps its original authority, cache and pagination requirements explicit.</summary>
     internal static void Apply(OpenApiDocument document, bool browser)
     {
+        RoleCreationContract.Apply(document, browser);
         Describe(document, browser, browser ? UserDirectoryRules.BrowserPath : UserDirectoryRules.ApiPath, UserDirectoryRules.Permission,
             SearchDescription, nameof(UserSummary), nameof(UserPage));
         Describe(document, browser, browser ? RoleDirectoryRules.BrowserPath : RoleDirectoryRules.ApiPath, RoleDirectoryRules.Permission,

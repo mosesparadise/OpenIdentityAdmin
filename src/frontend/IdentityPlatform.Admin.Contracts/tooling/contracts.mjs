@@ -113,6 +113,7 @@ const localTokens = new Map([
   ['/bff/api/v1/applications/antiforgery', { operation: 'GetApplicationAntiforgeryToken', schema: 'ApplicationAntiforgeryToken' }],
   ['/bff/api/v1/scopes/antiforgery', { operation: 'GetCatalogueAntiforgeryScope', schema: 'CatalogueAntiforgeryToken' }],
   ['/bff/api/v1/audiences/antiforgery', { operation: 'GetCatalogueAntiforgeryAudience', schema: 'CatalogueAntiforgeryToken' }],
+  ['/bff/api/v1/roles/antiforgery/token', { operation: 'GetBrowserRoleAntiforgery', schema: 'RoleAntiforgeryToken', permission: 'roles.write' }],
   ['/bff/api/v1/users/antiforgery/token', { operation: 'GetBrowserUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.write' }]
 ]);
 
