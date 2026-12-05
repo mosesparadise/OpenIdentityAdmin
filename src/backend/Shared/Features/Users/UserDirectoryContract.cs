@@ -9,13 +9,6 @@ namespace IdentityPlatform.Management.Features.Users;
 /// <summary>Describes the same finite directory page through independently authenticated bearer and browser operations.</summary>
 internal static class UserDirectoryContract
 {
-    private const string BearerScheme = "AdminBearer";
-    private const string BrowserScheme = "BrowserSession";
-    private const string Permission = "x-required-permission";
-    private const string Downstream = "x-downstream-api-version";
-    private const int ApiVersion = 1;
-    private const string CacheHeader = "Cache-Control";
-    private const string NoStore = "no-store";
     private const string SearchDescription = "Literal username prefix using ASP.NET Core Identity normalization.";
     private const string MinimumPage = "1";
     private const string IntegerFormat = "int32";
@@ -28,13 +21,7 @@ internal static class UserDirectoryContract
         {
             return;
         }
-        operation.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(browser ? BrowserScheme : BearerScheme, document)] = [] }];
-        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
-        operation.Extensions[Permission] = new JsonNodeExtension(JsonValue.Create(UserDirectoryRules.Permission));
-        if (browser)
-        {
-            operation.Extensions[Downstream] = new JsonNodeExtension(JsonValue.Create(ApiVersion));
-        }
+        UserContract.Describe(document, operation, UserDirectoryRules.Permission, browser);
         operation.Parameters =
         [
             new OpenApiParameter { Name = ApplicationListQuery.SearchParameter, In = ParameterLocation.Query, Description = SearchDescription,
@@ -42,23 +29,8 @@ internal static class UserDirectoryContract
             Number(ApplicationListQuery.PageParameter, ApplicationListQuery.MaximumPage, 1),
             Number(ApplicationListQuery.SizeParameter, ApplicationListQuery.MaximumSize, ApplicationListQuery.DefaultSize)
         ];
-        foreach (var response in operation.Responses!.Values.OfType<OpenApiResponse>())
-        {
-            response.Headers ??= new Dictionary<string, IOpenApiHeader>();
-            response.Headers[CacheHeader] = new OpenApiHeader { Required = true, Schema = new OpenApiSchema { Type = JsonSchemaType.String, Const = NoStore } };
-        }
-        CloseSchema(document, nameof(UserSummary));
-        CloseSchema(document, nameof(UserPage));
-    }
-
-    /// <summary>Declares the mandatory allowlisted field set for each successful directory response object.</summary>
-    private static void CloseSchema(OpenApiDocument document, string name)
-    {
-        if (document.Components?.Schemas?.TryGetValue(name, out var value) == true && value is OpenApiSchema { Properties: { } fields } schema)
-        {
-            schema.AdditionalPropertiesAllowed = false;
-            schema.Required = fields.Keys.ToHashSet(StringComparer.Ordinal);
-        }
+        UserContract.CloseSchema(document, nameof(UserSummary));
+        UserContract.CloseSchema(document, nameof(UserPage));
     }
 
     /// <summary>Publishes the canonical positive paging limits and defaults used by the shared management parser.</summary>

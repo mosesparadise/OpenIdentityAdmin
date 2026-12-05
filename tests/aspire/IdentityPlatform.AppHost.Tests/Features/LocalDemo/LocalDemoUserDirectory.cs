@@ -1,3 +1,5 @@
+using System.Net;
+using IdentityPlatform.Administrator.Tests.Features.Browser;
 using Microsoft.Playwright;
 
 namespace IdentityPlatform.AppHost.Tests.Features.LocalDemo;
@@ -13,8 +15,11 @@ internal static class LocalDemoUserDirectory
     private const string Search = "Search";
     private const string Prefix = "Username starts with";
     private const string Enabled = "Enabled";
+    private const string Edit = "Edit ";
+    private const string Protected = "This user is protected";
+    private const string Back = "Back to users";
 
-    /// <summary>Finds the account provisioned through the demo command using the shipped navigation and search form.</summary>
+    /// <summary>Finds the provisioned account and persists an ordinary account through the deployed API database principal and shipped UI.</summary>
     internal static async Task RequireAsync(IPage page, CancellationToken token)
     {
         var workspace = await page.GotoAsync(Workspace).WaitAsync(token);
@@ -46,7 +51,31 @@ internal static class LocalDemoUserDirectory
             Name = Enabled,
             Exact = true
         }).WaitForAsync().WaitAsync(token);
+        await RequireProtectedAsync(page, row).WaitAsync(token);
+        await UserProfileBrowserJourney.RequireAsync(page).WaitAsync(token);
     }
+
+    /// <summary>Attempts to open the provisioned administrator through its own row and requires the protected-target response.</summary>
+    private static async Task RequireProtectedAsync(IPage page, ILocator row)
+    {
+        var prefix = new Uri(new Uri(Workspace), Collection).AbsoluteUri + '/';
+        var response = await page.RunAndWaitForResponseAsync(
+            () => row.GetByRole(AriaRole.Button, new() { Name = Edit + LocalDemoRuntime.Username, Exact = true }).ClickAsync(),
+            item => item.Request.Method == HttpMethod.Get.Method && item.Url.StartsWith(prefix, StringComparison.Ordinal) &&
+                !item.Url[prefix.Length..].Contains('/'));
+        Assert.Equal((int)HttpStatusCode.Conflict, response.Status);
+        await page.GetByRole(AriaRole.Heading, new()
+        {
+            Name = Protected,
+            Exact = true
+        }).WaitForAsync();
+        await page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Back,
+            Exact = true
+        }).ClickAsync();
+    }
+
     /// <summary>Matches the same-origin directory read carrying the submitted synthetic username.</summary>
     private static bool MatchesSearch(Uri address) =>
         address.GetLeftPart(UriPartial.Path) == new Uri(new Uri(Workspace), Collection).AbsoluteUri &&

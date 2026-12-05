@@ -190,7 +190,7 @@ public sealed class UserDirectoryHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>Requires finite problem output without rows, request value echoes or transport redirects.</summary>
-    private static async Task RequireProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
+    internal static async Task RequireProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
     {
         const string problem = "application/problem+json";
         Assert.Equal(expected, response.StatusCode);

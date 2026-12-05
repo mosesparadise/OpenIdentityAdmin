@@ -9,6 +9,15 @@ internal static class Setup
     private const string Operation = "ListUsers";
     private const string Summary = "List users by normalized username prefix.";
 
+    private const string DetailsPath = UserDirectoryRules.Collection + "/{id}";
+    private const string JsonType = "application/json";
+    private const string Create = "CreateUser";
+    private const string Read = "GetUserProfile";
+    private const string Update = "UpdateUserProfile";
+    private const string CreateSummary = "Create an ordinary user account";
+    private const string ReadSummary = "Read a user profile for editing";
+    private const string UpdateSummary = "Replace a user profile using its current version";
+
     /// <summary>Maps the read-only collection with its finite projection and independently verified bearer authority.</summary>
     internal static IEndpointRouteBuilder MapUsers(this IEndpointRouteBuilder endpoints)
     {
@@ -16,6 +25,19 @@ internal static class Setup
             .WithName(Operation).WithSummary(Summary).Produces<UserPage>()
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        var group = endpoints.MapManagementGroup();
+        Profile(group.MapPost(UserDirectoryRules.Collection, (Func<HttpContext, Task>)UserProfileEndpoint.CreateAsync))
+            .WithName(Create).WithSummary(CreateSummary).Accepts<UserProfileInput>(JsonType).Produces<UserProfileDetails>(StatusCodes.Status201Created);
+        Profile(group.MapGet(DetailsPath, (Func<HttpContext, string, Task>)UserProfileEndpoint.ReadAsync))
+            .WithName(Read).WithSummary(ReadSummary).Produces<UserProfileDetails>().ProducesProblem(StatusCodes.Status404NotFound);
+        Profile(group.MapPut(DetailsPath, (Func<HttpContext, string, Task>)UserProfileEndpoint.UpdateAsync))
+            .WithName(Update).WithSummary(UpdateSummary).Accepts<UserProfileInput>(JsonType).Produces<UserProfileDetails>()
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         return endpoints;
     }
+
+    /// <summary>Declares the finite problems shared by all three account editor operations.</summary>
+    private static RouteHandlerBuilder Profile(RouteHandlerBuilder endpoint) => endpoint.ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 }

@@ -11,11 +11,11 @@ internal static class ApiReadRequest
     private const string ContentEncoding = "Content-Encoding";
 
     /// <summary>Requires exact HTTPS GET framing and actual absence of body bytes, retaining query only for collections.</summary>
-    internal static async Task RequireReadAsync(HttpContext http, string path, bool collection)
+    internal static async Task RequireReadAsync(HttpContext http, string path, bool collection, bool escapedSegment = false)
     {
         var request = http.Request;
         var target = path + (collection ? request.QueryString.Value : string.Empty);
-        if (!request.IsHttps || !HttpMethods.IsGet(request.Method) || request.Path.ToUriComponent() != path ||
+        if (!request.IsHttps || !HttpMethods.IsGet(request.Method) || !ApplicationHttpBoundary.PathMatches(http, path, escapedSegment) ||
             !collection && request.QueryString.HasValue || request.ContentLength is not (null or 0) ||
             request.Headers.ContainsKey(TransferEncoding) || request.Headers.ContainsKey(ContentEncoding) ||
             http.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true ||

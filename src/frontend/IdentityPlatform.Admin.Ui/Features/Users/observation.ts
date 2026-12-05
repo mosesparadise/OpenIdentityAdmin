@@ -5,7 +5,7 @@ type UserSummary = components["schemas"]["UserSummary"];
 const fields = ["id", "userName", "enabled"];
 
 /** Accepts only complete bounded Identity display values; credentials and administrator grants have no wire fields. */
-function validText(value: unknown, maximum: number): value is string {
+export function validText(value: unknown, maximum: number): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= maximum &&
     !/^\p{White_Space}|\p{White_Space}$|[\p{Cc}\p{Cs}]/u.test(value);
 }

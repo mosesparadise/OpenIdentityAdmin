@@ -45,17 +45,9 @@ export function inventory(document, surface, allowEmpty = false) {
         operations.set(`${method} ${route}`, op);
         continue;
       }
-      if (surface === 'bff' && route === '/bff/api/v1/applications/antiforgery') {
-        requireApplicationToken(op, method, item);
-        operations.set(`${method} ${route}`, op);
-        continue;
-      }
-      const catalogueToken = surface === 'bff' && ({
-        '/bff/api/v1/scopes/antiforgery': 'GetCatalogueAntiforgeryScope',
-        '/bff/api/v1/audiences/antiforgery': 'GetCatalogueAntiforgeryAudience'
-      })[route];
-      if (catalogueToken) {
-        requireCatalogueToken(op, method, item, catalogueToken);
+      const proof = surface === 'bff' && localTokens.get(route);
+      if (proof) {
+        requireLocalToken(op, method, item, proof);
         operations.set(`${method} ${route}`, op);
         continue;
       }
@@ -116,34 +108,25 @@ function requireBrowserStatus(op, method) {
   }
 }
 
-// One authenticated local token GET; it confers no downstream permission or mutation authority.
-function requireApplicationToken(op, method, item) {
-  if (item.parameters?.length || method !== 'get' || op.operationId !== 'GetApplicationAntiforgeryToken' ||
+// Each proof is a local authenticated read. Its documentation visibility, operation and native response are fixed per route.
+const localTokens = new Map([
+  ['/bff/api/v1/applications/antiforgery', { operation: 'GetApplicationAntiforgeryToken', schema: 'ApplicationAntiforgeryToken' }],
+  ['/bff/api/v1/scopes/antiforgery', { operation: 'GetCatalogueAntiforgeryScope', schema: 'CatalogueAntiforgeryToken' }],
+  ['/bff/api/v1/audiences/antiforgery', { operation: 'GetCatalogueAntiforgeryAudience', schema: 'CatalogueAntiforgeryToken' }],
+  ['/bff/api/v1/users/antiforgery/token', { operation: 'GetBrowserUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.write' }]
+]);
+
+function requireLocalToken(op, method, item, proof) {
+  if (item.parameters?.length || method !== 'get' || op.operationId !== proof.operation ||
       !isDeepStrictEqual(op.security, [{ BrowserSession: [] }]) || op.requestBody || op.parameters?.length ||
-      op['x-required-permission'] !== undefined || op['x-downstream-api-version'] !== undefined ||
+      op['x-required-permission'] !== proof.permission || op['x-downstream-api-version'] !== undefined ||
       Object.keys(op.responses ?? {}).sort().join() !== '200,400,401,503') {
-    throw new ContractViolation('Invalid application antiforgery acquisition boundary');
+    throw new ContractViolation('Invalid local antiforgery acquisition boundary');
   }
   for (const response of Object.values(op.responses)) {
     if (response.headers?.['Cache-Control']?.schema?.const !== 'no-store') throw new ContractViolation('Cacheable native request token');
   }
-  if (op.responses['200'].content?.['application/json']?.schema?.$ref !== '#/components/schemas/ApplicationAntiforgeryToken') {
-    throw new ContractViolation('Unexpected application antiforgery response');
-  }
-}
-
-// Two exact catalogue proof routes, independently bound from application mutation tokens.
-function requireCatalogueToken(op, method, item, operationId) {
-  if (item.parameters?.length || method !== 'get' || op.operationId !== operationId ||
-      !isDeepStrictEqual(op.security, [{ BrowserSession: [] }]) || op.requestBody || op.parameters?.length ||
-      op['x-required-permission'] !== undefined || op['x-downstream-api-version'] !== undefined ||
-      Object.keys(op.responses ?? {}).sort().join() !== '200,400,401,503') {
-    throw new ContractViolation('Invalid catalogue antiforgery acquisition boundary');
-  }
-  for (const response of Object.values(op.responses)) {
-    if (response.headers?.['Cache-Control']?.schema?.const !== 'no-store') throw new ContractViolation('Cacheable catalogue proof');
-  }
-  if (op.responses['200'].content?.['application/json']?.schema?.$ref !== '#/components/schemas/CatalogueAntiforgeryToken') {
-    throw new ContractViolation('Unexpected catalogue antiforgery response');
+  if (op.responses['200'].content?.['application/json']?.schema?.$ref !== `#/components/schemas/${proof.schema}`) {
+    throw new ContractViolation('Unexpected antiforgery response');
   }
 }

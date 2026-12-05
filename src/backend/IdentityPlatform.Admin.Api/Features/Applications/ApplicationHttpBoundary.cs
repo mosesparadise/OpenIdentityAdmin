@@ -71,8 +71,13 @@ internal static class ApplicationHttpBoundary
     }
 
     /// <summary>Rejects raw target aliases, query and non-HTTPS admission independently of routing normalization.</summary>
-    internal static bool Exact(HttpContext http, string path) => http.Request.IsHttps && http.Request.Path.ToUriComponent() == path &&
+    internal static bool Exact(HttpContext http, string path, bool escapedSegment = false) => http.Request.IsHttps && PathMatches(http, path, escapedSegment) &&
         !http.Request.QueryString.HasValue && (http.Features.Get<IHttpRequestFeature>()?.RawTarget is not { Length: > 0 } raw || raw == path);
+
+    /// <summary>Compares decoded path values for opaque URI segments while callers independently require exact raw target spelling.</summary>
+    internal static bool PathMatches(HttpContext http, string path, bool escapedSegment) => escapedSegment
+        ? string.Equals(http.Request.Path.Value, PathString.FromUriComponent(path).Value, StringComparison.Ordinal)
+        : http.Request.Path.ToUriComponent() == path;
 
     /// <summary>Serializes only finite projections after disposal, then repeats original authority and budget checks before publishing any body.</summary>
     internal static async Task PublishAsync(HttpContext http, object output, int status, string? version, ApplicationReadBudget budget, Func<bool> current)

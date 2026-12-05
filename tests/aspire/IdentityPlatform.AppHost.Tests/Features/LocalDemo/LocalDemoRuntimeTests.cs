@@ -9,7 +9,7 @@ public sealed class LocalDemoRuntimeTests
     private const string InitializationPhase = "stdin initialization";
     private const string EnrollmentPhase = "password and TOTP enrollment";
     private const string LoginPhase = "fresh browser login";
-    private const string UserDirectoryPhase = "user directory search";
+    private const string UserDirectoryPhase = "user directory search and profile creation and editing";
     private const string DocumentationPhase = "protected contracts and viewers";
     private const string ApplicationsPhase = "application list and editor journeys";
     private const string LocalLogoutPhase = "local logout and replay denial";

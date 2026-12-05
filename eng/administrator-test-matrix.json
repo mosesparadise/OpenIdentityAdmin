@@ -1,6 +1,12 @@
 {
   "schemaVersion": 2,
   "PostgreSql": [
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_FullBrowserBudget_When_NinthPasswordRequestArrives_Then_ExistingInteractionsRemainIntact(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_PasswordFailures_When_CorrectPasswordsIntervene_Then_FifthFailureLocksWithoutSession(provider: \"PostgreSql\")",
@@ -1530,6 +1536,12 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_FullBrowserBudget_When_NinthPasswordRequestArrives_Then_ExistingInteractionsRemainIntact(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_PasswordFailures_When_CorrectPasswordsIntervene_Then_FifthFailureLocksWithoutSession(provider: \"SqlServer\")",
@@ -3164,6 +3176,234 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"SqlServer\")"
   ],
   "metadata": {
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorAuthorityTests",
+        "methodName": "Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorAuthorityTests",
+        "methodName": "Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorAuthorityTests",
+        "methodName": "Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorAuthorityTests",
+        "methodName": "Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorAuthorityTests",
+        "methodName": "Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorAuthorityTests",
+        "methodName": "Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorHttpTests",
+        "methodName": "Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorHttpTests",
+        "methodName": "Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorHttpTests",
+        "methodName": "Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorHttpTests",
+        "methodName": "Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorHttpTests",
+        "methodName": "Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountEditorHttpTests",
+        "methodName": "Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"PostgreSql\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",

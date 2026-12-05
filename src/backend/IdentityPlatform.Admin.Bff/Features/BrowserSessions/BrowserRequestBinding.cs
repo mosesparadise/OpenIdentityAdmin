@@ -8,6 +8,7 @@ internal sealed class BrowserRequestBinding
 {
     private const string Separator = ":";
     private const string Purpose = "browser-mutation-v1";
+    private const string UserPurpose = "user-mutation-v1";
     private const string CataloguePurpose = "catalogue-mutation-v1";
     private const string ApplicationPurpose = "application-mutation-v1";
     internal string AdditionalData
@@ -26,6 +27,10 @@ internal sealed class BrowserRequestBinding
     /// <summary>Separates catalogue JSON proof from application mutations and login/logout forms using the same observed durable generation.</summary>
     internal static BrowserRequestBinding? ForCatalogue(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
         generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, CataloguePurpose) : null;
+
+    /// <summary>Issues user profile proof only for the authenticated browser digest and its current durable generation.</summary>
+    internal static BrowserRequestBinding? ForUsers(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
+        generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, UserPurpose) : null;
 
     private const string ReconciliationPurpose = "browser-logout-reconciliation-v1";
 

@@ -83,6 +83,10 @@ internal sealed class ApplicationProxyTransport : IDisposable
     internal Task<UserPage> ReadUsersAsync(BrowserAccessCredential access, ApplicationListQuery query, CancellationToken token) =>
         UserDirectoryTransport.SendAsync(client, target, access, query, token);
 
+    /// <summary>Sends a bounded profile action through the configured fixed HTTPS origin and server-held credential.</summary>
+    internal Task<UserProfileResponse> UserProfileAsync(BrowserAccessCredential access, UserProfileRequest input, CancellationToken token) =>
+        UserProfileTransport.SendAsync(client, target, access, input, token);
+
     private const string IfMatchHeader = "If-Match";
 
     /// <summary>Forwards only code-owned method/path/media, current server bearer and canonical precondition; neither cookies nor retries are enabled.</summary>

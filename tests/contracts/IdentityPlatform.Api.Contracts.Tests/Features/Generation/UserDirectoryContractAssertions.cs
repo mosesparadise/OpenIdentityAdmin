@@ -18,6 +18,7 @@ internal static class UserDirectoryContractAssertions
     private const string BrowserPath = "/bff/api/v1/users";
     private const string Paths = "paths";
     private const string Get = "get";
+    private static readonly string[] CollectionMethods = [Get, "post"];
     private const string Grant = "users.read";
     private const string Components = "components";
     private const string Schemas = "schemas";
@@ -40,12 +41,13 @@ internal static class UserDirectoryContractAssertions
 
     private static readonly string[] QueryNames = ["page", "pageSize", "search"];
 
-    /// <summary>Requires a single read method and matching security, field inventory and visibility on both surfaces.</summary>
+    /// <summary>Requires the classified read method and matching security, field inventory and visibility on both surfaces.</summary>
     internal static void Require(JsonNode document, bool browser)
     {
+        UserProfileContractAssertions.Require(document, browser);
         var path = browser ? BrowserPath : ApiPath;
         var route = document[Paths]![path]!.AsObject();
-        Assert.Equal(Get, Assert.Single(route).Key);
+        Assert.Equal(CollectionMethods, route.Select(operation => operation.Key).Order(StringComparer.Ordinal));
         var operation = route[Get]!;
         Assert.Equal(browser ? ListBrowser : ListApi, operation[OperationId]!.GetValue<string>());
         Assert.Equal(Grant, operation[Permission]!.GetValue<string>());
@@ -67,7 +69,7 @@ internal static class UserDirectoryContractAssertions
     }
 
     /// <summary>Rejects extra fields, optional private data and schema definitions that permit unrecognized properties.</summary>
-    private static void RequireFields(JsonNode schema, string[] expected)
+    internal static void RequireFields(JsonNode schema, string[] expected)
     {
         Assert.False(schema[Additional]!.GetValue<bool>());
         Assert.Equal(expected, schema[Properties]!.AsObject().Select(field => field.Key).Order(StringComparer.Ordinal));

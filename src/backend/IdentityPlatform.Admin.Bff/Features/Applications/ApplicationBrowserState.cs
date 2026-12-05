@@ -10,12 +10,23 @@ internal sealed class ApplicationBrowserState(BrowserSessionRead session, Browse
     internal BrowserRequestBinding Binding => binding;
 
     /// <summary>Disposes the actual read scope before returning; generation and credential come from one joined durable observation.</summary>
-    internal static async Task<ApplicationBrowserState?> ReadAsync(HttpContext http, TimeProvider clock, bool catalogue = false)
+    internal static Task<ApplicationBrowserState?> ReadAsync(HttpContext http, TimeProvider clock, bool catalogue = false) =>
+        ReadAsync(http, clock, catalogue ? BrowserMutationPurpose.Catalogue : BrowserMutationPurpose.Applications);
+
+    /// <summary>Derives the selected native binding and server credential from the same durable ticket observation.</summary>
+    internal static async Task<ApplicationBrowserState?> ReadAsync(HttpContext http, TimeProvider clock, BrowserMutationPurpose purpose)
     {
         await using var scope = http.RequestServices.GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
         var session = await scope.ServiceProvider.GetRequiredService<BrowserSessionReader>().ReadAsync(http);
-        var access = session?.Access(scope.ServiceProvider.GetRequiredService<SessionTicketCodec>(), clock.GetUtcNow());
-        var binding = catalogue ? session?.CatalogueBinding(clock.GetUtcNow()) : session?.ApplicationBinding(clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        var access = session?.Access(scope.ServiceProvider.GetRequiredService<SessionTicketCodec>(), now);
+        var binding = purpose switch
+        {
+            BrowserMutationPurpose.Applications => session?.ApplicationBinding(now),
+            BrowserMutationPurpose.Catalogue => session?.CatalogueBinding(now),
+            BrowserMutationPurpose.Users => session?.UserBinding(now),
+            _ => throw new ArgumentOutOfRangeException(nameof(purpose))
+        };
         return session is not null && access is not null && binding is not null ? new(session, access, binding) : null;
     }
 
@@ -25,4 +36,10 @@ internal sealed class ApplicationBrowserState(BrowserSessionRead session, Browse
 
     /// <summary>Suppresses publication on a changed generation or credential; this cannot roll back an already admitted remote mutation.</summary>
     internal bool Same(ApplicationBrowserState current) => binding.AdditionalData == current.Binding.AdditionalData && access.Value == current.Access.Value;
+}
+
+/// <summary>Chooses an independent native antiforgery purpose for each browser mutation family.</summary>
+internal enum BrowserMutationPurpose
+{
+    Applications, Catalogue, Users
 }
