@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — custom role creation
+
+The next M05-A increment lets administrators with current `roles.write` and recent MFA create a named custom role from **Roles**. It starts with no members or permissions. [Feature specification](../specs/031-custom-role-creation/spec.md)
+
 ## Completed — searchable role directory, 5 December 2026
 
 Administrators with `roles.read` can open **Roles** in the Development workspace, search persisted Identity roles by name and distinguish reserved roles from custom roles. The API, browser BFF and both documentation viewers use the current grant. PostgreSQL, SQL Server, Chromium and WebKit passed on the tree merged at `7f882b71`. Role creation, assignment and permission editing remain open in M05-A. [PR #175](https://github.com/mosesparadise/OpenIdentityAdmin/pull/175) · [Usage and hosted acceptance](../specs/030-role-directory/verification.md#hosted-acceptance-on-main)

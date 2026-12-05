@@ -12,6 +12,80 @@ internal static class RoleDirectoryBrowserJourney
     private const string Reload = "Reload roles", Restricted = "Role access is restricted";
     private const string Current = "aria-current", Page = "page", Active = "nav [aria-current=page]";
 
+    private const string Create = "Create role", Cancel = "Cancel", RoleName = "Role name", Created = "Role created.";
+    private const string Custom = "Custom", Sample = "Reporting team", Cleared = "Back to roles";
+    private const string Invalid = "Enter a role name", Denied = "Creating roles requires";
+
+    /// <summary>Submits through the shipped form and finds the committed custom role using the directory.</summary>
+    internal static async Task CreateAsync(IPage page, bool allowed)
+    {
+        var create = page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Create,
+            Exact = true
+        });
+        await create.ClickAsync();
+        await page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Cancel,
+            Exact = true
+        }).ClickAsync();
+        await create.ClickAsync();
+        await create.ClickAsync();
+        await page.GetByRole(AriaRole.Alert).Filter(new()
+        {
+            HasText = Invalid
+        }).WaitForAsync();
+        await page.GetByLabel(RoleName, new()
+        {
+            Exact = true
+        }).FillAsync(Sample);
+        var response = await page.RunAndWaitForResponseAsync(() => create.ClickAsync(),
+            item => new Uri(item.Url).AbsolutePath == Collection && item.Request.Method == HttpMethod.Post.Method);
+        Assert.Equal(allowed ? (int)HttpStatusCode.Created : (int)HttpStatusCode.Forbidden, response.Status);
+        if (!allowed)
+        {
+            await page.GetByRole(AriaRole.Alert).Filter(new()
+            {
+                HasText = Denied
+            }).WaitForAsync();
+            await page.GetByRole(AriaRole.Button, new()
+            {
+                Name = Cleared,
+                Exact = true
+            }).ClickAsync();
+            return;
+        }
+        await FindCreatedAsync(page);
+    }
+
+    /// <summary>Checks the creation receipt and looks up the custom role in the current directory.</summary>
+    private static async Task FindCreatedAsync(IPage page)
+    {
+        await page.GetByText(Created, new()
+        {
+            Exact = true
+        }).WaitForAsync();
+        await page.GetByLabel(Label, new()
+        {
+            Exact = true
+        }).FillAsync(Sample);
+        await ObserveAsync(page, Search, HttpStatusCode.OK);
+        var row = page.GetByRole(AriaRole.Row).Filter(new()
+        {
+            Has = page.GetByRole(AriaRole.Cell, new()
+            {
+                Name = Sample,
+                Exact = true
+            })
+        });
+        await row.GetByRole(AriaRole.Cell, new()
+        {
+            Name = Custom,
+            Exact = true
+        }).WaitForAsync();
+    }
+
     /// <summary>Checks the active navigation item, mixed-case search and visible reserved-role label against a real response.</summary>
     internal static async Task RequireAsync(IPage page)
     {

@@ -1,4 +1,5 @@
 using IdentityPlatform.Core.Features.Users;
+using IdentityPlatform.Infrastructure.Features.Identity;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
@@ -13,6 +14,8 @@ namespace IdentityPlatform.Infrastructure.Features.Users;
 /// <summary>Changes only the two editable Identity fields and their native derivative stamps in the calling transaction.</summary>
 internal static class UserProfileWriter
 {
+    private const string User = "User", Created = "UserCreated", Updated = "UserProfileUpdated";
+
     /// <summary>Stages the native change and audit once on the same owned connection and verifies both before releasing the write lease.</summary>
     internal static ValueTask<UserProfileView> StageAsync(ProtocolStorageScope scope, UserProfileIntent intent, string actor, Guid correlation,
         DateTimeOffset deadline, CancellationToken token) => scope.Owner.RunAsync(async current =>
@@ -31,7 +34,7 @@ internal static class UserProfileWriter
         var result = creating ? await manager.CreateAsync(user) : await manager.UpdateSecurityStampAsync(user);
         RequireSuccess(result, manager.ErrorDescriber);
         var id = (string)original[nameof(PlatformUser.Id)]!;
-        await UserProfileAudit.SaveAsync(database, actor, id, creating, correlation, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), current);
+        await IdentityChangeAudit.SaveAsync(database, actor, id, User, creating ? Created : Updated, correlation, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), current);
         var saved = await database.Users.AsNoTracking().SingleAsync(row => row.Id == id, current);
         Verify(database, manager, original, saved, intent, confirmed);
         return await UserProfileTarget.ReadAsync(database, actor, id, deadline, current);

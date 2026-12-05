@@ -52,6 +52,8 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.PrecommitFailureTests.Given_AuditBlockedAfterNativeWrites_When_ProcessOrDatabaseSessionDies_Then_NoAuthorityEscapesAndOriginalProofRemainsUsable(provider: \"PostgreSql\", recovery: True, processDeath: False)",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.PrecommitFailureTests.Given_AuditBlockedAfterNativeWrites_When_ProcessOrDatabaseSessionDies_Then_NoAuthorityEscapesAndOriginalProofRemainsUsable(provider: \"PostgreSql\", recovery: True, processDeath: True)",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.ProcessRestartTests.Given_EnrolledAdministrator_When_AuthServerProcessRestarts_Then_CookieFactorAndReplayContinuityUseOriginalDurableState(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_CurrentWriteAuthority_When_CreatingACustomRole_Then_TheRoleIsEmptyAuditedAndRequiresItsOwnProof(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_OneRemainingSlot_When_TwoRoleCreatesRace_Then_OnlyOneAuditedRoleCommits(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.SessionTests.Given_CommittedSession_When_IdleBoundaryIsReached_Then_AuthorityExpiresWithoutChangingProofTimes(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.SessionTests.Given_ExistingCookieAuthority_When_CurrentAccountBecomesIneligible_Then_EachRequestDenies(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.SessionTests.Given_ExpiredFailureBudget_When_SessionIsValidated_Then_OnlyActivityMetadataChanges(provider: \"PostgreSql\")",
@@ -1587,6 +1589,8 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.PrecommitFailureTests.Given_AuditBlockedAfterNativeWrites_When_ProcessOrDatabaseSessionDies_Then_NoAuthorityEscapesAndOriginalProofRemainsUsable(provider: \"SqlServer\", recovery: True, processDeath: False)",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.PrecommitFailureTests.Given_AuditBlockedAfterNativeWrites_When_ProcessOrDatabaseSessionDies_Then_NoAuthorityEscapesAndOriginalProofRemainsUsable(provider: \"SqlServer\", recovery: True, processDeath: True)",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.ProcessRestartTests.Given_EnrolledAdministrator_When_AuthServerProcessRestarts_Then_CookieFactorAndReplayContinuityUseOriginalDurableState(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_CurrentWriteAuthority_When_CreatingACustomRole_Then_TheRoleIsEmptyAuditedAndRequiresItsOwnProof(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_OneRemainingSlot_When_TwoRoleCreatesRace_Then_OnlyOneAuditedRoleCommits(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.SessionTests.Given_CommittedSession_When_IdleBoundaryIsReached_Then_AuthorityExpiresWithoutChangingProofTimes(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.SessionTests.Given_ExistingCookieAuthority_When_CurrentAccountBecomesIneligible_Then_EachRequestDenies(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.SessionTests.Given_ExpiredFailureBudget_When_SessionIsValidated_Then_OnlyActivityMetadataChanges(provider: \"SqlServer\")",
@@ -5125,6 +5129,82 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
         "typeName": "ProcessRestartTests",
         "methodName": "Given_EnrolledAdministrator_When_AuthServerProcessRestarts_Then_CookieFactorAndReplayContinuityUseOriginalDurableState",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_CurrentWriteAuthority_When_CreatingACustomRole_Then_TheRoleIsEmptyAuditedAndRequiresItsOwnProof(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RoleCreationHttpTests",
+        "methodName": "Given_CurrentWriteAuthority_When_CreatingACustomRole_Then_TheRoleIsEmptyAuditedAndRequiresItsOwnProof",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_CurrentWriteAuthority_When_CreatingACustomRole_Then_TheRoleIsEmptyAuditedAndRequiresItsOwnProof(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RoleCreationHttpTests",
+        "methodName": "Given_CurrentWriteAuthority_When_CreatingACustomRole_Then_TheRoleIsEmptyAuditedAndRequiresItsOwnProof",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_OneRemainingSlot_When_TwoRoleCreatesRace_Then_OnlyOneAuditedRoleCommits(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RoleCreationHttpTests",
+        "methodName": "Given_OneRemainingSlot_When_TwoRoleCreatesRace_Then_OnlyOneAuditedRoleCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RoleCreationHttpTests.Given_OneRemainingSlot_When_TwoRoleCreatesRace_Then_OnlyOneAuditedRoleCommits(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RoleCreationHttpTests",
+        "methodName": "Given_OneRemainingSlot_When_TwoRoleCreatesRace_Then_OnlyOneAuditedRoleCommits",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

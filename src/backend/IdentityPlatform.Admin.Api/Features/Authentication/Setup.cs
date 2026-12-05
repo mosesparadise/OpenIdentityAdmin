@@ -1,5 +1,6 @@
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
+using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using IdentityPlatform.Infrastructure.Features.Users;
@@ -27,6 +28,7 @@ internal static class Setup
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<NativeOperation>();
         services.AddScoped<UserProfileManager>();
+        services.AddScoped<GovernanceRoleManager>();
         services.AddProtocolStorageSelection();
         services.AddOpenIddict().AddValidation(options =>
         {

@@ -8,6 +8,7 @@ internal sealed class BrowserRequestBinding
 {
     private const string Separator = ":";
     private const string Purpose = "browser-mutation-v1";
+    private const string RolePurpose = "role-mutation-v1";
     private const string UserPurpose = "user-mutation-v1";
     private const string CataloguePurpose = "catalogue-mutation-v1";
     private const string ApplicationPurpose = "application-mutation-v1";
@@ -31,6 +32,10 @@ internal sealed class BrowserRequestBinding
     /// <summary>Issues user profile proof only for the authenticated browser digest and its current durable generation.</summary>
     internal static BrowserRequestBinding? ForUsers(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
         generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, UserPurpose) : null;
+
+    /// <summary>Binds role creation proof to the observed authenticated browser generation.</summary>
+    internal static BrowserRequestBinding? ForRoles(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
+        generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, RolePurpose) : null;
 
     private const string ReconciliationPurpose = "browser-logout-reconciliation-v1";
 
