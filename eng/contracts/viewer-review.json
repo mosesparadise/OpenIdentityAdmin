@@ -23,5 +23,5 @@
   "nativeLinkConfigurationAssessment": "vendor/configuration-review-2026-10-27.json",
   "latestAdvisoryAssessment": "vendor/advisory-review-2026-11-21.json",
   "protectedCompositionAssessment": "vendor/protected-composition-review-2026-11-28.json",
-  "selectedPackagesAssessment": "vendor/activation-review-2026-11-28.json"
+  "selectedPackagesAssessment": "vendor/activation-review-2026-12-04.json"
 }

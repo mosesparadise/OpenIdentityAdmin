@@ -144,11 +144,10 @@ internal static class SampleBrowserJourney
             Name = ResultRegion,
             Exact = true
         }).GetByRole(AriaRole.Status);
-        await status.WaitForAsync();
-        Assert.True(await status.And(page.GetByText(ProfileSuccess, new()
+        await Assertions.Expect(status.And(page.GetByText(ProfileSuccess, new()
         {
             Exact = true
-        })).IsVisibleAsync());
+        }))).ToBeVisibleAsync();
     }
 
     /// <summary>Logs out one sample browser, then requires a second independent browser's live profile action to remain valid.</summary>

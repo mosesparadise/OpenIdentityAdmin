@@ -34,9 +34,21 @@ internal static class AdministratorUiAssets
     private const string ReferrerPolicy = "Referrer-Policy";
     private const string Deny = "DENY";
     private static readonly Dictionary<string, Asset> Assets = Load();
+    private static readonly Asset DocumentationWorkspace = Read("index-documentation.html", Html);
 
     /// <summary>Matches exact casing and paths only; protocol, documentation and unknown routes continue their existing handlers.</summary>
-    internal static bool TryGet(PathString path, out Asset asset) => Assets.TryGetValue(path.Value ?? string.Empty, out asset!);
+    internal static bool TryGet(PathString path, out Asset asset, bool documentation = false)
+    {
+        if (!Assets.TryGetValue(path.Value ?? string.Empty, out asset!))
+        {
+            return false;
+        }
+        if (documentation && asset.Type == Html)
+        {
+            asset = DocumentationWorkspace;
+        }
+        return true;
+    }
 
     /// <summary>Rejects method, TLS and framing substitutions while applying restrictive headers to success and denial alike.</summary>
     internal static async Task SendAsync(HttpContext http, Asset asset)

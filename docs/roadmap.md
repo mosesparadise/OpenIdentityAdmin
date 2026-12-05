@@ -1,10 +1,14 @@
 # Delivery roadmap and task register
 
-## In progress — ordinary account creation and profile editing, 4 December 2026
+## In progress — ordinary account creation and profile editing, 5 December 2026
 
-The second M05-A increment adds creation and editing of ordinary Identity account records in the Development Users workspace. Profile access requires the current `users.write` grant. Changes also require recent MFA and an atomic audit. The directory keeps its existing read permission and fields. Credential delivery and ordinary-user sign-in remain in the later account milestones. Both providers passed the account tests. Chromium, WebKit and the deployed LocalDemo verified creation and editing. The draft PR is awaiting the required workflow and resolution of two dependency findings in the existing Swagger viewer. [PR #172](https://github.com/mosesparadise/OpenIdentityAdmin/pull/172) · [Account editor specification](../specs/028-user-account-editor/spec.md) · [Verification status](../specs/028-user-account-editor/verification.md)
+The second M05-A increment adds creation and editing of ordinary Identity account records in the Development Users workspace. Profile access requires the current `users.write` grant. Changes also require recent MFA and an atomic audit. The directory keeps its existing read permission and fields. Credential delivery and ordinary-user sign-in remain in the later account milestones. Both providers passed the account tests. Chromium, WebKit and the deployed LocalDemo verified creation and editing. PR #172 now includes the merged documentation dependency fix. T004 tracks hosted acceptance of the combined changes. [PR #172](https://github.com/mosesparadise/OpenIdentityAdmin/pull/172) · [Account editor specification](../specs/028-user-account-editor/spec.md) · [Verification](../specs/028-user-account-editor/verification.md)
 
-## Latest completed delivery — searchable user directory, 2 December 2026
+## Completed — Scalar and Swagger UI for the management contracts, 4 December 2026
+
+Signed-in administrators can open either viewer from the Development workspace and select the permission-filtered Admin API or Browser BFF document. The Swagger UI bundle includes DOMPurify 3.5.1. All 149 checks passed on the tree merged to main at `2389b669`. [PR #173](https://github.com/mosesparadise/OpenIdentityAdmin/pull/173) · [Hosted verification](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47445647940) · [Management contract walkthrough](../specs/026-managed-client-profiles/quickstart.md#read-the-versioned-management-contracts)
+
+## Previous delivery — searchable user directory, 2 December 2026
 
 M05-A’s first increment is on main at `0396272d`. In the Development administration workspace, administrators with the current `users.read` grant can search Identity accounts by username and see each account’s ID, username and enabled state. PostgreSQL, SQL Server, Chromium and WebKit verified the directory. The next M05-A increment is account creation and profile editing. [PR #170](https://github.com/mosesparadise/OpenIdentityAdmin/pull/170) · [Directory acceptance and usage](../specs/027-user-directory/verification.md)
 

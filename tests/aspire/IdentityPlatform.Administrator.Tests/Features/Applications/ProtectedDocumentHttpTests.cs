@@ -23,6 +23,10 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     private const string Write = "applications.write";
     private const string Credentials = "applications.credentials";
 
+    private const string UserRead = "users.read", UserWrite = "users.write";
+    private const string ApiUsers = "/api/v1/users", BrowserUsers = "/bff/api/v1/users";
+    private const string UserProfile = "/{id}", UserProof = "/antiforgery/token";
+
     private static readonly string[] OrdinaryRegistrations = ["/browser-registrations", "/native-registrations", "/machine-registrations", "/device-registrations"];
     private const string MachineKeyRegistration = "/machine-key-registrations";
     private const string WebKeyRegistration = "/web-key-registrations";
@@ -30,7 +34,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     private const string SecretReplacement = "/{id}/secret-replacements";
     private const string Antiforgery = "/antiforgery";
     private const string Paths = "paths", Components = "components", Schemas = "schemas", Security = "securitySchemes";
-    private const string Get = "get", Post = "post";
+    private const string Get = "get", Post = "post", Put = "put";
     private const string DeviceSchema = "ApplicationDeviceCreate", MachineKeySchema = "ApplicationKeyMachineCreate", WebKeySchema = "ApplicationKeyWebCreate";
     private const string PublicKeySchema = "ApplicationPublicKey", BrowserScheme = "BrowserSession", ApiScheme = "AdminBearer";
 
@@ -53,7 +57,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
 
-        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [], [Read]];
+        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
@@ -112,6 +116,18 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         await database.SaveChangesAsync(token);
     }
 
+    /// <summary>Checks that directory reads and private editor operations follow independent grants on each served contract.</summary>
+    private static void RequireUserOperations(JsonObject paths, string[] allowed, bool browser)
+    {
+        var users = browser ? BrowserUsers : ApiUsers;
+        var write = allowed.Contains(UserWrite);
+        Assert.Equal(allowed.Contains(UserRead), paths[users]?[Get] is not null);
+        Assert.Equal(write, paths[users]?[Post] is not null);
+        Assert.Equal(write, paths[users + UserProfile]?[Get] is not null);
+        Assert.Equal(write, paths[users + UserProfile]?[Put] is not null);
+        Assert.Equal(browser && write, paths[users + UserProof]?[Get] is not null);
+    }
+
     /// <summary>Checks visible operations and reachable types for the concrete method and provider, including both halves of each keyed registration.</summary>
     private static async Task<JsonObject> RequireAsync(HttpResponseMessage response, string collection, string[] allowed, bool browser)
     {
@@ -121,6 +137,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         using var content = await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken);
         var document = (await JsonNode.ParseAsync(content, cancellationToken: TestContext.Current.CancellationToken))!.AsObject();
         var paths = document[Paths]!.AsObject();
+        RequireUserOperations(paths, allowed, browser);
         var read = allowed.Contains(Read);
         var write = allowed.Contains(Write);
         var credentials = allowed.Contains(Credentials);

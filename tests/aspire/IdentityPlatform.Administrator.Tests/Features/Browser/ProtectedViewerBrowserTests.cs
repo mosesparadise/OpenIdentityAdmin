@@ -21,6 +21,8 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
 {
     private const string Scalar = "/docs/scalar/";
     private const string Swagger = "/docs/swagger/index.html";
+    private const string ScalarLabel = "Scalar";
+    private const string SwaggerLabel = "Swagger UI";
     private const string ContractLabel = "Contract";
     private const string ApiVersion = "v1";
     private const string BrowserVersion = "bff-v1";
@@ -67,12 +69,14 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
     public Task Given_AuthenticatedViewer_When_GrantsAndTicketExpire_Then_BothReadersReflectAuthorityAndDenyDirectAssets(string provider) =>
         AdministratorBrowserEvidence.RunAsync(async () =>
         {
-            await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, applications: true, protectedDocuments: true);
+            await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, protectedDocuments: true);
             await using var browser = await BrowserSession.CreateAsync();
             var page = await browser.Context.NewPageAsync();
             var origin = environment.Profile.ClientUri;
             await RequireDeniedAsync(page, origin);
-            await BrowserHttpsJourney.SignInAsync(environment, page);
+            // Keep the fixture time aligned while allowing the viewer to schedule updates as time advances.
+            await page.Clock.SetSystemTimeAsync(environment.Issuer.Account.Journey.Clock.Now.UtcDateTime);
+            await BrowserHttpsJourney.SignInAsync(environment, page, workspace: true);
             var external = new ConcurrentQueue<bool>();
             page.Request += (_, request) =>
             {
@@ -123,7 +127,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
         foreach (var viewer in new[] { Scalar, Swagger })
         {
             using var documents = new ViewerDocumentResponses(page, new Uri(origin, BrowserDocument), new Uri(origin, AdminDocument));
-            var response = await page.GotoAsync(new Uri(origin, viewer).AbsoluteUri);
+            var response = await OpenWorkspaceViewerAsync(page, origin, viewer);
             Assert.Equal(StatusCodes.Status200OK, response!.Status);
             Assert.Equal(NoStore, response.Headers[CacheControl]);
             await RequireOperationsAsync(page, viewer, documents, writeTags, browser: true, canCreate);
@@ -149,6 +153,20 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
             }
             await RequireOperationsAsync(page, viewer, documents, writeTags, browser: false, canCreate);
         }
+    }
+
+    /// <summary>Follows the authenticated workspace link and waits for its same-origin HTML response.</summary>
+    private static async Task<IResponse> OpenWorkspaceViewerAsync(IPage page, Uri origin, string viewer)
+    {
+        await page.GotoAsync(new Uri(origin, Slash).AbsoluteUri);
+        var link = page.GetByRole(AriaRole.Link, new()
+        {
+            Name = viewer == Scalar ? ScalarLabel : SwaggerLabel,
+            Exact = true
+        });
+        var target = new Uri(origin, viewer).AbsoluteUri;
+        return await page.RunAndWaitForResponseAsync(() => link.ClickAsync(),
+            response => response.Request.IsNavigationRequest && response.Url == target);
     }
 
     /// <summary>Waits for a surface-specific positive read before checking whether the same rendered document still exposes a write.</summary>

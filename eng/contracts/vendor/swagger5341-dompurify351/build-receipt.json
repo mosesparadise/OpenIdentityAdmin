@@ -1,0 +1,51 @@
+{
+  "build": "Swagger UI 5.34.1 with pinned DOMPurify 3.5.1",
+  "inputs": {
+    "swaggerCommit": "2d2d0b07b87beb4de38f99c6fcc813383e3f4dd9",
+    "node": "24.22.1",
+    "npm": "11.19.1",
+    "originalLockSha256": "176e42b775a0410dd2088e1920bebf11c3dfc6ed788cec2126de66529a42b3ac",
+    "patchedManifestSha256": "40bfcc38bf1c81bc41f46d061ac1934a53706c4c7d224fec235fa72c0e666712",
+    "patchedLockSha256": "26bcdeabe010cf34e75a49ad826e0b8b5429668beae18f32cace83a0e37cb2fd",
+    "patchSha256": "5793236b468f978cd94e03316b212b74d7184bad3bd7188bca69aac9d99debfe",
+    "originalComponentInventoriesSha256": "cdd702d16337ad2e9db09e88e6dd8dfb361c4fee1e7233cc009c2917a650432b"
+  },
+  "dompurify": {
+    "version": "3.5.1",
+    "resolved": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz",
+    "integrity": "sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==",
+    "archiveSha256": "a13c474a366d6541480de303d81602ee7c5c2f1f4f343e8ccb0cc004a4e9e7ca",
+    "module": {
+      "path": "dist/purify.es.mjs",
+      "sha256": "28fc777156fb3fcd565e6cd6521743b8928191517ea795c8a86913bfd1c8b8d7"
+    }
+  },
+  "outputs": {
+    "rebuilt/swagger-ui-bundle.js": {
+      "bytes": 1687476,
+      "sha256": "445ff3258f1bf494638606c7c9cc957635c57a72f34d81764cc6a0093ec957fa"
+    },
+    "rebuilt/swagger-ui-bundle.js.LICENSE.txt": {
+      "bytes": 4604,
+      "sha256": "06bb831f20dcf85ed16d5667537e88099fcd73a0091c25ed1654e31d9145a797"
+    },
+    "rebuilt-core/swagger-ui.js": {
+      "bytes": 377202,
+      "sha256": "2cf0922d011554c091344a681be20f043a9f4e4802cd481931109001a77cb747"
+    }
+  },
+  "verification": {
+    "originalBundleSha256": "36eeb4d5640b9c036b1d0f854499af1cceebbdb260b790a03a18be5e8488fbf5",
+    "originalCoreSha256": "2cf0922d011554c091344a681be20f043a9f4e4802cd481931109001a77cb747",
+    "originalsMatchedOfficialDist": true,
+    "patchedCleanInstallBuildsCompared": 2,
+    "bundleEmittedModuleRecords": 1930,
+    "bundlePackageInstances": 113,
+    "bundleThirdPartyInputFiles": 1514,
+    "bundleChangedInputFiles": [
+      "node_modules/dompurify/dist/purify.es.mjs"
+    ],
+    "coreDomPurifyImport": "external commonjs \"dompurify\"",
+    "coreMatchesOriginal": true
+  }
+}

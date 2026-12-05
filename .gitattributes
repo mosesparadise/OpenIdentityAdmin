@@ -1,3 +1,4 @@
 scripts/local-demo/*.sh text eol=lf
 # Preserve reviewed third-party notice bytes, including upstream line endings and whitespace.
-eng/contracts/vendor/selected-viewer-notices-2026-11-28.txt -text -whitespace
+eng/contracts/vendor/selected-viewer-notices-*.txt -text -whitespace
+eng/contracts/vendor/swagger-wrapper/PACKAGE.md text eol=lf

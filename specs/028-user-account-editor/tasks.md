@@ -9,4 +9,4 @@
 
 [Scenario specification](spec.md) · [Verification](verification.md)
 
-T001–T003 have passing functional evidence for both providers and the two retained engines on `13a25a70`. T004 remains open for the required full workflow and the Swagger viewer dependency findings recorded in the verification report.
+T001–T003 have passing functional evidence for both providers and the two retained engines on `13a25a70`. The Swagger UI dependency fix reached main in PR #173. T004 tracks the full hosted workflow on the integrated editor and viewer tree.

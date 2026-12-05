@@ -23,6 +23,7 @@ internal static class BrowserHttpsJourney
     private const string LocalSuccess = "session has ended locally";
     private const string Status = "/bff/session";
     private const string Start = "Start sign-in";
+    private const string WorkspaceHeading = "You’re signed in";
     private const string LoginHeading = "Administrator sign-in";
     private const string Username = "#username";
     private const string Password = "#password";
@@ -35,12 +36,12 @@ internal static class BrowserHttpsJourney
     private static readonly string[] StatusFields = [Authenticated, Expires, Subject];
 
     /// <summary>Requires fresh forms even with an existing issuer session and follows the real native browser callback chain.</summary>
-    internal static async Task SignInAsync(BrowserHttpsFixture fixture, IPage page)
+    internal static async Task SignInAsync(BrowserHttpsFixture fixture, IPage page, bool workspace = false)
     {
         await BeginAsync(fixture, page);
         await PasswordAsync(fixture, page);
         await FactorAsync(fixture, page);
-        await FinishAsync(fixture, page);
+        await FinishAsync(fixture, page, workspace);
     }
 
     /// <summary>Starts the actual protected BFF form and follows its issuer entry navigation.</summary>
@@ -71,14 +72,15 @@ internal static class BrowserHttpsJourney
     }
 
     /// <summary>Requires the actual fixed callback landing and authenticated noncacheable status.</summary>
-    internal static async Task FinishAsync(BrowserHttpsFixture fixture, IPage page)
+    internal static async Task FinishAsync(BrowserHttpsFixture fixture, IPage page, bool workspace = false)
     {
         await page.GetByRole(AriaRole.Heading, new()
         {
-            Name = LoginHeading,
+            Name = workspace ? WorkspaceHeading : LoginHeading,
             Exact = true
         }).WaitForAsync();
-        Assert.True(page.Url == new Uri(fixture.Profile.ClientUri, Login).AbsoluteUri);
+        var landing = workspace ? fixture.Profile.ClientUri : new Uri(fixture.Profile.ClientUri, Login);
+        Assert.True(page.Url == landing.AbsoluteUri);
         await RequireStatusAsync(fixture, page, true);
     }
 
