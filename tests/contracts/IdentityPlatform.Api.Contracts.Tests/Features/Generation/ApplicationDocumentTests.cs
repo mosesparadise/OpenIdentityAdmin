@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using ApiContracts = IdentityPlatform.Admin.Api.Features.ApiContracts.Setup;
 using IdentityPlatform.Admin.Api.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
@@ -11,6 +10,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ApiContracts = IdentityPlatform.Admin.Api.Features.ApiContracts.Setup;
 
 namespace IdentityPlatform.Api.Contracts.Tests.Features.Generation;
 

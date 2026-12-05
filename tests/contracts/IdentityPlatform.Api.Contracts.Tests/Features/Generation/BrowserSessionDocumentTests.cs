@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using BffContracts = IdentityPlatform.Admin.Bff.Features.ApiContracts.Setup;
 using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
@@ -12,6 +11,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using BffContracts = IdentityPlatform.Admin.Bff.Features.ApiContracts.Setup;
 
 namespace IdentityPlatform.Api.Contracts.Tests.Features.Generation;
 

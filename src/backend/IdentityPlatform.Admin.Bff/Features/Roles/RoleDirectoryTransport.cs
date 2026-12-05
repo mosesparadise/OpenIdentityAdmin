@@ -1,4 +1,3 @@
-using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Core.Features.Applications;
