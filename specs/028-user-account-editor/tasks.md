@@ -9,4 +9,4 @@
 
 [Scenario specification](spec.md) · [Verification](verification.md)
 
-T001–T003 have passing functional evidence for both providers and the two retained engines on `13a25a70`. The Swagger UI dependency fix reached main in PR #173. T004 tracks the full hosted workflow on the integrated editor and viewer tree.
+T001–T004 completed on 5 December 2026. Both databases and both retained browser engines passed on the tree merged to main at `76d844a7`. The full attempt passed 149 jobs, including aggregate coverage. [Hosted acceptance](verification.md#hosted-acceptance-on-main)
