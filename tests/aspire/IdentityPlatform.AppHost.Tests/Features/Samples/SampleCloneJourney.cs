@@ -54,11 +54,57 @@ internal static class SampleCloneJourney
         await HeadingAsync(page, Details);
         await Button(page, Clone).ClickAsync();
         await HeadingAsync(page, Clone);
-        await Button(page, Cancel).ClickAsync();
-        await HeadingAsync(page, Details, focused: false);
-        await Assertions.Expect(Button(page, Clone)).ToBeFocusedAsync();
-        await Button(page, Clone).ClickAsync();
-        await HeadingAsync(page, Clone);
+        var reports = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var scopePath = sourcePath + "/scopes";
+        void OnRequest(object? sender, IRequest request)
+        {
+            if (request.Method == Get && request.Url == scopePath) reports.Enqueue("requested");
+        }
+        void OnResponse(object? sender, IResponse response)
+        {
+            if (response.Request.Method == Get && response.Url == scopePath) reports.Enqueue("status" + response.Status);
+        }
+        void OnFailure(object? sender, IRequest request)
+        {
+            if (request.Method == Get && request.Url == scopePath) reports.Enqueue("failed");
+        }
+        page.Request += OnRequest;
+        page.Response += OnResponse;
+        page.RequestFailed += OnFailure;
+        var iterations = int.Parse(Environment.GetEnvironmentVariable("DIAGNOSTIC_REOPEN_COUNT") ?? "1", CultureInfo.InvariantCulture);
+        try
+        {
+            for (var index = 0; index < iterations; index++)
+            {
+                reports.Clear();
+                await Button(page, Cancel).ClickAsync();
+                await HeadingAsync(page, Details, focused: false);
+                await Assertions.Expect(Button(page, Clone)).ToBeFocusedAsync();
+                await Button(page, Clone).ClickAsync();
+                try
+                {
+                    await HeadingAsync(page, Clone);
+                }
+                catch
+                {
+                    var heading = await page.Locator(EditorHeading).AllTextContentsAsync();
+                    var state = heading.FirstOrDefault() switch
+                    {
+                        Clone => "Clone", Details => "Details", "Application unavailable" => "Problem",
+                        null => "Absent", _ => "Other"
+                    };
+                    TestContext.Current.TestOutputHelper?.WriteLine("CLONEOBS iteration=" + index + " state=" + state +
+                        " alert=" + await page.GetByRole(AriaRole.Alert).CountAsync() + " scope=" + string.Join(',',reports.Take(16)));
+                    throw;
+                }
+            }
+        }
+        finally
+        {
+            page.Request -= OnRequest;
+            page.Response -= OnResponse;
+            page.RequestFailed -= OnFailure;
+        }
         Assert.NotNull(await page.Locator(Callbacks).GetAttributeAsync(ReadOnly));
         Assert.Equal(source.Callback, await page.Locator(Callbacks).InputValueAsync());
         await Assertions.Expect(page.GetByText(ApiScope, new()
