@@ -1,3 +1,4 @@
+import { DirectorySearch } from "../Collection/DirectorySearch";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
 import { readUsers } from "./client";
@@ -64,18 +65,7 @@ function UsersPanel({ expires }: { expires: number }) {
       {ready && <p>Page {state.page} · {state.items.length} {state.items.length === 1 ? "user" : "users"}</p>}
     </div>
     {ready && <div className="actions"><Button id="create-user" onClick={() => open(null)}>Create user</Button></div>}
-    {!restricted && <form className="application-filters" autoComplete="off" onSubmit={event => {
-      event.preventDefault();
-      const fields = new FormData(event.currentTarget);
-      reload({ search: String(fields.get("search") ?? ""), page: 1, pageSize: Number(fields.get("pageSize")) });
-    }}>
-      <div><label htmlFor="user-search">Username starts with</label>
-        <input id="user-search" type="text" name="search" defaultValue={query.search} maxLength={100} aria-describedby="user-search-help" />
-        <p id="user-search-help">Ignores case. Symbols are matched literally.</p></div>
-      <div><label htmlFor="user-page-size">Per page</label><select id="user-page-size" name="pageSize" defaultValue={query.pageSize}>
-        <option value={25}>25</option><option value={50}>50</option><option value={100}>100</option></select></div>
-      <Button type="submit">Search</Button>
-    </form>}
+    {!restricted && <DirectorySearch id="user" label="Username starts with" query={query} onSearch={reload} />}
     {ready && state.items.length > 0 && <UserTable items={state.items} page={state.page} onEdit={open} />}
     {ready && <div className="application-pagination"><div className="actions">
       <Button secondary disabled={state.page === 1} onClick={() => reload({ ...query, page: state.page - 1 })}>Previous</Button>

@@ -1,11 +1,7 @@
-using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Users;
 using IdentityPlatform.Database;
-using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
-using IdentityPlatform.Infrastructure.Features.Identity.Factors;
-using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -17,25 +13,10 @@ internal static class UserDirectoryReader
 {
     private const int Lookahead = 1;
 
-    /// <summary>Keeps the live account, token, grant and page projection within the existing rollback-only API read transaction.</summary>
-    internal static async Task<UserPage> ReadAsync(IServiceScopeFactory factory, ApiIdentity identity, ApplicationListQuery query,
-        ApiResourceProfile profile, TimeProvider clock, CancellationToken token)
-    {
-        await using var scope = factory.CreateAsyncScope();
-        var services = scope.ServiceProvider;
-        var database = services.GetRequiredService<PlatformDbContext>();
-        await using var transaction = await CeremonyTransaction.OpenApiReadAsync(database, services.GetRequiredService<NativeOperation>(), identity.Subject, token);
-        await services.GetRequiredService<ProtocolStorageSelection>().SelectApiReadAsync(transaction, database, identity.Subject);
-        var access = await ApiCurrentAccess.ReadAsync(services, database, transaction, identity, profile.Callback, clock, ApiReadResource.Users);
-        if (access.Status != StatusCodes.Status200OK)
-        {
-            throw new ApplicationHttpRejected(access.Status);
-        }
-        var expiry = await ApiCurrentAccess.ExpiryAsync(services, identity, access.SourceExpiry, clock, transaction.Token);
-        var page = await PageAsync(database, services.GetRequiredService<ILookupNormalizer>(), query, expiry, transaction.Token);
-        transaction.RequireApiRead(database, identity.Subject);
-        return page;
-    }
+    /// <summary>Runs the username projection under current user-directory authority.</summary>
+    internal static Task<UserPage> ReadAsync(IServiceScopeFactory factory, ApiIdentity identity, ApplicationListQuery query,
+        ApiResourceProfile profile, TimeProvider clock, CancellationToken token) =>
+        ApiDirectoryRead.ReadAsync(factory, identity, query, profile, clock, ApiReadResource.Users, PageAsync, token);
 
     /// <summary>Uses the native normalized username for prefix and ordering, with an ordinal subject tie-break and bounded field projections.</summary>
     private static async Task<UserPage> PageAsync(PlatformDbContext database, ILookupNormalizer normalizer, ApplicationListQuery query,

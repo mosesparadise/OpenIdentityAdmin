@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Core.Features.Documentation;
+using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
@@ -93,6 +94,7 @@ internal static class ApiCurrentAccess
         ApiReadResource.Applications => ReadPermission,
         ApiReadResource.Scopes => ScopePermission,
         ApiReadResource.Audiences => AudiencePermission,
+        ApiReadResource.Roles => RoleDirectoryRules.Permission,
         ApiReadResource.Users => UserDirectoryRules.Permission,
         ApiReadResource.UserProfile => UserProfileRules.Permission,
         _ => throw new InvalidOperationException()
@@ -103,5 +105,5 @@ internal static class ApiCurrentAccess
 /// <summary>Enumerates fixed management read authority without accepting route-selected permission strings.</summary>
 internal enum ApiReadResource
 {
-    Applications, Scopes, Audiences, Users, UserProfile
+    Applications, Scopes, Audiences, Users, UserProfile, Roles
 }

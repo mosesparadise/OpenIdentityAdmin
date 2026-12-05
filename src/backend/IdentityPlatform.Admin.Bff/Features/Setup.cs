@@ -6,6 +6,7 @@ using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
 using IdentityPlatform.Admin.Bff.Features.LocalDemo;
+using IdentityPlatform.Admin.Bff.Features.Roles;
 using IdentityPlatform.Admin.Bff.Features.Storage;
 using IdentityPlatform.Admin.Bff.Features.Users;
 using IdentityPlatform.ServiceDefaults;
@@ -36,7 +37,7 @@ internal static class Setup
             endpoints.MapPlatformHealthEndpoints();
             if (startup.Enabled)
             {
-                endpoints.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy();
+                endpoints.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy().MapRolesProxy();
             }
         });
         return app;

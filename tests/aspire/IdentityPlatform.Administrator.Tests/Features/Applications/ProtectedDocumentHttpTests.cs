@@ -57,10 +57,11 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
 
-        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [], [Read]];
+        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
+            await RoleDirectoryContractJourney.VerifyAsync(test, allowed);
             using var direct = await test.DirectGetAsync(ApiDocument);
             var api = await RequireAsync(direct, ApplicationHttpFixture.ApiCollection, allowed, browser: false);
             using var proxied = await test.Browser.GetAsync(ApiDocument, token);
@@ -119,6 +120,8 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     /// <summary>Checks that directory reads and private editor operations follow independent grants on each served contract.</summary>
     private static void RequireUserOperations(JsonObject paths, string[] allowed, bool browser)
     {
+        Assert.Equal(allowed.Contains(RoleDirectoryContractJourney.RoleRead),
+            paths[browser ? RoleDirectoryContractJourney.BrowserPath : RoleDirectoryContractJourney.ApiPath]?[Get] is not null);
         var users = browser ? BrowserUsers : ApiUsers;
         var write = allowed.Contains(UserWrite);
         Assert.Equal(allowed.Contains(UserRead), paths[users]?[Get] is not null);

@@ -1,8 +1,10 @@
+using ApiContracts = IdentityPlatform.Admin.Api.Features.ApiContracts.Setup;
 using IdentityPlatform.Admin.Api.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
 using IdentityPlatform.Admin.Api.Features.Documentation;
+using IdentityPlatform.Admin.Api.Features.Roles;
 using IdentityPlatform.Admin.Api.Features.Users;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
@@ -12,7 +14,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using ApiContracts = IdentityPlatform.Admin.Api.Features.ApiContracts.Setup;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 
@@ -64,7 +65,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
                     app.UseRouting();
                     app.UseEndpoints(routes =>
                     {
-                        routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers();
+                        routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles();
                         if (protectedDocuments)
                         {
                             routes.MapProtectedApiDocument();

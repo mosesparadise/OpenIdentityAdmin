@@ -24,6 +24,7 @@ internal static class LocalDemoUserDirectory
     {
         var workspace = await page.GotoAsync(Workspace).WaitAsync(token);
         Assert.Equal(Success, workspace?.Status);
+        await RoleDirectoryBrowserJourney.RequireAsync(page).WaitAsync(token);
         await page.GetByRole(AriaRole.Link, new()
         {
             Name = Users,

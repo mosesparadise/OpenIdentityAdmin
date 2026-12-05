@@ -49,12 +49,8 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             await BrowserHttpsJourney.FactorAsync(environment, page);
             await HeadingAsync(page, SignedIn);
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
-            var link = page.GetByRole(AriaRole.Link, new()
-            {
-                Name = Users,
-                Exact = true
-            });
-            await RequireResponseAsync(page, () => link.ClickAsync(), HttpStatusCode.OK);
+            await RoleDirectoryPaging.VerifyAsync(page, account, RequirePresentationAsync);
+            await OpenUsersAsync(page);
             await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
             await page.ReloadAsync();
             var item = await UserProfileBrowserJourney.RequireAsync(page, RequirePresentationAsync);
@@ -73,6 +69,10 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             }).CountAsync());
             Assert.Equal(1, environment.TokenRequests);
         });
+
+    /// <summary>Opens the Users workspace through its navigation link and requires live directory authority.</summary>
+    private static Task OpenUsersAsync(IPage page) => RequireResponseAsync(page,
+        () => page.GetByRole(AriaRole.Link, new() { Name = Users, Exact = true }).ClickAsync(), HttpStatusCode.OK);
 
     /// <summary>Checks each live editor in both themes across the retained keyboard, reflow and accessibility viewports.</summary>
     private static async Task RequirePresentationAsync(IPage page)

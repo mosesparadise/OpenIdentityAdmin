@@ -36,3 +36,10 @@ export function object(value: unknown, keys: string[]): value is Record<string, 
   return !!value && typeof value === "object" && !Array.isArray(value) &&
     Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
+
+/** Accepts only complete bounded Identity display values; credentials and administrator grants have no wire fields. */
+export function validText(value: unknown, maximum: number, allowPadding = false): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= maximum &&
+    !/[\p{Cc}\p{Cs}]/u.test(value) &&
+    (allowPadding ? /\P{White_Space}/u.test(value) : !/^\p{White_Space}|\p{White_Space}$/u.test(value));
+}
