@@ -1,10 +1,10 @@
 # Delivery roadmap and task register
 
-## In progress — custom role creation
+## Completed — custom role creation, 5 December 2026
 
-The next M05-A increment lets administrators with current `roles.write` and recent MFA create a named custom role from **Roles**. It starts with no members or permissions. [Feature specification](../specs/031-custom-role-creation/spec.md)
+Administrators with current `roles.write` and recent MFA can open **Roles → Create role** and enter a name. The role starts with no members or permissions. Creation and its audit commit together on PostgreSQL and SQL Server. Chromium, WebKit and the deployed Aspire samples passed on the tree merged at `682e13cf`. [PR #177](https://github.com/mosesparadise/OpenIdentityAdmin/pull/177) · [Verification evidence](../specs/031-custom-role-creation/verification.md)
 
-## Completed — searchable role directory, 5 December 2026
+## Previous delivery — searchable role directory, 5 December 2026
 
 Administrators with `roles.read` can open **Roles** in the Development workspace, search persisted Identity roles by name and distinguish reserved roles from custom roles. The API, browser BFF and both documentation viewers use the current grant. PostgreSQL, SQL Server, Chromium and WebKit passed on the tree merged at `7f882b71`. Role creation, assignment and permission editing remain open in M05-A. [PR #175](https://github.com/mosesparadise/OpenIdentityAdmin/pull/175) · [Usage and hosted acceptance](../specs/030-role-directory/verification.md#hosted-acceptance-on-main)
 
@@ -919,7 +919,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-03 credentials | M04-C/E, M07-A | Partial. PR120 delivers expiring one-time shared secrets and explicit replacement. PR150 delivers public-key registration, rotation and replay-resistant client authentication. Broader credential lifecycle work remains open. |
 | FR-04 scopes/audiences/claims | M01-D, M03-A/B/C, M06-A/B | Approved managed-profile scope delivered in PR128/PR130/PR132/PR134: catalogue, assignment, current policy, explicit consent, finite email claims and UserInfo; broader profile/release gates remain open |
 | FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation and username/email edits accepted. Other account lifecycle operations remain open. |
-| FR-06 roles/permissions | M02-A/D, M05-A | Role discovery with current grants is accepted. Role creation, assignment, claims and permission editing remain open. |
+| FR-06 roles/permissions | M02-A/D, M05-A | Role discovery and creation with current grants are accepted. Role assignment, claims and permission editing remain open. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Partial: pilot login/lockout and administrator TOTP enrollment/login/restricted recovery accepted; full account/passkey lifecycle remains planned |
 | FR-08 consent/grants | M06-A/C | Partial: explicit requested-scope managed consent in PR134 and application-wide grant revocation in PR124; broader consent/grant lifecycle remains open |
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. Refresh and broader protocol work remain open |
