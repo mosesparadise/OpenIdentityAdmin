@@ -25,10 +25,13 @@ internal static class UserProfileBrowserJourney
     private const string SavedEmail = "profile-member@example.test";
     private const string Version = "etag";
     private const string Precondition = "if-match";
+    private const string Manage = "Manage roles for ", RoleLabel = "Custom role ID", AddRole = "Assign role", Assigned = "Role assigned.";
+    private const string AssignedList = "Assigned roles", Memberships = "/roles";
+    private const string Cancel = "Cancel";
     private const string Enter = "Enter";
 
     /// <summary>Creates an ordinary user without email, adds its address while renaming it and verifies both persisted fields after reload.</summary>
-    internal static async Task<string> RequireAsync(IPage page, Func<IPage, Task>? presentation = null)
+    internal static async Task<string> RequireAsync(IPage page, string roleId, Func<IPage, Task>? presentation = null)
     {
         var collection = new Uri(new Uri(page.Url), Collection).AbsoluteUri;
         await Button(page, Create).ClickAsync();
@@ -62,7 +65,35 @@ internal static class UserProfileBrowserJourney
         Assert.True(details.Url == reloaded.Url);
         Assert.True(savedVersion == await reloaded.HeaderValueAsync(Version));
         Assert.Equal(SavedEmail, await Field(page, Email).InputValueAsync());
+        await Button(page, Cancel).ClickAsync();
+        await MembershipAsync(page, roleId, details.Url);
+        await OpenAsync(page, collection, SavedName);
         return reloaded.Url;
+    }
+
+    /// <summary>Adds a role from the user's membership editor and rereads the persisted membership after navigating away.</summary>
+    private static async Task MembershipAsync(IPage page, string roleId, string userUrl)
+    {
+        await SearchAsync(page, SavedName);
+        await Button(page, Manage + SavedName).ClickAsync();
+        await Field(page, RoleLabel).FillAsync(roleId);
+        var response = await SubmitAsync(page, AddRole, HttpMethod.Post, userUrl + Memberships, HttpStatusCode.OK);
+        Assert.False(string.IsNullOrEmpty(await response.Request.HeaderValueAsync(Precondition)));
+        await page.GetByText(Assigned, new()
+        {
+            Exact = true
+        }).WaitForAsync();
+        await Button(page, Back).ClickAsync();
+        await Button(page, Manage + SavedName).ClickAsync();
+        await page.GetByRole(AriaRole.List, new()
+        {
+            Name = AssignedList
+        }).GetByRole(AriaRole.Listitem)
+            .Filter(new()
+            {
+                HasText = roleId
+            }).WaitForAsync();
+        await Button(page, Back).ClickAsync();
     }
 
     /// <summary>Submits an already-open form after its actor loses write permission and observes the server's refusal and unchanged directory row.</summary>

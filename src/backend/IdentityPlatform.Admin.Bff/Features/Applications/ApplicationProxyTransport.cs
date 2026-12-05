@@ -93,6 +93,26 @@ internal sealed class ApplicationProxyTransport : IDisposable
     internal Task<UserProfileResponse> UserProfileAsync(BrowserAccessCredential access, UserProfileRequest input, CancellationToken token) =>
         UserProfileTransport.SendAsync(client, target, access, input, token);
 
+    /// <summary>Reads or changes membership once at the selected canonical account endpoint.</summary>
+    internal async Task<(UserRoleMemberships Details, string Tag)> MembershipAsync(string path, BrowserAccessCredential access,
+        string id, RoleAssignment? assignment, string? version, CancellationToken token)
+    {
+        using var request = AccountTransport.Request(assignment is null ? HttpMethod.Get : HttpMethod.Post, target, path, access, assignment, version);
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.BadRequest ||
+            assignment is not null && response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.PreconditionRequired)
+        {
+            throw new ApplicationProxyRejected((int)response.StatusCode);
+        }
+        var (details, tag) = await AccountTransport.ReadAsync<UserRoleMemberships>(response, HttpStatusCode.OK, token);
+        if (!details.IsValid(id) || details.ExpiresAt.Offset != TimeSpan.Zero ||
+            assignment is not null && (tag == version || !details.Roles.Any(role => role.Id == assignment.RoleId)))
+        {
+            throw new InvalidDataException();
+        }
+        return (details, tag);
+    }
+
     /// <summary>Submits a single custom-role creation to the configured management API.</summary>
     internal Task<CreatedRole> CreateRoleAsync(BrowserAccessCredential access, RoleCreation input, CancellationToken token) =>
         RoleCreationTransport.SendAsync(client, target, access, input, token);

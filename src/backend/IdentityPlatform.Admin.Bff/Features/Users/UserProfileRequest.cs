@@ -42,7 +42,7 @@ internal sealed class UserProfileRequest
         }
         IdentityWriteRequest.RequireTarget(http, expected, UserDirectoryRules.BrowserPath + Segment(id));
         var request = http.Request;
-        var version = ReadVersion(request, expected);
+        var version = ReadVersion(request, expected == HttpMethod.Put);
         if (expected == HttpMethod.Get)
         {
             await IdentityWriteRequest.RequireEmptyAsync(http);
@@ -56,7 +56,7 @@ internal sealed class UserProfileRequest
     internal static Task TokenAsync(HttpContext http)
     {
         IdentityWriteRequest.RequireTarget(http, HttpMethod.Get, UserDirectoryRules.BrowserPath + Antiforgery);
-        ReadVersion(http.Request, HttpMethod.Get);
+        ReadVersion(http.Request, required: false);
         return IdentityWriteRequest.RequireEmptyAsync(http);
     }
 
@@ -64,10 +64,10 @@ internal sealed class UserProfileRequest
     private static string Segment(string? value) => value is null ? string.Empty : Separator + Uri.EscapeDataString(value);
 
     /// <summary>Requires one exact strong tag only on updates and separates missing and malformed preconditions.</summary>
-    private static string? ReadVersion(HttpRequest request, HttpMethod method)
+    internal static string? ReadVersion(HttpRequest request, bool required)
     {
         var values = request.Headers.IfMatch;
-        if (method != HttpMethod.Put)
+        if (!required)
         {
             return values.Count == 0 ? null : throw new ApplicationProxyRejected(StatusCodes.Status400BadRequest);
         }

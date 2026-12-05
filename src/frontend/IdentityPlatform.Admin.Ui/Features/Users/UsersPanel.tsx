@@ -7,6 +7,8 @@ import type { Query } from "../Collection/observation";
 import type { SessionState } from "../Session/observation";
 import { observeUsers } from "./observation";
 import { ProfileEditor } from "./ProfileEditor";
+import { addressableUser } from "./profile";
+import { MembershipEditor } from "./MembershipEditor";
 import { UserTable } from "./UserTable";
 
 /** Mounts the directory only for the observed live session. History suspension discards rows and search input. */
@@ -31,6 +33,7 @@ function UsersPanel({ expires }: { expires: number }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const requested = useRef(false);
   const [editor, setEditor] = useState<{ id: string | null } | null>(null);
+  const [membership, setMembership] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const returnFocus = useRef("");
   const refresh = useRef(check);
@@ -44,7 +47,7 @@ function UsersPanel({ expires }: { expires: number }) {
     if (message) returnFocus.current = "";
     setNotice(message);
     requested.current = true;
-    setEditor(null);
+    setEditor(null); setMembership(null);
     refresh.current();
   }, []);
   const reload = (next: Query) => { setNotice(""); requested.current = true; check(next); };
@@ -59,14 +62,20 @@ function UsersPanel({ expires }: { expires: number }) {
   const restricted = state.kind === "expired" || state.kind === "forbidden";
   const title = !ready ? messages[state.kind] : state.items.length ? "User directory" : "No matching users";
 
+  if (membership) return <MembershipEditor id={membership} expires={expires} finish={finish} />;
   if (editor) return <ProfileEditor id={editor.id} expires={expires} finish={finish} />;
   return <section className="applications-card" aria-labelledby="user-state" aria-busy={state.kind === "loading"}>
     <div role="status" aria-atomic="true">{notice && <p>{notice}</p>}<h2 id="user-state" ref={heading} tabIndex={-1}>{title}</h2>
       {ready && <p>Page {state.page} · {state.items.length} {state.items.length === 1 ? "user" : "users"}</p>}
     </div>
     {ready && <div className="actions"><Button id="create-user" onClick={() => open(null)}>Create user</Button></div>}
+    {state.kind === "forbidden" && <KnownUser onOpen={id => {
+      returnFocus.current = "membership-user-id"; setMembership(id);
+    }} />}
     {!restricted && <DirectorySearch id="user" label="Username starts with" query={query} onSearch={reload} />}
-    {ready && state.items.length > 0 && <UserTable items={state.items} page={state.page} onEdit={open} />}
+    {ready && state.items.length > 0 && <UserTable items={state.items} page={state.page} onEdit={open} onRoles={id => {
+      returnFocus.current = "user-roles-" + encodeURIComponent(id); setNotice(""); setMembership(id);
+    }} />}
     {ready && <div className="application-pagination"><div className="actions">
       <Button secondary disabled={state.page === 1} onClick={() => reload({ ...query, page: state.page - 1 })}>Previous</Button>
       <Button secondary disabled={!state.hasNextPage || state.page >= 10000} onClick={() => reload({ ...query, page: state.page + 1 })}>Next</Button>
@@ -76,4 +85,16 @@ function UsersPanel({ expires }: { expires: number }) {
       <Button secondary onClick={() => reload(restricted ? { search: "", page: 1, pageSize: 25 } : query)}>{state.kind === "unavailable" ? "Try again" : "Reload users"}</Button>
     </div>}
   </section>;
+}
+
+/** Opens a known account without requiring access to the user directory. */
+function KnownUser({ onOpen }: { onOpen: (id: string) => void }) {
+  const [id, setId] = useState("");
+  return <form className="application-editor-form" autoComplete="off" onSubmit={event => {
+    event.preventDefault(); if (addressableUser(id)) onOpen(id);
+  }}>
+    <label htmlFor="membership-user-id">User ID</label>
+    <input id="membership-user-id" value={id} maxLength={450} onChange={event => setId(event.target.value)} />
+    <Button type="submit" disabled={!addressableUser(id)}>Manage roles</Button>
+  </form>;
 }

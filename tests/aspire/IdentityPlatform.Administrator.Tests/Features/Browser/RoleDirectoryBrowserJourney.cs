@@ -17,7 +17,7 @@ internal static class RoleDirectoryBrowserJourney
     private const string Invalid = "Enter a role name", Denied = "Creating roles requires";
 
     /// <summary>Submits through the shipped form and finds the committed custom role using the directory.</summary>
-    internal static async Task CreateAsync(IPage page, bool allowed)
+    internal static async Task<string?> CreateAsync(IPage page, bool allowed)
     {
         var create = page.GetByRole(AriaRole.Button, new()
         {
@@ -54,13 +54,13 @@ internal static class RoleDirectoryBrowserJourney
                 Name = Cleared,
                 Exact = true
             }).ClickAsync();
-            return;
+            return null;
         }
-        await FindCreatedAsync(page);
+        return await FindCreatedAsync(page);
     }
 
     /// <summary>Checks the creation receipt and looks up the custom role in the current directory.</summary>
-    private static async Task FindCreatedAsync(IPage page)
+    private static async Task<string> FindCreatedAsync(IPage page)
     {
         await page.GetByText(Created, new()
         {
@@ -84,6 +84,7 @@ internal static class RoleDirectoryBrowserJourney
             Name = Custom,
             Exact = true
         }).WaitForAsync();
+        return await row.GetByRole(AriaRole.Cell).Nth(1).InnerTextAsync();
     }
 
     /// <summary>Checks the active navigation item, mixed-case search and visible reserved-role label against a real response.</summary>

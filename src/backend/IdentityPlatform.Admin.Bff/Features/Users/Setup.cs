@@ -12,6 +12,7 @@ internal static class Setup
     private const string GetProfile = "GetBrowserUserProfile";
     private const string CreateProfile = "CreateBrowserUser";
     private const string UpdateProfile = "UpdateBrowserUserProfile";
+    private const string Memberships = Detail + UserRoleMemberships.Suffix, ReadMemberships = "GetBrowserUserRoles", AssignRole = "AssignBrowserUserRole";
     private const string Summary = "Search users through the current browser session";
 
     /// <summary>Maps the directory, user editor and local native proof to their shared supported API version.</summary>
@@ -34,7 +35,12 @@ internal static class Setup
             .WithName(UpdateProfile).Accepts<UserProfileInput>(UserProfileRequest.Json).Produces<UserProfileDetails>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
-        foreach (var endpoint in new[] { get, create, update })
+        var memberships = group.MapGet(Memberships, (Func<HttpContext, string, Task>)MembershipProxy.HandleAsync).WithName(ReadMemberships)
+            .Produces<UserRoleMemberships>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+        var assign = group.MapPost(Memberships, (Func<HttpContext, string, Task>)MembershipProxy.HandleAsync).WithName(AssignRole)
+            .Accepts<RoleAssignment>(UserProfileRequest.Json).Produces<UserRoleMemberships>().ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        foreach (var endpoint in new[] { get, create, update, memberships, assign })
         {
             endpoint.ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
                 .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status503ServiceUnavailable);

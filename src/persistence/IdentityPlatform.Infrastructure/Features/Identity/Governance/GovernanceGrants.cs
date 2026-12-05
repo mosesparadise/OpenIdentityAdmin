@@ -108,7 +108,7 @@ internal sealed class GovernanceGrants(PlatformDbContext database)
     }
 
     /// <summary>Accepts only exact, unique, finite permission claims on the corresponding reserved bundle.</summary>
-    private async Task<FrozenSet<string>> ReadClaimsAsync(IdentityRole role, CancellationToken token)
+    internal async Task<FrozenSet<string>> ReadClaimsAsync(IdentityRole role, CancellationToken token)
     {
         var rows = await database.RoleClaims.AsNoTracking().Where(row => row.RoleId == role.Id)
             .OrderBy(row => row.Id).Take(GovernanceLimits.Claims + 1).ToListAsync(token);

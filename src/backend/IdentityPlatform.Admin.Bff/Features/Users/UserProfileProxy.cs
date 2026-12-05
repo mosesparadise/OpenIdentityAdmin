@@ -1,5 +1,6 @@
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.Directories;
+using IdentityPlatform.Core.Features.Applications;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace IdentityPlatform.Admin.Bff.Features.Users;
@@ -20,17 +21,7 @@ internal static class UserProfileProxy
         ApplicationMutationBoundary.RunAsync(http, async (budget, clock) =>
         {
             var input = await UserProfileRequest.ReadAsync(http, method, id);
-            var state = await IdentityBrowserProof.CurrentAsync(http, clock, budget, BrowserMutationPurpose.Users);
-            if (input.Input is not null)
-            {
-                http.Features.Set(state.Binding);
-                await http.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(http);
-            }
-            budget.RequireCurrent();
-            if (state.Expiry(clock.GetUtcNow()) is null)
-            {
-                throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
-            }
+            var state = await AuthorizeAsync(http, clock, budget, input.Input is not null);
             var result = await http.RequestServices.GetRequiredService<ApplicationProxyTransport>().UserProfileAsync(state.Access, input, budget.Token);
             var current = await IdentityBrowserProof.CurrentAsync(http, clock, budget, BrowserMutationPurpose.Users);
             var now = clock.GetUtcNow();
@@ -50,6 +41,23 @@ internal static class UserProfileProxy
             await ApplicationMutationBoundary.WriteAsync(http, details, result.Status, budget, () => details.ExpiresAt > clock.GetUtcNow() &&
                 state.Expiry(clock.GetUtcNow()) is not null && current.Expiry(clock.GetUtcNow()) is not null);
         }, Title);
+
+    /// <summary>Validates the live browser generation and account-purpose proof for every account editor write.</summary>
+    internal static async Task<ApplicationBrowserState> AuthorizeAsync(HttpContext http, TimeProvider clock, ApplicationReadBudget budget, bool write)
+    {
+        var state = await IdentityBrowserProof.CurrentAsync(http, clock, budget, BrowserMutationPurpose.Users);
+        if (write)
+        {
+            http.Features.Set(state.Binding);
+            await http.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(http);
+        }
+        budget.RequireCurrent();
+        if (state.Expiry(clock.GetUtcNow()) is null)
+        {
+            throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
+        }
+        return state;
+    }
 
     /// <summary>Issues a native user-purpose request token after observing the same live browser and server-held credential twice.</summary>
     internal static Task TokenAsync(HttpContext http) => IdentityBrowserProof.TokenAsync(http, BrowserMutationPurpose.Users,

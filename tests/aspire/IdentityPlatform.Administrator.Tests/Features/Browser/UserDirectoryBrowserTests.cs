@@ -51,12 +51,12 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
             await RoleDirectoryPaging.VerifyAsync(page, account, RequirePresentationAsync);
             await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
-            await RoleDirectoryBrowserJourney.CreateAsync(page, allowed: true);
+            var roleId = await RoleDirectoryBrowserJourney.CreateAsync(page, allowed: true);
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
             await OpenUsersAsync(page);
             await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
             await page.ReloadAsync();
-            var item = await UserProfileBrowserJourney.RequireAsync(page, RequirePresentationAsync);
+            var item = await UserProfileBrowserJourney.RequireAsync(page, roleId!, RequirePresentationAsync);
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
             await UserProfileBrowserJourney.RequireDeniedAsync(page, item);
             await SearchAsync(page, LiteralPrefix, HttpStatusCode.OK);

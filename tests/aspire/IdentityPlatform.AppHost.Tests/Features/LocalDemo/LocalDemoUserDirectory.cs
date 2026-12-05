@@ -25,7 +25,7 @@ internal static class LocalDemoUserDirectory
         var workspace = await page.GotoAsync(Workspace).WaitAsync(token);
         Assert.Equal(Success, workspace?.Status);
         await RoleDirectoryBrowserJourney.RequireAsync(page).WaitAsync(token);
-        await RoleDirectoryBrowserJourney.CreateAsync(page, allowed: true).WaitAsync(token);
+        var roleId = await RoleDirectoryBrowserJourney.CreateAsync(page, allowed: true).WaitAsync(token);
         await page.GetByRole(AriaRole.Link, new()
         {
             Name = Users,
@@ -54,7 +54,7 @@ internal static class LocalDemoUserDirectory
             Exact = true
         }).WaitForAsync().WaitAsync(token);
         await RequireProtectedAsync(page, row).WaitAsync(token);
-        await UserProfileBrowserJourney.RequireAsync(page).WaitAsync(token);
+        await UserProfileBrowserJourney.RequireAsync(page, roleId!).WaitAsync(token);
     }
 
     /// <summary>Attempts to open the provisioned administrator through its own row and requires the protected-target response.</summary>

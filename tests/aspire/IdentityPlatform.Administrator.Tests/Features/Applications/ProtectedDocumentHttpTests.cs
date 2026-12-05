@@ -25,6 +25,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
 
     private const string UserRead = "users.read", UserWrite = "users.write";
     private const string ApiUsers = "/api/v1/users", BrowserUsers = "/bff/api/v1/users";
+    private const string Membership = "/{id}/roles";
     private const string UserProfile = "/{id}", UserProof = "/antiforgery/token";
 
     private static readonly string[] OrdinaryRegistrations = ["/browser-registrations", "/native-registrations", "/machine-registrations", "/device-registrations"];
@@ -131,6 +132,8 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         Assert.Equal(write, paths[users]?[Post] is not null);
         Assert.Equal(write, paths[users + UserProfile]?[Get] is not null);
         Assert.Equal(write, paths[users + UserProfile]?[Put] is not null);
+        Assert.Equal(write, paths[users + Membership]?[Get] is not null);
+        Assert.Equal(write, paths[users + Membership]?[Post] is not null);
         Assert.Equal(browser && write, paths[users + UserProof]?[Get] is not null);
     }
 

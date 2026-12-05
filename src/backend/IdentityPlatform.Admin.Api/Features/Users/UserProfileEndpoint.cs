@@ -50,13 +50,27 @@ internal static class UserProfileEndpoint
         var profile = http.RequestServices.GetRequiredService<ApiResourceProfile>();
         try
         {
-            var view = read ? await UserProfileReader.ReadAsync(factory, identity, id!, profile, clock, budget.Token) :
-                await UserProfileOperation.ExecuteAsync(factory, identity, intent!, profile, clock, budget);
+            var view = read ? await UserProfileReader.ReadAsync(factory, identity, id!, profile, clock, UserProfileTarget.ReadAsync, budget.Token) :
+                await WriteAsync(factory, identity, intent!, profile, clock, budget);
             var status = id is null ? StatusCodes.Status201Created : StatusCodes.Status200OK;
             await ApplicationHttpBoundary.PublishAsync(http, view.Details, status, view.Version, budget, () => view.Details.ExpiresAt > clock.GetUtcNow());
         }
         catch (UserProfileRejected rejected) { throw new ApplicationHttpRejected(Status(rejected.Failure)); }
     }, Title);
+
+    /// <summary>Bounds the resulting profile by the final authority recheck.</summary>
+    private static async Task<UserProfileView> WriteAsync(IServiceScopeFactory factory, ApiIdentity identity, UserProfileIntent intent,
+        ApiResourceProfile profile, TimeProvider clock, ApplicationReadBudget budget)
+    {
+        var (view, expires) = await UserProfileOperation.ExecuteAsync<UserProfileIntent, UserProfileView>(factory, identity, intent, profile, clock, budget, UserProfileWriter.StageAsync);
+        return view with
+        {
+            Details = view.Details with
+            {
+                ExpiresAt = expires
+            }
+        };
+    }
 
     /// <summary>Rejects unknown, duplicate, omitted and invalid fields before the native Identity operation starts.</summary>
     private static async Task<UserProfileIntent> InputAsync(HttpContext http, string? id, string path)
@@ -75,7 +89,7 @@ internal static class UserProfileEndpoint
     }
 
     /// <summary>Maps only declared domain denials without exposing private native identity values.</summary>
-    private static int Status(UserProfileFailure failure) => failure switch
+    internal static int Status(UserProfileFailure failure) => failure switch
     {
         UserProfileFailure.Invalid => StatusCodes.Status400BadRequest,
         UserProfileFailure.Missing => StatusCodes.Status404NotFound,

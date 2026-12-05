@@ -10,7 +10,6 @@ using IdentityPlatform.Infrastructure.Features.Catalogue;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.ProtocolAdmission;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
-using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 
 namespace IdentityPlatform.Admin.Api.Features.Applications;
@@ -69,7 +68,7 @@ internal sealed class ApiMutationAuthority
 
     /// <summary>Requires the original persisted user editor grant and fresh MFA for every account mutation.</summary>
     internal static async Task<ApiMutationAuthority> AcquireUserProfileAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
-        ApiIdentity identity, UserProfileIntent command, string callback, CancellationToken token)
+        ApiIdentity identity, object command, string callback, CancellationToken token)
     {
         var observation = await ObserveAsync(scope, ownership, identity, UserProfileRules.Permission, true, callback, token);
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, UserProfileRules.Permission, true);

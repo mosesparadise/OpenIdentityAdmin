@@ -1,0 +1,5 @@
+# Assign a custom role to an ordinary user
+
+From Users, an administrator can read a selected ordinary account’s assigned roles and add one existing custom role by its exact ID. Current users.write admits the membership editor. A write additionally requires MFA verified within five minutes, an original membership version and a live browser session with account-purpose antiforgery proof. Role discovery retains roles.read.
+
+FR-05 and FR-06 require native Identity membership persistence and separate privileged governance. Exclude the actor, administrator enrollment, bootstrap subjects, reserved-role members and the manifest-bound pilot whose eligibility requires zero memberships. Preserve unrelated assignments, support at most 64 memberships per user, and reject reserved role aliases and administrative claims on custom roles. Check eligibility and the strong version inside the governing transaction. Commit audit evidence and membership together. Duplicate submissions and exhausted capacity have explicit outcomes.

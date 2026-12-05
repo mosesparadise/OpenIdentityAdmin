@@ -153,3 +153,59 @@ test('Given_a_user_mutation_When_issued_Then_generated_cookie_routes_bind_the_or
     assert.equal(requests[3].headers.get('if-match'), tag); assert.equal(requests[2].headers.has('if-match'), false);
   } finally { globalThis.fetch = original; delete globalThis.window; }
 });
+
+test('Given_membership_data_When_a_target_version_or_role_is_invalid_Then_the_entire_view_is_rejected', async () => {
+  const { observeMembership } = await import('./membership.mjs');
+  const now = Date.now(), expiresAt = new Date(now + 60_000).toISOString(), tag = '"' + 'a'.repeat(64) + '"';
+  const role = { id: 'a', name: 'Legacy ' }, valid = { userId: 'user', roles: [role], expiresAt };
+  assert.equal(observeMembership('user', valid, tag, now).roles[0].name, 'Legacy ');
+  for (const data of [{ ...valid, userId: 'other' }, { ...valid, roles: [role, role] }, { ...valid, roles: [{ ...role, claims: [] }] },
+    { ...valid, roles: [{ ...role, id: 'b' }, role] }, { ...valid, roles: Array(65).fill(role) }, { ...valid, extra: true },
+    { ...valid, expiresAt: new Date(now).toISOString() }, { ...valid, expiresAt: new Date(now + 300_001).toISOString() }])
+    assert.equal(observeMembership('user', data, tag, now), null);
+  assert.equal(observeMembership('user', valid, 'weak', now), null);
+});
+
+test('Given_a_conditional_membership_write_When_the_receipt_arrives_Then_it_must_preserve_prior_roles_and_add_the_exact_requested_role', async () => {
+  const { loadMembership, unknownOutcome } = await import('./membership.mjs');
+  const expires = Date.now() + 60_000, original = { roles: [{ id: 'A', name: 'First' }], expires, tag: '"' + 'a'.repeat(64) + '"' };
+  const role = { id: 'B', name: 'Second' }, origin = 'https://bff.example.test', id = "legacy!'user";
+  const prior = globalThis.fetch; globalThis.window = { location: { origin } };
+  try {
+    for (const [roles, expected] of [[[...original.roles, role], true], [[role], false], [[...original.roles, { ...role, id: 'C' }], false]]) {
+      const methods = [];
+      globalThis.fetch = async request => {
+        methods.push(request.method);
+        const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', etag: '"' + 'b'.repeat(64) + '"' };
+        if (request.method === 'GET') {
+          assert.equal(request.url, origin + '/bff/api/v1/users/antiforgery/token');
+          return Response.json({ requestToken: 'proof' }, { headers });
+        }
+        assert.equal(request.url, origin + '/bff/api/v1/users/legacy%21%27user/roles');
+        assert.equal(request.headers.get('If-Match'), original.tag);
+        assert.equal(request.headers.get('X-CSRF-TOKEN'), 'proof');
+        assert.deepEqual(await request.json(), { roleId: 'B' });
+        return Response.json({ userId: id, roles, expiresAt: new Date(expires).toISOString() }, { headers });
+      };
+      let sends = 0;
+      const result = await loadMembership(id, expires, new AbortController().signal, { original, roleId: 'B', onSend: () => sends++ });
+      assert.deepEqual(methods, ['GET', 'POST']); assert.equal(sends, 1);
+      if (expected) assert.deepEqual(result.roles, roles); else assert.equal(result, unknownOutcome);
+    }
+  } finally { globalThis.fetch = prior; delete globalThis.window; }
+});
+
+test('Given_original_membership_authority_When_proof_outlives_the_view_Then_no_role_is_assigned', async () => {
+  const { loadMembership } = await import('./membership.mjs');
+  const now = Date.now, prior = globalThis.fetch, expires = now() + 60_000;
+  globalThis.window = { location: { origin: 'https://bff.example.test' } };
+  try {
+    globalThis.fetch = async () => {
+      Date.now = () => expires;
+      return Response.json({ requestToken: 'proof' }, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    };
+    const original = { roles: [], tag: '"' + 'a'.repeat(64) + '"', expires };
+    const result = await loadMembership('user', expires, new AbortController().signal, { original, roleId: 'B', onSend: () => assert.fail() });
+    assert.match(result, /Sign in/);
+  } finally { Date.now = now; globalThis.fetch = prior; delete globalThis.window; }
+});

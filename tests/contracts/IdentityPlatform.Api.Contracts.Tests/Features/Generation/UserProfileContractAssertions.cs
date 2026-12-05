@@ -33,6 +33,8 @@ internal static class UserProfileContractAssertions
     private const string ApiSecurity = "[{\"AdminBearer\":[]}]";
     private const string Input = "UserProfileInput";
     private const string Details = "UserProfileDetails";
+    private const string RolesPath = "/{id}/roles", Assign = "RoleAssignment", Memberships = "UserRoleMemberships", Assigned = "AssignedRole";
+    private static readonly string[] MembershipFields = ["expiresAt", "roles", "userId"], RoleFields = ["id", "name"], AssignmentFields = ["roleId"];
     private const string Proof = "UserAntiforgeryToken";
     private const string Properties = "properties";
     private const string Email = "email";
@@ -89,6 +91,13 @@ internal static class UserProfileContractAssertions
         RequireProfile(get, browser, Get, browser ? ReadBrowser : ReadApi);
         RequireProfile(put, browser, Put, browser ? UpdateBrowser : UpdateApi);
         var schemas = writer[Components]![Schemas]!;
+        Assert.Null(reader[Paths]?[path + RolesPath]);
+        var memberships = writer[Paths]![path + RolesPath]!;
+        Assert.Equal(Write, memberships[Get]![Permission]!.GetValue<string>());
+        Assert.Equal(FreshSeconds, memberships[Post]![Mfa]!.GetValue<int>());
+        UserDirectoryContractAssertions.RequireFields(schemas[Memberships]!, MembershipFields);
+        UserDirectoryContractAssertions.RequireFields(schemas[Assigned]!, RoleFields);
+        UserDirectoryContractAssertions.RequireFields(schemas[Assign]!, AssignmentFields);
         UserDirectoryContractAssertions.RequireFields(schemas[Input]!, InputFields);
         UserDirectoryContractAssertions.RequireFields(schemas[Details]!, DetailsFields);
         foreach (var name in new[] { Input, Details })

@@ -97,7 +97,7 @@ internal static class UserProfileWriter
     }
 
     /// <summary>Maps known native validation and optimistic-concurrency failures without copying their messages into public responses.</summary>
-    private static void RequireSuccess(IdentityResult result, IdentityErrorDescriber errors)
+    internal static void RequireSuccess(IdentityResult result, IdentityErrorDescriber errors, UserProfileFailure invalid = UserProfileFailure.Invalid)
     {
         if (result.Succeeded)
         {
@@ -114,7 +114,7 @@ internal static class UserProfileWriter
         }
         if (codes.Contains(errors.InvalidUserName(string.Empty).Code) || codes.Contains(errors.InvalidEmail(string.Empty).Code))
         {
-            throw new UserProfileRejected(UserProfileFailure.Invalid);
+            throw new UserProfileRejected(invalid);
         }
         throw new InvalidDataException();
     }
