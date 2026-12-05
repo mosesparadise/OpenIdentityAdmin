@@ -58,15 +58,24 @@ internal static class SampleCloneJourney
         var scopePath = sourcePath + "/scopes";
         void OnRequest(object? sender, IRequest request)
         {
-            if (request.Method == Get && request.Url == scopePath) reports.Enqueue("requested");
+            if (request.Method == Get && request.Url == scopePath)
+            {
+                reports.Enqueue("requested");
+            }
         }
         void OnResponse(object? sender, IResponse response)
         {
-            if (response.Request.Method == Get && response.Url == scopePath) reports.Enqueue("status" + response.Status);
+            if (response.Request.Method == Get && response.Url == scopePath)
+            {
+                reports.Enqueue("status" + response.Status);
+            }
         }
         void OnFailure(object? sender, IRequest request)
         {
-            if (request.Method == Get && request.Url == scopePath) reports.Enqueue("failed");
+            if (request.Method == Get && request.Url == scopePath)
+            {
+                reports.Enqueue("failed");
+            }
         }
         page.Request += OnRequest;
         page.Response += OnResponse;
@@ -88,13 +97,16 @@ internal static class SampleCloneJourney
                 catch
                 {
                     var heading = await page.Locator(EditorHeading).AllTextContentsAsync();
-                    var state = heading.FirstOrDefault() switch
+                    var state = (heading.Count > 0 ? heading[0] : null) switch
                     {
-                        Clone => "Clone", Details => "Details", "Application unavailable" => "Problem",
-                        null => "Absent", _ => "Other"
+                        Clone => "Clone",
+                        Details => "Details",
+                        "Application unavailable" => "Problem",
+                        null => "Absent",
+                        _ => "Other"
                     };
                     TestContext.Current.TestOutputHelper?.WriteLine("CLONEOBS iteration=" + index + " state=" + state +
-                        " alert=" + await page.GetByRole(AriaRole.Alert).CountAsync() + " scope=" + string.Join(',',reports.Take(16)));
+                        " alert=" + await page.GetByRole(AriaRole.Alert).CountAsync() + " scope=" + string.Join(',', reports.Take(16)));
                     throw;
                 }
             }
