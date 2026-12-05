@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "e1d072d0e12036d85265e28f7fbbb8910ee4afac9d9c8deaec08ee2a297f2293",
+  "lockSha256": "ba9f6e351eb31cfafc24f640f90761076433666964a83539be44b6f19e6b617b",
   "allowedExpressions": [
     "MIT",
     "Apache-2.0",
@@ -24,7 +24,7 @@
   ],
   "generatorCompatibilityReview": "generator-compatibility.json",
   "licenseReview": {
-    "BlueOak-1.0.0": "Read shipped LICENSE.md in minimatch 11.0.9 and @isaacs/nonrecursive-glob-match 1.1.0. Copyright/patent permission and notice/link preservation apply. Keep shipped notices; this private tooling review does not authorize redistribution or close public-release legal/provenance gates."
+    "BlueOak-1.0.0": "Read shipped LICENSE.md in minimatch 11.0.10 and @isaacs/nonrecursive-glob-match 1.1.0. Copyright/patent permission and notice/link preservation apply. Keep shipped notices; this private tooling review does not authorize redistribution or close public-release legal/provenance gates."
   },
   "matcherNoticeBindings": [
     {
@@ -37,21 +37,21 @@
     },
     {
       "name": "minimatch",
-      "version": "11.0.9",
-      "archiveUrl": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
-      "archiveSha256": "fc8a4ba8a9ad37a4c8163fc170336bb22514597d247663d148d5435dda60c661",
+      "version": "11.0.10",
+      "archiveUrl": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+      "archiveSha256": "d40cebf4cdc8685dc7d4dad80e9da37e37d40a182d23232a9468062a46304258",
       "noticePath": "package/LICENSE.md",
       "noticeSha256": "2c7c5d22ed5a8ee968c64757710979afcd77438c48b4a265b94e615babd8a901"
     }
   ],
   "matcherSignatureReview": {
-    "reviewedDate": "2026-12-02",
+    "reviewedDate": "2026-12-05",
     "keySource": "https://registry.npmjs.org/-/npm/v1/keys",
     "signingKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
-    "result": "Registry ECDSA signatures for both changed package@version:integrity records verify. The actual archives independently match their locked SHA512 integrity. This does not assert Sigstore attestation verification.",
+    "result": "Registry ECDSA signatures verify for both listed package versions and their locked SHA512 integrity values. Both downloaded archives match those values.",
     "metadataSha256": {
-      "minimatch@11.0.9": "c52299c747e033d8bf72e22fadc923f17f29addfb94cc1be3de1a7860a210468",
-      "@isaacs/nonrecursive-glob-match@1.1.0": "0ef0f0449d7d1cc22d51d324c973fa18a3d117745111e96c4ccce8d2992c7bd7"
+      "@isaacs/nonrecursive-glob-match@1.1.0": "0ef0f0449d7d1cc22d51d324c973fa18a3d117745111e96c4ccce8d2992c7bd7",
+      "minimatch@11.0.10": "a9b21948341e3e1176520502de7ca839992e70707203b47bc87bbea926d3112f"
     }
   }
 }

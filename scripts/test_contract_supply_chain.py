@@ -19,12 +19,12 @@ class ContractSupplyChainTests(unittest.TestCase):
             before, after = 'const minimatch = require("minimatch");', 'const { minimatch } = require("minimatch");'
             original, adapted = (before + '\n'), (after + '\n')
             review = {'schemaVersion': 2, 'target': target, 'parserVersion': '1.34.23',
-                      'generatorVersion': '7.13.0', 'matcherVersion': '11.0.9',
+                      'generatorVersion': '7.13.0', 'matcherVersion': '11.0.10',
                       'upstreamIntegrity': 'sha512-synthetic', 'before': before,
                       'adapterSha256': hashlib.sha256(adapted.encode()).hexdigest(),
                       'originalSha256': hashlib.sha256(original.encode()).hexdigest(),
                       'patchedSha256': hashlib.sha256(adapted.encode()).hexdigest()}
-            versions = {parser: '1.34.23', 'node_modules/openapi-typescript': '7.13.0', 'node_modules/minimatch': '11.0.9'}
+            versions = {parser: '1.34.23', 'node_modules/openapi-typescript': '7.13.0', 'node_modules/minimatch': '11.0.10'}
             lock = {'packages': {location: {'version': version, 'integrity': 'sha512-synthetic'} for location, version in versions.items()}}
             def write(source=adapted, candidate=None, policy=None, installed=None):
                 for location, version in versions.items():
