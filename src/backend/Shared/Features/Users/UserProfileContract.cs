@@ -23,6 +23,8 @@ internal static class UserProfileContract
     private const string VersionPattern = "^\"[0-9a-f]{64}\"$";
     private const int VersionLength = 66;
     private const int ProofLength = 4096;
+    private const string MembershipVersion = "Strong ETag for the selected user and the complete current set of assigned roles.";
+    private const string MembershipCondition = "Use the strong ETag from the latest membership response for this user.";
     private const string VersionDescription = "Strong ETag bound to this account and its current Identity version.";
     private const string Precondition = "Use the strong ETag from the latest account response. A missing header returns 428. A malformed or stale value returns 412.";
     private const string ProofDescription = "Native request token issued for this browser session and the account mutation purpose.";
@@ -34,6 +36,12 @@ internal static class UserProfileContract
         Describe(document, path, HttpMethod.Post, browser);
         Describe(document, path + DetailsSuffix, HttpMethod.Get, browser);
         Describe(document, path + DetailsSuffix, HttpMethod.Put, browser);
+        var membership = path + DetailsSuffix + UserRoleMemberships.Suffix;
+        Describe(document, membership, HttpMethod.Get, browser, membership: true);
+        Describe(document, membership, HttpMethod.Post, browser, membership: true);
+        UserContract.CloseSchema(document, nameof(UserRoleMemberships));
+        UserContract.CloseSchema(document, nameof(AssignedRole));
+        UserContract.CloseSchema(document, nameof(RoleAssignment));
         if (browser)
         {
             Describe(document, path + ProofSuffix, HttpMethod.Get, browser, proof: true);
@@ -49,7 +57,7 @@ internal static class UserProfileContract
     }
 
     /// <summary>Classifies session-local token acquisition separately from the downstream observations and authenticated mutations.</summary>
-    private static void Describe(OpenApiDocument document, string path, HttpMethod method, bool browser, bool proof = false)
+    private static void Describe(OpenApiDocument document, string path, HttpMethod method, bool browser, bool proof = false, bool membership = false)
     {
         if (!document.Paths.TryGetValue(path, out var item) || item.Operations?.TryGetValue(method, out var operation) != true || operation is null)
         {
@@ -61,7 +69,7 @@ internal static class UserProfileContract
             return;
         }
         operation.Parameters = [];
-        if (method != HttpMethod.Post)
+        if (membership || method != HttpMethod.Post)
         {
             operation.Parameters.Add(new OpenApiParameter
             {
@@ -73,25 +81,25 @@ internal static class UserProfileContract
         }
         if (method != HttpMethod.Get)
         {
-            Mutation(operation, method, browser);
+            Mutation(operation, method, browser, condition: membership ? MembershipCondition : null);
         }
-        var success = method == HttpMethod.Post ? Created : Ok;
+        var success = !membership && method == HttpMethod.Post ? Created : Ok;
         var response = (OpenApiResponse)operation.Responses![success];
-        response.Headers![EntityTag] = new OpenApiHeader { Description = VersionDescription, Required = true, Schema = Version() };
+        response.Headers![EntityTag] = new OpenApiHeader { Description = membership ? MembershipVersion : VersionDescription, Required = true, Schema = Version() };
     }
 
     /// <summary>Documents persisted MFA for both mutations and requires a conditional account version only for replacement.</summary>
-    internal static void Mutation(OpenApiOperation operation, HttpMethod method, bool browser, string proofDescription = ProofDescription)
+    internal static void Mutation(OpenApiOperation operation, HttpMethod method, bool browser, string proofDescription = ProofDescription, string? condition = null)
     {
         operation.Extensions![FreshMfa] = new JsonNodeExtension(JsonValue.Create(AdministratorPolicy.FreshnessSeconds));
-        if (method == HttpMethod.Put)
+        if (condition is not null || method == HttpMethod.Put)
         {
             operation.Parameters!.Add(new OpenApiParameter
             {
                 Name = IfMatch,
                 In = ParameterLocation.Header,
                 Required = true,
-                Description = Precondition,
+                Description = condition ?? Precondition,
                 Schema = Version()
             });
         }

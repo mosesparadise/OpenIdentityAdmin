@@ -3,7 +3,6 @@ using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
-using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 
 namespace IdentityPlatform.Admin.Api.Features.Users;
@@ -12,8 +11,9 @@ namespace IdentityPlatform.Admin.Api.Features.Users;
 internal static class UserProfileReader
 {
     /// <summary>Checks enrollment, bootstrap and reserved membership before returning profile fields or a native version.</summary>
-    internal static async Task<UserProfileView> ReadAsync(IServiceScopeFactory factory, ApiIdentity identity, string id,
-        ApiResourceProfile profile, TimeProvider clock, CancellationToken token)
+    internal static async Task<T> ReadAsync<T>(IServiceScopeFactory factory, ApiIdentity identity, string id,
+        ApiResourceProfile profile, TimeProvider clock,
+        Func<PlatformDbContext, string, string, DateTimeOffset, CancellationToken, Task<T>> read, CancellationToken token)
     {
         await using var scope = factory.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -26,7 +26,7 @@ internal static class UserProfileReader
             throw new ApplicationHttpRejected(access.Status);
         }
         var expiry = await ApiCurrentAccess.ExpiryAsync(services, identity, access.SourceExpiry, clock, transaction.Token);
-        var view = await UserProfileTarget.ReadAsync(database, identity.Subject, id, expiry, transaction.Token);
+        var view = await read(database, identity.Subject, id, expiry, transaction.Token);
         transaction.RequireApiRead(database, identity.Subject);
         return view;
     }

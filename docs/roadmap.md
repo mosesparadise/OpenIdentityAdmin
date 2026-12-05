@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — ordinary user role assignment
+
+The next M05-A increment adds a membership editor under **Users**. It lets an authorized administrator review an ordinary user’s existing memberships and assign one custom role. [Feature specification](../specs/032-custom-role-assignment/spec.md)
+
 ## Completed — custom role creation, 5 December 2026
 
 Administrators with current `roles.write` and recent MFA can open **Roles → Create role** and enter a name. The role starts with no members or permissions. Creation and its audit commit together on PostgreSQL and SQL Server. Chromium, WebKit and the deployed Aspire samples passed on the tree merged at `682e13cf`. [PR #177](https://github.com/mosesparadise/OpenIdentityAdmin/pull/177) · [Verification evidence](../specs/031-custom-role-creation/verification.md)

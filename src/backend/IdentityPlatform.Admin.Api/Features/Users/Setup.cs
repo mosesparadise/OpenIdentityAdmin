@@ -10,6 +10,7 @@ internal static class Setup
     private const string Summary = "List users by normalized username prefix.";
 
     private const string DetailsPath = UserDirectoryRules.Collection + "/{id}";
+    private const string Roles = DetailsPath + UserRoleMemberships.Suffix, ReadRoles = "GetUserRoles", AssignRole = "AssignUserRole";
     private const string JsonType = "application/json";
     private const string Create = "CreateUser";
     private const string Read = "GetUserProfile";
@@ -32,6 +33,11 @@ internal static class Setup
             .WithName(Read).WithSummary(ReadSummary).Produces<UserProfileDetails>().ProducesProblem(StatusCodes.Status404NotFound);
         Profile(group.MapPut(DetailsPath, (Func<HttpContext, string, Task>)UserProfileEndpoint.UpdateAsync))
             .WithName(Update).WithSummary(UpdateSummary).Accepts<UserProfileInput>(JsonType).Produces<UserProfileDetails>()
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        Profile(group.MapGet(Roles, (Func<HttpContext, string, Task>)MembershipEndpoint.HandleAsync))
+            .WithName(ReadRoles).Produces<UserRoleMemberships>().ProducesProblem(StatusCodes.Status404NotFound);
+        Profile(group.MapPost(Roles, (Func<HttpContext, string, Task>)MembershipEndpoint.HandleAsync))
+            .WithName(AssignRole).Accepts<RoleAssignment>(JsonType).Produces<UserRoleMemberships>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         return endpoints;
     }
