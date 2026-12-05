@@ -1,8 +1,8 @@
 # Delivery roadmap and task register
 
-## In progress — searchable role directory
+## Completed — searchable role directory, 5 December 2026
 
-The next M05-A increment adds a Roles workspace and versioned read endpoints for administrators with the current `roles.read` grant. Hosted acceptance covers both database providers and browser engines. [Role directory specification](../specs/030-role-directory/spec.md) · [Verification](../specs/030-role-directory/verification.md)
+Administrators with `roles.read` can open **Roles** in the Development workspace, search persisted Identity roles by name and distinguish reserved roles from custom roles. The API, browser BFF and both documentation viewers use the current grant. PostgreSQL, SQL Server, Chromium and WebKit passed on the tree merged at `7f882b71`. Role creation, assignment and permission editing remain open in M05-A. [PR #175](https://github.com/mosesparadise/OpenIdentityAdmin/pull/175) · [Usage and hosted acceptance](../specs/030-role-directory/verification.md#hosted-acceptance-on-main)
 
 ## Completed — ordinary account creation and profile editing, 5 December 2026
 
@@ -851,7 +851,7 @@ Prerequisites: milestone 001 and secure administration from 002; administrator p
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M05-A | In progress. The directory supports search with `users.read`. The editor supports ordinary account creation and profile edits with `users.write` and recent MFA. The read-only role directory is in verification. Remaining work includes role management, assignments, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. [Directory acceptance](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) · [Editor acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main) |
+| M05-A | In progress. The directory supports search with `users.read`. The editor supports ordinary account creation and profile edits with `users.write` and recent MFA. The read-only role directory is accepted on both providers. [Role directory acceptance](../specs/030-role-directory/verification.md#hosted-acceptance-on-main) Remaining work includes role management, assignments, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. [Directory acceptance](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) · [Editor acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main) |
 | M05-B | Themed login/logout, confirmation/reset, optional registration disabled by default, generic recovery responses, protected mail delivery and rate/abuse controls. |
 | M05-C | Full TOTP, recovery-code and passkey enrollment/use/change/recovery lifecycle, replay resistance, origin/RP-ID/user-verification checks and credential-loss paths. |
 | M05-D | Fixed operator-configured OIDC federation, issuer/subject binding, proof before linking existing accounts, collision/SSRF defenses and controlled Aspire mail/provider fixtures. |
@@ -915,7 +915,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-03 credentials | M04-C/E, M07-A | Partial. PR120 delivers expiring one-time shared secrets and explicit replacement. PR150 delivers public-key registration, rotation and replay-resistant client authentication. Broader credential lifecycle work remains open. |
 | FR-04 scopes/audiences/claims | M01-D, M03-A/B/C, M06-A/B | Approved managed-profile scope delivered in PR128/PR130/PR132/PR134: catalogue, assignment, current policy, explicit consent, finite email claims and UserInfo; broader profile/release gates remain open |
 | FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation and username/email edits accepted. Other account lifecycle operations remain open. |
-| FR-06 roles/permissions | M02-A/D, M05-A | Current grants govern directory reads and profile editing. Role, claim and permission administration remain open. |
+| FR-06 roles/permissions | M02-A/D, M05-A | Role discovery with current grants is accepted. Role creation, assignment, claims and permission editing remain open. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Partial: pilot login/lockout and administrator TOTP enrollment/login/restricted recovery accepted; full account/passkey lifecycle remains planned |
 | FR-08 consent/grants | M06-A/C | Partial: explicit requested-scope managed consent in PR134 and application-wide grant revocation in PR124; broader consent/grant lifecycle remains open |
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. Refresh and broader protocol work remain open |
