@@ -1,10 +1,10 @@
 # Delivery roadmap and task register
 
-## In progress — ordinary user role assignment
+## Completed — ordinary user role assignment, 5 December 2026
 
-The next M05-A increment adds a membership editor under **Users**. It lets an authorized administrator review an ordinary user’s existing memberships and assign one custom role. [Feature specification](../specs/032-custom-role-assignment/spec.md)
+Administrators with current `users.write` and recent MFA can assign a custom role from **Users → Manage roles**. The editor shows the complete current membership and checks its version before every assignment. PostgreSQL, SQL Server, Chromium, WebKit and deployed Aspire verification passed on the tree merged at `563edfea`. [PR #179](https://github.com/mosesparadise/OpenIdentityAdmin/pull/179) · [Verification evidence](../specs/032-custom-role-assignment/verification.md)
 
-## Completed — custom role creation, 5 December 2026
+## Previous delivery — custom role creation, 5 December 2026
 
 Administrators with current `roles.write` and recent MFA can open **Roles → Create role** and enter a name. The role starts with no members or permissions. Creation and its audit commit together on PostgreSQL and SQL Server. Chromium, WebKit and the deployed Aspire samples passed on the tree merged at `682e13cf`. [PR #177](https://github.com/mosesparadise/OpenIdentityAdmin/pull/177) · [Verification evidence](../specs/031-custom-role-creation/verification.md)
 
@@ -859,7 +859,7 @@ Prerequisites: milestone 001 and secure administration from 002; administrator p
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M05-A | In progress. The directory supports search with `users.read`. The editor supports ordinary account creation and profile edits with `users.write` and recent MFA. The read-only role directory is accepted on both providers. [Role directory acceptance](../specs/030-role-directory/verification.md#hosted-acceptance-on-main) Remaining work includes role management, assignments, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. [Directory acceptance](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) · [Editor acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main) |
+| M05-A | In progress. The directory supports search with `users.read`. The editor supports ordinary account creation and profile edits with `users.write` and recent MFA. Role discovery, custom role creation and additive assignment to ordinary users are accepted on both providers. [Assignment acceptance](../specs/032-custom-role-assignment/verification.md#hosted-acceptance) [Role directory acceptance](../specs/030-role-directory/verification.md#hosted-acceptance-on-main) Remaining work includes role membership removal, claims, permission administration, disablement, unlock, controlled deletion and recovery initiation, with recent MFA and transactional last-administrator protection for sensitive changes. [Directory acceptance](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) · [Editor acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main) |
 | M05-B | Themed login/logout, confirmation/reset, optional registration disabled by default, generic recovery responses, protected mail delivery and rate/abuse controls. |
 | M05-C | Full TOTP, recovery-code and passkey enrollment/use/change/recovery lifecycle, replay resistance, origin/RP-ID/user-verification checks and credential-loss paths. |
 | M05-D | Fixed operator-configured OIDC federation, issuer/subject binding, proof before linking existing accounts, collision/SSRF defenses and controlled Aspire mail/provider fixtures. |
@@ -922,8 +922,8 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-02 client profiles | M01-D, M02-B, M04-B/E, M07-A/B/D | Partial. The fixed pilot, managed confidential web profile (PR120), public native profile (PR143), public browser profile (PR146), confidential machine profile (PR149) and public device profile (PR152) are delivered. PR150 adds asymmetric authentication to the machine and confidential web profiles. |
 | FR-03 credentials | M04-C/E, M07-A | Partial. PR120 delivers expiring one-time shared secrets and explicit replacement. PR150 delivers public-key registration, rotation and replay-resistant client authentication. Broader credential lifecycle work remains open. |
 | FR-04 scopes/audiences/claims | M01-D, M03-A/B/C, M06-A/B | Approved managed-profile scope delivered in PR128/PR130/PR132/PR134: catalogue, assignment, current policy, explicit consent, finite email claims and UserInfo; broader profile/release gates remain open |
-| FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation and username/email edits accepted. Other account lifecycle operations remain open. |
-| FR-06 roles/permissions | M02-A/D, M05-A | Role discovery and creation with current grants are accepted. Role assignment, claims and permission editing remain open. |
+| FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation, username/email edits and custom role assignment are accepted. Other account lifecycle operations remain open. |
+| FR-06 roles/permissions | M02-A/D, M05-A | Role discovery, creation and additive assignment to ordinary users are accepted. Membership removal, claims and permission editing remain open. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Partial: pilot login/lockout and administrator TOTP enrollment/login/restricted recovery accepted; full account/passkey lifecycle remains planned |
 | FR-08 consent/grants | M06-A/C | Partial: explicit requested-scope managed consent in PR134 and application-wide grant revocation in PR124; broader consent/grant lifecycle remains open |
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. Refresh and broader protocol work remain open |
