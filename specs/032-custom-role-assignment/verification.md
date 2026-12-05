@@ -10,3 +10,5 @@
 | NFR-11 | Frontend cases exercise malformed, stale and foreign observations, late antiforgery proof, exact additive receipts and one POST per user action. The reviewed test inventory binds three provider scenarios per provider. |
 
 Architecture and test review identified the pilot’s zero-membership requirement, existing custom-role claim validation, independent membership editor access, and the need to verify native stamp rotation and rollback. The implementation protects the manifest-bound subject, checks claim types in one bounded query for existing roles, and accepts a known user ID when directory access is denied. Stamp assertions use one-way fingerprints.
+
+The first deployed PostgreSQL journey confirmed the membership POST and receipt, then timed out reopening the user after returning to the directory. The Back button forwarded a React click event to the parent’s optional status-message argument. The corrected button invokes the completion callback with no argument. The deployed regression closes and reopens the editor and requires the persisted role.

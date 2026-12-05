@@ -74,7 +74,7 @@ export function MembershipEditor({ id, expires, finish }: { id: string; expires:
       </form></> : <p role="status">Loading memberships…</p>}
     <div className="actions">
       {problem && <Button onClick={() => reload(value => value + 1)}>Reload memberships</Button>}
-      <Button secondary disabled={saving} onClick={finish}>Back to users</Button>
+      <Button secondary disabled={saving} onClick={() => finish()}>Back to users</Button>
     </div>
   </section>;
 }
