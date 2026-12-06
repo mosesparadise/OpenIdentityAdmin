@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using IdentityPlatform.Worker.Features.Recovery;
 using Microsoft.Extensions.Configuration;
 
-namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
+namespace IdentityPlatform.Tests.Fixtures;
 
 /// <summary>Receives one synthetic SMTP message over loopback and extracts only the privately submitted one-time code.</summary>
 internal sealed class RecoveryMailbox : IDisposable
@@ -19,6 +19,7 @@ internal sealed class RecoveryMailbox : IDisposable
     private const string LineEnd = "\r\n", EndData = ".", SoftBreak = "=\n", Goodbye = "221 bye";
     private const int KeyBytes = 32, MaximumMessageLength = 8192;
     private static readonly Regex Code = new(@"(?<![0-9a-z])[0-9a-f]{32}\.[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+    private readonly string relayKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes));
     private readonly TcpListener listener = new(IPAddress.Loopback, 0);
 
     /// <summary>Configures the real worker with a synthetic private key and a recipient-controlled disposable relay.</summary>
@@ -31,7 +32,7 @@ internal sealed class RecoveryMailbox : IDisposable
             [HostSetting] = Relay,
             [PortSetting] = ((IPEndPoint)listener.LocalEndpoint).Port.ToString(System.Globalization.CultureInfo.InvariantCulture),
             [FromSetting] = Sender,
-            [KeySetting] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes))
+            [KeySetting] = relayKey
         }).Build();
         return new RecoveryMail(config, development: true);
     }

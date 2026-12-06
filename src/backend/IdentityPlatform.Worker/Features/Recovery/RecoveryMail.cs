@@ -27,17 +27,20 @@ internal sealed class RecoveryMail
     internal RecoveryMail(IConfiguration config, bool development)
     {
         const int KeySize = 32;
-        issuer = new Uri(Required(config, Issuer), UriKind.Absolute);
         host = Required(config, Host);
-        port = config.GetValue<int>(Prefix + Port);
-        sender = new MailAddress(Required(config, From));
-        key = Convert.FromBase64String(Required(config, Key));
-        tls = !development || !IPAddress.TryParse(host, out var address) || !IPAddress.IsLoopback(address);
-        if (issuer.Scheme != Uri.UriSchemeHttps || issuer.UserInfo.Length != 0 || issuer.PathAndQuery != Root ||
-            issuer.Fragment.Length != 0 || key.Length != KeySize || port is < 1 or > IPEndPoint.MaxPort)
+        key = new byte[KeySize];
+        var from = Required(config, From);
+        if (!Uri.TryCreate(Required(config, Issuer), UriKind.Absolute, out var origin) ||
+            origin.Scheme != Uri.UriSchemeHttps || origin.UserInfo.Length != 0 || origin.PathAndQuery != Root || origin.Fragment.Length != 0 ||
+            !MailAddress.TryCreate(from, out var envelope) || envelope.Address != from ||
+            !int.TryParse(Required(config, Port), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out port) ||
+            port is < 1 or > IPEndPoint.MaxPort || !Convert.TryFromBase64String(Required(config, Key), key, out var size) || size != KeySize)
         {
             throw new InvalidOperationException(Invalid);
         }
+        issuer = origin;
+        sender = envelope;
+        tls = !development || !IPAddress.TryParse(host, out var address) || !IPAddress.IsLoopback(address);
         if (config[Prefix + User] is { Length: > 0 } username)
         {
             credentials = new NetworkCredential(username, Required(config, Password));
