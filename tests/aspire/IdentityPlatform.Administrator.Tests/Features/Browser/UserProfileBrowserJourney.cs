@@ -67,8 +67,41 @@ internal static class UserProfileBrowserJourney
         Assert.Equal(SavedEmail, await Field(page, Email).InputValueAsync());
         await Button(page, Cancel).ClickAsync();
         await MembershipAsync(page, roleId, details.Url);
+        await DisableAsync(page, details.Url, presentation);
         await OpenAsync(page, collection, SavedName);
         return reloaded.Url;
+    }
+
+    private const string Disable = "Disable ", DisableSuffix = "/disable", DisableHeading = "Disable account", CancelDisable = "Cancel disablement";
+    private const string Reason = "Reason for disablement", Offboarding = "offboarding", ConfirmDisable = "Confirm disablement";
+    private const string Disabled = "Disabled", DisableNotice = "Account disabled.";
+
+    /// <summary>Cancels a reviewed disable, reopens it, submits one original version and checks the persisted directory state.</summary>
+    private static async Task DisableAsync(IPage page, string url, Func<IPage, Task>? presentation)
+    {
+        await SearchAsync(page, SavedName);
+        var target = url + DisableSuffix;
+        var action = Button(page, Disable + SavedName);
+        await action.PressAsync(Enter);
+        await HeadingAsync(page, DisableHeading);
+        await Field(page, Reason).SelectOptionAsync(Offboarding);
+        if (presentation is not null)
+        {
+            await presentation(page);
+        }
+        await Button(page, CancelDisable).PressAsync(Enter);
+        await Assertions.Expect(action).ToBeFocusedAsync();
+        var read = await page.RunAndWaitForResponseAsync(() => action.PressAsync(Enter), item => item.Url == target && item.Request.Method == HttpMethod.Get.Method);
+        await Field(page, Reason).SelectOptionAsync(Offboarding);
+        var result = await SubmitAsync(page, ConfirmDisable, HttpMethod.Post, target, HttpStatusCode.OK);
+        Assert.Equal(await read.HeaderValueAsync(Version), await result.Request.HeaderValueAsync(Precondition));
+        await NoticeAsync(page, DisableNotice);
+        await SearchAsync(page, SavedName);
+        await page.GetByRole(AriaRole.Cell, new()
+        {
+            Name = Disabled,
+            Exact = true
+        }).WaitForAsync();
     }
 
     private const string Confirm = "Confirm removal", CancelRemoval = "Cancel removal", NoRoles = "No roles assigned.", Removal = "/removals";

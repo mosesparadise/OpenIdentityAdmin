@@ -1,6 +1,7 @@
 {
   "schemaVersion": 2,
   "PostgreSql": [
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired(provider: \"PostgreSql\")",
@@ -1542,6 +1543,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_ProtectedTargets_When_EitherTransportRequestsTheirProfile_Then_ReadAndWriteAreRejected(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_RetainedCredentialsAtTheOriginalMfaDeadline_When_AProfileWriteIsSubmitted_Then_SignInIsRequired(provider: \"SqlServer\")",
@@ -3188,6 +3190,25 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"SqlServer\")"
   ],
   "metadata": {
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountDisablementHttpTests",
+        "methodName": "Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorAuthorityTests.Given_AReadOnlyOrWithdrawnGrant_When_AnEditorRequestArrives_Then_TheDirectoryAndEditorEnforceTheirOwnPermissions(provider: \"PostgreSql\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -3204,6 +3225,25 @@
         {
           "key": "Provider",
           "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountDisablementHttpTests",
+        "methodName": "Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
         }
       ]
     },

@@ -23,7 +23,7 @@ try {
   for (const [name, feature] of [['client', 'Applications'], ['user-client', 'Users'], ['role-client', 'Roles']]) {
     await build({ entryPoints: [`Features/${feature}/client.ts`], outfile: path.join(scratch, name + '.mjs'), bundle: true, platform: 'node', format: 'esm' });
   }
-  for (const [name, file] of [['input', 'Applications/Editor/input'], ['profile-client', 'Users/profileClient'], ['create-role', 'Roles/createRole'], ['membership', 'Users/memberships']]) {
+  for (const [name, file] of [['input', 'Applications/Editor/input'], ['profile-client', 'Users/profileClient'], ['create-role', 'Roles/createRole'], ['membership', 'Users/memberships'], ['disablement', 'Users/disablement']]) {
     await build({ entryPoints: [`Features/${file}.ts`], outfile: path.join(scratch, name + '.mjs'), bundle: true, platform: 'node', format: 'esm' });
   }
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');

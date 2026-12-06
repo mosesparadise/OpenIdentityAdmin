@@ -113,6 +113,26 @@ internal sealed class ApplicationProxyTransport : IDisposable
         return (details, tag);
     }
 
+    /// <summary>Sends one reviewed disablement operation and checks the returned target and status.</summary>
+    internal async Task<(AccountStatus Details, string Tag)> DisablementAsync(string path, BrowserAccessCredential access,
+        string id, DisableUser? input, string? version, CancellationToken token)
+    {
+        using var request = AccountTransport.Request(input is null ? HttpMethod.Get : HttpMethod.Post, target, path, access, input, version);
+        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.BadRequest ||
+            input is not null && response.StatusCode is HttpStatusCode.PreconditionFailed or HttpStatusCode.PreconditionRequired)
+        {
+            throw new ApplicationProxyRejected((int)response.StatusCode);
+        }
+        var (details, tag) = await AccountTransport.ReadAsync<AccountStatus>(response, HttpStatusCode.OK, token);
+        if (!details.IsValid(id) || details.ExpiresAt.Offset != TimeSpan.Zero ||
+            input is not null && (tag == version || details.Enabled))
+        {
+            throw new InvalidDataException();
+        }
+        return (details, tag);
+    }
+
     /// <summary>Submits a single custom-role creation to the configured management API.</summary>
     internal Task<CreatedRole> CreateRoleAsync(BrowserAccessCredential access, RoleCreation input, CancellationToken token) =>
         RoleCreationTransport.SendAsync(client, target, access, input, token);

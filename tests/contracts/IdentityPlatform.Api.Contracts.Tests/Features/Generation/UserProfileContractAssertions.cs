@@ -84,6 +84,7 @@ internal static class UserProfileContractAssertions
         {
             Assert.Null(reader[Components]![Schemas]![name]);
         }
+        RequireDisablement(document, reader, path, browser);
         var writer = PermissionContract.Create(document.AsObject(), new HashSet<string>([Write], StringComparer.Ordinal));
         Assert.Null(writer[Paths]![path]![Get]);
         var create = writer[Paths]![path]![Post]!;
@@ -115,6 +116,35 @@ internal static class UserProfileContractAssertions
             Assert.Equal(SchemaPrefix + Proof, BodyReference(token[Responses]![Ok]!));
             UserDirectoryContractAssertions.RequireFields(schemas[Proof]!, ProofFields);
         }
+    }
+
+    private static readonly string[] DisableFields = ["confirmed", "reason"], StatusFields = ["enabled", "expiresAt", "id", "userName"];
+
+    /// <summary>Proves the independent disable-only grant sees both action operations and only their bounded schemas.</summary>
+    private static void RequireDisablement(JsonNode document, JsonNode reader, string path, bool browser)
+    {
+        const string Grant = "users.disable", Action = "/{id}/disable", ProofSuffix = "/disable/antiforgery/token";
+        const string Body = "DisableUser", Status = "AccountStatus";
+        var projected = PermissionContract.Create(document.AsObject(), new HashSet<string>([Grant], StringComparer.Ordinal));
+        Assert.Null(reader[Paths]?[path + Action]);
+        Assert.Null(projected[Paths]?[path]);
+        Assert.Null(projected[Paths]?[path + DetailsPath]);
+        var action = projected[Paths]![path + Action]!;
+        RequireAccess(action[Get]!, browser, local: false, Grant);
+        RequireAccess(action[Post]!, browser, local: false, Grant);
+        Assert.Equal(FreshSeconds, action[Post]![Mfa]!.GetValue<int>());
+        Assert.NotNull(action[Post]![Responses]![PreconditionFailed]);
+        Assert.NotNull(action[Post]![Responses]![PreconditionRequired]);
+        var parameters = action[Post]![Parameters]!.AsArray();
+        Assert.Contains(parameters, value => value![Name]!.GetValue<string>() == IfMatch && value[Required]!.GetValue<bool>());
+        Assert.Equal(browser, parameters.Any(value => value![Name]!.GetValue<string>() == Csrf && value[Required]!.GetValue<bool>()));
+        if (browser)
+        {
+            RequireAccess(projected[Paths]![path + ProofSuffix]![Get]!, browser, local: true, Grant);
+        }
+        var schemas = projected[Components]![Schemas]!;
+        UserDirectoryContractAssertions.RequireFields(schemas[Body]!, DisableFields);
+        UserDirectoryContractAssertions.RequireFields(schemas[Status]!, StatusFields);
     }
 
     /// <summary>Requires the closed role selection, original membership version, appropriate proof and the complete result for removal.</summary>
@@ -172,9 +202,9 @@ internal static class UserProfileContractAssertions
     }
 
     /// <summary>Checks the exact role of the browser-local proof and the uncacheable responses on both host surfaces.</summary>
-    private static void RequireAccess(JsonNode operation, bool browser, bool local)
+    private static void RequireAccess(JsonNode operation, bool browser, bool local, string permission = Write)
     {
-        Assert.Equal(Write, operation[Permission]!.GetValue<string>());
+        Assert.Equal(permission, operation[Permission]!.GetValue<string>());
         Assert.Equal(browser ? BrowserSecurity : ApiSecurity, operation[Security]!.ToJsonString());
         Assert.Equal(browser && !local ? 1 : (int?)null, operation[Downstream]?.GetValue<int>());
         foreach (var response in operation[Responses]!.AsObject())

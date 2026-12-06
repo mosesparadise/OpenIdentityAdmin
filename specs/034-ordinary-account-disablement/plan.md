@@ -1,0 +1,3 @@
+# Implementation plan
+
+Expose GET and conditional POST on the versioned user disable action for bearer and cookie clients. Use a dedicated status projection and action-bound ETag. Share the governance transaction with the native Identity update, local session and OpenIddict changes, reason-coded audit and final authority check. Serialize pilot session creation against the target Identity row after the interaction is claimed. Hold the same account row during final code creation. Token exchange and disablement share the issuer’s existing protocol gate. Generate the React client and both documentation viewers from the host contracts.

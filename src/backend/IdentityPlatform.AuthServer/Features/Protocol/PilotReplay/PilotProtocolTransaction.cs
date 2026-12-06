@@ -10,8 +10,6 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.PilotReplay;
 /// <summary>Retains a fresh legacy scope through a bounded gate transaction and actual native cleanup.</summary>
 internal static class PilotProtocolTransaction
 {
-    private const string Unavailable = "Pilot protocol coordination is unavailable.";
-
     /// <summary>Serializes one validation phase without reusing a request's tracked native entities or renewing its cancellation.</summary>
     internal static async ValueTask RunAsync(IServiceScopeFactory factory, TimeProvider clock,
         Func<IServiceProvider, CancellationToken, ValueTask> action, CancellationToken cancellation)
@@ -47,13 +45,6 @@ internal static class PilotProtocolTransaction
         lifetime.RequireCurrent();
     }
 
-    /// <summary>A conditional no-op update locks exactly the migration-owned row; absent state is never created by a request.</summary>
-    internal static async Task AcquireAsync(PlatformDbContext database, CancellationToken cancellation)
-    {
-        if (database.Database.CurrentTransaction is null || await database.Set<PilotProtocolGate>()
-            .Where(row => row.Id == PilotProtocolGate.SingletonId).ExecuteUpdateAsync(update => update.SetProperty(row => row.Id, row => row.Id), cancellation) != 1)
-        {
-            throw new InvalidOperationException(Unavailable);
-        }
-    }
+    /// <summary>Acquires the shared account and issuance fence for this transaction.</summary>
+    internal static Task AcquireAsync(PlatformDbContext database, CancellationToken cancellation) => PilotProtocolGate.AcquireAsync(database, cancellation);
 }

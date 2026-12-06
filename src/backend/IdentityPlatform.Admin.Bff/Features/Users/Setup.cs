@@ -6,6 +6,8 @@ namespace IdentityPlatform.Admin.Bff.Features.Users;
 /// <summary>Composes the authorized, cookie-only user directory at the supported management version.</summary>
 internal static class Setup
 {
+    private const string DisableProof = "GetBrowserDisableUserAntiforgery";
+    private const string DisablePath = Detail + DisableUser.Suffix, Disable = "DisableBrowserUser", ReadDisable = "GetBrowserUserDisablement";
     private const string RemoveRole = "RemoveBrowserUserRole";
     private const string ListUsers = "ListBrowserUsers";
     private const string Detail = UserDirectoryRules.Collection + "/{id}";
@@ -49,6 +51,24 @@ internal static class Setup
             endpoint.ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
                 .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         }
+        MapDisablement(group);
         return endpoints;
+    }
+
+    /// <summary>Publishes the independent status observation and reasoned conditional disable operation.</summary>
+    private static void MapDisablement(RouteGroupBuilder group)
+    {
+        group.MapGet(UserDirectoryRules.Collection + DisableUser.Suffix + UserProfileRequest.Antiforgery, (Func<HttpContext, Task>)UserProfileProxy.DisableProofAsync)
+            .WithName(DisableProof).Produces<UserAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        var read = group.MapGet(DisablePath, (Func<HttpContext, string, Task>)DisablementProxy.HandleAsync).WithName(ReadDisable);
+        var change = group.MapPost(DisablePath, (Func<HttpContext, string, Task>)DisablementProxy.HandleAsync).WithName(Disable)
+            .Accepts<DisableUser>(UserProfileRequest.Json).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        foreach (var route in new[] { read, change })
+        {
+            route.Produces<AccountStatus>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        }
     }
 }
