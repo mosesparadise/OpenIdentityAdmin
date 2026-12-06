@@ -42,4 +42,19 @@ internal static class UserDirectoryData
         Assert.False(await database.Set<AdministratorEnrollment>().AnyAsync(row => ids.Contains(row.UserId), token));
         return users.ToDictionary(user => user.UserName!, user => user.Id, StringComparer.Ordinal);
     }
+
+    /// <summary>Sets a native sign-in lock and nonzero counter on the account created by the browser journey.</summary>
+    internal static async Task LockAsync(GovernanceScenario scenario, string id)
+    {
+        const int LockMinutes = 3;
+        await using var scope = scenario.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var token = TestContext.Current.CancellationToken;
+        var user = await db.Users.SingleAsync(row => row.Id == id, token);
+        Assert.True(user.LockoutEnabled);
+        user.LockoutEnd = scenario.Journey.Clock.Now.AddMinutes(LockMinutes);
+        user.AccessFailedCount = 1;
+        user.ConcurrencyStamp = Guid.NewGuid().ToString();
+        await db.SaveChangesAsync(token);
+    }
 }

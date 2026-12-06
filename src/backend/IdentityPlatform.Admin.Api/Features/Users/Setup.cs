@@ -6,6 +6,7 @@ namespace IdentityPlatform.Admin.Api.Features.Users;
 /// <summary>Registers the versioned user directory within the explicitly enabled management surface.</summary>
 internal static class Setup
 {
+    private const string UnlockPath = DetailsPath + UnlockUser.Suffix, Unlock = "UnlockUser", ReadUnlock = "GetUserLockout";
     private const string DisablePath = DetailsPath + DisableUser.Suffix, Disable = "DisableUser", ReadDisable = "GetUserDisablement";
     private const string RemoveRole = "RemoveUserRole";
     private const string Operation = "ListUsers";
@@ -45,6 +46,7 @@ internal static class Setup
             .WithName(RemoveRole).Accepts<RoleAssignment>(JsonType).Produces<UserRoleMemberships>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         MapDisablement(group);
+        MapUnlock(group);
         return endpoints;
     }
 
@@ -59,9 +61,24 @@ internal static class Setup
         var read = group.MapGet(DisablePath, (Func<HttpContext, string, Task>)DisablementEndpoint.HandleAsync).WithName(ReadDisable);
         var change = group.MapPost(DisablePath, (Func<HttpContext, string, Task>)DisablementEndpoint.HandleAsync).WithName(Disable)
             .Accepts<DisableUser>(JsonType).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<AccountStatus>(read, change);
+    }
+
+    /// <summary>Publishes the independent status observation and confirmed unlock operation.</summary>
+    private static void MapUnlock(RouteGroupBuilder group)
+    {
+        var read = group.MapGet(UnlockPath, (Func<HttpContext, string, Task>)UnlockEndpoint.HandleAsync).WithName(ReadUnlock);
+        var change = group.MapPost(UnlockPath, (Func<HttpContext, string, Task>)UnlockEndpoint.HandleAsync).WithName(Unlock)
+            .Accepts<UnlockUser>(JsonType).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<AccountLockout>(read, change);
+    }
+
+    /// <summary>Describes the finite outcomes shared by reviewed ordinary account actions.</summary>
+    private static void DescribeStatus<T>(RouteHandlerBuilder read, RouteHandlerBuilder change)
+    {
         foreach (var route in new[] { read, change })
         {
-            route.Produces<AccountStatus>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
+            route.Produces<T>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
                 .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
                 .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         }

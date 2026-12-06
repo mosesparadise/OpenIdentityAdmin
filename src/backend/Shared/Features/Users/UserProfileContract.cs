@@ -23,6 +23,8 @@ internal static class UserProfileContract
     private const string VersionPattern = "^\"[0-9a-f]{64}\"$";
     private const int VersionLength = 66;
     private const int ProofLength = 4096;
+    private const string UnlockCondition = "Supply the strong ETag from the reviewed sign-in lockout.";
+    private const string UnlockVersion = "Strong ETag for this account lockout decision.";
     private const string DisableCondition = "Supply the strong ETag from the reviewed account disablement status.";
     private const string DisableVersion = "Strong ETag for this account disablement decision.";
     private const string Reason = "reason", Confirmed = "confirmed";
@@ -43,22 +45,12 @@ internal static class UserProfileContract
         Describe(document, membership, HttpMethod.Get, browser, membership: true);
         Describe(document, membership, HttpMethod.Post, browser, membership: true);
         Describe(document, membership + UserRoleMemberships.RemovalSuffix, HttpMethod.Post, browser, membership: true);
-        var disable = path + DetailsSuffix + DisableUser.Suffix;
-        Describe(document, disable, HttpMethod.Get, browser, disablement: true);
-        Describe(document, disable, HttpMethod.Post, browser, disablement: true);
-        UserContract.CloseSchema(document, nameof(AccountStatus));
-        UserContract.CloseSchema(document, nameof(DisableUser));
-        if (document.Components?.Schemas?.TryGetValue(nameof(DisableUser), out var disableSchema) == true && disableSchema is OpenApiSchema { Properties: { } reasonFields })
-        {
-            ((OpenApiSchema)reasonFields[Reason]).Enum = [JsonValue.Create(DisableUser.Offboarding), JsonValue.Create(DisableUser.Security)];
-            ((OpenApiSchema)reasonFields[Confirmed]).Enum = [JsonValue.Create(true)];
-        }
+        DescribeAccountActions(document, path, browser);
         UserContract.CloseSchema(document, nameof(UserRoleMemberships));
         UserContract.CloseSchema(document, nameof(AssignedRole));
         UserContract.CloseSchema(document, nameof(RoleAssignment));
         if (browser)
         {
-            Describe(document, path + DisableUser.Suffix + ProofSuffix, HttpMethod.Get, browser, proof: true, disablement: true);
             Describe(document, path + ProofSuffix, HttpMethod.Get, browser, proof: true);
             UserContract.CloseSchema(document, ProofSchema);
         }
@@ -71,20 +63,50 @@ internal static class UserProfileContract
         }
     }
 
+    /// <summary>Declares the exact request, response and permission for each sensitive account action.</summary>
+    private static void DescribeAccountActions(OpenApiDocument document, string path, bool browser)
+    {
+        var disable = path + DetailsSuffix + DisableUser.Suffix;
+        Describe(document, disable, HttpMethod.Get, browser, permission: DisableUser.Permission, condition: DisableCondition, version: DisableVersion);
+        Describe(document, disable, HttpMethod.Post, browser, permission: DisableUser.Permission, condition: DisableCondition, version: DisableVersion);
+        UserContract.CloseSchema(document, nameof(AccountStatus));
+        UserContract.CloseSchema(document, nameof(DisableUser));
+        if (document.Components?.Schemas?.TryGetValue(nameof(DisableUser), out var disableSchema) == true && disableSchema is OpenApiSchema { Properties: { } reasonFields })
+        {
+            ((OpenApiSchema)reasonFields[Reason]).Enum = [JsonValue.Create(DisableUser.Offboarding), JsonValue.Create(DisableUser.Security)];
+            ((OpenApiSchema)reasonFields[Confirmed]).Enum = [JsonValue.Create(true)];
+        }
+        var unlock = path + DetailsSuffix + UnlockUser.Suffix;
+        Describe(document, unlock, HttpMethod.Get, browser, permission: UnlockUser.Permission, condition: UnlockCondition, version: UnlockVersion);
+        Describe(document, unlock, HttpMethod.Post, browser, permission: UnlockUser.Permission, condition: UnlockCondition, version: UnlockVersion);
+        UserContract.CloseSchema(document, nameof(AccountLockout));
+        UserContract.CloseSchema(document, nameof(UnlockUser));
+        if (document.Components?.Schemas?.TryGetValue(nameof(UnlockUser), out var schema) == true && schema is OpenApiSchema { Properties: { } fields })
+        {
+            ((OpenApiSchema)fields[Confirmed]).Enum = [JsonValue.Create(true)];
+        }
+        if (browser)
+        {
+            Describe(document, path + UnlockUser.Suffix + ProofSuffix, HttpMethod.Get, browser, proof: true, permission: UnlockUser.Permission);
+            Describe(document, path + DisableUser.Suffix + ProofSuffix, HttpMethod.Get, browser, proof: true, permission: DisableUser.Permission);
+        }
+    }
+
     /// <summary>Classifies session-local token acquisition separately from the downstream observations and authenticated mutations.</summary>
-    private static void Describe(OpenApiDocument document, string path, HttpMethod method, bool browser, bool proof = false, bool membership = false, bool disablement = false)
+    private static void Describe(OpenApiDocument document, string path, HttpMethod method, bool browser, bool proof = false, bool membership = false,
+        string permission = UserProfileRules.Permission, string? condition = null, string version = VersionDescription)
     {
         if (!document.Paths.TryGetValue(path, out var item) || item.Operations?.TryGetValue(method, out var operation) != true || operation is null)
         {
             return;
         }
-        UserContract.Describe(document, operation, disablement ? DisableUser.Permission : UserProfileRules.Permission, browser, local: proof);
+        UserContract.Describe(document, operation, permission, browser, local: proof);
         if (proof)
         {
             return;
         }
         operation.Parameters = [];
-        if (disablement || membership || method != HttpMethod.Post)
+        if (condition is not null || membership || method != HttpMethod.Post)
         {
             operation.Parameters.Add(new OpenApiParameter
             {
@@ -96,11 +118,11 @@ internal static class UserProfileContract
         }
         if (method != HttpMethod.Get)
         {
-            Mutation(operation, method, browser, condition: disablement ? DisableCondition : membership ? MembershipCondition : null);
+            Mutation(operation, method, browser, condition: membership ? MembershipCondition : condition);
         }
-        var success = !disablement && !membership && method == HttpMethod.Post ? Created : Ok;
+        var success = condition is null && !membership && method == HttpMethod.Post ? Created : Ok;
         var response = (OpenApiResponse)operation.Responses![success];
-        response.Headers![EntityTag] = new OpenApiHeader { Description = disablement ? DisableVersion : membership ? MembershipVersion : VersionDescription, Required = true, Schema = Version() };
+        response.Headers![EntityTag] = new OpenApiHeader { Description = membership ? MembershipVersion : version, Required = true, Schema = Version() };
     }
 
     /// <summary>Documents persisted MFA for both mutations and requires a conditional account version only for replacement.</summary>

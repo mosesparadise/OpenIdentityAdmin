@@ -8,6 +8,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountUnlockHttpTests.Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_FullBrowserBudget_When_NinthPasswordRequestArrives_Then_ExistingInteractionsRemainIntact(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_PasswordFailures_When_CorrectPasswordsIntervene_Then_FifthFailureLocksWithoutSession(provider: \"PostgreSql\")",
@@ -1550,6 +1551,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountUnlockHttpTests.Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_FullBrowserBudget_When_NinthPasswordRequestArrives_Then_ExistingInteractionsRemainIntact(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_PasswordFailures_When_CorrectPasswordsIntervene_Then_FifthFailureLocksWithoutSession(provider: \"SqlServer\")",
@@ -68596,6 +68598,44 @@
           "key": "Category",
           "value": "Browser"
         },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountUnlockHttpTests.Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountUnlockHttpTests",
+        "methodName": "Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountUnlockHttpTests.Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountUnlockHttpTests",
+        "methodName": "Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
         {
           "key": "Provider",
           "value": "SqlServer"
