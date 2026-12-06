@@ -7,20 +7,20 @@ using IdentityPlatform.Infrastructure.Persistence;
 
 namespace IdentityPlatform.Admin.Api.Features.Users;
 
-/// <summary>Reads a profile under the current users.write grant and the same rollback-only locks as the administrator directory.</summary>
+/// <summary>Reads account data under the selected operation’s current grant and the same rollback-only locks as the administrator directory.</summary>
 internal static class UserProfileReader
 {
     /// <summary>Checks enrollment, bootstrap and reserved membership before returning profile fields or a native version.</summary>
     internal static async Task<T> ReadAsync<T>(IServiceScopeFactory factory, ApiIdentity identity, string id,
         ApiResourceProfile profile, TimeProvider clock,
-        Func<PlatformDbContext, string, string, DateTimeOffset, CancellationToken, Task<T>> read, CancellationToken token)
+        Func<PlatformDbContext, string, string, DateTimeOffset, CancellationToken, Task<T>> read, CancellationToken token, ApiReadResource resource = ApiReadResource.UserProfile)
     {
         await using var scope = factory.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var database = services.GetRequiredService<PlatformDbContext>();
         await using var transaction = await CeremonyTransaction.OpenApiReadAsync(database, services.GetRequiredService<NativeOperation>(), identity.Subject, token);
         await services.GetRequiredService<ProtocolStorageSelection>().SelectApiReadAsync(transaction, database, identity.Subject);
-        var access = await ApiCurrentAccess.ReadAsync(services, database, transaction, identity, profile.Callback, clock, ApiReadResource.UserProfile);
+        var access = await ApiCurrentAccess.ReadAsync(services, database, transaction, identity, profile.Callback, clock, resource);
         if (access.Status != StatusCodes.Status200OK)
         {
             throw new ApplicationHttpRejected(access.Status);

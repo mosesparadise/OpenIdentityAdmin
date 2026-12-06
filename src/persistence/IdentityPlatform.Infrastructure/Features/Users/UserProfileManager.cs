@@ -25,4 +25,13 @@ internal sealed class UserProfileManager(IUserStore<PlatformUser> store, IOption
             throw new InvalidOperationException();
         }
     }
+
+    /// <summary>Uses the native store's concurrency check without revalidating unrelated legacy profile text.</summary>
+    internal async Task DisableAsync(PlatformUser user)
+    {
+        var native = (PlatformIdentityStore)Store;
+        user.IsEnabled = false;
+        await native.SetSecurityStampAsync(user, Guid.NewGuid().ToString(), CancellationToken);
+        UserProfileWriter.RequireSuccess(await native.UpdateAsync(user, CancellationToken), ErrorDescriber);
+    }
 }

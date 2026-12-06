@@ -96,6 +96,7 @@ internal static class ApiCurrentAccess
         ApiReadResource.Audiences => AudiencePermission,
         ApiReadResource.Roles => RoleDirectoryRules.Permission,
         ApiReadResource.Users => UserDirectoryRules.Permission,
+        ApiReadResource.Disablement => DisableUser.Permission,
         ApiReadResource.UserProfile => UserProfileRules.Permission,
         _ => throw new InvalidOperationException()
     };
@@ -105,5 +106,5 @@ internal static class ApiCurrentAccess
 /// <summary>Enumerates fixed management read authority without accepting route-selected permission strings.</summary>
 internal enum ApiReadResource
 {
-    Applications, Scopes, Audiences, Users, UserProfile, Roles
+    Applications, Scopes, Audiences, Users, UserProfile, Roles, Disablement
 }

@@ -1,0 +1,12 @@
+# Account disablement verification
+
+Architecture review identified the pilot login race and provider-dependent subject comparison. Test review identified the need for an unaffected control session, rollback, and a real credential obtained before disablement.
+
+| Requirement | Executable evidence |
+| --- | --- |
+| FR-05, NFR-11 | `AccountDisablementHttpTests` obtains a real pilot cookie and authorization code. The provider theory injects an audit failure, uses the session again, then races one API and one BFF disable using the same ETag. It checks denial of silent sign-in and code exchange after commit, both rotated stamps and the reason-coded audit. Standalone tokens, redeemed history, a padded subject and another user's session serve as controls. |
+| FR-05, FR-11 | `AccountEditorAuthorityTests` exercises protected targets and expiry. The dedicated native theory removes the disable grant from an editor, then exercises the disable grant without directory or profile access. |
+| FR-11, FR-16 | The host contract assertions cover the independent grant, data fields, conditional write, MFA and browser proof. The same permission-filtered documents supply Scalar and Swagger UI. |
+| NFR-12 | The shared Users browser journey cancels, restores keyboard focus, submits the reviewed version and rereads the directory. The browser client test covers an ambiguous outcome, a different target and a stale receipt without an automatic retry. |
+
+Local checks passed for the generated browser bundle and UI inventory, all 47 contract-tooling cases, five compatibility comparisons against main, all 93 matrix-selection controls and the complete 3,185-case native administrator discovery inventory. Hosted acceptance is pending.

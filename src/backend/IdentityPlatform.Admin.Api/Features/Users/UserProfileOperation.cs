@@ -6,7 +6,7 @@ using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 
 namespace IdentityPlatform.Admin.Api.Features.Users;
 
-/// <summary>Commits a native account mutation and its audit only while the original users.write and fresh-MFA receipt remains valid.</summary>
+/// <summary>Commits a native account mutation and its audit only while the original action permission and fresh-MFA receipt remains valid.</summary>
 internal static class UserProfileOperation
 {
     /// <summary>Keeps the original request budget across the transaction, commit, cleanup and bounded result publication.</summary>

@@ -632,16 +632,6 @@
     },
     {
       "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.LoginInteractions",
-        "Fingerprint": "A5589E99A469C6AC7A9E70825C41BB943DA6EF57ABB0C4A81079AFEDA7084FB6"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
         "Rule": "CQ002",
         "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs",
         "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.LoginInteractions.BoundAsync(HttpContext,string?)",
@@ -696,46 +686,6 @@
         "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs",
         "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.LoginInteractions.CreateAsync(HttpContext,string,string,long)",
         "Fingerprint": "F0855CE88A1464A7EE1AB5A8609739B859EE2A68BC45081A47B6A6D7CB5BD3DC"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.LoginInteractions.CompleteAsync(LoginInteraction,string,string,string?,CancellationToken)",
-        "Fingerprint": "708D65A1F5093E35FB333206726F1AA688C44AB87B22C3D6A59C3040164410B5"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.LoginInteractions.CompleteAsync(LoginInteraction,string,string,string?,CancellationToken)",
-        "Fingerprint": "708D65A1F5093E35FB333206726F1AA688C44AB87B22C3D6A59C3040164410B5"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ004",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.LoginInteractions.CompleteAsync(LoginInteraction,string,string,string?,CancellationToken)",
-        "Fingerprint": "708D65A1F5093E35FB333206726F1AA688C44AB87B22C3D6A59C3040164410B5"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.LoginInteractions.CompleteAsync(LoginInteraction,string,string,string?,CancellationToken)",
-        "Fingerprint": "708D65A1F5093E35FB333206726F1AA688C44AB87B22C3D6A59C3040164410B5"
       },
       "Task": "T014",
       "Owner": "Implementation lead"
@@ -1156,56 +1106,6 @@
         "Path": "src/backend/IdentityPlatform.AuthServer/Features/Pilot/PilotProfile.cs",
         "Symbol": "IdentityPlatform.AuthServer.Features.Pilot.PilotProfile",
         "Fingerprint": "3370F066C2A70B0645C6861A7A959908A7AAFC82345EC3F5CC3BFC9CAD9C1E40"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Authorize/AuthorizeEndpoint.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Authorize.AuthorizeEndpoint",
-        "Fingerprint": "B60E0E9E6EC889A75D12AE0AF02A5F6B037D191DEF506C3E3E2BA0323FF24E1F"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Authorize/AuthorizeEndpoint.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Authorize.AuthorizeEndpoint.HandleAsync(HttpContext,LoginInteractions,PilotEligibility,TimeProvider)",
-        "Fingerprint": "E8738D9DB56AAEA1813D5244D76E5ACCE139A462BC8A7D9406E95BD287EDBFB2"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Authorize/AuthorizeEndpoint.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Authorize.AuthorizeEndpoint.HandleAsync(HttpContext,LoginInteractions,PilotEligibility,TimeProvider)",
-        "Fingerprint": "E8738D9DB56AAEA1813D5244D76E5ACCE139A462BC8A7D9406E95BD287EDBFB2"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ004",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Authorize/AuthorizeEndpoint.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Authorize.AuthorizeEndpoint.HandleAsync(HttpContext,LoginInteractions,PilotEligibility,TimeProvider)",
-        "Fingerprint": "E8738D9DB56AAEA1813D5244D76E5ACCE139A462BC8A7D9406E95BD287EDBFB2"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Authorize/AuthorizeEndpoint.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Authorize.AuthorizeEndpoint.HandleAsync(HttpContext,LoginInteractions,PilotEligibility,TimeProvider)",
-        "Fingerprint": "E8738D9DB56AAEA1813D5244D76E5ACCE139A462BC8A7D9406E95BD287EDBFB2"
       },
       "Task": "T014",
       "Owner": "Implementation lead"

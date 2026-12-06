@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -24,6 +25,8 @@ public static class MachineClientRules
     public const string Suffix = "/machine-registrations";
     public const string IdentityType = "identity_type";
     public const string Machine = "machine";
+    private static readonly SearchValues<char> LowerHex = SearchValues.Create("0123456789abcdef");
+    private const int HexDigitsPerByte = 2;
     private const string SubjectPrefix = "machine:";
     private const int MaximumScopeLength = CatalogueRules.MaximumScopes * (CatalogueRules.NameLength + 1);
 
@@ -50,6 +53,12 @@ public static class MachineClientRules
         return CatalogueRules.IsAssignment(names) && !names.Contains(CatalogueRules.Email, StringComparer.OrdinalIgnoreCase)
             ? names.Order(StringComparer.Ordinal).ToArray() : null;
     }
+
+    /// <summary>Recognizes the exact namespace and digest format used for service subjects.</summary>
+    /// <example><code>bool reserved = MachineClientRules.IsMachineSubject(id);</code></example>
+    public static bool IsMachineSubject(string id) => id.StartsWith(SubjectPrefix, StringComparison.Ordinal) &&
+        id.Length == SubjectPrefix.Length + System.Security.Cryptography.SHA256.HashSizeInBytes * HexDigitsPerByte &&
+        id.AsSpan(SubjectPrefix.Length).IndexOfAnyExcept(LowerHex) < 0;
 
     /// <summary>Builds a stable subject from the immutable native registration ID in a separate namespace from human Identity IDs.</summary>
     /// <example><code>var subject = MachineClientRules.Subject(permanentApplicationId);</code></example>

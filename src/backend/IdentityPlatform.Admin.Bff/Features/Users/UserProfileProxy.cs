@@ -1,6 +1,7 @@
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Users;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace IdentityPlatform.Admin.Bff.Features.Users;
@@ -61,7 +62,11 @@ internal static class UserProfileProxy
 
     /// <summary>Issues a native user-purpose request token after observing the same live browser and server-held credential twice.</summary>
     internal static Task TokenAsync(HttpContext http) => IdentityBrowserProof.TokenAsync(http, BrowserMutationPurpose.Users,
-        UserProfileRequest.TokenAsync, token => new UserAntiforgeryToken(token), Title);
+        context => UserProfileRequest.TokenAsync(context), token => new UserAntiforgeryToken(token), Title);
+
+    /// <summary>Issues an account-purpose proof for a reader of the disablement contract.</summary>
+    internal static Task DisableProofAsync(HttpContext http) => IdentityBrowserProof.TokenAsync(http, BrowserMutationPurpose.Users,
+        context => UserProfileRequest.TokenAsync(context, DisableUser.Suffix), token => new UserAntiforgeryToken(token), DisablementProblems.Title);
 
     /// <summary>Maps finite statuses to static problems without disclosing personal data or remote failure content.</summary>
     private static string Title(int status) => status switch

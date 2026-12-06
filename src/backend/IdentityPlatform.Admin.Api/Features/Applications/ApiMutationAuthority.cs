@@ -11,6 +11,7 @@ using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.ProtocolAdmission;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
+using IdentityPlatform.Infrastructure.Features.Users;
 
 namespace IdentityPlatform.Admin.Api.Features.Applications;
 
@@ -70,8 +71,14 @@ internal sealed class ApiMutationAuthority
     internal static async Task<ApiMutationAuthority> AcquireUserProfileAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
         ApiIdentity identity, object command, string callback, CancellationToken token)
     {
-        var observation = await ObserveAsync(scope, ownership, identity, UserProfileRules.Permission, true, callback, token);
-        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, UserProfileRules.Permission, true);
+        var permission = command switch
+        {
+            DisablementIntent => DisableUser.Permission,
+            UserProfileIntent or MembershipIntent => UserProfileRules.Permission,
+            _ => throw ProtocolStorageOwner.Unavailable()
+        };
+        var observation = await ObserveAsync(scope, ownership, identity, permission, true, callback, token);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, permission, true);
     }
 
     /// <summary>Requires current role-write permission and fresh persisted MFA before creating an empty native role.</summary>

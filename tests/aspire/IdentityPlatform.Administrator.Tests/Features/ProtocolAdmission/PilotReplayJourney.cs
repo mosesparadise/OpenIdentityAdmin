@@ -25,9 +25,15 @@ internal static class PilotReplayJourney
     /// <summary>Creates a genuine code with S256/callback correlation before the replay-ordering barrier is armed.</summary>
     internal static async Task<TestFlow> AuthorizeAsync(BrowserHttpsFixture environment, TestRelyingParty client)
     {
+        using var browser = IssuerEnvironment.CreateBrowserClient();
+        return await AuthorizeAsync(environment, client, browser);
+    }
+
+    /// <summary>Retains the caller's genuine login cookie for subsequent session revocation observations.</summary>
+    internal static async Task<TestFlow> AuthorizeAsync(BrowserHttpsFixture environment, TestRelyingParty client, HttpClient browser)
+    {
         var token = TestContext.Current.CancellationToken;
         client.Issuer = environment.Profile.Issuer;
-        using var browser = IssuerEnvironment.CreateBrowserClient();
         var flow = client.Prepare();
         using var login = await browser.GetAsync(client.StartUri(flow), token);
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);

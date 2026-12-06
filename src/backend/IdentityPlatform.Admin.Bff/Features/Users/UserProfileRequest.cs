@@ -53,9 +53,9 @@ internal sealed class UserProfileRequest
     }
 
     /// <summary>Accepts token acquisition only on its literal bodyless route at the configured origin.</summary>
-    internal static Task TokenAsync(HttpContext http)
+    internal static Task TokenAsync(HttpContext http, string prefix = "")
     {
-        IdentityWriteRequest.RequireTarget(http, HttpMethod.Get, UserDirectoryRules.BrowserPath + Antiforgery);
+        IdentityWriteRequest.RequireTarget(http, HttpMethod.Get, UserDirectoryRules.BrowserPath + prefix + Antiforgery);
         ReadVersion(http.Request, required: false);
         return IdentityWriteRequest.RequireEmptyAsync(http);
     }

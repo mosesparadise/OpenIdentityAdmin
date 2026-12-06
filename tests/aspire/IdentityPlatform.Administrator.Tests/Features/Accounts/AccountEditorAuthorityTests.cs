@@ -11,6 +11,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
 [Collection("administrator-bootstrap")]
 public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
 {
+    private const string Disable = "/disable", Separator = "/", Confirm = """{"reason":"offboarding","confirmed":true}""";
     private const string Write = "users.write";
 
     /// <summary>Current IdentityAdministrator membership can create; removal of its write grant immediately withdraws editor reads and both mutations.</summary>
@@ -50,9 +51,14 @@ public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
         var proof = await ProofAsync(test);
         using var create = await SendAsync(test, HttpMethod.Post, true, name: Name);
         var profile = await ProfileAsync(test, create, HttpStatusCode.Created, Name, null);
+        var path = Separator + Uri.EscapeDataString(profile.Id) + Disable;
+        using var reviewed = await test.CatalogueAsync(HttpMethod.Get, UserDirectoryData.ApiCollection + path);
+        Assert.Equal(HttpStatusCode.OK, reviewed.StatusCode);
         test.Environment.Issuer.Account.Journey.Clock.Now = await ApplicationHttpUpdateEvidence.NativeDeadlineAsync(test);
         foreach (var direct in new[] { true, false })
         {
+            await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + path,
+                Confirm, reviewed.Headers.ETag!.ToString(), direct, csrf: proof), HttpStatusCode.Unauthorized);
             await DeniedAsync(SendAsync(test, HttpMethod.Post, direct, name: Renamed, proof: proof), HttpStatusCode.Unauthorized);
             await DeniedAsync(SendAsync(test, HttpMethod.Put, direct, profile.Id, Renamed, version: profile.Tag, proof: proof), HttpStatusCode.Unauthorized);
         }
@@ -76,6 +82,9 @@ public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
         {
             foreach (var direct in new[] { true, false })
             {
+                var path = (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + Separator + Uri.EscapeDataString(id) + Disable;
+                await DeniedAsync(test.CatalogueAsync(HttpMethod.Get, path, direct: direct), HttpStatusCode.Conflict);
+                await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, path, Confirm, profile.Tag, direct, csrf: proof), HttpStatusCode.Conflict);
                 await DeniedAsync(SendAsync(test, HttpMethod.Get, direct, id), HttpStatusCode.Conflict);
                 await DeniedAsync(SendAsync(test, HttpMethod.Put, direct, id, Renamed, version: profile.Tag, proof: proof), HttpStatusCode.Conflict);
             }
