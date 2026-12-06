@@ -14,6 +14,7 @@ internal static class SampleCloneJourney
     private const string Applications = "/applications";
     private const string Collection = "/bff/api/v1/applications/";
     private const string Suffix = "/clone";
+    private const string Scopes = "/scopes";
     private const string Clone = "Clone application";
     private const string Cancel = "Cancel";
     private const string Details = "Application details";
@@ -31,6 +32,7 @@ internal static class SampleCloneJourney
     private const string Get = "GET";
     private const string Post = "POST";
     private const string Precondition = "if-match";
+    private const string VersionHeader = "etag";
     private const string Format = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     private const string ReadOnly = "readonly";
     private const string ApiScope = "orders.read";
@@ -57,7 +59,10 @@ internal static class SampleCloneJourney
         await Button(page, Cancel).ClickAsync();
         await HeadingAsync(page, Details, focused: false);
         await Assertions.Expect(Button(page, Clone)).ToBeFocusedAsync();
-        await Button(page, Clone).ClickAsync();
+        var reopened = await page.RunAndWaitForResponseAsync(() => page.Keyboard.PressAsync(Enter),
+            response => response.Request.Method == Get && response.Url == sourcePath + Scopes);
+        Assert.Equal(Ok, reopened.Status);
+        Assert.True(await reopened.HeaderValueAsync(VersionHeader) == sourceVersion);
         await HeadingAsync(page, Clone);
         Assert.NotNull(await page.Locator(Callbacks).GetAttributeAsync(ReadOnly));
         Assert.Equal(source.Callback, await page.Locator(Callbacks).InputValueAsync());
