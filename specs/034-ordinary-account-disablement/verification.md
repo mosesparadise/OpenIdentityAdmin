@@ -10,3 +10,5 @@ Architecture review identified the pilot login race and provider-dependent subje
 | NFR-12 | The shared Users browser journey cancels, restores keyboard focus, submits the reviewed version and rereads the directory. The browser client test covers an ambiguous outcome, a different target and a stale receipt without an automatic retry. |
 
 Local checks passed for the generated browser bundle and UI inventory, all 47 contract-tooling cases, five compatibility comparisons against main, all 93 matrix-selection controls and the complete 3,185-case native administrator discovery inventory. Hosted acceptance is pending.
+
+All 94 core cases, five architecture cases and 65 non-browser contract cases passed locally. Both local Aspire provider cases stopped during bootstrap before reaching the endpoint. The first hosted run identified one import-order issue and three unused directives. The follow-up corrects those diagnostics and checks the silent-login callback directly so an unexpected redirect fails promptly.

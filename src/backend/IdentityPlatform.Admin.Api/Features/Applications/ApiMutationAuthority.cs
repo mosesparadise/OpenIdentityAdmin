@@ -10,8 +10,8 @@ using IdentityPlatform.Infrastructure.Features.Catalogue;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.ProtocolAdmission;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
-using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Infrastructure.Features.Users;
+using IdentityPlatform.Infrastructure.Persistence;
 
 namespace IdentityPlatform.Admin.Api.Features.Applications;
 

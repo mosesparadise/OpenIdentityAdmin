@@ -5,13 +5,10 @@ using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.Governance.Policy;
 using IdentityPlatform.Administrator.Tests.Features.ProtocolAdmission;
 using IdentityPlatform.Administrator.Tests.Fixtures;
-using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Issuer.Tests.Fixtures;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
-using OpenIddict.EntityFrameworkCore.Models;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
 
@@ -51,7 +48,8 @@ public sealed class AccountDisablementHttpTests(BootstrapFixture fixture)
         await evidence.RequireAsync(test, id, flow.ExpectedSessionId!, revoked: false);
         var usable = pilot.Client.Prepare(prompt: OpenIddictConstants.PromptValues.None);
         using var positive = await browser.GetAsync(pilot.Client.StartUri(usable), token);
-        Assert.True(await usable.Completion.Task.WaitAsync(token));
+        Assert.Equal(1, usable.CallbackCount);
+        Assert.False(string.IsNullOrEmpty(usable.Code));
         fault.ArmedEvent = null;
         await RaceAsync(test, id, tag);
         var after = await MembershipTestWire.StampsAsync(test, id);
