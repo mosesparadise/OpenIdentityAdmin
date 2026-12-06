@@ -9,15 +9,15 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.Authorize;
 /// <summary>Serializes final authorization-code creation with account disablement on the issuer's native transaction.</summary>
 internal sealed class PilotCodeResult(LocalIdentitySession observed) : IResult
 {
-    /// <summary>Rechecks the committed session under the pilot gate before allowing OpenIddict to generate the authorization and code.</summary>
+    /// <summary>Rechecks the committed session under its native account lock before allowing OpenIddict to generate the authorization and code.</summary>
     public async Task ExecuteAsync(HttpContext http)
     {
         var database = http.RequestServices.GetRequiredService<PlatformDbContext>();
         var token = http.RequestAborted;
         await using var transaction = await database.Database.BeginTransactionAsync(token);
-        await PilotProtocolGate.AcquireAsync(database, token);
+        var enabled = await PilotAccountLock.AcquireAsync(database, observed.UserId, observed.SecurityStamp, token);
         var eligibility = http.RequestServices.GetRequiredService<PilotEligibility>();
-        var session = await eligibility.SessionAsync(observed.Id, observed.UserId, token);
+        var session = enabled ? await eligibility.SessionAsync(observed.Id, observed.UserId, token) : null;
         if (session is null || session.SecurityStamp != observed.SecurityStamp)
         {
             await ProtocolError.Create(OpenIddictConstants.Errors.AccessDenied).ExecuteAsync(http);

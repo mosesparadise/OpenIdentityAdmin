@@ -62,6 +62,7 @@ public sealed class AccountDisablementHttpTests(BootstrapFixture fixture)
         using var result = await browser.GetAsync(pilot.Client.StartUri(silent), token);
         Assert.Equal(OpenIddictConstants.Errors.LoginRequired, silent.Error);
         Assert.True(string.IsNullOrEmpty(silent.Code));
+        await PilotReplayJourney.RequireDeniedPasswordAsync(test.Environment, pilot.Client);
     }
 
     /// <summary>Exercises separate grants and preconditions, including a successful write by an actor without directory or profile authority.</summary>

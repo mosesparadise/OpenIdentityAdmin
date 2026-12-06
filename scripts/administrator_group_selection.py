@@ -4,6 +4,7 @@ from test_selection import administrator_invocations, require_administrator_stor
 
 PROVIDERS = ('PostgreSql', 'SqlServer')
 DEFINITIONS = {
+    'Accounts': ('account_groups', ('Authentication', 'Administration')),
     'Applications': ('application_groups', ('Registration', 'Retirement')),
     'BrowserSessions': ('browser_session_groups', ('Foundations', 'Product', 'Lifecycle')),
     'ManagedApplications': ('managed_application_groups', ('Admission', 'Issuance', 'Disclosure')),

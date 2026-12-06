@@ -33,7 +33,7 @@ public sealed class LoginInteractions(PlatformDbContext database, UserManager<Pl
     private const int MaximumUsername = 128, MaximumPassword = 256;
     private const string Verification = "password-verification", Denied = "denied", Anonymous = "anonymous", Created = "session-created";
 
-    /// <summary>Checks credentials and stages a new session under the same pilot gate used to disable an account.</summary>
+    /// <summary>Checks credentials before staging a session under the current native account version.</summary>
     /// <example><code>var session = await interactions.CompleteAsync(interaction, username, password, previousSessionId, cancellation);</code></example>
     public async Task<LocalIdentitySession?> CompleteAsync(LoginInteraction interaction, string username, string password, string? previousSessionId, CancellationToken cancellationToken)
     {
@@ -43,7 +43,6 @@ public sealed class LoginInteractions(PlatformDbContext database, UserManager<Pl
         }
         cancellationToken.ThrowIfCancellationRequested();
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-        await PilotProtocolGate.AcquireAsync(database, cancellationToken);
         var user = await users.FindByNameAsync(username);
         if (user is not null)
         {
@@ -91,7 +90,7 @@ public sealed class LoginInteractions(PlatformDbContext database, UserManager<Pl
             .Where(value => value.Id == interaction.Id && !value.Consumed && value.CompletedSessionId == null && value.ExpiresAt > Now)
             .ExecuteUpdateAsync(setters => setters.SetProperty(value => value.CompletedSessionId, session.Id)
                 .SetProperty(value => value.CompletedUserId, session.UserId), cancellationToken);
-        if (completed != 1)
+        if (completed != 1 || !await PilotAccountLock.AcquireAsync(database, user.Id, user.SecurityStamp, cancellationToken))
         {
             return null;
         }

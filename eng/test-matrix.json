@@ -575,5 +575,52 @@
         "SqlServer": 39
       }
     }
+  },
+  "account_groups": {
+    "Authentication": {
+      "classes": [
+        "AdmissionTests",
+        "AtomicityTests",
+        "AuthorityStateTests",
+        "BrowserEvidenceTests",
+        "CapacityTests",
+        "DistributedBudgetTests",
+        "DistributedLoginTests",
+        "EnrollmentEligibilityTests",
+        "EnrollmentTests",
+        "FormTests",
+        "FreshnessTests",
+        "GenerationTests",
+        "HistoryBudgetTests",
+        "HttpAuthorityTests",
+        "LocalCompositionTests",
+        "LostResponseTests",
+        "OracleTests",
+        "OwnershipTests",
+        "PrecommitFailureTests",
+        "ProcessRestartTests",
+        "SessionTests",
+        "WaitingVerificationTests"
+      ],
+      "counts": {
+        "PostgreSql": 58,
+        "SqlServer": 58
+      }
+    },
+    "Administration": {
+      "classes": [
+        "AccountDisablementHttpTests",
+        "AccountEditorAuthorityTests",
+        "AccountEditorHttpTests",
+        "MembershipHttpTests",
+        "MembershipRemovalHttpTests",
+        "RoleCreationHttpTests",
+        "UserDirectoryHttpTests"
+      ],
+      "counts": {
+        "PostgreSql": 18,
+        "SqlServer": 18
+      }
+    }
   }
 }

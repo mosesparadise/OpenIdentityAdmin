@@ -35,19 +35,7 @@ internal static class PilotReplayJourney
         var token = TestContext.Current.CancellationToken;
         client.Issuer = environment.Profile.Issuer;
         var flow = client.Prepare();
-        using var login = await browser.GetAsync(client.StartUri(flow), token);
-        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
-        Assert.Equal(Login, login.RequestMessage!.RequestUri!.AbsolutePath);
-        var html = await login.Content.ReadAsStringAsync(token);
-        flow.InteractionId = IssuerEnvironment.InputValue(html, Interaction);
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            [Interaction] = flow.InteractionId,
-            [Antiforgery] = IssuerEnvironment.InputValue(html, Antiforgery),
-            [BrowserIssuerHttp.Username] = Username,
-            [BrowserIssuerHttp.Password] = environment.Issuer.Account.Password
-        });
-        using var completed = await browser.PostAsync(new Uri(client.Issuer, Login), form, token);
+        using var completed = await PasswordAsync(environment, client, flow, browser, token);
         Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
         Assert.Equal(Complete, completed.RequestMessage!.RequestUri!.AbsolutePath);
         await BindIdentityAsync(environment, client, flow);
@@ -62,6 +50,37 @@ internal static class PilotReplayJourney
         Assert.Equal(1, flow.CallbackCount);
         Assert.Equal(0, flow.ExchangeCount);
         return flow;
+    }
+
+    /// <summary>Requires a new browser with the previously working password to remain at login without a session cookie.</summary>
+    internal static async Task RequireDeniedPasswordAsync(BrowserHttpsFixture environment, TestRelyingParty client)
+    {
+        var cookies = new CookieContainer();
+        using var browser = IssuerEnvironment.CreateBrowserClient(cookies);
+        var flow = client.Prepare();
+        using var denied = await PasswordAsync(environment, client, flow, browser, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, denied.StatusCode);
+        Assert.Equal(Login, denied.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Null(cookies.GetCookies(client.Issuer)[AuthServer.Features.Pilot.PilotProfile.SessionCookie]);
+        Assert.Equal(0, flow.CallbackCount);
+    }
+
+    /// <summary>Submits the fixture account's genuine password and browser-bound antiforgery token.</summary>
+    private static async Task<HttpResponseMessage> PasswordAsync(BrowserHttpsFixture environment, TestRelyingParty client, TestFlow flow, HttpClient browser, CancellationToken token)
+    {
+        using var login = await browser.GetAsync(client.StartUri(flow), token);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        Assert.Equal(Login, login.RequestMessage!.RequestUri!.AbsolutePath);
+        var html = await login.Content.ReadAsStringAsync(token);
+        flow.InteractionId = IssuerEnvironment.InputValue(html, Interaction);
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            [Interaction] = flow.InteractionId,
+            [Antiforgery] = IssuerEnvironment.InputValue(html, Antiforgery),
+            [BrowserIssuerHttp.Username] = Username,
+            [BrowserIssuerHttp.Password] = environment.Issuer.Account.Password
+        });
+        return await browser.PostAsync(new Uri(client.Issuer, Login), form, token);
     }
 
     /// <summary>Freezes actual password-session subject/time before exchange so token validation cannot derive expectations from the returned token.</summary>
