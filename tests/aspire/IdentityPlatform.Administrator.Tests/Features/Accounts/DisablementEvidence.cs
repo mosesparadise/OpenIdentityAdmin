@@ -50,6 +50,25 @@ internal sealed record DisablementEvidence(string Standalone, string History, st
     /// <summary>Requires native state and reason-coded audit to agree after both rollback and success.</summary>
     internal async Task RequireAsync(ApplicationHttpFixture test, string id, string session, bool revoked)
     {
+        await RequireAccessAsync(test, id, session, revoked);
+        await using var scope = test.Scope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var token = TestContext.Current.CancellationToken;
+        var audits = await db.Set<SecurityAuditIntent>().Where(row => row.Event == Audit).ToArrayAsync(token);
+        if (revoked)
+        {
+            var audit = Assert.Single(audits);
+            Assert.Equal((test.Environment.Issuer.Account.ActorId, User, id), (audit.ActorId, audit.TargetType, audit.TargetId));
+        }
+        else
+        {
+            Assert.Empty(audits);
+        }
+    }
+
+    /// <summary>Checks the exact subject's native sessions, grants and revocable tokens against unrelated and historical controls.</summary>
+    internal async Task RequireAccessAsync(ApplicationHttpFixture test, string id, string session, bool revoked)
+    {
         await using var scope = test.Scope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var token = TestContext.Current.CancellationToken;
@@ -63,15 +82,5 @@ internal sealed record DisablementEvidence(string Standalone, string History, st
         var grants = await db.Set<OpenIddictEntityFrameworkCoreAuthorization>().Where(row => row.Subject == id).Select(row => row.Status).ToArrayAsync(token);
         Assert.NotEmpty(grants);
         Assert.All(grants, status => Assert.Equal(revoked ? Statuses.Revoked : Statuses.Valid, status));
-        var audits = await db.Set<SecurityAuditIntent>().Where(row => row.Event == Audit).ToArrayAsync(token);
-        if (revoked)
-        {
-            var audit = Assert.Single(audits);
-            Assert.Equal((test.Environment.Issuer.Account.ActorId, User, id), (audit.ActorId, audit.TargetType, audit.TargetId));
-        }
-        else
-        {
-            Assert.Empty(audits);
-        }
     }
 }

@@ -4,6 +4,7 @@ using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.ProtocolAdmission;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Issuer.Tests.Fixtures;
 using IdentityPlatform.Worker.Features.Recovery;
@@ -29,28 +30,22 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
     public async Task Given_AConfirmedOrdinaryUser_When_TheOwnerCompletesRecovery_Then_OnePasswordChangeCommits(string provider)
     {
         var token = TestContext.Current.CancellationToken;
+        var fault = new AccountEditorAuditFault();
         await using var pilot = await BrowserPilotClient.CreateAsync();
-        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, pilot: pilot, recovery: true, clock: new FactorClock(TimeProvider.System));
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, pilot: pilot, recovery: true, clock: new FactorClock(TimeProvider.System),
+            configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)));
         using var mailbox = new RecoveryMailbox();
         var relay = mailbox.Start(test.Environment.Profile.Issuer);
         var id = await SeedAddressAsync(test, token);
         using var firstBrowser = IssuerEnvironment.CreateBrowserClient();
         var existing = await PilotReplayJourney.AuthorizeAsync(test.Environment, pilot.Client, firstBrowser);
-        var path = UserDirectoryData.ApiCollection + Separator + id + Suffix;
-        using var review = await test.CatalogueAsync(HttpMethod.Get, path);
-        Assert.Equal(HttpStatusCode.OK, review.StatusCode);
-        using var receipt = await test.CatalogueAsync(HttpMethod.Post, path, Confirm, review.Headers.ETag!.ToString());
-        Assert.Equal(HttpStatusCode.OK, receipt.StatusCode);
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        const int DeliverySeconds = 20;
-        deadline.CancelAfter(TimeSpan.FromSeconds(DeliverySeconds));
-        var pending = mailbox.ReceiveAsync(deadline.Token);
-        using var worker = new RecoveryMailWorker(test.Environment.IssuerServices.GetRequiredService<IServiceScopeFactory>(), relay,
-            TimeProvider.System, NullLogger<RecoveryMailWorker>.Instance);
-        Assert.True(await worker.DispatchAsync(deadline.Token));
-        var code = await pending;
+        var access = await DisablementEvidence.SeedAsync(test, id);
+        await InitiateAsync(test, id, fault, token);
+        await access.RequireAccessAsync(test, id, existing.ExpectedSessionId!, revoked: false);
+        var code = await ReceiveAsync(test, mailbox, relay, token);
         var outcomes = await Task.WhenAll(SubmitAsync(test, code, token), SubmitAsync(test, code, token));
         Assert.Single(outcomes, result => result);
+        await access.RequireAccessAsync(test, id, existing.ExpectedSessionId!, revoked: true);
         await RequireAuditsAsync(test, id, token);
         using var rejected = await pilot.Client.ExchangeAsync(existing.Code, existing.Verifier, cancellationToken: token);
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
@@ -59,6 +54,43 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
         var login = await PilotReplayJourney.AuthorizeAsync(test.Environment, pilot.Client, fresh, NewPassword);
         using var accepted = await pilot.Client.ExchangeAsync(login.Code, login.Verifier, cancellationToken: token);
         Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+    }
+
+    /// <summary>Exercises failed audit rollback, a browser-authorized request and a duplicate acknowledgement through the direct API.</summary>
+    private static async Task InitiateAsync(ApplicationHttpFixture test, string id, AccountEditorAuditFault fault, CancellationToken token)
+    {
+        const string Requested = "UserRecoveryRequested";
+        var path = UserDirectoryData.ApiCollection + Separator + id + Suffix;
+        using var review = await test.CatalogueAsync(HttpMethod.Get, path);
+        Assert.Equal(HttpStatusCode.OK, review.StatusCode);
+        var version = review.Headers.ETag!.ToString();
+        fault.ArmedEvent = Requested;
+        await AccountEditorWire.DeniedAsync(test.CatalogueAsync(HttpMethod.Post, path, Confirm, version), HttpStatusCode.ServiceUnavailable);
+        Assert.Equal(1, fault.Fired);
+        await using var scope = test.Scope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        Assert.False(await db.Set<RecoveryRequest>().AnyAsync(row => row.UserId == id, token));
+        fault.ArmedEvent = null;
+        var browser = UserDirectoryData.BrowserCollection + Separator + id + Suffix;
+        var proof = await AccountEditorWire.ProofAsync(test, Suffix);
+        using var receipt = await test.CatalogueAsync(HttpMethod.Post, browser, Confirm, version, direct: false, csrf: proof);
+        Assert.Equal(HttpStatusCode.OK, receipt.StatusCode);
+        using var duplicate = await test.CatalogueAsync(HttpMethod.Post, path, Confirm, version);
+        Assert.Equal(HttpStatusCode.OK, duplicate.StatusCode);
+        Assert.Equal(review.Headers.ETag, duplicate.Headers.ETag);
+    }
+
+    /// <summary>Receives a code from an isolated mailbox using the actual worker transport.</summary>
+    private static async Task<string> ReceiveAsync(ApplicationHttpFixture test, RecoveryMailbox mailbox, RecoveryMail relay, CancellationToken token)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+        const int DeliverySeconds = 20;
+        deadline.CancelAfter(TimeSpan.FromSeconds(DeliverySeconds));
+        var pending = mailbox.ReceiveAsync(deadline.Token);
+        using var worker = new RecoveryMailWorker(test.Environment.IssuerServices.GetRequiredService<IServiceScopeFactory>(), relay,
+            TimeProvider.System, NullLogger<RecoveryMailWorker>.Instance);
+        Assert.True(await worker.DispatchAsync(deadline.Token));
+        return await pending;
     }
 
     /// <summary>Distinguishes the initiating administrator from the account holder who changed the password.</summary>

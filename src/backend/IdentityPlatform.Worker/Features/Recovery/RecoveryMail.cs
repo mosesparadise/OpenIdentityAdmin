@@ -14,7 +14,7 @@ internal sealed class RecoveryMail
     private const string ResetPath = "/account/recovery/reset", ConfirmPath = "/account/recovery/confirm-address";
     private const string Issuer = "Issuer", Host = "Host", Port = "Port", From = "From", Key = "Key", Root = "/";
     private const string IdFormat = "N", Invalid = "Invalid recovery delivery configuration.", Incomplete = "Recovery delivery configuration is incomplete.";
-    private const string Body = "Open {0} and enter this single-use code:\n\n{1:N}.{2}\n\nIf you did not expect this message, you can ignore it.";
+    private static readonly CompositeFormat Instructions = CompositeFormat.Parse("Open {0} and enter this single-use code:\n\n{1:N}.{2}\n\nIf you did not expect this message, you can ignore it.");
     private readonly byte[] key;
     private readonly Uri issuer;
     private readonly MailAddress sender;
@@ -54,7 +54,7 @@ internal sealed class RecoveryMail
         using var message = new MailMessage(sender, recipient)
         {
             Subject = Subject,
-            Body = string.Format(System.Globalization.CultureInfo.InvariantCulture, Body, page.AbsoluteUri, row.Id, WebEncoders.Base64UrlEncode(secret))
+            Body = string.Format(System.Globalization.CultureInfo.InvariantCulture, Instructions, page.AbsoluteUri, row.Id, WebEncoders.Base64UrlEncode(secret))
         };
         using var smtp = new SmtpClient(host, port) { EnableSsl = tls, UseDefaultCredentials = false, Credentials = credentials };
         await smtp.SendMailAsync(message, token);
