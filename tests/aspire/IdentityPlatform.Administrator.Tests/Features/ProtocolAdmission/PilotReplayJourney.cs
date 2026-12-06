@@ -57,6 +57,7 @@ internal static class PilotReplayJourney
     {
         var cookies = new CookieContainer();
         using var browser = IssuerEnvironment.CreateBrowserClient(cookies);
+        client.Issuer = environment.Profile.Issuer;
         var flow = client.Prepare();
         using var denied = await PasswordAsync(environment, client, flow, browser, TestContext.Current.CancellationToken, password);
         Assert.Equal(HttpStatusCode.OK, denied.StatusCode);
