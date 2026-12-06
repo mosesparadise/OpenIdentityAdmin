@@ -4,12 +4,17 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 namespace IdentityPlatform.AuthServer.Features.Accounts.Shared;
 
 /// <summary>Fails closed for disabled or unknown compiled pages instead of exposing every Razor page through MapRazorPages.</summary>
-internal sealed class AccountPageConvention(bool pilot, bool administrator, bool browser = false, bool managed = false) : IPageRouteModelConvention
+internal sealed class AccountPageConvention(bool pilot, bool administrator, bool browser = false, bool managed = false, bool recovery = false) : IPageRouteModelConvention
 {
     private const string ManagedPage = "/ManagedApplications/Index";
     private const string DevicePage = "/Devices/Index";
     private const string DeviceRoute = "account/device";
     private const string ManagedRoute = "account/application/sign-in";
+    private static readonly Dictionary<string, string> RecoveryPages = new(StringComparer.Ordinal)
+    {
+        ["/OrdinaryRecovery/Reset"] = "account/recovery/reset",
+        ["/OrdinaryRecovery/Confirm"] = "account/recovery/confirm-address"
+    };
     private static readonly Dictionary<string, string> PilotPages = new(StringComparer.Ordinal)
     {
         ["/Login/Index"] = "account/login",
@@ -62,6 +67,10 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     /// <summary>Resolves an explicitly supported page only when its feature was enabled at composition.</summary>
     private string? AllowedRoute(string page)
     {
+        if (recovery && RecoveryPages.TryGetValue(page, out var recoveryRoute))
+        {
+            return recoveryRoute;
+        }
         if (administrator && managed && page == DevicePage)
         {
             return DeviceRoute;

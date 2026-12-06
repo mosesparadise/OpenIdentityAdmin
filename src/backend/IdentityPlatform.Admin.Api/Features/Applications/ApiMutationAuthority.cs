@@ -4,6 +4,7 @@ using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Catalogue;
@@ -73,6 +74,7 @@ internal sealed class ApiMutationAuthority
     {
         var permission = command switch
         {
+            RecoveryIntent => RequestUserRecovery.Permission,
             UnlockIntent => UnlockUser.Permission,
             DisablementIntent => DisableUser.Permission,
             UserProfileIntent or MembershipIntent => UserProfileRules.Permission,

@@ -86,6 +86,7 @@ internal static class UserProfileContractAssertions
         }
         RequireAccountActions(document, reader, path, browser, unlock: false);
         RequireAccountActions(document, reader, path, browser, unlock: true);
+        RequireRecovery(document, reader, path, browser);
         var writer = PermissionContract.Create(document.AsObject(), new HashSet<string>([Write], StringComparer.Ordinal));
         Assert.Null(writer[Paths]![path]![Get]);
         var create = writer[Paths]![path]![Post]!;
@@ -151,6 +152,29 @@ internal static class UserProfileContractAssertions
         var schemas = projected[Components]![Schemas]!;
         UserDirectoryContractAssertions.RequireFields(schemas[unlock ? UnlockBody : Body]!, unlock ? UnlockFields : DisableFields);
         UserDirectoryContractAssertions.RequireFields(schemas[unlock ? Lock : Status]!, unlock ? LockFields : StatusFields);
+    }
+
+    /// <summary>Checks the recovery-only grant, closed request, concurrency header and browser-specific proof.</summary>
+    private static void RequireRecovery(JsonNode document, JsonNode reader, string path, bool browser)
+    {
+        const string Grant = "users.recovery", Suffix = "/recovery-requests", Body = "RequestUserRecovery";
+        var projected = PermissionContract.Create(document.AsObject(), new HashSet<string>([Grant], StringComparer.Ordinal));
+        var resource = path + DetailsPath + Suffix;
+        Assert.Null(reader[Paths]?[resource]);
+        var action = projected[Paths]![resource]!;
+        RequireAccess(action[Get]!, browser, local: false, Grant);
+        RequireAccess(action[Post]!, browser, local: false, Grant);
+        Assert.Equal(FreshSeconds, action[Post]![Mfa]!.GetValue<int>());
+        Assert.NotNull(action[Post]![Responses]![PreconditionFailed]);
+        Assert.NotNull(action[Post]![Responses]![PreconditionRequired]);
+        var parameters = action[Post]![Parameters]!.AsArray();
+        Assert.Contains(parameters, entry => entry![Name]!.GetValue<string>() == IfMatch && entry[Required]!.GetValue<bool>());
+        Assert.Equal(browser, parameters.Any(entry => entry![Name]!.GetValue<string>() == Csrf && entry[Required]!.GetValue<bool>()));
+        if (browser)
+        {
+            RequireAccess(projected[Paths]![path + Suffix + ProofPath]![Get]!, browser, local: true, Grant);
+        }
+        UserDirectoryContractAssertions.RequireFields(projected[Components]![Schemas]![Body]!, UnlockFields);
     }
 
     /// <summary>Requires the closed role selection, original membership version, appropriate proof and the complete result for removal.</summary>

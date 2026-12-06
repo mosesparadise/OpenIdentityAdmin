@@ -1,0 +1,21 @@
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace IdentityPlatform.Infrastructure.Features.AccountRecovery;
+
+/// <summary>Limits active recovery work to one row per subject and indexes bounded dispatch and redemption.</summary>
+internal static class RecoveryModel
+{
+    /// <summary>Uses the provider's native identity key semantics with a portable conditional-write generation.</summary>
+    internal static void Configure(ModelBuilder builder)
+    {
+        var row = builder.Entity<RecoveryRequest>();
+        row.HasKey(request => request.UserId);
+        row.HasIndex(request => request.Id).IsUnique();
+        row.HasIndex(request => new { request.Consumed, request.Delivered, request.NextAttemptAt });
+        row.Property(request => request.Binding).HasMaxLength(RecoveryRequest.BindingLength).IsUnicode(false);
+        row.Property(request => request.Verifier).HasMaxLength(RecoveryRequest.BindingLength).IsUnicode(false);
+        row.Property(request => request.Revision).IsConcurrencyToken();
+        row.HasOne<PlatformUser>().WithMany().HasForeignKey(request => request.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

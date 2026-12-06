@@ -1,0 +1,18 @@
+@page "/account/recovery/confirm-address"
+@model IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery.ConfirmModel
+@{ ViewData["Title"] = "Confirm your recovery email"; }
+<section class="card" aria-labelledby="heading">
+  <h1 id="heading">Confirm your recovery email</h1>
+  @if (Model.Completed)
+  {
+    <p role="status">Your recovery email is confirmed.</p>
+  }
+  else
+  {
+    @if (Model.Attempted) { <p role="alert">The code could not be accepted. Check the code or request another confirmation.</p> }
+    <form asp-antiforgery="true" method="post" action="/account/recovery/confirm-address">
+      <label for="code">Email confirmation code</label><input id="code" name="code" required maxlength="76" autocomplete="one-time-code" />
+      <button type="submit">Confirm email</button>
+    </form>
+  }
+</section>

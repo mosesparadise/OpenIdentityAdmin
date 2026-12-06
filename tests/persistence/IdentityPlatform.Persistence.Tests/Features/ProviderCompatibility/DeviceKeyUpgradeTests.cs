@@ -212,8 +212,15 @@ public sealed class DeviceKeyUpgradeTests
     }
 
     /// <summary>Projects the immediately preceding human-verification schema only while the newer audit table is still empty.</summary>
-    private static Dictionary<string, string[]> RemoveKeyAudit(string provider, Dictionary<string, string[]> source) =>
-        RemoveMigration(source, provider == Postgres ? PostgresKeyAudit : SqlKeyAudit, [KeyAuditTable]);
+    private static Dictionary<string, string[]> RemoveKeyAudit(string provider, Dictionary<string, string[]> source)
+    {
+        const string Recovery = "RecoveryRequest", PgRecovery = "20261206193220_OrdinaryAccountRecovery", SqlRecovery = "20261206193224_OrdinaryAccountRecovery";
+        if (source.ContainsKey(TablePrefix + Recovery + '"'))
+        {
+            source = RemoveMigration(source, provider == Postgres ? PgRecovery : SqlRecovery, [Recovery]);
+        }
+        return RemoveMigration(source, provider == Postgres ? PostgresKeyAudit : SqlKeyAudit, [KeyAuditTable]);
+    }
 
     /// <summary>Checks exact history growth and requires every removed table to be empty before comparing earlier rows.</summary>
     private static Dictionary<string, string[]> RemoveMigration(Dictionary<string, string[]> source, string migration, string[] tables)

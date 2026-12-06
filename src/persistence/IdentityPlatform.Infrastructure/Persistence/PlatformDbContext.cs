@@ -1,4 +1,5 @@
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Catalogue;
@@ -24,6 +25,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         const string PlatformSchema = "platform";
         base.OnModelCreating(builder);
         builder.HasDefaultSchema(PlatformSchema);
+        RecoveryModel.Configure(builder);
         CatalogueModel.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationPolicyModel.Configure(builder, ProviderOptions.Provider(options).Model);
         DevicePollingWindow.Configure(builder, ProviderOptions.Provider(options).Model);

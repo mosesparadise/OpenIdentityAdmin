@@ -13,7 +13,6 @@ namespace IdentityPlatform.Infrastructure.Features.Users;
 /// <summary>Disables an ordinary Identity account and revokes its local authority in one owned transaction.</summary>
 internal static class DisablementWriter
 {
-    private const int SessionBatchSize = 64;
     private const string User = "User", SecurityEvent = "UserDisabledForSecurity", OffboardingEvent = "UserDisabledForOffboarding";
 
     /// <summary>Locks issuance before reading the target and publishes a verified result only after native revocation and audit.</summary>
@@ -43,7 +42,7 @@ internal static class DisablementWriter
             }
             var fields = db.Entry(user).CurrentValues.Clone();
             await manager.DisableAsync(user);
-            await RevokeSessionsAsync(db, intent.Id, current);
+            await AccountSessionRevocation.RevokeAsync(db, intent.Id, current);
             return fields;
         }, token, write: true);
         await DisablementGrants.RevokeAsync(scope, intent.Id, token);
@@ -80,24 +79,4 @@ internal static class DisablementWriter
         }
         return await DisablementTarget.ReadAsync(db, actor, intent.Id, deadline, current);
     }, token, write: true);
-
-    /// <summary>Checks provider matches for exact ownership before updating session state under the issuance fence.</summary>
-    private static async Task RevokeSessionsAsync(PlatformDbContext db, string subject, CancellationToken token)
-    {
-        var sessions = db.Set<LocalIdentitySession>().Where(row => row.UserId == subject && !row.Revoked);
-        while (true)
-        {
-            var ids = await sessions.AsNoTracking().Select(row => new { row.Id, row.UserId }).AsAsyncEnumerable()
-                .Where(row => row.UserId == subject).Select(row => row.Id).Take(SessionBatchSize).ToArrayAsync(token);
-            if (ids.Length == 0)
-            {
-                return;
-            }
-            var changed = await sessions.Where(row => ids.Contains(row.Id)).ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true), token);
-            if (changed != ids.Length)
-            {
-                throw new InvalidDataException();
-            }
-        }
-    }
 }

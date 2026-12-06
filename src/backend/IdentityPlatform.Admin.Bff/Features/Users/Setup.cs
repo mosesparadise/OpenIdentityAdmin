@@ -7,6 +7,8 @@ namespace IdentityPlatform.Admin.Bff.Features.Users;
 internal static class Setup
 {
     private const string DisableProof = "GetBrowserDisableUserAntiforgery";
+    private const string RecoveryPath = Detail + RequestUserRecovery.Suffix, Recover = "RequestBrowserUserRecovery", ReadRecovery = "GetBrowserUserRecovery";
+    private const string RecoveryProof = "GetBrowserUserRecoveryAntiforgery";
     private const string UnlockPath = Detail + UnlockUser.Suffix, Unlock = "UnlockBrowserUser", ReadUnlock = "GetBrowserUserLockout";
     private const string UnlockProof = "GetBrowserUnlockUserAntiforgery";
     private const string DisablePath = Detail + DisableUser.Suffix, Disable = "DisableBrowserUser", ReadDisable = "GetBrowserUserDisablement";
@@ -55,6 +57,7 @@ internal static class Setup
         }
         MapDisablement(group);
         MapUnlock(group);
+        MapRecovery(group);
         return endpoints;
     }
 
@@ -80,6 +83,18 @@ internal static class Setup
         var change = group.MapPost(UnlockPath, (Func<HttpContext, string, Task>)AccountActionProxy.UnlockAsync).WithName(Unlock)
             .Accepts<UnlockUser>(UserProfileRequest.Json).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         DescribeStatus<AccountLockout>(read, change);
+    }
+
+    /// <summary>Publishes the independent status observation and recovery request.</summary>
+    private static void MapRecovery(RouteGroupBuilder group)
+    {
+        group.MapGet(UserDirectoryRules.Collection + RequestUserRecovery.Suffix + UserProfileRequest.Antiforgery, (Func<HttpContext, Task>)UserProfileProxy.RecoveryProofAsync)
+            .WithName(RecoveryProof).Produces<UserAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        var read = group.MapGet(RecoveryPath, (Func<HttpContext, string, Task>)AccountActionProxy.RecoveryAsync).WithName(ReadRecovery);
+        var change = group.MapPost(RecoveryPath, (Func<HttpContext, string, Task>)AccountActionProxy.RecoveryAsync).WithName(Recover)
+            .Accepts<RequestUserRecovery>(UserProfileRequest.Json).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<AccountStatus>(read, change);
     }
 
     /// <summary>Describes the finite outcomes shared by reviewed ordinary account actions.</summary>

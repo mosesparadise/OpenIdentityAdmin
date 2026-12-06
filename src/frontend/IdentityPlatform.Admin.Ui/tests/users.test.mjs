@@ -299,7 +299,7 @@ test('Given_a_reviewed_unlock_When_the_receipt_arrives_Then_only_a_new_enabled_u
         return Response.json(body, { headers });
       };
       let sends = 0;
-      const result = await accountStatus(id, expires, new AbortController().signal, { original, onSend: () => sends++ }, true);
+      const result = await accountStatus(id, expires, new AbortController().signal, { original, onSend: () => sends++ }, "unlock");
       assert.equal(sends, 1); assert.deepEqual(methods, ['GET', 'POST']);
       if (accepted) assert.equal(result.locked, false); else assert.equal(result, unknownUnlock);
     }

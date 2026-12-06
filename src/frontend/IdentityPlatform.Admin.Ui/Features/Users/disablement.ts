@@ -6,6 +6,10 @@ import { object, validText } from "../Collection/observation";
 import { addressableUser } from "./profile";
 
 const route = "/bff/api/v1/users/{id}/disable";
+export type AccountActionKind = "disable" | "unlock" | "recover";
+const recoveryRoute = "/bff/api/v1/users/{id}/recovery-requests";
+const recoveryProof = "/bff/api/v1/users/recovery-requests/antiforgery/token";
+export const unknownRecovery = "Recovery could not be confirmed. Reload the account before trying again.";
 const unlockRoute = "/bff/api/v1/users/{id}/unlock";
 const unlockProof = "/bff/api/v1/users/unlock/antiforgery/token";
 export const unknownUnlock = "Unlock could not be confirmed. Reload the account status before trying again.";
@@ -23,7 +27,13 @@ export function observeStatus(data: unknown, id: string, tag: string | null, now
   return expires > now && expires <= now + 300_000 ? { userName: data.userName, enabled: data.enabled, tag, expires, ...(unlock ? { locked: data.locked as boolean } : {}) } : null;
 }
 
-function failure(code: number, sent: boolean, unlock = false) {
+function failure(code: number, sent: boolean, action: AccountActionKind) {
+  const unlock = action === "unlock";
+  if (action === "recover") {
+    if (code === 403) return "Requesting recovery requires the recovery permission and recent MFA.";
+    if (code === 400 || code === 409) return "Recovery is unavailable for this account.";
+    if (code === 503 || !code) return sent ? unknownRecovery : "Recovery is unavailable. Reload the account to try again.";
+  }
   switch (code) {
     case 400: return unlock ? "The unlock request was rejected. Review the account again." : "The disablement request was rejected. Reload and review the account.";
     case 401: return "Sign in again and review the current account status.";
@@ -37,21 +47,23 @@ function failure(code: number, sent: boolean, unlock = false) {
 
 /** Sends a single confirmed conditional change after acquiring a fresh account-purpose proof. */
 export async function accountStatus(id: string, deadline: number, signal: AbortSignal,
-  change?: { reason?: DisableReason; original: Status; onSend(): void }, unlock = false): Promise<Status | string> {
-  const fail = (code: number, sent: boolean) => failure(code, sent, unlock);
+  change?: { reason?: DisableReason; original: Status; onSend(): void }, action: AccountActionKind = "disable"): Promise<Status | string> {
+  const unlock = action === "unlock";
+  const recover = action === "recover";
+  const fail = (code: number, sent: boolean) => failure(code, sent, action);
   if (!addressableUser(id)) return fail(400, false);
   const client = createClient<paths>({ baseUrl: window.location.origin, fetch: bounded });
   const options = { credentials: "same-origin", cache: "no-store", redirect: "error",
     signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) } as const;
   const segment = encodeURIComponent(id).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-  const pathSerializer = () => window.location.origin + "/bff/api/v1/users/" + segment + (unlock ? "/unlock" : "/disable");
+  const pathSerializer = () => window.location.origin + "/bff/api/v1/users/" + segment + (recover ? "/recovery-requests" : unlock ? "/unlock" : "/disable");
   let sent = false;
   try {
     if (options.signal.aborted || Date.now() >= deadline) return fail(401, false);
     let result;
     if (change) {
-      if (!change.original.enabled || (unlock ? change.original.locked !== true : !change.reason || !["security", "offboarding"].includes(change.reason))) return fail(400, false);
-      const proof = await client.GET(unlock ? unlockProof : proofRoute, options);
+      if (!change.original.enabled || (unlock ? change.original.locked !== true : !recover && (!change.reason || !["security", "offboarding"].includes(change.reason)))) return fail(400, false);
+      const proof = await client.GET(recover ? recoveryProof : unlock ? unlockProof : proofRoute, options);
       if (proof.response.status !== 200) return fail(proof.response.status, false);
       if (!object(proof.data, ["requestToken"]) || typeof proof.data.requestToken !== "string" ||
           !/^[A-Za-z0-9_-]{1,4096}$/u.test(proof.data.requestToken)) return fail(503, false);
@@ -59,16 +71,17 @@ export async function accountStatus(id: string, deadline: number, signal: AbortS
       sent = true; change.onSend();
       const request = { ...options, pathSerializer, params: { path: { id },
         header: { "If-Match": change.original.tag, "X-CSRF-TOKEN": proof.data.requestToken } } };
-      result = unlock ? await client.POST(unlockRoute, { ...request, body: { confirmed: true } }) :
+      result = recover ? await client.POST(recoveryRoute, { ...request, body: { confirmed: true } }) :
+        unlock ? await client.POST(unlockRoute, { ...request, body: { confirmed: true } }) :
         await client.POST(route, { ...request, body: { reason: change.reason!, confirmed: true } });
     } else {
-      result = await client.GET(unlock ? unlockRoute : route, { ...options, pathSerializer, params: { path: { id } } });
+      result = await client.GET(recover ? recoveryRoute : unlock ? unlockRoute : route, { ...options, pathSerializer, params: { path: { id } } });
     }
     if (result.response.status !== 200) return fail(result.response.status, sent);
     const now = Date.now();
     const view = observeStatus(result.data, id, result.response.headers.get("etag"), now, unlock);
     if (!view || now >= deadline || options.signal.aborted ||
-        (change && ((unlock ? !view.enabled || view.locked !== false : view.enabled) || view.tag === change.original.tag || view.userName !== change.original.userName))) return fail(503, sent);
+        (change && ((recover ? !view.enabled : unlock ? !view.enabled || view.locked !== false : view.enabled) || (!recover && view.tag === change.original.tag) || view.userName !== change.original.userName))) return fail(503, sent);
     return view;
   } catch { return fail(503, sent); }
 }
