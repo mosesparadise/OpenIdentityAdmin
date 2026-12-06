@@ -12,7 +12,6 @@ internal static class UserProfileBrowserJourney
     private const string Create = "Create user";
     private const string Edit = "Edit ";
     private const string Save = "Save changes";
-    private const string Search = "Search";
     private const string Prefix = "Username starts with";
     private const string SearchParameter = "search";
     private const string Created = "User created.";
@@ -217,9 +216,12 @@ internal static class UserProfileBrowserJourney
     /// <summary>Uses the ordinary directory filter to find rows independently of page ordering and the previously active search.</summary>
     private static async Task SearchAsync(IPage page, string name)
     {
-        await Field(page, Prefix).FillAsync(name);
+        await Button(page, Create).WaitForAsync();
+        var filter = Field(page, Prefix);
+        await filter.FillAsync(name);
+        await Assertions.Expect(filter).ToHaveValueAsync(name);
         var collection = new Uri(new Uri(page.Url), Collection).AbsoluteUri;
-        var found = await page.RunAndWaitForResponseAsync(() => Button(page, Search).ClickAsync(), item =>
+        var found = await page.RunAndWaitForResponseAsync(() => filter.PressAsync(Enter), item =>
         {
             var address = new Uri(item.Url);
             return item.Request.Method == HttpMethod.Get.Method && address.GetLeftPart(UriPartial.Path) == collection &&
