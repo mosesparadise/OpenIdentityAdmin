@@ -50,8 +50,19 @@ internal static class MembershipTarget
         return new(details, version);
     }
 
+    /// <summary>Rejects unbounded memberships and any permission-bearing role for an ordinary account action.</summary>
+    internal static async Task RequireOrdinaryClaimsAsync(PlatformDbContext database, string id, CancellationToken token)
+    {
+        var links = await database.UserRoles.AsNoTracking().Where(row => row.UserId == id).Take(GovernanceLimits.Memberships + 1).ToArrayAsync(token);
+        if (links.Length > GovernanceLimits.Memberships || links.Any(row => row.UserId != id))
+        {
+            throw new UserProfileRejected(UserProfileFailure.Conflict);
+        }
+        await RequireCustomClaimsAsync(database, links.Select(row => row.RoleId).ToArray(), token, rejectPrivileged: true);
+    }
+
     /// <summary>Validates the bounded claim types on all assigned roles in a single projection without loading claim values.</summary>
-    private static async Task RequireCustomClaimsAsync(PlatformDbContext database, string[] ids, CancellationToken token)
+    private static async Task RequireCustomClaimsAsync(PlatformDbContext database, string[] ids, CancellationToken token, bool rejectPrivileged = false)
     {
         if (ids.Length == 0)
         {
@@ -59,8 +70,12 @@ internal static class MembershipTarget
         }
         var claims = await database.RoleClaims.AsNoTracking().Where(row => ids.Contains(row.RoleId)).OrderBy(row => row.Id)
             .Select(row => new { row.RoleId, row.ClaimType }).Take(ids.Length * GovernanceLimits.Claims + 1).ToListAsync(token);
-        if (claims.Any(row => !ids.Contains(row.RoleId, StringComparer.Ordinal) ||
-                string.Equals(row.ClaimType?.Trim(), AdministratorPermissions.ClaimType, StringComparison.OrdinalIgnoreCase)) ||
+        var privileged = claims.Any(row => string.Equals(row.ClaimType?.Trim(), AdministratorPermissions.ClaimType, StringComparison.OrdinalIgnoreCase));
+        if (rejectPrivileged && privileged)
+        {
+            throw new UserProfileRejected(UserProfileFailure.Conflict);
+        }
+        if (privileged || claims.Any(row => !ids.Contains(row.RoleId, StringComparer.Ordinal)) ||
             claims.GroupBy(row => row.RoleId, StringComparer.Ordinal).Any(group => group.Count() > GovernanceLimits.Claims))
         {
             throw new InvalidDataException();

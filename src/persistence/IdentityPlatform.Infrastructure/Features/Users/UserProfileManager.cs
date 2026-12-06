@@ -26,6 +26,15 @@ internal sealed class UserProfileManager(IUserStore<PlatformUser> store, IOption
         }
     }
 
+    /// <summary>Clears both native failure fields in one store update while preserving the security stamp.</summary>
+    internal async Task UnlockAsync(PlatformUser user)
+    {
+        var native = (PlatformIdentityStore)Store;
+        await native.SetLockoutEndDateAsync(user, null, CancellationToken);
+        await native.ResetAccessFailedCountAsync(user, CancellationToken);
+        UserProfileWriter.RequireSuccess(await native.UpdateAsync(user, CancellationToken), ErrorDescriber);
+    }
+
     /// <summary>Uses the native store's concurrency check without revalidating unrelated legacy profile text.</summary>
     internal async Task DisableAsync(PlatformUser user)
     {

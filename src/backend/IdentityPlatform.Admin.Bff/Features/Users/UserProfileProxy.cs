@@ -68,6 +68,10 @@ internal static class UserProfileProxy
     internal static Task DisableProofAsync(HttpContext http) => IdentityBrowserProof.TokenAsync(http, BrowserMutationPurpose.Users,
         context => UserProfileRequest.TokenAsync(context, DisableUser.Suffix), token => new UserAntiforgeryToken(token), DisablementProblems.Title);
 
+    /// <summary>Issues the account-purpose proof through the unlock-only contract.</summary>
+    internal static Task UnlockProofAsync(HttpContext http) => IdentityBrowserProof.TokenAsync(http, BrowserMutationPurpose.Users,
+        context => UserProfileRequest.TokenAsync(context, UnlockUser.Suffix), token => new UserAntiforgeryToken(token), UnlockProblems.Title);
+
     /// <summary>Maps finite statuses to static problems without disclosing personal data or remote failure content.</summary>
     private static string Title(int status) => status switch
     {

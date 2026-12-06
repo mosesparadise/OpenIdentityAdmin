@@ -162,6 +162,7 @@ public sealed class MembershipHttpTests(BootstrapFixture fixture)
     /// <summary>Ordinary role claims survive; permission-claim aliases make the membership unavailable for reads and writes.</summary>
     private static async Task RequireClaimsAsync(ApplicationHttpFixture test, string id, string assigned, string tag)
     {
+        const string Unlock = "/unlock", Separator = "/";
         const string ordinary = "department", value = "Reports", alias = " IdentityPlatform.Permission ";
         await using var scope = test.Scope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
@@ -172,6 +173,7 @@ public sealed class MembershipHttpTests(BootstrapFixture fixture)
         db.RoleClaims.Add(new IdentityRoleClaim<string> { RoleId = assigned, ClaimType = alias, ClaimValue = value });
         await db.SaveChangesAsync(token);
         var before = await StampsAsync(test, id);
+        await AccountEditorWire.DeniedAsync(test.CatalogueAsync(HttpMethod.Get, UserDirectoryData.ApiCollection + Separator + Uri.EscapeDataString(id) + Unlock), HttpStatusCode.Conflict);
         await AccountEditorWire.DeniedAsync(SendAsync(test, id), HttpStatusCode.ServiceUnavailable);
         await AccountEditorWire.DeniedAsync(SendAsync(test, id, assigned == First ? Second : First, tag), HttpStatusCode.ServiceUnavailable);
         await AccountEditorWire.DeniedAsync(SendAsync(test, id, assigned == First ? Second : First, tag, remove: true), HttpStatusCode.ServiceUnavailable);

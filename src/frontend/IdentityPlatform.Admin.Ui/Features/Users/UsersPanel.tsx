@@ -9,7 +9,7 @@ import { observeUsers } from "./observation";
 import { ProfileEditor } from "./ProfileEditor";
 import { addressableUser } from "./profile";
 import { MembershipEditor } from "./MembershipEditor";
-import { DisableAccount } from "./DisableAccount";
+import { AccountAction } from "./AccountAction";
 import { UserTable } from "./UserTable";
 
 /** Mounts the directory only for the observed live session. History suspension discards rows and search input. */
@@ -35,7 +35,7 @@ function UsersPanel({ expires }: { expires: number }) {
   const requested = useRef(false);
   const [editor, setEditor] = useState<{ id: string | null } | null>(null);
   const [membership, setMembership] = useState<string | null>(null);
-  const [disableId, setDisable] = useState<string | null>(null);
+  const [action, setAction] = useState<{ id: string; unlock: boolean } | null>(null);
   const [notice, setNotice] = useState("");
   const returnFocus = useRef("");
   const refresh = useRef(check);
@@ -49,7 +49,7 @@ function UsersPanel({ expires }: { expires: number }) {
     if (message) returnFocus.current = "";
     setNotice(message);
     requested.current = true;
-    setEditor(null); setMembership(null); setDisable(null);
+    setEditor(null); setMembership(null); setAction(null);
     refresh.current();
   }, []);
   const reload = (next: Query) => { setNotice(""); requested.current = true; check(next); };
@@ -64,11 +64,11 @@ function UsersPanel({ expires }: { expires: number }) {
   const restricted = state.kind === "expired" || state.kind === "forbidden";
   const title = !ready ? messages[state.kind] : state.items.length ? "User directory" : "No matching users";
 
-  const disable = (id: string) => {
-    returnFocus.current = ready ? "disable-user-" + encodeURIComponent(id) : "membership-user-id";
-    setNotice(""); setDisable(id);
+  const review = (id: string, unlock: boolean) => {
+    returnFocus.current = ready ? (unlock ? "unlock-user-" : "disable-user-") + encodeURIComponent(id) : "membership-user-id";
+    setNotice(""); setAction({ id, unlock });
   };
-  if (disableId) return <DisableAccount id={disableId} expires={expires} finish={finish} />;
+  if (action) return <AccountAction {...action} expires={expires} finish={finish} />;
   if (membership) return <MembershipEditor id={membership} expires={expires} finish={finish} />;
   if (editor) return <ProfileEditor id={editor.id} expires={expires} finish={finish} />;
   return <section className="applications-card" aria-labelledby="user-state" aria-busy={state.kind === "loading"}>
@@ -76,11 +76,11 @@ function UsersPanel({ expires }: { expires: number }) {
       {ready && <p>Page {state.page} · {state.items.length} {state.items.length === 1 ? "user" : "users"}</p>}
     </div>
     {ready && <div className="actions"><Button id="create-user" onClick={() => open(null)}>Create user</Button></div>}
-    {state.kind === "forbidden" && <KnownUser onDisable={disable} onOpen={id => {
+    {state.kind === "forbidden" && <KnownUser onDisable={id => review(id, false)} onUnlock={id => review(id, true)} onOpen={id => {
       returnFocus.current = "membership-user-id"; setMembership(id);
     }} />}
     {!restricted && <DirectorySearch id="user" label="Username starts with" query={query} onSearch={reload} />}
-    {ready && state.items.length > 0 && <UserTable items={state.items} page={state.page} onEdit={open} onDisable={disable} onRoles={id => {
+    {ready && state.items.length > 0 && <UserTable items={state.items} page={state.page} onEdit={open} onDisable={id => review(id, false)} onUnlock={id => review(id, true)} onRoles={id => {
       returnFocus.current = "user-roles-" + encodeURIComponent(id); setNotice(""); setMembership(id);
     }} />}
     {ready && <div className="application-pagination"><div className="actions">
@@ -95,7 +95,7 @@ function UsersPanel({ expires }: { expires: number }) {
 }
 
 /** Opens a known account without requiring access to the user directory. */
-function KnownUser({ onOpen, onDisable }: { onOpen: (id: string) => void; onDisable: (id: string) => void }) {
+function KnownUser({ onOpen, onDisable, onUnlock }: { onUnlock: (id: string) => void; onOpen: (id: string) => void; onDisable: (id: string) => void }) {
   const [id, setId] = useState("");
   return <form className="application-editor-form" autoComplete="off" onSubmit={event => {
     event.preventDefault(); if (addressableUser(id)) onOpen(id);
@@ -104,5 +104,6 @@ function KnownUser({ onOpen, onDisable }: { onOpen: (id: string) => void; onDisa
     <input id="membership-user-id" value={id} maxLength={450} onChange={event => setId(event.target.value)} />
     <Button type="submit" disabled={!addressableUser(id)}>Manage roles</Button>
     <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onDisable(id)}>Disable account</Button>
+    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onUnlock(id)}>Unlock account</Button>
   </form>;
 }

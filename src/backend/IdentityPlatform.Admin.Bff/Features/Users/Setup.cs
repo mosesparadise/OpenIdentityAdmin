@@ -7,6 +7,8 @@ namespace IdentityPlatform.Admin.Bff.Features.Users;
 internal static class Setup
 {
     private const string DisableProof = "GetBrowserDisableUserAntiforgery";
+    private const string UnlockPath = Detail + UnlockUser.Suffix, Unlock = "UnlockBrowserUser", ReadUnlock = "GetBrowserUserLockout";
+    private const string UnlockProof = "GetBrowserUnlockUserAntiforgery";
     private const string DisablePath = Detail + DisableUser.Suffix, Disable = "DisableBrowserUser", ReadDisable = "GetBrowserUserDisablement";
     private const string RemoveRole = "RemoveBrowserUserRole";
     private const string ListUsers = "ListBrowserUsers";
@@ -52,6 +54,7 @@ internal static class Setup
                 .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         }
         MapDisablement(group);
+        MapUnlock(group);
         return endpoints;
     }
 
@@ -61,12 +64,30 @@ internal static class Setup
         group.MapGet(UserDirectoryRules.Collection + DisableUser.Suffix + UserProfileRequest.Antiforgery, (Func<HttpContext, Task>)UserProfileProxy.DisableProofAsync)
             .WithName(DisableProof).Produces<UserAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
-        var read = group.MapGet(DisablePath, (Func<HttpContext, string, Task>)DisablementProxy.HandleAsync).WithName(ReadDisable);
-        var change = group.MapPost(DisablePath, (Func<HttpContext, string, Task>)DisablementProxy.HandleAsync).WithName(Disable)
+        var read = group.MapGet(DisablePath, (Func<HttpContext, string, Task>)AccountActionProxy.DisableAsync).WithName(ReadDisable);
+        var change = group.MapPost(DisablePath, (Func<HttpContext, string, Task>)AccountActionProxy.DisableAsync).WithName(Disable)
             .Accepts<DisableUser>(UserProfileRequest.Json).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<AccountStatus>(read, change);
+    }
+
+    /// <summary>Publishes the independent status observation and confirmed unlock operation.</summary>
+    private static void MapUnlock(RouteGroupBuilder group)
+    {
+        group.MapGet(UserDirectoryRules.Collection + UnlockUser.Suffix + UserProfileRequest.Antiforgery, (Func<HttpContext, Task>)UserProfileProxy.UnlockProofAsync)
+            .WithName(UnlockProof).Produces<UserAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        var read = group.MapGet(UnlockPath, (Func<HttpContext, string, Task>)AccountActionProxy.UnlockAsync).WithName(ReadUnlock);
+        var change = group.MapPost(UnlockPath, (Func<HttpContext, string, Task>)AccountActionProxy.UnlockAsync).WithName(Unlock)
+            .Accepts<UnlockUser>(UserProfileRequest.Json).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<AccountLockout>(read, change);
+    }
+
+    /// <summary>Describes the finite outcomes shared by reviewed ordinary account actions.</summary>
+    private static void DescribeStatus<T>(RouteHandlerBuilder read, RouteHandlerBuilder change)
+    {
         foreach (var route in new[] { read, change })
         {
-            route.Produces<AccountStatus>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
+            route.Produces<T>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
                 .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
                 .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         }

@@ -23,6 +23,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     private const string Write = "applications.write";
     private const string Credentials = "applications.credentials";
 
+    private const string UnlockGrant = "users.unlock", UnlockSuffix = "/unlock";
     private const string DisableGrant = "users.disable", DisableSuffix = "/disable";
     private const string UserRead = "users.read", UserWrite = "users.write";
     private const string ApiUsers = "/api/v1/users", BrowserUsers = "/bff/api/v1/users";
@@ -60,7 +61,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
 
-        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
+        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
@@ -130,6 +131,10 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         Assert.Equal(roleWrite && browser, paths[roles + UserProof]?[Get] is not null);
         var users = browser ? BrowserUsers : ApiUsers;
         var write = allowed.Contains(UserWrite);
+        var unlock = allowed.Contains(UnlockGrant);
+        Assert.Equal(unlock, paths[users + UserProfile + UnlockSuffix]?[Get] is not null);
+        Assert.Equal(unlock, paths[users + UserProfile + UnlockSuffix]?[Post] is not null);
+        Assert.Equal(unlock && browser, paths[users + UnlockSuffix + UserProof]?[Get] is not null);
         var disable = allowed.Contains(DisableGrant);
         Assert.Equal(disable, paths[users + UserProfile + DisableSuffix]?[Get] is not null);
         Assert.Equal(disable, paths[users + UserProfile + DisableSuffix]?[Post] is not null);

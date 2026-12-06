@@ -73,6 +73,7 @@ internal sealed class ApiMutationAuthority
     {
         var permission = command switch
         {
+            UnlockIntent => UnlockUser.Permission,
             DisablementIntent => DisableUser.Permission,
             UserProfileIntent or MembershipIntent => UserProfileRules.Permission,
             _ => throw ProtocolStorageOwner.Unavailable()

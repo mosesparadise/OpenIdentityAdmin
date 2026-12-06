@@ -84,7 +84,8 @@ internal static class UserProfileContractAssertions
         {
             Assert.Null(reader[Components]![Schemas]![name]);
         }
-        RequireDisablement(document, reader, path, browser);
+        RequireAccountActions(document, reader, path, browser, unlock: false);
+        RequireAccountActions(document, reader, path, browser, unlock: true);
         var writer = PermissionContract.Create(document.AsObject(), new HashSet<string>([Write], StringComparer.Ordinal));
         Assert.Null(writer[Paths]![path]![Get]);
         var create = writer[Paths]![path]![Post]!;
@@ -120,18 +121,23 @@ internal static class UserProfileContractAssertions
 
     private static readonly string[] DisableFields = ["confirmed", "reason"], StatusFields = ["enabled", "expiresAt", "id", "userName"];
 
-    /// <summary>Proves the independent disable-only grant sees both action operations and only their bounded schemas.</summary>
-    private static void RequireDisablement(JsonNode document, JsonNode reader, string path, bool browser)
+    private static readonly string[] UnlockFields = ["confirmed"], LockFields = ["enabled", "expiresAt", "id", "locked", "userName"];
+
+    /// <summary>Proves the independent action grant sees both action operations and only their bounded schemas.</summary>
+    private static void RequireAccountActions(JsonNode document, JsonNode reader, string path, bool browser, bool unlock)
     {
-        const string Grant = "users.disable", Action = "/{id}/disable", ProofSuffix = "/disable/antiforgery/token";
-        const string Body = "DisableUser", Status = "AccountStatus";
-        var projected = PermissionContract.Create(document.AsObject(), new HashSet<string>([Grant], StringComparer.Ordinal));
-        Assert.Null(reader[Paths]?[path + Action]);
+        const string Disable = "users.disable", Unlock = "users.unlock", DisablePath = "/{id}/disable", UnlockPath = "/{id}/unlock";
+        const string DisableProof = "/disable/antiforgery/token", UnlockProof = "/unlock/antiforgery/token";
+        var grant = unlock ? Unlock : Disable;
+        var actionPath = unlock ? UnlockPath : DisablePath;
+        const string Body = "DisableUser", Status = "AccountStatus", UnlockBody = "UnlockUser", Lock = "AccountLockout";
+        var projected = PermissionContract.Create(document.AsObject(), new HashSet<string>([grant], StringComparer.Ordinal));
+        Assert.Null(reader[Paths]?[path + actionPath]);
         Assert.Null(projected[Paths]?[path]);
         Assert.Null(projected[Paths]?[path + DetailsPath]);
-        var action = projected[Paths]![path + Action]!;
-        RequireAccess(action[Get]!, browser, local: false, Grant);
-        RequireAccess(action[Post]!, browser, local: false, Grant);
+        var action = projected[Paths]![path + actionPath]!;
+        RequireAccess(action[Get]!, browser, local: false, grant);
+        RequireAccess(action[Post]!, browser, local: false, grant);
         Assert.Equal(FreshSeconds, action[Post]![Mfa]!.GetValue<int>());
         Assert.NotNull(action[Post]![Responses]![PreconditionFailed]);
         Assert.NotNull(action[Post]![Responses]![PreconditionRequired]);
@@ -140,11 +146,11 @@ internal static class UserProfileContractAssertions
         Assert.Equal(browser, parameters.Any(value => value![Name]!.GetValue<string>() == Csrf && value[Required]!.GetValue<bool>()));
         if (browser)
         {
-            RequireAccess(projected[Paths]![path + ProofSuffix]![Get]!, browser, local: true, Grant);
+            RequireAccess(projected[Paths]![path + (unlock ? UnlockProof : DisableProof)]![Get]!, browser, local: true, grant);
         }
         var schemas = projected[Components]![Schemas]!;
-        UserDirectoryContractAssertions.RequireFields(schemas[Body]!, DisableFields);
-        UserDirectoryContractAssertions.RequireFields(schemas[Status]!, StatusFields);
+        UserDirectoryContractAssertions.RequireFields(schemas[unlock ? UnlockBody : Body]!, unlock ? UnlockFields : DisableFields);
+        UserDirectoryContractAssertions.RequireFields(schemas[unlock ? Lock : Status]!, unlock ? LockFields : StatusFields);
     }
 
     /// <summary>Requires the closed role selection, original membership version, appropriate proof and the complete result for removal.</summary>

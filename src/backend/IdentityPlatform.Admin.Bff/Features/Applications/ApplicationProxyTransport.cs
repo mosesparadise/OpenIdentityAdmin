@@ -113,9 +113,9 @@ internal sealed class ApplicationProxyTransport : IDisposable
         return (details, tag);
     }
 
-    /// <summary>Sends one reviewed disablement operation and checks the returned target and status.</summary>
-    internal async Task<(AccountStatus Details, string Tag)> DisablementAsync(string path, BrowserAccessCredential access,
-        string id, DisableUser? input, string? version, CancellationToken token)
+    /// <summary>Sends one reviewed account operation and validates its bound response and changed version.</summary>
+    internal async Task<(TDetails Details, string Tag)> AccountActionAsync<TInput, TDetails>(string path, BrowserAccessCredential access,
+        TInput? input, string? version, Func<TDetails, bool> valid, CancellationToken token) where TInput : class where TDetails : class
     {
         using var request = AccountTransport.Request(input is null ? HttpMethod.Get : HttpMethod.Post, target, path, access, input, version);
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
@@ -124,9 +124,8 @@ internal sealed class ApplicationProxyTransport : IDisposable
         {
             throw new ApplicationProxyRejected((int)response.StatusCode);
         }
-        var (details, tag) = await AccountTransport.ReadAsync<AccountStatus>(response, HttpStatusCode.OK, token);
-        if (!details.IsValid(id) || details.ExpiresAt.Offset != TimeSpan.Zero ||
-            input is not null && (tag == version || details.Enabled))
+        var (details, tag) = await AccountTransport.ReadAsync<TDetails>(response, HttpStatusCode.OK, token);
+        if (!valid(details) || input is not null && tag == version)
         {
             throw new InvalidDataException();
         }

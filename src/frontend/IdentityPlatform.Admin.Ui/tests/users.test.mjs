@@ -273,3 +273,35 @@ test('Given_a_reviewed_disablement_When_the_receipt_arrives_Then_only_a_new_disa
     }
   } finally { globalThis.fetch = prior; delete globalThis.window; }
 });
+
+test('Given_a_reviewed_unlock_When_the_receipt_arrives_Then_only_a_new_enabled_unlocked_status_confirms_the_single_write', async () => {
+  const { accountStatus, unknownUnlock } = await import('./disablement.mjs');
+  const id = "legacy!'user", userName = 'Casey', expires = Date.now() + 60_000;
+  const original = { userName, enabled: true, locked: true, expires, tag: '"' + 'a'.repeat(64) + '"' };
+  const next = '"' + 'b'.repeat(64) + '"', data = { id, userName, enabled: true, locked: false, expiresAt: new Date(expires).toISOString() };
+  const origin = 'https://bff.example.test', prior = globalThis.fetch;
+  globalThis.window = { location: { origin } };
+  try {
+    for (const [body, tag, accepted] of [[data, next, true], [data, original.tag, false], [{ ...data, enabled: false }, next, false], [{ ...data, locked: true }, next, false],
+      [{ ...data, id: 'other' }, next, false], [{ ...data, email: null }, next, false]]) {
+      const methods = [];
+      globalThis.fetch = async request => {
+        methods.push(request.method);
+        const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', etag: tag };
+        if (request.method === 'GET') {
+          assert.equal(new URL(request.url).pathname, '/bff/api/v1/users/unlock/antiforgery/token');
+          return Response.json({ requestToken: 'proof' }, { headers });
+        }
+        assert.equal(request.url, origin + '/bff/api/v1/users/legacy%21%27user/unlock');
+        assert.equal(request.headers.get('If-Match'), original.tag);
+        assert.equal(request.headers.get('X-CSRF-TOKEN'), 'proof');
+        assert.deepEqual(await request.json(), { confirmed: true });
+        return Response.json(body, { headers });
+      };
+      let sends = 0;
+      const result = await accountStatus(id, expires, new AbortController().signal, { original, onSend: () => sends++ }, true);
+      assert.equal(sends, 1); assert.deepEqual(methods, ['GET', 'POST']);
+      if (accepted) assert.equal(result.locked, false); else assert.equal(result, unknownUnlock);
+    }
+  } finally { globalThis.fetch = prior; delete globalThis.window; }
+});

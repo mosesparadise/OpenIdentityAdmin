@@ -31,7 +31,7 @@ internal static class UserProfileBrowserJourney
     private const string Enter = "Enter";
 
     /// <summary>Creates an ordinary user without email, adds its address while renaming it and verifies both persisted fields after reload.</summary>
-    internal static async Task<string> RequireAsync(IPage page, string roleId, Func<IPage, Task>? presentation = null)
+    internal static async Task<string> RequireAsync(IPage page, string roleId, Func<IPage, Task>? presentation = null, Func<string, Task>? lockAccount = null)
     {
         var collection = new Uri(new Uri(page.Url), Collection).AbsoluteUri;
         await Button(page, Create).ClickAsync();
@@ -67,9 +67,46 @@ internal static class UserProfileBrowserJourney
         Assert.Equal(SavedEmail, await Field(page, Email).InputValueAsync());
         await Button(page, Cancel).ClickAsync();
         await MembershipAsync(page, roleId, details.Url);
+        await UnlockAsync(page, details.Url, presentation, lockAccount);
         await DisableAsync(page, details.Url, presentation);
         await OpenAsync(page, collection, SavedName);
         return reloaded.Url;
+    }
+
+    private const string Unlock = "Unlock ", ConfirmUnlock = "Confirm unlock", CancelUnlock = "Cancel unlock";
+    private const string UnlockPath = "/unlock", Cleared = "Sign-in lock cleared.", NoLock = "This account has no active sign-in lock.";
+
+    /// <summary>Checks the read-only unlocked state and exercises keyboard cancellation and conditional unlock for a seeded lock.</summary>
+    private static async Task UnlockAsync(IPage page, string url, Func<IPage, Task>? presentation, Func<string, Task>? lockAccount)
+    {
+        await SearchAsync(page, SavedName);
+        var action = Button(page, Unlock + SavedName);
+        if (lockAccount is not null)
+        {
+            await lockAccount(Uri.UnescapeDataString(new Uri(url).Segments[^1]));
+            await action.PressAsync(Enter);
+            await Button(page, ConfirmUnlock).WaitForAsync();
+            if (presentation is not null)
+            {
+                await presentation(page);
+            }
+            await Button(page, CancelUnlock).PressAsync(Enter);
+            await Assertions.Expect(action).ToBeFocusedAsync();
+            var target = url + UnlockPath;
+            var read = await page.RunAndWaitForResponseAsync(() => action.PressAsync(Enter),
+                item => item.Url == target && item.Request.Method == HttpMethod.Get.Method);
+            var result = await SubmitAsync(page, ConfirmUnlock, HttpMethod.Post, target, HttpStatusCode.OK);
+            Assert.Equal(await read.HeaderValueAsync(Version), await result.Request.HeaderValueAsync(Precondition));
+            await NoticeAsync(page, Cleared);
+            await SearchAsync(page, SavedName);
+        }
+        await action.PressAsync(Enter);
+        await page.GetByText(NoLock, new()
+        {
+            Exact = true
+        }).WaitForAsync();
+        Assert.Equal(0, await Button(page, ConfirmUnlock).CountAsync());
+        await Button(page, Back).PressAsync(Enter);
     }
 
     private const string Disable = "Disable ", DisableSuffix = "/disable", DisableHeading = "Disable account", CancelDisable = "Cancel disablement";

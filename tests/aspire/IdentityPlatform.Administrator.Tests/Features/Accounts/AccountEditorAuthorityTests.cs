@@ -12,6 +12,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
 public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
 {
     private const string Disable = "/disable", Separator = "/", Confirm = """{"reason":"offboarding","confirmed":true}""";
+    private const string Unlock = "/unlock", UnlockBody = """{"confirmed":true}""";
     private const string Write = "users.write";
 
     /// <summary>Current IdentityAdministrator membership can create; removal of its write grant immediately withdraws editor reads and both mutations.</summary>
@@ -54,9 +55,15 @@ public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
         var path = Separator + Uri.EscapeDataString(profile.Id) + Disable;
         using var reviewed = await test.CatalogueAsync(HttpMethod.Get, UserDirectoryData.ApiCollection + path);
         Assert.Equal(HttpStatusCode.OK, reviewed.StatusCode);
+        await UnlockBoundaryEvidence.RequireAsync(test);
+        var unlockPath = Separator + Uri.EscapeDataString(profile.Id) + Unlock;
+        using var unlockRead = await test.CatalogueAsync(HttpMethod.Get, UserDirectoryData.ApiCollection + unlockPath);
+        Assert.Equal(HttpStatusCode.OK, unlockRead.StatusCode);
         test.Environment.Issuer.Account.Journey.Clock.Now = await ApplicationHttpUpdateEvidence.NativeDeadlineAsync(test);
         foreach (var direct in new[] { true, false })
         {
+            await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + unlockPath,
+                UnlockBody, unlockRead.Headers.ETag!.ToString(), direct, csrf: proof), HttpStatusCode.Unauthorized);
             await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + path,
                 Confirm, reviewed.Headers.ETag!.ToString(), direct, csrf: proof), HttpStatusCode.Unauthorized);
             await DeniedAsync(SendAsync(test, HttpMethod.Post, direct, name: Renamed, proof: proof), HttpStatusCode.Unauthorized);
@@ -82,6 +89,9 @@ public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
         {
             foreach (var direct in new[] { true, false })
             {
+                var lockout = (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + Separator + Uri.EscapeDataString(id) + Unlock;
+                await DeniedAsync(test.CatalogueAsync(HttpMethod.Get, lockout, direct: direct), HttpStatusCode.Conflict);
+                await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, lockout, UnlockBody, profile.Tag, direct, csrf: proof), HttpStatusCode.Conflict);
                 var path = (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + Separator + Uri.EscapeDataString(id) + Disable;
                 await DeniedAsync(test.CatalogueAsync(HttpMethod.Get, path, direct: direct), HttpStatusCode.Conflict);
                 await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, path, Confirm, profile.Tag, direct, csrf: proof), HttpStatusCode.Conflict);

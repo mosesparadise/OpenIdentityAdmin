@@ -11,7 +11,7 @@ internal static class AccountEditorWire
     internal const string Renamed = "Ordinary.Bravo";
     internal const string Email = "amber@example.test";
     internal const string OtherEmail = "bravo@example.test";
-    private const string TokenPath = UserDirectoryData.BrowserCollection + "/antiforgery/token";
+    private const string TokenPath = "/antiforgery/token";
     private const string Token = "requestToken";
     private const string IdField = "id";
     private const string NameField = "userName";
@@ -23,9 +23,9 @@ internal static class AccountEditorWire
     private static readonly string[] Fields = [EmailField, EnabledField, ExpiryField, IdField, NameField];
 
     /// <summary>Obtains a genuine same-session proof from the account family's own endpoint.</summary>
-    internal static async Task<string> ProofAsync(ApplicationHttpFixture test)
+    internal static async Task<string> ProofAsync(ApplicationHttpFixture test, string suffix = "")
     {
-        using var response = await test.Browser.GetAsync(TokenPath, TestContext.Current.CancellationToken);
+        using var response = await test.Browser.GetAsync(UserDirectoryData.BrowserCollection + suffix + TokenPath, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var json = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         return json.RootElement.GetProperty(Token).GetString()!;
