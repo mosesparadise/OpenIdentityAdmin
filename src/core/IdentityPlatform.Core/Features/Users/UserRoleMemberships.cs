@@ -26,6 +26,7 @@ public sealed record UserRoleMemberships([property: MinLength(1), MaxLength(User
 {
     public const int Maximum = 64;
     public const string Suffix = "/roles";
+    public const string RemovalSuffix = "/removals";
 
     /// <summary>Checks the original target, exact role records, cardinality and canonical ordering before publication.</summary>
     /// <example><code>bool valid = view.IsValid("user-id");</code></example>

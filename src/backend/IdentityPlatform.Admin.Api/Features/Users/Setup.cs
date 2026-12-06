@@ -6,6 +6,7 @@ namespace IdentityPlatform.Admin.Api.Features.Users;
 /// <summary>Registers the versioned user directory within the explicitly enabled management surface.</summary>
 internal static class Setup
 {
+    private const string RemoveRole = "RemoveUserRole";
     private const string Operation = "ListUsers";
     private const string Summary = "List users by normalized username prefix.";
 
@@ -34,10 +35,13 @@ internal static class Setup
         Profile(group.MapPut(DetailsPath, (Func<HttpContext, string, Task>)UserProfileEndpoint.UpdateAsync))
             .WithName(Update).WithSummary(UpdateSummary).Accepts<UserProfileInput>(JsonType).Produces<UserProfileDetails>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
-        Profile(group.MapGet(Roles, (Func<HttpContext, string, Task>)MembershipEndpoint.HandleAsync))
+        Profile(group.MapGet(Roles, (HttpContext http, string id) => MembershipEndpoint.HandleAsync(http, id, remove: false)))
             .WithName(ReadRoles).Produces<UserRoleMemberships>().ProducesProblem(StatusCodes.Status404NotFound);
-        Profile(group.MapPost(Roles, (Func<HttpContext, string, Task>)MembershipEndpoint.HandleAsync))
+        Profile(group.MapPost(Roles, (HttpContext http, string id) => MembershipEndpoint.HandleAsync(http, id, remove: false)))
             .WithName(AssignRole).Accepts<RoleAssignment>(JsonType).Produces<UserRoleMemberships>()
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        Profile(group.MapPost(Roles + UserRoleMemberships.RemovalSuffix, (HttpContext http, string id) => MembershipEndpoint.HandleAsync(http, id, remove: true)))
+            .WithName(RemoveRole).Accepts<RoleAssignment>(JsonType).Produces<UserRoleMemberships>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         return endpoints;
     }

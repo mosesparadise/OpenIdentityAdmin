@@ -73,4 +73,4 @@ internal static class MembershipTarget
 internal sealed record MembershipView(UserRoleMemberships Details, string Version);
 
 /// <summary>Binds a selected role to one subject and exact membership observation.</summary>
-internal sealed record MembershipIntent(string UserId, RoleAssignment Assignment, string Version);
+internal sealed record MembershipIntent(string UserId, RoleAssignment Assignment, string Version, bool Remove);

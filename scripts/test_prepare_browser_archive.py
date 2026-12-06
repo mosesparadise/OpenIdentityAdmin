@@ -29,16 +29,15 @@ class BrowserArchiveTests(unittest.TestCase):
         continuation = 'URIs: https://security.ubuntu.com/ubuntu/\r\n http://azure.archive.ubuntu.com/ubuntu\r\n'
         self.assertEqual(continuation.replace('azure.archive.', 'archive.'), rewrite(continuation, True))
 
-    def test_Given_hosted_sources_When_preparing_Then_primary_and_security_keep_their_declared_suites(self):
-        """Route signed security-only stanzas to Canonical security, preserving comments, options and other origins."""
+    def test_Given_hosted_sources_When_preparing_Then_all_https_mirrors_keep_the_declared_suites(self):
+        """Keep suite and signing options, and pin the three official mirrors with an HTTPS-only ordered list."""
         selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
-        primary = 'https://archive.ubuntu.com/ubuntu/'
-        security = 'https://security.ubuntu.com/ubuntu/'
+        managed = 'mirror+file:/etc/apt/identity-browser-mirrors.txt'
         ordinary = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', selector)
         separate = ordinary.replace('Suites: noble noble-updates noble-backports', 'Suites:\n noble-security')
         other = 'Types: deb\nURIs: https://other.example.test/ubuntu/\nSuites: noble-security\n'
         hosted = ordinary + '\n# compare ' + selector + '\n' + separate + '\n' + other
-        expected = ordinary.replace(selector, primary) + '\n# compare ' + selector + '\n' + separate.replace(selector, security) + '\n' + other
+        expected = ordinary.replace(selector, managed) + '\n# compare ' + selector + '\n' + separate.replace(selector, managed) + '\n' + other
         legacy = ('deb [arch=amd64 signed-by=/keyring.gpg] ' + selector + ' noble main\r\n' +
                   'deb-src ' + selector + ' noble-security main # retained\r\n')
         for invalid in [selector + '?x=1', selector + '.other', selector.replace('mirror+file:', 'file:'),
@@ -54,8 +53,17 @@ class BrowserArchiveTests(unittest.TestCase):
             old = root / 'sources.list'
             old.write_bytes(legacy.encode())
             prepare(root)
+            mirror_list = root / 'identity-browser-mirrors.txt'
+            self.assertEqual(['https://azure.archive.ubuntu.com/ubuntu/\tpriority:1', 'https://archive.ubuntu.com/ubuntu/\tpriority:2',
+                              'https://security.ubuntu.com/ubuntu/\tpriority:3'], mirror_list.read_text().splitlines())
+            self.assertEqual(0o644, mirror_list.stat().st_mode & 0o7777)
             self.assertEqual(expected, path.read_text())
-            self.assertEqual(legacy.replace(selector, primary, 1).replace(selector, security).encode(), old.read_bytes())
+            self.assertEqual(legacy.replace(selector, managed).encode(), old.read_bytes())
+            for mode in (0o600, 0o666):
+                mirror_list.chmod(mode)
+                with self.assertRaises(ValueError):
+                    prepare(root)
+            mirror_list.chmod(0o644)
             prepare(root)
             execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
 
@@ -73,7 +81,28 @@ class BrowserArchiveTests(unittest.TestCase):
                 prepare(root)
             self.assertEqual(original, path.read_bytes())
             self.assertFalse(config.exists())
+            self.assertFalse((root / 'identity-browser-mirrors.txt').exists())
             execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
+
+    def test_Given_existing_mirror_file_When_its_contents_or_target_differ_Then_preparation_stops_before_changes(self):
+        """Reject a different mirror list and symbolic redirection before setting up APT."""
+        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
+            root = Path(directory)
+            (root / 'apt.conf.d').mkdir()
+            path = root / 'sources.list'
+            source = 'deb mirror+file:/etc/apt/apt-mirrors.txt noble-security main\n'
+            path.write_text(source)
+            mirrors = root / 'identity-browser-mirrors.txt'
+            mirrors.write_text('https://example.test/ubuntu/\n')
+            for linked in (False, True):
+                if linked:
+                    mirrors.unlink()
+                    mirrors.symlink_to(path)
+                with self.assertRaises(ValueError):
+                    prepare(root)
+                self.assertEqual(source, path.read_text())
+                self.assertFalse(any((root / 'apt.conf.d').iterdir()))
+            execute.assert_not_called()
 
     def test_Given_legacy_sources_When_rewriting_Then_options_and_comments_are_preserved(self):
         """Constrain changes to the URI after the optional apt options, without weakening signed-by."""
@@ -244,4 +273,4 @@ class BrowserArchiveTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(10)
+    run(11)

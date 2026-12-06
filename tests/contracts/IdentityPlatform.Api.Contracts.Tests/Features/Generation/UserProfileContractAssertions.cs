@@ -69,6 +69,8 @@ internal static class UserProfileContractAssertions
     private static readonly string[] DetailsFields = [Email, "enabled", "expiresAt", "id", "userName"];
     private static readonly string[] NullableText = ["null", "string"];
 
+    private const string RemovalPath = "/{id}/roles/removals", RemovalApi = "RemoveUserRole", RemovalBrowser = "RemoveBrowserUserRole";
+
     /// <summary>Filters using independently selected read-only and write-only principals, then checks the reachable operation and schema inventories.</summary>
     internal static void Require(JsonNode document, bool browser)
     {
@@ -92,6 +94,7 @@ internal static class UserProfileContractAssertions
         RequireProfile(put, browser, Put, browser ? UpdateBrowser : UpdateApi);
         var schemas = writer[Components]![Schemas]!;
         Assert.Null(reader[Paths]?[path + RolesPath]);
+        RequireRemoval(reader, writer, path, browser);
         var memberships = writer[Paths]![path + RolesPath]!;
         Assert.Equal(Write, memberships[Get]![Permission]!.GetValue<string>());
         Assert.Equal(FreshSeconds, memberships[Post]![Mfa]!.GetValue<int>());
@@ -112,6 +115,28 @@ internal static class UserProfileContractAssertions
             Assert.Equal(SchemaPrefix + Proof, BodyReference(token[Responses]![Ok]!));
             UserDirectoryContractAssertions.RequireFields(schemas[Proof]!, ProofFields);
         }
+    }
+
+    /// <summary>Requires the closed role selection, original membership version, appropriate proof and the complete result for removal.</summary>
+    private static void RequireRemoval(JsonNode reader, JsonNode writer, string path, bool browser)
+    {
+        const string Body = "requestBody";
+        Assert.Null(reader[Paths]?[path + RemovalPath]);
+        var operation = writer[Paths]![path + RemovalPath]![Post]!;
+        RequireAccess(operation, browser, local: false);
+        Assert.Equal(browser ? RemovalBrowser : RemovalApi, operation[OperationId]!.GetValue<string>());
+        Assert.Equal(FreshSeconds, operation[Mfa]!.GetValue<int>());
+        Assert.True(operation[Body]![Required]!.GetValue<bool>());
+        Assert.Equal(SchemaPrefix + Assign, BodyReference(operation[Body]!));
+        var success = operation[Responses]![Ok]!;
+        Assert.Equal(SchemaPrefix + Memberships, BodyReference(success));
+        Assert.True(success[Headers]![Version]![Required]!.GetValue<bool>());
+        Assert.Equal(VersionPattern, success[Headers]![Version]![Schema]![Pattern]!.GetValue<string>());
+        Assert.NotNull(operation[Responses]![PreconditionFailed]);
+        Assert.NotNull(operation[Responses]![PreconditionRequired]);
+        var parameters = operation[Parameters]!.AsArray();
+        Assert.Contains(parameters, p => p![Name]!.GetValue<string>() == IfMatch && p[Required]!.GetValue<bool>());
+        Assert.Equal(browser, parameters.Any(p => p![Name]!.GetValue<string>() == Csrf && p[Required]!.GetValue<bool>()));
     }
 
     /// <summary>Checks fresh authority and exact version and CSRF preconditions for each successful representation or mutation.</summary>

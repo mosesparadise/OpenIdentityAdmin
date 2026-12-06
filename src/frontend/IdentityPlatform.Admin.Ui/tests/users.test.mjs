@@ -209,3 +209,35 @@ test('Given_original_membership_authority_When_proof_outlives_the_view_Then_no_r
     assert.match(result, /Sign in/);
   } finally { Date.now = now; globalThis.fetch = prior; delete globalThis.window; }
 });
+
+test('Given_a_reviewed_role_removal_When_the_result_is_uncertain_Then_the_browser_requires_an_exact_subtraction_and_never_replays', async () => {
+  const { loadMembership, unknownOutcome } = await import('./membership.mjs');
+  const expires = Date.now() + 60_000, survivor = { id: 'A', name: 'Legacy ' }, selected = { id: '../roles/%2F/é', name: 'Endpoint' };
+  const oldTag = '"' + 'a'.repeat(64) + '"', newTag = '"' + 'b'.repeat(64) + '"';
+  const original = { roles: [selected, survivor], expires, tag: oldTag };
+  const origin = 'https://bff.example.test', prior = globalThis.fetch;
+  globalThis.window = { location: { origin } };
+  try {
+    for (const [roles, tag, accepted] of [
+      [[survivor], newTag, true], [[survivor], oldTag, false], [[], newTag, false],
+      [[{ ...survivor, name: 'Legacy' }], newTag, false], [[selected], newTag, false], [original.roles, newTag, false]
+    ]) {
+      const methods = [];
+      globalThis.fetch = async request => {
+        methods.push(request.method);
+        const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', etag: tag };
+        if (request.method === 'GET') return Response.json({ requestToken: 'proof' }, { headers });
+        assert.equal(request.url, origin + '/bff/api/v1/users/user/roles/removals');
+        assert.equal(request.headers.get('If-Match'), oldTag);
+        assert.equal(request.headers.get('X-CSRF-TOKEN'), 'proof');
+        assert.deepEqual(await request.json(), { roleId: selected.id });
+        return Response.json({ userId: 'user', roles, expiresAt: new Date(expires).toISOString() }, { headers });
+      };
+      let dispatches = 0;
+      const result = await loadMembership('user', expires, new AbortController().signal,
+        { remove: true, original, roleId: selected.id, onSend: () => dispatches++ });
+      assert.deepEqual(methods, ['GET', 'POST']); assert.equal(dispatches, 1);
+      if (accepted) assert.deepEqual(result.roles, [survivor]); else assert.equal(result, unknownOutcome);
+    }
+  } finally { globalThis.fetch = prior; delete globalThis.window; }
+});

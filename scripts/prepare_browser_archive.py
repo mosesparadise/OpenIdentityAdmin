@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
 """Select Ubuntu's official archive on disposable CI runners before browser provisioning."""
 from pathlib import Path
+import os
 import platform
 import re
+import stat
 import subprocess
 from urllib.parse import urlsplit, urlunsplit
 
 REGIONAL = 'azure.archive.ubuntu.com'
 OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
-SECURITY = 'security.ubuntu.com'
+MIRROR_FILE = 'identity-browser-mirrors.txt'
+MIRROR_URI = 'mirror+file:/etc/apt/' + MIRROR_FILE
+# APT can select another official HTTPS origin while validating the same signed suite and package digests.
+MIRRORS = ('https://azure.archive.ubuntu.com/ubuntu/\tpriority:1\n'
+           'https://archive.ubuntu.com/ubuntu/\tpriority:2\n'
+           'https://security.ubuntu.com/ubuntu/\tpriority:3\n')
 # Cold signed indexes can take several minutes across concurrent hosted browser jobs.
 INDEX_REFRESH_SECONDS = 420
 INDEX_CONFIG = 'apt.conf.d/99identity-browser-indexes'
@@ -22,10 +29,10 @@ def targets_archive(value):
     return REGIONAL in value.lower() or 'apt-mirrors' in value.lower()
 
 
-def archive_uri(value, security=False):
+def archive_uri(value):
     """Replace only the exact Ubuntu archive origin; reject ambiguous matching references."""
     if value == HOSTED_MIRROR:
-        return f'https://{SECURITY if security else OFFICIAL}/ubuntu/'
+        return MIRROR_URI
     if not targets_archive(value):
         return value
     uri = urlsplit(value)
@@ -36,18 +43,6 @@ def archive_uri(value, security=False):
 
 
 def rewrite(source, deb822):
-    """Choose a Canonical archive per stanza, retaining all suite, option and trust declarations."""
-    if not deb822:
-        return rewrite_declarations(source, False)
-    parts = re.split(r'(?m)(^[ \t]*\r?\n)', source)
-    for index, stanza in enumerate(parts):
-        suites = re.search(r'(?im)^Suites:[ \t]*([^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*)', stanza)
-        security = suites is not None and suites[1].split() == ['noble-security']
-        parts[index] = rewrite_declarations(stanza, True, security)
-    return ''.join(parts)
-
-
-def rewrite_declarations(source, deb822, security=False):
     """Preserve every byte except validated URI tokens in non-comment repository declarations."""
     result, field = [], None
     for line in source.splitlines(keepends=True):
@@ -63,7 +58,7 @@ def rewrite_declarations(source, deb822, security=False):
                 if targets_archive(line):
                     if field != 'uris':
                         raise ValueError('Regional archive outside a URIs field')
-                    line = re.sub(r'\S+', lambda match: archive_uri(match[0], security), line)
+                    line = re.sub(r'\S+', lambda match: archive_uri(match[0]), line)
             elif targets_archive(line.split('#', 1)[0]):
                 declaration = re.match(r'^(deb(?:-src)?\s+(?:\[[^\]\r\n]+\]\s+)?)(\S+)(\s+.+)$', line)
                 if not declaration:
@@ -71,7 +66,7 @@ def rewrite_declarations(source, deb822, security=False):
                 suites = declaration[3].split(maxsplit=1)
                 if not suites:
                     raise ValueError('Missing Ubuntu archive suite')
-                uri = archive_uri(declaration[2], suites[0] == 'noble-security')
+                uri = archive_uri(declaration[2])
                 if uri == declaration[2] or targets_archive(declaration[1] + declaration[3]):
                     raise ValueError('Regional archive outside a repository URI')
                 line = line[:declaration.start(2)] + uri + line[declaration.end(2):]
@@ -86,32 +81,40 @@ def source_changes(root):
     if not paths:
         raise ValueError('Missing Ubuntu repository sources')
     changes = []
+    uses_mirrors = False
     for path in paths:
         if path.is_symlink() or not path.is_file():
             raise ValueError('Unexpected repository source file')
         original = path.read_bytes().decode('utf-8')
         updated = rewrite(original, path.suffix == '.sources')
+        uses_mirrors |= any(MIRROR_URI in line.partition('#')[0].split() for line in updated.splitlines())
         if updated != original:
             changes.append((path, original, updated))
-    return changes
+    return changes, uses_mirrors
 
 
 def prepare(root):
     """Configure both the initial refresh and the subsequent native browser installation."""
-    changes = source_changes(root)
-    config = root / INDEX_CONFIG
-    if config.parent.is_symlink() or not config.parent.is_dir():
-        raise ValueError('Unexpected apt configuration directory')
-    if config.is_symlink() or (config.exists() and
-                               (not config.is_file() or config.read_bytes() != INDEX_SETTINGS.encode())):
-        raise ValueError('Conflicting browser apt configuration')
-    created = False
-    written = []
+    changes, uses_mirrors = source_changes(root)
+    configs = {root / INDEX_CONFIG: INDEX_SETTINGS}
+    if uses_mirrors:
+        configs[root / MIRROR_FILE] = MIRRORS
+    for path, content in configs.items():
+        if path.parent.is_symlink() or not path.parent.is_dir() or path.is_symlink() or (
+                path.exists() and (not path.is_file() or path.read_bytes() != content.encode())):
+            raise ValueError('Conflicting browser apt configuration')
+        if path.name == MIRROR_FILE and path.exists():
+            metadata = path.stat()
+            if stat.S_IMODE(metadata.st_mode) != 0o644 or metadata.st_uid != os.geteuid():
+                raise ValueError('Unexpected browser mirror-list ownership or permissions')
+    created, written = [], []
     try:
-        if not config.exists():
-            with config.open('x', encoding='ascii') as stream:
-                created = True
-                stream.write(INDEX_SETTINGS)
+        for path, content in configs.items():
+            if not path.exists():
+                with path.open('x', encoding='ascii') as stream:
+                    created.append(path)
+                    stream.write(content)
+                path.chmod(0o644)
         for path, original, updated in changes:
             written.append((path, original))
             path.write_bytes(updated.encode('utf-8'))
@@ -123,11 +126,11 @@ def prepare(root):
                 path.write_bytes(original.encode('utf-8'))
             except OSError as error:
                 failure.add_note(f'Could not restore {path}: {error}')
-        if created:
+        for path in reversed(created):
             try:
-                config.unlink()
+                path.unlink()
             except OSError as error:
-                failure.add_note(f'Could not remove {config}: {error}')
+                failure.add_note(f'Could not remove {path}: {error}')
         raise
     print(f'Ubuntu browser provisioning: updated {len(changes)} archive source files.')
 

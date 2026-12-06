@@ -46,6 +46,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipHttpTests.Given_AuditFailureOrCapacity_When_AUserRoleIsAdded_Then_PreviousMembershipsAndVersionsRemainIntact(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipHttpTests.Given_OneMembershipVersion_When_TwoRoleAssignmentsRace_Then_OneNativeEdgeAndItsAuditCommit(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipHttpTests.Given_ProtectedSubjectsOrWithdrawnAuthority_When_MembershipsAreRequested_Then_TheNativeSetIsPreserved(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipRemovalHttpTests.Given_ReviewedMemberships_When_RemovalsRaceOrAuditFails_Then_OnlyOneExactRemovalCommits(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OracleTests.Given_PublishedBase32Vectors_When_EnrollmentOracleRuns_Then_AllExpectedNativeWidthCodesMatch(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OwnershipTests.Given_CommittedGrant_When_SigningAuthorityIsClaimedAgain_Then_ReuseIsRejected(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OwnershipTests.Given_ForeignHelperContext_When_RevocationOrEligibilityIsRequested_Then_NoIndependentMutationOccurs(provider: \"PostgreSql\")",
@@ -1586,6 +1587,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipHttpTests.Given_AuditFailureOrCapacity_When_AUserRoleIsAdded_Then_PreviousMembershipsAndVersionsRemainIntact(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipHttpTests.Given_OneMembershipVersion_When_TwoRoleAssignmentsRace_Then_OneNativeEdgeAndItsAuditCommit(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipHttpTests.Given_ProtectedSubjectsOrWithdrawnAuthority_When_MembershipsAreRequested_Then_TheNativeSetIsPreserved(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipRemovalHttpTests.Given_ReviewedMemberships_When_RemovalsRaceOrAuditFails_Then_OnlyOneExactRemovalCommits(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OracleTests.Given_PublishedBase32Vectors_When_EnrollmentOracleRuns_Then_AllExpectedNativeWidthCodesMatch(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OwnershipTests.Given_CommittedGrant_When_SigningAuthorityIsClaimedAgain_Then_ReuseIsRejected(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OwnershipTests.Given_ForeignHelperContext_When_RevocationOrEligibilityIsRequested_Then_NoIndependentMutationOccurs(provider: \"SqlServer\")",
@@ -4891,6 +4893,44 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
         "typeName": "MembershipHttpTests",
         "methodName": "Given_ProtectedSubjectsOrWithdrawnAuthority_When_MembershipsAreRequested_Then_TheNativeSetIsPreserved",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipRemovalHttpTests.Given_ReviewedMemberships_When_RemovalsRaceOrAuditFails_Then_OnlyOneExactRemovalCommits(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "MembershipRemovalHttpTests",
+        "methodName": "Given_ReviewedMemberships_When_RemovalsRaceOrAuditFails_Then_OnlyOneExactRemovalCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.MembershipRemovalHttpTests.Given_ReviewedMemberships_When_RemovalsRaceOrAuditFails_Then_OnlyOneExactRemovalCommits(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "MembershipRemovalHttpTests",
+        "methodName": "Given_ReviewedMemberships_When_RemovalsRaceOrAuditFails_Then_OnlyOneExactRemovalCommits",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [
