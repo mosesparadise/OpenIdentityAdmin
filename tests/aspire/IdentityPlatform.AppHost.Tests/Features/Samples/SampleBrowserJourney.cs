@@ -28,6 +28,7 @@ internal static class SampleBrowserJourney
     private const string Orders = "Call orders API";
     private const string Logout = "Sign out locally";
     private const string SignedOut = "Signed out of this sample browser. Other applications and browsers are unchanged.";
+    private const string ExpectedProfile = "The committed profile response must display the successful UserInfo result.";
     private const string ProfileSuccess = "Current profile received.";
     private const string OrdersSuccess = "Orders API accepted this token: sample-order-001 is Ready.";
     private const string SignedIn = "Signed in as";
@@ -139,15 +140,20 @@ internal static class SampleBrowserJourney
                 reply.Request.IsNavigationRequest && reply.Request.Frame == page.MainFrame);
         TestContext.Current.TestOutputHelper?.WriteLine(ProfileResponseStatus, response.Status);
         Assert.Equal((int)HttpStatusCode.OK, response.Status);
+        await page.WaitForURLAsync(ProfileAction, new()
+        {
+            WaitUntil = WaitUntilState.DOMContentLoaded
+        });
         var status = page.GetByRole(AriaRole.Region, new()
         {
             Name = ResultRegion,
             Exact = true
         }).GetByRole(AriaRole.Status);
-        await Assertions.Expect(status.And(page.GetByText(ProfileSuccess, new()
+        await status.WaitForAsync();
+        Assert.True(await status.And(page.GetByText(ProfileSuccess, new()
         {
             Exact = true
-        }))).ToBeVisibleAsync();
+        })).IsVisibleAsync(), ExpectedProfile);
     }
 
     /// <summary>Logs out one sample browser, then requires a second independent browser's live profile action to remain valid.</summary>
