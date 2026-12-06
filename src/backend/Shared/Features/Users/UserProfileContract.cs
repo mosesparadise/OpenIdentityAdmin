@@ -39,6 +39,7 @@ internal static class UserProfileContract
         var membership = path + DetailsSuffix + UserRoleMemberships.Suffix;
         Describe(document, membership, HttpMethod.Get, browser, membership: true);
         Describe(document, membership, HttpMethod.Post, browser, membership: true);
+        Describe(document, membership + UserRoleMemberships.RemovalSuffix, HttpMethod.Post, browser, membership: true);
         UserContract.CloseSchema(document, nameof(UserRoleMemberships));
         UserContract.CloseSchema(document, nameof(AssignedRole));
         UserContract.CloseSchema(document, nameof(RoleAssignment));

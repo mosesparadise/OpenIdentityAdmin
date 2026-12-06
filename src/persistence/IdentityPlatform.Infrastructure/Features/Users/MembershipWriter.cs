@@ -12,12 +12,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace IdentityPlatform.Infrastructure.Features.Users;
 
-/// <summary>Adds one custom role using the owned native Identity manager and verifies the exact resulting membership.</summary>
+/// <summary>Changes one custom role association using the owned native Identity manager and verifies the exact resulting membership.</summary>
 internal static class MembershipWriter
 {
     private const string User = "User", Role = "Role", Assigned = "UserRoleAssigned", AssignedRole = "AssignedToUser";
 
-    /// <summary>Conditions the addition on the original target version and commits both audit targets in the same caller-owned transaction.</summary>
+    private const string Removed = "UserRoleRemoved", RemovedRole = "RemovedFromUser";
+
+    /// <summary>Conditions the change on the original target version and commits both audit targets in the same caller-owned transaction.</summary>
     internal static ValueTask<MembershipView> StageAsync(ProtocolStorageScope scope, MembershipIntent intent, string actor, Guid correlation,
         DateTimeOffset deadline, CancellationToken token) => scope.Owner.RunAsync(async current =>
     {
@@ -31,16 +33,18 @@ internal static class MembershipWriter
             throw new UserProfileRejected(UserProfileFailure.Stale);
         }
         var role = await SelectAsync(database, manager, intent.Assignment.RoleId, current);
-        if (before.Details.Roles.Count >= GovernanceLimits.Memberships || before.Details.Roles.Any(row => row.Id == role.Id))
+        var assigned = before.Details.Roles.Any(row => row.Id == role.Id);
+        if (intent.Remove != assigned || !intent.Remove && before.Details.Roles.Count >= GovernanceLimits.Memberships)
         {
             throw new UserProfileRejected(UserProfileFailure.Conflict);
         }
-        await AddAsync(database, manager, intent.UserId, role, current);
+        await ChangeAsync(database, manager, intent, role, current);
         var now = scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds();
-        await IdentityChangeAudit.SaveAsync(database, actor, intent.UserId, User, Assigned, correlation, now, current);
-        await IdentityChangeAudit.SaveAsync(database, actor, role.Id, Role, AssignedRole, correlation, now, current);
+        await IdentityChangeAudit.SaveAsync(database, actor, intent.UserId, User, intent.Remove ? Removed : Assigned, correlation, now, current);
+        await IdentityChangeAudit.SaveAsync(database, actor, role.Id, Role, intent.Remove ? RemovedRole : AssignedRole, correlation, now, current);
         var after = await MembershipTarget.ReadAsync(database, actor, intent.UserId, deadline, current);
-        var expected = before.Details.Roles.Append(new AssignedRole(role.Id, role.Name!)).OrderBy(row => row.Id, StringComparer.Ordinal);
+        var expected = intent.Remove ? before.Details.Roles.Where(row => row.Id != role.Id) :
+            before.Details.Roles.Append(new AssignedRole(role.Id, role.Name!)).OrderBy(row => row.Id, StringComparer.Ordinal);
         if (after.Version == before.Version || !after.Details.Roles.SequenceEqual(expected))
         {
             throw new InvalidDataException();
@@ -49,15 +53,17 @@ internal static class MembershipWriter
     }, token, write: true);
 
     /// <summary>Confirms native Identity rotated both stamps and preserved every other scalar on the account.</summary>
-    private static async Task AddAsync(PlatformDbContext database, UserProfileManager manager, string id, IdentityRole role, CancellationToken token)
+    private static async Task ChangeAsync(PlatformDbContext database, UserProfileManager manager, MembershipIntent intent, IdentityRole role, CancellationToken token)
     {
+        var id = intent.UserId;
         var user = await manager.FindByIdAsync(id);
         if (user is null || user.Id != id)
         {
             throw new UserProfileRejected(UserProfileFailure.Missing);
         }
         var original = database.Entry(user).CurrentValues.Clone();
-        UserProfileWriter.RequireSuccess(await manager.AddToRoleAsync(user, role.Name!), manager.ErrorDescriber, UserProfileFailure.Conflict);
+        var result = intent.Remove ? await manager.RemoveFromRoleAsync(user, role.Name!) : await manager.AddToRoleAsync(user, role.Name!);
+        UserProfileWriter.RequireSuccess(result, manager.ErrorDescriber, UserProfileFailure.Conflict);
         UserProfileWriter.RequireSuccess(await manager.UpdateSecurityStampAsync(user), manager.ErrorDescriber, UserProfileFailure.Conflict);
         var saved = await database.Users.AsNoTracking().SingleAsync(row => row.Id == id, token);
         var values = database.Entry(saved).CurrentValues;

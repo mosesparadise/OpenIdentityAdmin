@@ -71,6 +71,8 @@ internal static class UserProfileBrowserJourney
         return reloaded.Url;
     }
 
+    private const string Confirm = "Confirm removal", CancelRemoval = "Cancel removal", NoRoles = "No roles assigned.", Removal = "/removals";
+
     /// <summary>Adds a role from the user's membership editor and rereads the persisted membership after navigating away.</summary>
     private static async Task MembershipAsync(IPage page, string roleId, string userUrl)
     {
@@ -85,14 +87,31 @@ internal static class UserProfileBrowserJourney
         }).WaitForAsync();
         await Button(page, Back).ClickAsync();
         await Button(page, Manage + SavedName).ClickAsync();
-        await page.GetByRole(AriaRole.List, new()
+        var row = page.GetByRole(AriaRole.List, new()
         {
             Name = AssignedList
-        }).GetByRole(AriaRole.Listitem)
-            .Filter(new()
-            {
-                HasText = roleId
-            }).WaitForAsync();
+        }).GetByRole(AriaRole.Listitem).Filter(new()
+        {
+            HasText = roleId
+        });
+        var remove = row.GetByRole(AriaRole.Button);
+        await remove.PressAsync(Enter);
+        await Assertions.Expect(Button(page, CancelRemoval)).ToBeFocusedAsync();
+        await Button(page, CancelRemoval).PressAsync(Enter);
+        await Assertions.Expect(remove).ToBeFocusedAsync();
+        await remove.PressAsync(Enter);
+        var removed = await SubmitAsync(page, Confirm, HttpMethod.Post, userUrl + Memberships + Removal, HttpStatusCode.OK);
+        Assert.Equal(await response.HeaderValueAsync(Version), await removed.Request.HeaderValueAsync(Precondition));
+        await page.GetByText(NoRoles, new()
+        {
+            Exact = true
+        }).WaitForAsync();
+        await Button(page, Back).ClickAsync();
+        await Button(page, Manage + SavedName).ClickAsync();
+        await page.GetByText(NoRoles, new()
+        {
+            Exact = true
+        }).WaitForAsync();
         await Button(page, Back).ClickAsync();
     }
 

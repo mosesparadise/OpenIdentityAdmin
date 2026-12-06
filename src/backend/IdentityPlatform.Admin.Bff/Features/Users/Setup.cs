@@ -6,6 +6,7 @@ namespace IdentityPlatform.Admin.Bff.Features.Users;
 /// <summary>Composes the authorized, cookie-only user directory at the supported management version.</summary>
 internal static class Setup
 {
+    private const string RemoveRole = "RemoveBrowserUserRole";
     private const string ListUsers = "ListBrowserUsers";
     private const string Detail = UserDirectoryRules.Collection + "/{id}";
     private const string GetAntiforgery = "GetBrowserUserAntiforgery";
@@ -35,12 +36,15 @@ internal static class Setup
             .WithName(UpdateProfile).Accepts<UserProfileInput>(UserProfileRequest.Json).Produces<UserProfileDetails>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
-        var memberships = group.MapGet(Memberships, (Func<HttpContext, string, Task>)MembershipProxy.HandleAsync).WithName(ReadMemberships)
+        var memberships = group.MapGet(Memberships, (HttpContext http, string id) => MembershipProxy.HandleAsync(http, id, remove: false)).WithName(ReadMemberships)
             .Produces<UserRoleMemberships>().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
-        var assign = group.MapPost(Memberships, (Func<HttpContext, string, Task>)MembershipProxy.HandleAsync).WithName(AssignRole)
+        var assign = group.MapPost(Memberships, (HttpContext http, string id) => MembershipProxy.HandleAsync(http, id, remove: false)).WithName(AssignRole)
             .Accepts<RoleAssignment>(UserProfileRequest.Json).Produces<UserRoleMemberships>().ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
-        foreach (var endpoint in new[] { get, create, update, memberships, assign })
+        var remove = group.MapPost(Memberships + UserRoleMemberships.RemovalSuffix, (HttpContext http, string id) => MembershipProxy.HandleAsync(http, id, remove: true))
+            .WithName(RemoveRole).Accepts<RoleAssignment>(UserProfileRequest.Json).Produces<UserRoleMemberships>().ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        foreach (var endpoint in new[] { get, create, update, memberships, assign, remove })
         {
             endpoint.ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
                 .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status503ServiceUnavailable);

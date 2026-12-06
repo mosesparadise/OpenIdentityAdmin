@@ -56,7 +56,8 @@ export function inventory(document, surface, allowEmpty = false) {
       if (typeof op['x-required-permission'] !== 'string' || !op['x-required-permission']) throw new ContractViolation('Missing permission');
       if (surface === 'bff' && op['x-downstream-api-version'] !== 1) throw new ContractViolation('Missing explicit downstream mapping');
       if (['put', 'patch', 'delete', 'post'].includes(method)) {
-        const versionedPost = ['applications/{id}/secret-replacements', 'applications/{id}/clone', 'applications/{id}/retirement'].some(path => route === prefix + path);
+        const versionedPost = ['applications/{id}/secret-replacements', 'applications/{id}/clone', 'applications/{id}/retirement',
+          'users/{id}/roles', 'users/{id}/roles/removals'].some(path => route === prefix + path);
         const names = method === 'post' && !versionedPost ? [] : ['If-Match'];
         if (surface === 'bff') names.push('X-CSRF-TOKEN');
         for (const name of names) {

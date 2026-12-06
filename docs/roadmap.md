@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — ordinary user custom role removal
+
+M05-A now covers removing one selected custom role with recent MFA, a reviewed membership version and transactional audit. [Specification and tasks](../specs/033-custom-role-removal/tasks.md)
+
 ## Completed — ordinary user role assignment, 5 December 2026
 
 Administrators with current `users.write` and recent MFA can assign a custom role from **Users → Manage roles**. The editor shows the complete current membership and checks its version before every assignment. PostgreSQL, SQL Server, Chromium, WebKit and deployed Aspire verification passed on the tree merged at `563edfea`. [PR #179](https://github.com/mosesparadise/OpenIdentityAdmin/pull/179) · [Verification evidence](../specs/032-custom-role-assignment/verification.md)

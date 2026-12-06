@@ -95,7 +95,7 @@ internal sealed class ApplicationProxyTransport : IDisposable
 
     /// <summary>Reads or changes membership once at the selected canonical account endpoint.</summary>
     internal async Task<(UserRoleMemberships Details, string Tag)> MembershipAsync(string path, BrowserAccessCredential access,
-        string id, RoleAssignment? assignment, string? version, CancellationToken token)
+        string id, RoleAssignment? assignment, string? version, bool remove, CancellationToken token)
     {
         using var request = AccountTransport.Request(assignment is null ? HttpMethod.Get : HttpMethod.Post, target, path, access, assignment, version);
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
@@ -106,7 +106,7 @@ internal sealed class ApplicationProxyTransport : IDisposable
         }
         var (details, tag) = await AccountTransport.ReadAsync<UserRoleMemberships>(response, HttpStatusCode.OK, token);
         if (!details.IsValid(id) || details.ExpiresAt.Offset != TimeSpan.Zero ||
-            assignment is not null && (tag == version || !details.Roles.Any(role => role.Id == assignment.RoleId)))
+            assignment is not null && (tag == version || details.Roles.Any(role => role.Id == assignment.RoleId) == remove))
         {
             throw new InvalidDataException();
         }

@@ -7,19 +7,20 @@ using IdentityPlatform.Infrastructure.Features.Users;
 
 namespace IdentityPlatform.Admin.Api.Features.Users;
 
-/// <summary>Reads and conditionally adds custom role memberships for a selected ordinary account.</summary>
+/// <summary>Reads and conditionally changes custom role memberships for a selected ordinary account.</summary>
 internal static class MembershipEndpoint
 {
     private const string Separator = "/";
 
     /// <summary>Uses the original bearer and deadline for either a rollback-only read or one audited write.</summary>
-    internal static Task HandleAsync(HttpContext http, string id) => ApplicationHttpBoundary.RunAsync(http, async (budget, clock) =>
+    internal static Task HandleAsync(HttpContext http, string id, bool remove) => ApplicationHttpBoundary.RunAsync(http, async (budget, clock) =>
     {
         if (!UserProfileRules.IsId(id))
         {
             throw new ApplicationHttpRejected(StatusCodes.Status400BadRequest);
         }
-        var path = UserDirectoryRules.ApiPath + Separator + Uri.EscapeDataString(id) + UserRoleMemberships.Suffix;
+        var path = UserDirectoryRules.ApiPath + Separator + Uri.EscapeDataString(id) + UserRoleMemberships.Suffix +
+            (remove ? UserRoleMemberships.RemovalSuffix : string.Empty);
         var read = HttpMethods.IsGet(http.Request.Method);
         MembershipIntent? intent = null;
         if (read)
@@ -32,7 +33,7 @@ internal static class MembershipEndpoint
         }
         else
         {
-            intent = await InputAsync(http, id, path);
+            intent = await InputAsync(http, id, path, remove);
         }
         var identity = await ApplicationHttpBoundary.AuthenticateAsync(http, budget, clock);
         var factory = http.RequestServices.GetRequiredService<IServiceScopeFactory>();
@@ -47,13 +48,13 @@ internal static class MembershipEndpoint
     }, MembershipProblems.Title);
 
     /// <summary>Checks version, canonical path and complete JSON before touching native Identity.</summary>
-    private static async Task<MembershipIntent> InputAsync(HttpContext http, string id, string path)
+    private static async Task<MembershipIntent> InputAsync(HttpContext http, string id, string path, bool remove)
     {
         try
         {
             var (bytes, version) = await ApplicationMutationInput.ReadAsync(http, path, HttpMethods.Post, true, UserProfileVersion.IsCanonical, escapedSegment: true);
             var input = ApplicationJson.Parse<RoleAssignment>(bytes);
-            return input.IsValid() ? new(id, input, version!) : throw new InvalidDataException();
+            return input.IsValid() ? new(id, input, version!, remove) : throw new InvalidDataException();
         }
         catch (Exception error) when (error is JsonException or InvalidDataException or ArgumentException)
         {
