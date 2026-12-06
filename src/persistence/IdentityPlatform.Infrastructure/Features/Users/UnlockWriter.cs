@@ -1,7 +1,5 @@
-using IdentityPlatform.Core.Features.Users;
 using IdentityPlatform.Infrastructure.Features.Identity;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
-using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

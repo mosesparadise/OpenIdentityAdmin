@@ -21,14 +21,14 @@ internal static class UnlockBoundaryEvidence
         var ids = await UserDirectoryData.SeedAsync(actor);
         var enabled = ids[UserDirectoryData.First];
         var disabled = ids[UserDirectoryData.Second];
-        var end = test.Now.AddSeconds(LifetimeSeconds);
+        var end = DateTimeOffset.FromUnixTimeSeconds(test.Now.ToUnixTimeSeconds() + LifetimeSeconds);
         await LockAsync(test, enabled, end);
         await LockAsync(test, disabled, end);
         var original = await ReviewAsync(test, enabled, true, true, end);
         var denied = await ReviewAsync(test, disabled, false, true, end);
         await AccountEditorWire.DeniedAsync(PostAsync(test, disabled, denied), HttpStatusCode.Conflict);
         await RequireStateAsync(test, disabled, false, end, Failures);
-        actor.Journey.Clock.Now = end.AddTicks(1);
+        actor.Journey.Clock.Now = end.AddSeconds(1);
         await AccountEditorWire.DeniedAsync(PostAsync(test, enabled, original), HttpStatusCode.PreconditionFailed);
         var expired = await ReviewAsync(test, enabled, true, false);
         await AccountEditorWire.DeniedAsync(PostAsync(test, enabled, expired), HttpStatusCode.Conflict);
