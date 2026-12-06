@@ -1,0 +1,40 @@
+name: Check signed Ubuntu packages for PR 181
+on:
+  push:
+    branches: [ci/probe-pr181-ubuntu]
+permissions: {}
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [current, primary, regional, snapshot]
+    steps:
+      - name: Fetch signed Noble indexes and one pinned-by-index native package
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe=$(mktemp -d)
+          chmod 755 "$probe"
+          cd "$probe"
+          mkdir -p lists/partial
+          base=https://archive.ubuntu.com/ubuntu
+          security=$base
+          case "$SOURCE" in
+            current) security=https://security.ubuntu.com/ubuntu ;;
+            primary) ;;
+            regional) base=https://azure.archive.ubuntu.com/ubuntu; security=$base ;;
+            snapshot) base=https://snapshot.ubuntu.com/ubuntu/$(date -u -d yesterday +%Y%m%dT000000Z); security=$base ;;
+            *) exit 1 ;;
+          esac
+          printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] %s noble main universe\n' "$base" >sources.list
+          printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] %s noble-updates main universe\n' "$base" >>sources.list
+          printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] %s noble-security main universe\n' "$security" >>sources.list
+          opts=(-o "Dir::Etc::sourcelist=$probe/sources.list" -o Dir::Etc::sourceparts=- -o "Dir::State::Lists=$probe/lists" -o Acquire::Languages=none -o Acquire::Retries=1 -o Acquire::https::Timeout=15)
+          sudo apt-get "${opts[@]}" --error-on=any update
+          apt-get "${opts[@]}" download libnss3-tools
+          dpkg-deb --show ./libnss3-tools_*.deb
