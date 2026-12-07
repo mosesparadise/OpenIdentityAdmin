@@ -4,7 +4,9 @@
 
 The Users action and the owner’s password-reset form are behind explicit host settings. A successful reset ends the ordinary subject’s issuer sessions and revokes their existing application grants and revocable tokens. A recovery request alone leaves them usable. An application validating access tokens independently can continue to accept them until expiry plus configured clock skew.
 
-The provider fixture uses a password-bearing Development pilot account with a previously confirmed test address. The account editor creates ordinary users without credentials, and entering an email address leaves it unconfirmed. Owner-authenticated address enrollment and credentialless account onboarding are distinct flows.
+Visit `/account/recovery/account` on the issuer to sign in to recovery settings. Enter the current username and password. To verify an address, also enter the exact email saved on the account, then submit the code received there at `/account/recovery/confirm-address`. The password authorizes this one request. The page creates no reusable session or application grant. An ordinary account needs a local password, native lockout enabled and no enrolled second factor. Credentialless account onboarding remains a separate flow.
+
+The provider fixture exercises a password-bearing account outside the Development pilot and an unconfirmed pilot profile. It checks that the standalone account can sign in without any protocol session or authorization and uses the pilot’s existing protocol session to test revocation after reset.
 
 ## Running the provider scenario
 

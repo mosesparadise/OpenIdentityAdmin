@@ -1,9 +1,9 @@
-using IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery;
 using IdentityPlatform.AuthServer.Features.Accounts.Browser;
 using IdentityPlatform.AuthServer.Features.Accounts.Enrollment;
 using IdentityPlatform.AuthServer.Features.Accounts.Login;
 using IdentityPlatform.AuthServer.Features.Accounts.Maintenance;
 using IdentityPlatform.AuthServer.Features.Accounts.Mfa;
+using IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery;
 using IdentityPlatform.AuthServer.Features.Accounts.Recovery;
 using IdentityPlatform.AuthServer.Features.Accounts.Security;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;

@@ -18,6 +18,7 @@ internal static class Setup
         }).AddTokenProvider<RecoveryTokenProvider>(RecoveryTokenProvider.Name);
         services.AddScoped<UserProfileManager>();
         services.AddScoped<RecoveryRedemption>();
+        services.AddScoped<OwnerVerification>();
         return services;
     }
 }

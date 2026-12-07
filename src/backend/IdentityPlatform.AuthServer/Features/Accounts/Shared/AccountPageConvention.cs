@@ -12,6 +12,7 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     private const string ManagedRoute = "account/application/sign-in";
     private static readonly Dictionary<string, string> RecoveryPages = new(StringComparer.Ordinal)
     {
+        ["/OrdinaryRecovery/Owner"] = "account/recovery/account",
         ["/OrdinaryRecovery/Reset"] = "account/recovery/reset",
         ["/OrdinaryRecovery/Confirm"] = "account/recovery/confirm-address"
     };

@@ -81,7 +81,7 @@ export async function accountStatus(id: string, deadline: number, signal: AbortS
     const now = Date.now();
     const view = observeStatus(result.data, id, result.response.headers.get("etag"), now, unlock);
     if (!view || now >= deadline || options.signal.aborted ||
-        (change && ((recover ? !view.enabled : unlock ? !view.enabled || view.locked !== false : view.enabled) || (!recover && view.tag === change.original.tag) || view.userName !== change.original.userName))) return fail(503, sent);
+        (change && ((recover ? !view.enabled : unlock ? !view.enabled || view.locked !== false : view.enabled) || (recover ? view.tag !== change.original.tag : view.tag === change.original.tag) || view.userName !== change.original.userName))) return fail(503, sent);
     return view;
   } catch { return fail(503, sent); }
 }

@@ -113,7 +113,7 @@ internal sealed class ApplicationProxyTransport : IDisposable
         return (details, tag);
     }
 
-    /// <summary>Sends one reviewed account operation and validates its bound response and changed version.</summary>
+    /// <summary>Sends one reviewed account operation and validates its bound response and action-specific version.</summary>
     internal async Task<(TDetails Details, string Tag)> AccountActionAsync<TInput, TDetails>(string path, BrowserAccessCredential access,
         TInput? input, string? version, Func<TDetails, bool> valid, CancellationToken token) where TInput : class where TDetails : class
     {
@@ -125,7 +125,8 @@ internal sealed class ApplicationProxyTransport : IDisposable
             throw new ApplicationProxyRejected((int)response.StatusCode);
         }
         var (details, tag) = await AccountTransport.ReadAsync<TDetails>(response, HttpStatusCode.OK, token);
-        if (!valid(details) || input is not null && tag == version)
+        var invalidVersion = input is RequestUserRecovery ? tag != version : input is not null && tag == version;
+        if (!valid(details) || invalidVersion)
         {
             throw new InvalidDataException();
         }
