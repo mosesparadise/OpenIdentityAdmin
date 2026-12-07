@@ -305,3 +305,31 @@ test('Given_a_reviewed_unlock_When_the_receipt_arrives_Then_only_a_new_enabled_u
     }
   } finally { globalThis.fetch = prior; delete globalThis.window; }
 });
+
+test('Given_a_reviewed_recovery_When_the_receipt_arrives_Then_only_the_original_account_version_confirms_the_request', async () => {
+  const { accountStatus, unknownRecovery } = await import('./disablement.mjs');
+  const id = 'ordinary', expires = Date.now() + 60_000, userName = 'Casey';
+  const original = { userName, enabled: true, expires, tag: '"' + 'a'.repeat(64) + '"' };
+  const body = { id, userName, enabled: true, expiresAt: new Date(expires).toISOString() };
+  const origin = 'https://bff.example.test', prior = globalThis.fetch;
+  globalThis.window = { location: { origin } };
+  try {
+    for (const tag of [original.tag, '"' + 'b'.repeat(64) + '"']) {
+      globalThis.fetch = async request => {
+        const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', etag: tag };
+        if (request.method === 'GET') {
+          assert.equal(request.url, origin + '/bff/api/v1/users/recovery-requests/antiforgery/token');
+          return Response.json({ requestToken: 'proof' }, { headers });
+        }
+        assert.equal(request.url, origin + '/bff/api/v1/users/ordinary/recovery-requests');
+        assert.equal(request.headers.get('If-Match'), original.tag);
+        assert.equal(request.headers.get('X-CSRF-TOKEN'), 'proof');
+        assert.deepEqual(await request.json(), { confirmed: true });
+        return Response.json(body, { headers });
+      };
+      const result = await accountStatus(id, expires, new AbortController().signal, { original, onSend() {} }, 'recover');
+      if (tag === original.tag) assert.equal(result.tag, tag);
+      else assert.equal(result, unknownRecovery);
+    }
+  } finally { globalThis.fetch = prior; delete globalThis.window; }
+});

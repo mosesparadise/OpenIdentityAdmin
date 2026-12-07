@@ -36,7 +36,8 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
     public Task Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(string provider) =>
         AdministratorBrowserEvidence.RunAsync(async () =>
         {
-            await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true);
+            await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, recovery: true);
+            await RecoverySettingsBrowserJourney.RequireAsync(environment);
             var account = environment.Issuer.Account;
             var ids = await UserDirectoryData.SeedAsync(account);
             await using var session = await BrowserSession.CreateAsync();
@@ -56,7 +57,7 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             await OpenUsersAsync(page);
             await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
             await page.ReloadAsync();
-            var item = await UserProfileBrowserJourney.RequireAsync(page, roleId!, RequirePresentationAsync, id => UserDirectoryData.LockAsync(account, id));
+            var item = await UserProfileBrowserJourney.RequireAsync(page, roleId!, RequirePresentationAsync, id => UserDirectoryData.LockAsync(account, id), recovery: true);
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
             await UserProfileBrowserJourney.RequireDeniedAsync(page, item);
             await SearchAsync(page, LiteralPrefix, HttpStatusCode.OK);

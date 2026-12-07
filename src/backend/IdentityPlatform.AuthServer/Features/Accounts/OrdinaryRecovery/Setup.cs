@@ -1,7 +1,6 @@
 using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Users;
-using Microsoft.AspNetCore.Identity;
 
 namespace IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery;
 

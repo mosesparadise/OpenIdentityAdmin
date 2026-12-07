@@ -30,7 +30,7 @@ internal static class UserProfileBrowserJourney
     private const string Enter = "Enter";
 
     /// <summary>Creates an ordinary user without email, adds its address while renaming it and verifies both persisted fields after reload.</summary>
-    internal static async Task<string> RequireAsync(IPage page, string roleId, Func<IPage, Task>? presentation = null, Func<string, Task>? lockAccount = null)
+    internal static async Task<string> RequireAsync(IPage page, string roleId, Func<IPage, Task>? presentation = null, Func<string, Task>? lockAccount = null, bool recovery = false)
     {
         var collection = new Uri(new Uri(page.Url), Collection).AbsoluteUri;
         await Button(page, Create).ClickAsync();
@@ -67,6 +67,10 @@ internal static class UserProfileBrowserJourney
         await Button(page, Cancel).ClickAsync();
         await MembershipAsync(page, roleId, details.Url);
         await UnlockAsync(page, details.Url, presentation, lockAccount);
+        if (recovery)
+        {
+            await RecoveryAsync(page, details.Url, presentation);
+        }
         await DisableAsync(page, details.Url, presentation);
         await OpenAsync(page, collection, SavedName);
         return reloaded.Url;
@@ -106,6 +110,29 @@ internal static class UserProfileBrowserJourney
         }).WaitForAsync();
         Assert.Equal(0, await Button(page, ConfirmUnlock).CountAsync());
         await Button(page, Back).PressAsync(Enter);
+    }
+
+    /// <summary>Checks keyboard cancel, focus restoration, accessibility and the same-version acknowledgement in the real Users form.</summary>
+    private static async Task RecoveryAsync(IPage page, string url, Func<IPage, Task>? presentation)
+    {
+        const string Action = "Request recovery for ", CancelRecovery = "Cancel recovery request", ConfirmRecovery = "Confirm recovery request";
+        const string Suffix = "/recovery-requests", Received = "Recovery request received.";
+        await SearchAsync(page, SavedName);
+        var action = Button(page, Action + SavedName);
+        await action.PressAsync(Enter);
+        await Button(page, ConfirmRecovery).WaitForAsync();
+        if (presentation is not null)
+        {
+            await presentation(page);
+        }
+        await Button(page, CancelRecovery).PressAsync(Enter);
+        await Assertions.Expect(action).ToBeFocusedAsync();
+        var target = url + Suffix;
+        var review = await page.RunAndWaitForResponseAsync(() => action.PressAsync(Enter),
+            response => response.Url == target && response.Request.Method == HttpMethod.Get.Method);
+        var receipt = await SubmitAsync(page, ConfirmRecovery, HttpMethod.Post, target, HttpStatusCode.OK);
+        Assert.Equal(await review.HeaderValueAsync(Version), await receipt.HeaderValueAsync(Version));
+        await NoticeAsync(page, Received);
     }
 
     private const string Disable = "Disable ", DisableSuffix = "/disable", DisableHeading = "Disable account", CancelDisable = "Cancel disablement";
