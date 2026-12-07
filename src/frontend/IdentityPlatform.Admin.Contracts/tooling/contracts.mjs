@@ -57,7 +57,7 @@ export function inventory(document, surface, allowEmpty = false) {
       if (surface === 'bff' && op['x-downstream-api-version'] !== 1) throw new ContractViolation('Missing explicit downstream mapping');
       if (['put', 'patch', 'delete', 'post'].includes(method)) {
         const versionedPost = ['applications/{id}/secret-replacements', 'applications/{id}/clone', 'applications/{id}/retirement',
-          'users/{id}/roles', 'users/{id}/roles/removals', 'users/{id}/disable', 'users/{id}/unlock'].some(path => route === prefix + path);
+          'users/{id}/claims', 'users/{id}/roles', 'users/{id}/roles/removals', 'users/{id}/disable', 'users/{id}/unlock'].some(path => route === prefix + path);
         const names = method === 'post' && !versionedPost ? [] : ['If-Match'];
         if (surface === 'bff') names.push('X-CSRF-TOKEN');
         for (const name of names) {
@@ -115,6 +115,7 @@ const localTokens = new Map([
   ['/bff/api/v1/scopes/antiforgery', { operation: 'GetCatalogueAntiforgeryScope', schema: 'CatalogueAntiforgeryToken' }],
   ['/bff/api/v1/audiences/antiforgery', { operation: 'GetCatalogueAntiforgeryAudience', schema: 'CatalogueAntiforgeryToken' }],
   ['/bff/api/v1/roles/antiforgery/token', { operation: 'GetBrowserRoleAntiforgery', schema: 'RoleAntiforgeryToken', permission: 'roles.write' }],
+  ['/bff/api/v1/users/claims/antiforgery/token', { operation: 'GetBrowserUserClaimAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.write' }],
   ['/bff/api/v1/users/disable/antiforgery/token', { operation: 'GetBrowserDisableUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.disable' }],
   ['/bff/api/v1/users/unlock/antiforgery/token', { operation: 'GetBrowserUnlockUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.unlock' }],
   ['/bff/api/v1/users/recovery-requests/antiforgery/token', { operation: 'GetBrowserUserRecoveryAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.recovery' }],

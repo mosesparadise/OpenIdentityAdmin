@@ -20,6 +20,8 @@ namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 /// <summary>Hosts a genuine independently scoped API with remote discovery and runtime-only Platform credentials.</summary>
 internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoint) : IAsyncDisposable
 {
+    private const string FirstDepartment = "UserClaims:Catalogue:department:0", SecondDepartment = "UserClaims:Catalogue:department:1";
+    private const string Support = "Support", Operations = "Operations";
     private const string TitleSetting = "ApiContracts:Metadata:Title";
     private const string DescriptionSetting = "ApiContracts:Metadata:Description";
     private const string Title = "Application API test";
@@ -41,6 +43,8 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
                 web.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     [TitleSetting] = Title,
+                    [FirstDepartment] = Support,
+                    [SecondDepartment] = Operations,
                     [IdentityPlatform.Core.Features.Users.RequestUserRecovery.EnabledSetting] = recovery.ToString(),
                     [DescriptionSetting] = Description
                 }));

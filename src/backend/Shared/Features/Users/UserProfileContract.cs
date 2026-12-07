@@ -30,6 +30,9 @@ internal static class UserProfileContract
     private const string DisableCondition = "Supply the strong ETag from the reviewed account disablement status.";
     private const string DisableVersion = "Strong ETag for this account disablement decision.";
     private const string Reason = "reason", Confirmed = "confirmed";
+    private const string ClaimCondition = "Supply the strong ETag from the latest review of this user’s claim assignments and catalogue.";
+    private const string ClaimVersion = "Strong ETag for the account, current choices and existing managed assignments.";
+    private const string ClaimProof = "Native request token issued for this browser session and the user claim assignment purpose.";
     private const string MembershipVersion = "Strong ETag for the selected user and the complete current set of assigned roles.";
     private const string MembershipCondition = "Use the strong ETag from the latest membership response for this user.";
     private const string VersionDescription = "Strong ETag bound to this account and its current Identity version.";
@@ -48,6 +51,7 @@ internal static class UserProfileContract
         Describe(document, membership, HttpMethod.Post, browser, membership: true);
         Describe(document, membership + UserRoleMemberships.RemovalSuffix, HttpMethod.Post, browser, membership: true);
         DescribeAccountActions(document, path, browser);
+        DescribeClaims(document, path, browser);
         UserContract.CloseSchema(document, nameof(UserRoleMemberships));
         UserContract.CloseSchema(document, nameof(AssignedRole));
         UserContract.CloseSchema(document, nameof(RoleAssignment));
@@ -63,6 +67,28 @@ internal static class UserProfileContract
         {
             name.Pattern = UserNamePattern;
         }
+    }
+
+    /// <summary>Describes claim-specific concurrency and proof requirements in the two permission-filtered contracts.</summary>
+    private static void DescribeClaims(OpenApiDocument document, string path, bool browser)
+    {
+        var target = path + DetailsSuffix + UserClaimAssignments.Suffix;
+        Describe(document, target, HttpMethod.Get, browser, condition: ClaimCondition, version: ClaimVersion);
+        Describe(document, target, HttpMethod.Post, browser, condition: ClaimCondition, version: ClaimVersion, proofDescription: ClaimProof);
+        if (browser)
+        {
+            Describe(document, path + UserClaimAssignments.Suffix + ProofSuffix, HttpMethod.Get, browser, proof: true);
+        }
+        UserContract.CloseSchema(document, nameof(AssignUserClaim));
+        UserContract.CloseSchema(document, nameof(ClaimOption));
+        const string Values = "values";
+        if (document.Components?.Schemas?.TryGetValue(nameof(ClaimOption), out var option) == true &&
+            option is OpenApiSchema { Properties: { } fields } && fields[Values] is OpenApiSchema { Items: OpenApiSchema value })
+        {
+            value.MinLength = 1;
+            value.MaxLength = UserClaimRules.ValueLength;
+        }
+        UserContract.CloseSchema(document, nameof(UserClaimAssignments));
     }
 
     /// <summary>Declares the exact request, response and permission for each sensitive account action.</summary>
@@ -105,7 +131,7 @@ internal static class UserProfileContract
 
     /// <summary>Classifies session-local token acquisition separately from the downstream observations and authenticated mutations.</summary>
     private static void Describe(OpenApiDocument document, string path, HttpMethod method, bool browser, bool proof = false, bool membership = false,
-        string permission = UserProfileRules.Permission, string? condition = null, string version = VersionDescription)
+        string permission = UserProfileRules.Permission, string? condition = null, string version = VersionDescription, string proofDescription = ProofDescription)
     {
         if (!document.Paths.TryGetValue(path, out var item) || item.Operations?.TryGetValue(method, out var operation) != true || operation is null)
         {
@@ -129,7 +155,7 @@ internal static class UserProfileContract
         }
         if (method != HttpMethod.Get)
         {
-            Mutation(operation, method, browser, condition: membership ? MembershipCondition : condition);
+            Mutation(operation, method, browser, proofDescription, condition: membership ? MembershipCondition : condition);
         }
         var success = condition is null && !membership && method == HttpMethod.Post ? Created : Ok;
         var response = (OpenApiResponse)operation.Responses![success];

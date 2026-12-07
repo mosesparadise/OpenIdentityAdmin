@@ -9,6 +9,7 @@ internal static class Setup
     private const string RecoveryPath = DetailsPath + RequestUserRecovery.Suffix, Recover = "RequestUserRecovery", ReadRecovery = "GetUserRecovery";
     private const string UnlockPath = DetailsPath + UnlockUser.Suffix, Unlock = "UnlockUser", ReadUnlock = "GetUserLockout";
     private const string DisablePath = DetailsPath + DisableUser.Suffix, Disable = "DisableUser", ReadDisable = "GetUserDisablement";
+    private const string ClaimsPath = DetailsPath + UserClaimAssignments.Suffix, ReadClaims = "GetUserClaims", AssignClaim = "AssignUserClaim";
     private const string RemoveRole = "RemoveUserRole";
     private const string Operation = "ListUsers";
     private const string Summary = "List users by normalized username prefix.";
@@ -46,6 +47,7 @@ internal static class Setup
         Profile(group.MapPost(Roles + UserRoleMemberships.RemovalSuffix, (HttpContext http, string id) => MembershipEndpoint.HandleAsync(http, id, remove: true)))
             .WithName(RemoveRole).Accepts<RoleAssignment>(JsonType).Produces<UserRoleMemberships>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        MapClaims(group);
         MapDisablement(group);
         MapUnlock(group);
         MapRecovery(group);
@@ -56,6 +58,15 @@ internal static class Setup
     private static RouteHandlerBuilder Profile(RouteHandlerBuilder endpoint) => endpoint.ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+    /// <summary>Publishes finite catalogue choices, current assignments and the version required to assign one allowed pair.</summary>
+    private static void MapClaims(RouteGroupBuilder group)
+    {
+        var read = group.MapGet(ClaimsPath, (Func<HttpContext, string, Task>)ClaimEndpoint.HandleAsync).WithName(ReadClaims);
+        var change = group.MapPost(ClaimsPath, (Func<HttpContext, string, Task>)ClaimEndpoint.HandleAsync).WithName(AssignClaim)
+            .Accepts<AssignUserClaim>(JsonType).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<UserClaimAssignments>(read, change);
+    }
 
     /// <summary>Publishes the independent status observation and reasoned conditional disable operation.</summary>
     private static void MapDisablement(RouteGroupBuilder group)

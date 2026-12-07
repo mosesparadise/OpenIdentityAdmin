@@ -43,6 +43,10 @@ internal sealed class BrowserSessionRead(BrowserGenerationProof proof, BrowserCo
     internal BrowserRequestBinding? RoleBinding(DateTimeOffset now) => Status(now).Authenticated
         ? BrowserRequestBinding.ForRoles(proof.Digest, proof.Generation, browser, now) : null;
 
+    /// <summary>Issues an independent binding for claim assignment on this live browser generation.</summary>
+    internal BrowserRequestBinding? UserClaimBinding(DateTimeOffset now) => Status(now).Authenticated
+        ? BrowserRequestBinding.ForUserClaims(proof.Digest, proof.Generation, browser, now) : null;
+
     /// <summary>Derives user profile antiforgery from the authenticated generation used to retain this ticket.</summary>
     internal BrowserRequestBinding? UserBinding(DateTimeOffset now) => Status(now).Authenticated
         ? BrowserRequestBinding.ForUsers(proof.Digest, proof.Generation, browser, now) : null;
