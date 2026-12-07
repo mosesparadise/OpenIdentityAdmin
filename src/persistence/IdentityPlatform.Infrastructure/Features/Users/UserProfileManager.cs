@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -24,6 +25,14 @@ internal sealed class UserProfileManager(IUserStore<PlatformUser> store, IOption
         {
             throw new InvalidOperationException();
         }
+    }
+
+    /// <summary>Adds only the approved claim through the native Identity store and checks the tracked user's concurrency stamp in the same save.</summary>
+    internal async Task AssignClaimAsync(PlatformUser user, Claim claim)
+    {
+        var native = (PlatformIdentityStore)Store;
+        await native.AddClaimsAsync(user, [claim], CancellationToken);
+        UserProfileWriter.RequireSuccess(await native.UpdateAsync(user, CancellationToken), ErrorDescriber);
     }
 
     /// <summary>Clears both native failure fields in one store update while preserving the security stamp.</summary>

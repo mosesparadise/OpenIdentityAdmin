@@ -25,6 +25,7 @@ internal sealed class ApplicationBrowserState(BrowserSessionRead session, Browse
             BrowserMutationPurpose.Applications => session?.ApplicationBinding(now),
             BrowserMutationPurpose.Catalogue => session?.CatalogueBinding(now),
             BrowserMutationPurpose.Roles => session?.RoleBinding(now),
+            BrowserMutationPurpose.UserClaims => session?.UserClaimBinding(now),
             BrowserMutationPurpose.Users => session?.UserBinding(now),
             _ => throw new ArgumentOutOfRangeException(nameof(purpose))
         };
@@ -42,5 +43,5 @@ internal sealed class ApplicationBrowserState(BrowserSessionRead session, Browse
 /// <summary>Chooses an independent native antiforgery purpose for each browser mutation family.</summary>
 internal enum BrowserMutationPurpose
 {
-    Applications, Catalogue, Users, Roles
+    Applications, Catalogue, Users, Roles, UserClaims
 }

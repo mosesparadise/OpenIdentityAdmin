@@ -13,6 +13,8 @@ internal static class Setup
     private const string UnlockProof = "GetBrowserUnlockUserAntiforgery";
     private const string DisablePath = Detail + DisableUser.Suffix, Disable = "DisableBrowserUser", ReadDisable = "GetBrowserUserDisablement";
     private const string RemoveRole = "RemoveBrowserUserRole";
+    private const string Claims = Detail + UserClaimAssignments.Suffix, ReadClaims = "GetBrowserUserClaims", AssignClaim = "AssignBrowserUserClaim";
+    private const string ClaimProof = "GetBrowserUserClaimAntiforgery";
     private const string ListUsers = "ListBrowserUsers";
     private const string Detail = UserDirectoryRules.Collection + "/{id}";
     private const string GetAntiforgery = "GetBrowserUserAntiforgery";
@@ -58,6 +60,7 @@ internal static class Setup
         MapDisablement(group);
         MapUnlock(group);
         MapRecovery(group);
+        MapClaims(group);
         return endpoints;
     }
 
@@ -95,6 +98,18 @@ internal static class Setup
         var change = group.MapPost(RecoveryPath, (Func<HttpContext, string, Task>)AccountActionProxy.RecoveryAsync).WithName(Recover)
             .Accepts<RequestUserRecovery>(UserProfileRequest.Json).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         DescribeStatus<AccountStatus>(read, change);
+    }
+
+    /// <summary>Publishes the managed claim review, conditional assignment and independent browser proof.</summary>
+    private static void MapClaims(RouteGroupBuilder group)
+    {
+        group.MapGet(UserDirectoryRules.Collection + UserClaimAssignments.Suffix + UserProfileRequest.Antiforgery, (Func<HttpContext, Task>)UserClaimsProxy.TokenAsync)
+            .WithName(ClaimProof).Produces<UserAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        var read = group.MapGet(Claims, (Func<HttpContext, string, Task>)UserClaimsProxy.HandleAsync).WithName(ReadClaims);
+        var change = group.MapPost(Claims, (Func<HttpContext, string, Task>)UserClaimsProxy.HandleAsync).WithName(AssignClaim)
+            .Accepts<AssignUserClaim>(UserProfileRequest.Json).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<UserClaimAssignments>(read, change);
     }
 
     /// <summary>Describes the finite outcomes shared by reviewed ordinary account actions.</summary>

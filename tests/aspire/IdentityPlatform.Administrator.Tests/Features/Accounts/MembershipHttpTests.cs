@@ -62,11 +62,13 @@ public sealed class MembershipHttpTests(BootstrapFixture fixture)
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider,
             configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)));
         var (id, _) = await SeedAsync(test);
+        await UserClaimEvidence.RequireAsync(test, id, fault);
         var tag = await ReadAsync(test, id);
         var before = await StampsAsync(test, id);
+        var previousFailures = fault.Fired;
         fault.ArmedEvent = Related;
         await AccountEditorWire.DeniedAsync(SendAsync(test, id, First, tag), HttpStatusCode.ServiceUnavailable);
-        Assert.Equal(1, fault.Fired);
+        Assert.Equal(previousFailures + 1, fault.Fired);
         Assert.Equal(before, await StampsAsync(test, id));
         Assert.Equal(tag, await ReadAsync(test, id));
         await using var scope = test.Scope();
@@ -116,10 +118,16 @@ public sealed class MembershipHttpTests(BootstrapFixture fixture)
         await AccountEditorWire.DeniedAsync(SendAsync(test, id, First, tag, proof), HttpStatusCode.Forbidden);
         await AccountEditorWire.DeniedAsync(SendAsync(test, id, First, tag, proof, remove: true), HttpStatusCode.Forbidden);
         await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
+        var claimTag = await UserClaimWire.ReadAsync(test, id, direct: true);
+        var claimProof = await AccountEditorWire.ProofAsync(test, UserClaimWire.Suffix);
         var stale = test.Now.ToUnixTimeSeconds() - AdministratorPolicy.FreshnessSeconds;
         await database.Set<AdministratorSession>().Where(row => row.PublicId == test.SourceSession)
             .ExecuteUpdateAsync(change => change.SetProperty(row => row.PasswordVerifiedAt, stale).SetProperty(row => row.FactorVerifiedAt, stale), token);
         Assert.Equal(tag, await ReadAsync(test, id));
+        foreach (var direct in new[] { true, false })
+        {
+            await AccountEditorWire.DeniedAsync(UserClaimWire.SendAsync(test, id, UserClaimWire.Support, claimTag, direct, claimProof), HttpStatusCode.Forbidden);
+        }
         await AccountEditorWire.DeniedAsync(SendAsync(test, id, First, tag, proof), HttpStatusCode.Forbidden);
         await AccountEditorWire.DeniedAsync(SendAsync(test, id, First, tag, proof, remove: true), HttpStatusCode.Forbidden);
     }

@@ -53,6 +53,7 @@ internal static class UserDirectoryContractAssertions
     internal static void Require(JsonNode document, bool browser)
     {
         UserProfileContractAssertions.Require(document, browser);
+        UserClaimContractAssertions.Require(document, browser);
         RequireRoleWrite(document, browser);
         Verify(document, browser, browser ? BrowserPath : ApiPath, Grant, browser ? ListBrowser : ListApi, Summary, SummaryFields, Page, CollectionMethods);
         Verify(document, browser, browser ? BrowserRoles : ApiRoles, RoleGrant, browser ? ListBrowserRoles : ListRoles,

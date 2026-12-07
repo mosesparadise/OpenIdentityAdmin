@@ -77,7 +77,7 @@ internal sealed class ApiMutationAuthority
             RecoveryIntent => RequestUserRecovery.Permission,
             UnlockIntent => UnlockUser.Permission,
             DisablementIntent => DisableUser.Permission,
-            UserProfileIntent or MembershipIntent => UserProfileRules.Permission,
+            UserProfileIntent or MembershipIntent or ClaimIntent => UserProfileRules.Permission,
             _ => throw ProtocolStorageOwner.Unavailable()
         };
         var observation = await ObserveAsync(scope, ownership, identity, permission, true, callback, token);

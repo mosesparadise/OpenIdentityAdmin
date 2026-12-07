@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using IdentityPlatform.Administrator.Tests.Features.Accounts;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 
@@ -31,7 +32,8 @@ public sealed class ManagedConsentHttpTests(BootstrapFixture fixture)
     {
         await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
         await ManagedConsentTest.SeedAsync(test);
-        await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.Address, verified);
+        var subject = await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.Address, verified);
+        await UserClaimEvidence.SeedProtocolSubjectAsync(test.Http, subject);
         var flow = new ManagedTokenFlow(test, requested);
         await flow.CacheAsync();
         await flow.DecideAsync(inspectConsent: html => Consent(html, requested));

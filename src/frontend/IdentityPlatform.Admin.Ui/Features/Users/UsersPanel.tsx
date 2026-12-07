@@ -8,6 +8,7 @@ import type { SessionState } from "../Session/observation";
 import { observeUsers } from "./observation";
 import { ProfileEditor } from "./ProfileEditor";
 import { addressableUser } from "./profile";
+import { ClaimEditor } from "./ClaimEditor";
 import { MembershipEditor } from "./MembershipEditor";
 import type { AccountActionKind } from "./disablement";
 import { AccountAction } from "./AccountAction";
@@ -36,6 +37,7 @@ function UsersPanel({ expires }: { expires: number }) {
   const requested = useRef(false);
   const [editor, setEditor] = useState<{ id: string | null } | null>(null);
   const [membership, setMembership] = useState<string | null>(null);
+  const [claims, setClaims] = useState<string | null>(null);
   const [action, setAction] = useState<{ id: string; kind: AccountActionKind } | null>(null);
   const [notice, setNotice] = useState("");
   const returnFocus = useRef("");
@@ -50,7 +52,7 @@ function UsersPanel({ expires }: { expires: number }) {
     if (message) returnFocus.current = "";
     setNotice(message);
     requested.current = true;
-    setEditor(null); setMembership(null); setAction(null);
+    setEditor(null); setMembership(null); setClaims(null); setAction(null);
     refresh.current();
   }, []);
   const reload = (next: Query) => { setNotice(""); requested.current = true; check(next); };
@@ -69,6 +71,11 @@ function UsersPanel({ expires }: { expires: number }) {
     returnFocus.current = ready ? (kind + "-user-") + encodeURIComponent(id) : "membership-user-id";
     setNotice(""); setAction({ id, kind });
   };
+  const openClaims = (id: string) => {
+    returnFocus.current = ready ? "user-claims-" + encodeURIComponent(id) : "membership-user-id";
+    setNotice(""); setClaims(id);
+  };
+  if (claims) return <ClaimEditor id={claims} expires={expires} finish={finish} />;
   if (action) return <AccountAction {...action} expires={expires} finish={finish} />;
   if (membership) return <MembershipEditor id={membership} expires={expires} finish={finish} />;
   if (editor) return <ProfileEditor id={editor.id} expires={expires} finish={finish} />;
@@ -77,11 +84,11 @@ function UsersPanel({ expires }: { expires: number }) {
       {ready && <p>Page {state.page} · {state.items.length} {state.items.length === 1 ? "user" : "users"}</p>}
     </div>
     {ready && <div className="actions"><Button id="create-user" onClick={() => open(null)}>Create user</Button></div>}
-    {state.kind === "forbidden" && <KnownUser onDisable={id => review(id, "disable")} onUnlock={id => review(id, "unlock")} onRecover={id => review(id, "recover")} onOpen={id => {
+    {state.kind === "forbidden" && <KnownUser onClaims={openClaims} onDisable={id => review(id, "disable")} onUnlock={id => review(id, "unlock")} onRecover={id => review(id, "recover")} onOpen={id => {
       returnFocus.current = "membership-user-id"; setMembership(id);
     }} />}
     {!restricted && <DirectorySearch id="user" label="Username starts with" query={query} onSearch={reload} />}
-    {ready && state.items.length > 0 && <UserTable items={state.items} page={state.page} onEdit={open} onDisable={id => review(id, "disable")} onUnlock={id => review(id, "unlock")} onRecover={id => review(id, "recover")} onRoles={id => {
+    {ready && state.items.length > 0 && <UserTable onClaims={openClaims} items={state.items} page={state.page} onEdit={open} onDisable={id => review(id, "disable")} onUnlock={id => review(id, "unlock")} onRecover={id => review(id, "recover")} onRoles={id => {
       returnFocus.current = "user-roles-" + encodeURIComponent(id); setNotice(""); setMembership(id);
     }} />}
     {ready && <div className="application-pagination"><div className="actions">
@@ -96,7 +103,7 @@ function UsersPanel({ expires }: { expires: number }) {
 }
 
 /** Opens a known account without requiring access to the user directory. */
-function KnownUser({ onOpen, onDisable, onUnlock, onRecover }: { onRecover: (id: string) => void; onUnlock: (id: string) => void; onOpen: (id: string) => void; onDisable: (id: string) => void }) {
+function KnownUser({ onClaims, onOpen, onDisable, onUnlock, onRecover }: { onClaims: (id: string) => void; onRecover: (id: string) => void; onUnlock: (id: string) => void; onOpen: (id: string) => void; onDisable: (id: string) => void }) {
   const [id, setId] = useState("");
   return <form className="application-editor-form" autoComplete="off" onSubmit={event => {
     event.preventDefault(); if (addressableUser(id)) onOpen(id);
@@ -104,6 +111,7 @@ function KnownUser({ onOpen, onDisable, onUnlock, onRecover }: { onRecover: (id:
     <label htmlFor="membership-user-id">User ID</label>
     <input id="membership-user-id" value={id} maxLength={450} onChange={event => setId(event.target.value)} />
     <Button type="submit" disabled={!addressableUser(id)}>Manage roles</Button>
+    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onClaims(id)}>Manage claims</Button>
     <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onDisable(id)}>Disable account</Button>
     <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onUnlock(id)}>Unlock account</Button>
     <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onRecover(id)}>Request account recovery</Button>

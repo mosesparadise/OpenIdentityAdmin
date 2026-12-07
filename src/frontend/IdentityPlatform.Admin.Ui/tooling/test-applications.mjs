@@ -23,7 +23,7 @@ try {
   for (const [name, feature] of [['client', 'Applications'], ['user-client', 'Users'], ['role-client', 'Roles']]) {
     await build({ entryPoints: [`Features/${feature}/client.ts`], outfile: path.join(scratch, name + '.mjs'), bundle: true, platform: 'node', format: 'esm' });
   }
-  for (const [name, file] of [['input', 'Applications/Editor/input'], ['profile-client', 'Users/profileClient'], ['create-role', 'Roles/createRole'], ['membership', 'Users/memberships'], ['disablement', 'Users/disablement']]) {
+  for (const [name, file] of [['input', 'Applications/Editor/input'], ['profile-client', 'Users/profileClient'], ['create-role', 'Roles/createRole'], ['membership', 'Users/memberships'], ['disablement', 'Users/disablement'], ['claims', 'Users/claims']]) {
     await build({ entryPoints: [`Features/${file}.ts`], outfile: path.join(scratch, name + '.mjs'), bundle: true, platform: 'node', format: 'esm' });
   }
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');
@@ -31,10 +31,11 @@ try {
     outfile: path.join(scratch, 'views.mjs'), bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', external: ['react', 'react-dom', 'react/jsx-runtime'] });
   await writeFile(path.join(scratch, 'applications.test.mjs'), await readFile('tests/applications.test.mjs'));
   await writeFile(path.join(scratch, 'users.test.mjs'), await readFile('tests/users.test.mjs'));
+  await writeFile(path.join(scratch, 'claims.test.mjs'), await readFile('tests/claims.test.mjs'));
   const report = execFileSync(process.execPath, ['--test', '--experimental-test-coverage', '--test-coverage-lines=95',
     '--test-coverage-branches=90', '--test-coverage-functions=100', `--test-coverage-include=${scratch}/{observation,controller,page,users,roles,profile,profileController}.mjs`,
     '--test-reporter=tap', '--test-reporter-destination=stdout', '--test-reporter=junit',
-    `--test-reporter-destination=${path.join(scratch, 'applications.xml')}`, path.join(scratch, 'applications.test.mjs'), path.join(scratch, 'users.test.mjs')], { encoding: 'utf8', timeout: 30_000 });
+    `--test-reporter-destination=${path.join(scratch, 'applications.xml')}`, path.join(scratch, 'applications.test.mjs'), path.join(scratch, 'users.test.mjs'), path.join(scratch, 'claims.test.mjs')], { encoding: 'utf8', timeout: 30_000 });
   const expected = JSON.parse(await readFile('../../../eng/admin-ui/application-test-identities.json', 'utf8'));
   if (!report.includes(`# tests ${expected.length}\n`) || !report.includes(`# pass ${expected.length}\n`) || !/^# skipped 0$/m.test(report) || !/^# todo 0$/m.test(report))
     throw new Error('Unexpected frontend test inventory');

@@ -30,9 +30,16 @@ public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
         await DeniedAsync(SendAsync(test, HttpMethod.Get, true, profile.Id, authenticated: false), HttpStatusCode.Unauthorized);
         await DeniedAsync(SendAsync(test, HttpMethod.Post, false, name: Renamed), HttpStatusCode.BadRequest);
         await DeniedAsync(SendAsync(test, HttpMethod.Put, false, profile.Id, Renamed, version: profile.Tag), HttpStatusCode.BadRequest);
+        await GrantState.RemoveClaimAsync(account, GrantCases.Identity, UserDirectoryData.ReadGrant);
+        var claimTag = await UserClaimWire.ReadAsync(test, profile.Id, direct: true);
+        Assert.Equal(claimTag, await UserClaimWire.ReadAsync(test, profile.Id, direct: false));
+        await GrantState.AddClaimAsync(account, GrantCases.Identity, GrantCases.ClaimType, UserDirectoryData.ReadGrant);
+        var claimProof = await ProofAsync(test, UserClaimWire.Suffix);
         await GrantState.RemoveClaimAsync(account, GrantCases.Identity, Write);
         foreach (var direct in new[] { true, false })
         {
+            await DeniedAsync(UserClaimWire.SendAsync(test, profile.Id, direct: direct), HttpStatusCode.Forbidden);
+            await DeniedAsync(UserClaimWire.SendAsync(test, profile.Id, UserClaimWire.Support, claimTag, direct, claimProof), HttpStatusCode.Forbidden);
             using var directory = await SendAsync(test, HttpMethod.Get, direct);
             Assert.Equal(HttpStatusCode.OK, directory.StatusCode);
             await DeniedAsync(SendAsync(test, HttpMethod.Get, direct, profile.Id), HttpStatusCode.Forbidden);
@@ -59,9 +66,12 @@ public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
         var unlockPath = Separator + Uri.EscapeDataString(profile.Id) + Unlock;
         using var unlockRead = await test.CatalogueAsync(HttpMethod.Get, UserDirectoryData.ApiCollection + unlockPath);
         Assert.Equal(HttpStatusCode.OK, unlockRead.StatusCode);
+        var claimTag = await UserClaimWire.ReadAsync(test, profile.Id, direct: true);
+        var claimProof = await ProofAsync(test, UserClaimWire.Suffix);
         test.Environment.Issuer.Account.Journey.Clock.Now = await ApplicationHttpUpdateEvidence.NativeDeadlineAsync(test);
         foreach (var direct in new[] { true, false })
         {
+            await DeniedAsync(UserClaimWire.SendAsync(test, profile.Id, UserClaimWire.Support, claimTag, direct, claimProof), HttpStatusCode.Unauthorized);
             await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + unlockPath,
                 UnlockBody, unlockRead.Headers.ETag!.ToString(), direct, csrf: proof), HttpStatusCode.Unauthorized);
             await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + path,
@@ -84,11 +94,15 @@ public sealed class AccountEditorAuthorityTests(BootstrapFixture fixture)
         var proof = await ProofAsync(test);
         using var create = await SendAsync(test, HttpMethod.Post, true, name: Name);
         var profile = await ProfileAsync(test, create, HttpStatusCode.Created, Name, null);
+        var claimTag = await UserClaimWire.ReadAsync(test, profile.Id, direct: true);
+        var claimProof = await ProofAsync(test, UserClaimWire.Suffix);
         await AccountEditorEvidence.AddReservedRoleAsync(test, profile.Id);
         foreach (var id in new[] { account.ActorId, enrolled, profile.Id })
         {
             foreach (var direct in new[] { true, false })
             {
+                await DeniedAsync(UserClaimWire.SendAsync(test, id, direct: direct), HttpStatusCode.Conflict);
+                await DeniedAsync(UserClaimWire.SendAsync(test, id, UserClaimWire.Support, claimTag, direct, claimProof), HttpStatusCode.Conflict);
                 var lockout = (direct ? UserDirectoryData.ApiCollection : UserDirectoryData.BrowserCollection) + Separator + Uri.EscapeDataString(id) + Unlock;
                 await DeniedAsync(test.CatalogueAsync(HttpMethod.Get, lockout, direct: direct), HttpStatusCode.Conflict);
                 await DeniedAsync(test.CatalogueAsync(HttpMethod.Post, lockout, UnlockBody, profile.Tag, direct, csrf: proof), HttpStatusCode.Conflict);
