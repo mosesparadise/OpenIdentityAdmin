@@ -1,4 +1,5 @@
 @page "/account/recovery/account"
+@using IdentityPlatform.Core.Features.Users
 @model IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery.OwnerModel
 @{ ViewData["Title"] = "Account recovery settings"; }
 <section class="card" aria-labelledby="heading">
@@ -20,9 +21,9 @@
   {
     @if (Model.Attempted) { <p role="alert">We couldn’t verify your account details.</p> }
     <form asp-antiforgery="true" method="post" action="/account/recovery/account">
-      <label for="username">Username</label><input id="username" name="username" required maxlength="128" autocomplete="username" />
+      <label for="username">Username</label><input id="username" name="username" required maxlength="@UserDirectoryRules.UserNameLength" autocomplete="username" />
       <label for="password">Current password</label><input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password" />
-      <label for="email">Recovery email (optional)</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" aria-describedby="email-help" />
+      <label for="email">Recovery email (optional)</label><input id="email" name="email" type="email" maxlength="@UserProfileRules.EmailLength" autocomplete="email" aria-describedby="email-help" />
       <p id="email-help">Enter the address on your account to receive a verification code.</p>
       <button type="submit">Sign in</button>
     </form>

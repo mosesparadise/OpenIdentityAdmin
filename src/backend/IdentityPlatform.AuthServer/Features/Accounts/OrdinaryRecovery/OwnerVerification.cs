@@ -44,15 +44,20 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
         var request = new ProtocolStorageRequest(clock, token);
         try
         {
-            return await request.RunAsync(factory, (scope, current) => VerifyAsync(scope, new(account.Id, normalized!, account.SecurityStamp),
+            var result = await request.RunAsync(factory, (scope, current) => VerifyAsync(scope, new(account.Id, normalized!, account.SecurityStamp),
                 password, email, current));
+            if (result.IsNotAllowed)
+            {
+                dummy.Verify(password);
+            }
+            return result.Succeeded;
         }
         catch (UserProfileRejected) { dummy.Verify(password); return false; }
         finally { await request.DrainAsync(); }
     }
 
     /// <summary>Serializes profile and privilege changes with the native lockout decision and any resulting mail work.</summary>
-    private static async ValueTask<bool> VerifyAsync(ProtocolStorageScope scope, Candidate candidate, string password, string? email, CancellationToken token)
+    private static async ValueTask<SignInResult> VerifyAsync(ProtocolStorageScope scope, Candidate candidate, string password, string? email, CancellationToken token)
     {
         scope.Services.GetRequiredService<ProtocolStorageSelection>().Select(ProtocolStorageMode.Owned);
         await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
@@ -65,7 +70,7 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
             await UnlockTarget.RequireAsync(db, string.Empty, candidate.Id, current);
             if (!await PilotAccountLock.AcquireAsync(db, candidate.Id, candidate.Stamp, current))
             {
-                return false;
+                return SignInResult.NotAllowed;
             }
             return await CheckNativeAsync(scope, db, candidate, password, email, current);
         }, token, write: true);
@@ -74,7 +79,7 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
     }
 
     /// <summary>Uses Identity's check-only password method, persists failed attempts, and binds success to the saved credential generation.</summary>
-    private static async Task<bool> CheckNativeAsync(ProtocolStorageScope scope, PlatformDbContext db, Candidate candidate,
+    private static async Task<SignInResult> CheckNativeAsync(ProtocolStorageScope scope, PlatformDbContext db, Candidate candidate,
         string password, string? email, CancellationToken token)
     {
         using var active = scope.Services.GetRequiredService<NativeOperation>().Enter(token);
@@ -83,11 +88,16 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
         if (user is null || user.Id != candidate.Id || user.NormalizedUserName != candidate.Name || user.SecurityStamp != candidate.Stamp ||
             !user.IsEnabled || !user.LockoutEnabled || user.TwoFactorEnabled || string.IsNullOrEmpty(user.PasswordHash))
         {
-            return false;
+            return SignInResult.NotAllowed;
         }
-        if (!(await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true)).Succeeded)
+        if (await signIn.UserManager.IsLockedOutAsync(user) || !await CanPersistLockoutAsync(signIn.UserManager, user))
         {
-            return false;
+            return SignInResult.NotAllowed;
+        }
+        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        if (!result.Succeeded)
+        {
+            return result;
         }
         var saved = await db.Users.AsNoTracking().SingleAsync(row => row.Id == user.Id, token);
         if (saved.Id != user.Id || saved.SecurityStamp != user.SecurityStamp || saved.PasswordHash != user.PasswordHash ||
@@ -98,6 +108,19 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
         if (email is not null && email == saved.Email && RecoveryRequest.Bind(saved, confirmAddress: true) is { } binding)
         {
             await QueueAsync(db, saved.Id, binding, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);
+        }
+        return SignInResult.Success;
+    }
+
+    /// <summary>Requires a profile accepted by the native validators used when Identity persists its failed-attempt counter.</summary>
+    private static async Task<bool> CanPersistLockoutAsync(UserManager<PlatformUser> manager, PlatformUser user)
+    {
+        foreach (var validator in manager.UserValidators)
+        {
+            if (!(await validator.ValidateAsync(manager, user)).Succeeded)
+            {
+                return false;
+            }
         }
         return true;
     }

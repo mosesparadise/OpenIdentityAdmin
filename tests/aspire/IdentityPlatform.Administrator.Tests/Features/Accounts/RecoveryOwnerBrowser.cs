@@ -17,7 +17,8 @@ internal static class RecoveryOwnerBrowser
     private const string Account = "/account/recovery/account", Confirm = "/account/recovery/confirm-address";
     private const string Csrf = "__RequestVerificationToken", AntiforgeryCookie = "__Host-pilot-antiforgery", Username = "username", Password = "password", Email = "email", Code = "code";
     private const string Verified = "You signed in to your recovery settings.", Confirmed = "Your recovery email is confirmed.";
-    private const string Independent = "ordinary-recovery-test-holder", Credential = "synthetic-ordinary-owner-passphrase";
+    private static readonly string Independent = new('r', 200);
+    private const string Credential = "synthetic-ordinary-owner-passphrase";
 
     /// <summary>Posts a real password to a fixed issuer route. The browser retains only antiforgery state after the result.</summary>
     internal static Task<bool> CheckAsync(ApplicationHttpFixture test, string username, string password, string email = "") =>
@@ -77,6 +78,13 @@ internal static class RecoveryOwnerBrowser
         const string Wrong = "wrong-owner-password";
         const int Attempts = 5;
         await db.Entry(user).ReloadAsync(token);
+        const string LegacySuffix = "!";
+        user.UserName = Independent + LegacySuffix;
+        user.NormalizedUserName = user.UserName.ToUpperInvariant();
+        await db.SaveChangesAsync(token);
+        Assert.False(await CheckAsync(test, user.UserName, Credential));
+        user.UserName = Independent;
+        user.NormalizedUserName = Independent.ToUpperInvariant();
         user.TwoFactorEnabled = true;
         await db.SaveChangesAsync(token);
         Assert.False(await CheckAsync(test, Independent, Credential));

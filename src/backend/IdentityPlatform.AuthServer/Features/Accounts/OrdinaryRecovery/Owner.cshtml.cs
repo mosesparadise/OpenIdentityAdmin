@@ -1,3 +1,4 @@
+using IdentityPlatform.Core.Features.Users;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -8,7 +9,7 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery;
 public sealed class OwnerModel : PageModel
 {
     private const string Name = "username", Password = "password", Email = "email", Csrf = "__RequestVerificationToken";
-    private const int MaxName = 128, MaxPassword = 256, MaxEmail = 254;
+    private const int MaxPassword = 256;
     public bool Verified
     {
         get; private set;
@@ -38,12 +39,12 @@ public sealed class OwnerModel : PageModel
         var form = await Request.ReadFormAsync(token);
         if (form.Files.Count != 0 || form.Keys.Any(field => field is not (Name or Password or Email or Csrf)) ||
             form[Name].Count != 1 || form[Password].Count != 1 || form[Email].Count > 1 ||
-            form[Name][0] is not { Length: > 0 and <= MaxName } name || form[Password][0] is not { Length: > 0 and <= MaxPassword } password)
+            form[Name][0] is not { Length: > 0 and <= UserDirectoryRules.UserNameLength } name || form[Password][0] is not { Length: > 0 and <= MaxPassword } password)
         {
             return Page();
         }
         var email = form[Email].ToString();
-        if (email.Length <= MaxEmail)
+        if (email.Length <= UserProfileRules.EmailLength)
         {
             Requested = email.Length > 0;
             Verified = await HttpContext.RequestServices.GetRequiredService<OwnerVerification>().CheckAsync(name, password, Requested ? email : null, token);
