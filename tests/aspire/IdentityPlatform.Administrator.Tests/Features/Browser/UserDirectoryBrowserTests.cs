@@ -42,13 +42,7 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             var ids = await UserDirectoryData.SeedAsync(account);
             await using var session = await BrowserSession.CreateAsync();
             var page = await session.Context.NewPageAsync();
-            await page.Clock.SetFixedTimeAsync(account.Journey.Clock.Now.UtcDateTime);
-            await page.GotoAsync(new Uri(environment.Profile.ClientUri, UsersPath).AbsoluteUri);
-            await HeadingAsync(page, Anonymous);
-            await BrowserHttpsJourney.BeginAsync(environment, page);
-            await BrowserHttpsJourney.PasswordAsync(environment, page);
-            await BrowserHttpsJourney.FactorAsync(environment, page);
-            await HeadingAsync(page, SignedIn);
+            await OpenAdministratorAsync(environment, page);
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
             await RoleDirectoryPaging.VerifyAsync(page, account, RequirePresentationAsync);
             await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
@@ -73,6 +67,18 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             }).CountAsync());
             Assert.Equal(1, environment.TokenRequests);
         });
+
+    /// <summary>Opens the workspace anonymously, then completes the genuine administrator password and factor journey.</summary>
+    private static async Task OpenAdministratorAsync(BrowserHttpsFixture environment, IPage page)
+    {
+        await page.Clock.SetFixedTimeAsync(environment.Issuer.Account.Journey.Clock.Now.UtcDateTime);
+        await page.GotoAsync(new Uri(environment.Profile.ClientUri, UsersPath).AbsoluteUri);
+        await HeadingAsync(page, Anonymous);
+        await BrowserHttpsJourney.BeginAsync(environment, page);
+        await BrowserHttpsJourney.PasswordAsync(environment, page);
+        await BrowserHttpsJourney.FactorAsync(environment, page);
+        await HeadingAsync(page, SignedIn);
+    }
 
     /// <summary>Opens the Users workspace through its navigation link and requires live directory authority.</summary>
     private static Task OpenUsersAsync(IPage page) => RequireResponseAsync(page,

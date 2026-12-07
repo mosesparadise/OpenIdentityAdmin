@@ -68,5 +68,31 @@ internal static class RecoveryOwnerBrowser
         Assert.False(await db.Set<OpenIddictEntityFrameworkCoreAuthorization>().AnyAsync(row => row.Subject == user.Id, token));
         Assert.False(await db.Set<OpenIddictEntityFrameworkCoreToken>().AnyAsync(row => row.Subject == user.Id, token));
         Assert.False(await db.Set<RecoveryRequest>().AnyAsync(row => row.UserId == user.Id, token));
+        await RequireRestrictionsAsync(test, db, user, token);
+    }
+
+    /// <summary>Rejects second-factor and disabled targets and applies native lockout after consecutive wrong passwords.</summary>
+    private static async Task RequireRestrictionsAsync(ApplicationHttpFixture test, PlatformDbContext db, PlatformUser user, CancellationToken token)
+    {
+        const string Wrong = "wrong-owner-password";
+        const int Attempts = 5;
+        await db.Entry(user).ReloadAsync(token);
+        user.TwoFactorEnabled = true;
+        await db.SaveChangesAsync(token);
+        Assert.False(await CheckAsync(test, Independent, Credential));
+        user.TwoFactorEnabled = false;
+        user.IsEnabled = false;
+        await db.SaveChangesAsync(token);
+        Assert.False(await CheckAsync(test, Independent, Credential));
+        user.IsEnabled = true;
+        await db.SaveChangesAsync(token);
+        for (var attempt = 0; attempt < Attempts; attempt++)
+        {
+            Assert.False(await CheckAsync(test, Independent, Wrong));
+        }
+        Assert.False(await CheckAsync(test, Independent, Credential));
+        await db.Entry(user).ReloadAsync(token);
+        Assert.True(user.LockoutEnd > test.Now);
+        Assert.False(await db.Set<RecoveryRequest>().AnyAsync(row => row.UserId == user.Id, token));
     }
 }

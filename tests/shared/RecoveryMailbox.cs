@@ -78,6 +78,9 @@ internal sealed class RecoveryMailbox : IDisposable
         return code!;
     }
 
+    /// <summary>Interrupts delivery while retaining the restart key for the next listener.</summary>
+    internal void Stop() => listener.Stop();
+
     /// <summary>Closes the synthetic mailbox listener after the worker and test release their transport.</summary>
     public void Dispose() => listener.Stop();
 }

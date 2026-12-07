@@ -35,7 +35,8 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
         var fault = new AccountEditorAuditFault();
         await using var pilot = await BrowserPilotClient.CreateAsync();
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, pilot: pilot, recovery: true, clock: new FactorClock(TimeProvider.System),
-            configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)));
+            configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)),
+            configureIssuer: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)));
         using var mailbox = new RecoveryMailbox();
         var relay = mailbox.Start(test.Environment.Profile.Issuer);
         var id = await SeedAddressAsync(test, token);
@@ -46,11 +47,22 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
         var access = await DisablementEvidence.SeedAsync(test, id);
         await InitiateAsync(test, id, fault, token);
         await access.RequireAccessAsync(test, id, existing.ExpectedSessionId!, revoked: false);
-        var code = await ReceiveAsync(test, mailbox, relay, token);
+        var code = await ReceiveAfterInterruptionAsync(test, mailbox, relay, id, token);
+        fault.ArmedEvent = Event;
+        Assert.False(await SubmitAsync(test, code, token, HttpStatusCode.ServiceUnavailable));
+        Assert.Equal(2, fault.Fired);
+        await access.RequireAccessAsync(test, id, existing.ExpectedSessionId!, revoked: false);
+        fault.ArmedEvent = null;
         var outcomes = await Task.WhenAll(SubmitAsync(test, code, token), SubmitAsync(test, code, token));
         Assert.Single(outcomes, result => result);
         await access.RequireAccessAsync(test, id, existing.ExpectedSessionId!, revoked: true);
         await RequireAuditsAsync(test, id, token);
+        await RequireFreshSignInAsync(test, pilot, existing, token);
+    }
+
+    /// <summary>Verifies the previous code and password are unusable and a new sign-in succeeds with the recovered credential.</summary>
+    private static async Task RequireFreshSignInAsync(ApplicationHttpFixture test, BrowserPilotClient pilot, TestFlow existing, CancellationToken token)
+    {
         using var rejected = await pilot.Client.ExchangeAsync(existing.Code, existing.Verifier, cancellationToken: token);
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
         await PilotReplayJourney.RequireDeniedPasswordAsync(test.Environment, pilot.Client);
@@ -75,9 +87,37 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
         Assert.False(await db.Users.Where(row => row.Id == id).Select(row => row.EmailConfirmed).SingleAsync(token));
         var code = await ReceiveAsync(test, mailbox, relay, token);
         Assert.False(await SubmitAsync(test, code, token));
+        code = await RequireFreshConfirmationAsync(test, mailbox, relay, id, code, token);
         Assert.True(await RecoveryOwnerBrowser.ConfirmAsync(test, code));
         Assert.False(await RecoveryOwnerBrowser.ConfirmAsync(test, code));
         Assert.True(await db.Users.Where(row => row.Id == id).Select(row => row.EmailConfirmed).SingleAsync(token));
+    }
+
+    /// <summary>Prevents an expired challenge or a code delivered for a replaced profile from confirming the address.</summary>
+    private static async Task<string> RequireFreshConfirmationAsync(ApplicationHttpFixture test, RecoveryMailbox mailbox, RecoveryMail relay,
+        string id, string original, CancellationToken token)
+    {
+        await using var scope = test.Scope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var user = await db.Users.SingleAsync(row => row.Id == id, token);
+        user.Email = WrongEmail;
+        user.NormalizedEmail = WrongEmail.ToUpperInvariant();
+        user.SecurityStamp = Guid.NewGuid().ToString();
+        await db.SaveChangesAsync(token);
+        Assert.False(await RecoveryOwnerBrowser.ConfirmAsync(test, original));
+        user.Email = RecoveryMailbox.Address;
+        user.NormalizedEmail = RecoveryMailbox.Address.ToUpperInvariant();
+        user.SecurityStamp = Guid.NewGuid().ToString();
+        await db.SaveChangesAsync(token);
+        Assert.False(await RecoveryOwnerBrowser.ConfirmAsync(test, original));
+        var password = test.Environment.Issuer.Account.Password;
+        Assert.True(await RecoveryOwnerBrowser.CheckAsync(test, PilotName, password, RecoveryMailbox.Address));
+        var expired = await ReceiveAsync(test, mailbox, relay, token);
+        var now = test.Now.ToUnixTimeSeconds();
+        await db.Set<RecoveryRequest>().Where(row => row.UserId == id).ExecuteUpdateAsync(update => update.SetProperty(row => row.ExpiresAt, now), token);
+        Assert.False(await RecoveryOwnerBrowser.ConfirmAsync(test, expired));
+        Assert.True(await RecoveryOwnerBrowser.CheckAsync(test, PilotName, password, RecoveryMailbox.Address));
+        return await ReceiveAsync(test, mailbox, relay, token);
     }
 
     /// <summary>Exercises failed audit rollback, a browser-authorized request and a duplicate acknowledgement through the direct API.</summary>
@@ -104,15 +144,39 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
         Assert.Equal(review.Headers.ETag, duplicate.Headers.ETag);
     }
 
+    /// <summary>Stops the relay after queue admission and restarts the worker at the acknowledged lease deadline.</summary>
+    private static async Task<string> ReceiveAfterInterruptionAsync(ApplicationHttpFixture test, RecoveryMailbox mailbox, RecoveryMail relay, string id, CancellationToken token)
+    {
+        await using var scope = test.Scope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var initial = await db.Set<RecoveryRequest>().AsNoTracking().SingleAsync(row => row.UserId == id, token);
+        mailbox.Stop();
+        using var stopped = new RecoveryMailWorker(test.Environment.IssuerServices.GetRequiredService<IServiceScopeFactory>(), relay,
+            TimeProvider.System, NullLogger<RecoveryMailWorker>.Instance);
+        await Assert.ThrowsAsync<System.Net.Mail.SmtpException>(() => stopped.DispatchAsync(token));
+        var claimed = await db.Set<RecoveryRequest>().AsNoTracking().SingleAsync(row => row.UserId == id, token);
+        Assert.False(claimed.Delivered || claimed.Consumed);
+        Assert.Equal((initial.Id, initial.ExpiresAt, 1), (claimed.Id, claimed.ExpiresAt, claimed.Attempts));
+        Assert.False(string.IsNullOrEmpty(claimed.Verifier));
+        var restarted = mailbox.Start(test.Environment.Profile.Issuer);
+        var clock = new FactorClock(DateTimeOffset.FromUnixTimeSeconds(claimed.NextAttemptAt));
+        var code = await ReceiveAsync(test, mailbox, restarted, token, clock);
+        var delivered = await db.Set<RecoveryRequest>().AsNoTracking().SingleAsync(row => row.UserId == id, token);
+        Assert.True(delivered.Delivered && !delivered.Consumed);
+        Assert.True(claimed.Verifier == delivered.Verifier);
+        Assert.Equal(initial.ExpiresAt, delivered.ExpiresAt);
+        return code;
+    }
+
     /// <summary>Receives a code from an isolated mailbox using the actual worker transport.</summary>
-    private static async Task<string> ReceiveAsync(ApplicationHttpFixture test, RecoveryMailbox mailbox, RecoveryMail relay, CancellationToken token)
+    private static async Task<string> ReceiveAsync(ApplicationHttpFixture test, RecoveryMailbox mailbox, RecoveryMail relay, CancellationToken token, TimeProvider? clock = null)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         const int DeliverySeconds = 20;
         deadline.CancelAfter(TimeSpan.FromSeconds(DeliverySeconds));
         var pending = mailbox.ReceiveAsync(deadline.Token);
         using var worker = new RecoveryMailWorker(test.Environment.IssuerServices.GetRequiredService<IServiceScopeFactory>(), relay,
-            TimeProvider.System, NullLogger<RecoveryMailWorker>.Instance);
+            clock ?? TimeProvider.System, NullLogger<RecoveryMailWorker>.Instance);
         Assert.True(await worker.DispatchAsync(deadline.Token));
         return await pending;
     }
@@ -144,7 +208,7 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>Submits the issuer's real antiforgery form from an independent owner browser.</summary>
-    private static async Task<bool> SubmitAsync(ApplicationHttpFixture test, string code, CancellationToken token)
+    private static async Task<bool> SubmitAsync(ApplicationHttpFixture test, string code, CancellationToken token, HttpStatusCode expected = HttpStatusCode.OK)
     {
         using var browser = IssuerEnvironment.CreateBrowserClient();
         var url = new Uri(test.Environment.Profile.Issuer, Reset);
@@ -153,7 +217,7 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
         var proof = IssuerEnvironment.InputValue(await page.Content.ReadAsStringAsync(token), Csrf);
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { [Code] = code, [Password] = NewPassword, [Csrf] = proof });
         using var response = await browser.PostAsync(url, form, token);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(expected, response.StatusCode);
         return (await response.Content.ReadAsStringAsync(token)).Contains(Success, StringComparison.Ordinal);
     }
 }
