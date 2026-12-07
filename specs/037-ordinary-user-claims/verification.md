@@ -22,6 +22,21 @@ In **Users**, open **Manage claims** for the account. Select an attribute and va
 
 Assigned pairs are stored as native user claims under the `identityplatform.user.` prefix. The management editor returns only pairs currently offered by its catalogue. Removing a choice from the configuration hides any previous assignment of that value and preserves the stored record. Restoring the same choice makes the stored assignment visible again. The catalogue grants no administrative permissions and publishes no new claims to clients.
 
-## Verification
+## Hosted acceptance
 
-The provider, browser, contract and publication checks are tracked in the [task list](tasks.md).
+The feature merged at `1c14c351` with the same source tree as the verified head `cb304d8b`. All 149 verification jobs passed. [PR #191](https://github.com/mosesparadise/OpenIdentityAdmin/pull/191) · [Final acceptance](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146625838644) · [Per-module coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146623710728)
+
+| Check | PostgreSQL | SQL Server |
+| --- | --- | --- |
+| Accounts, 58 authentication and 20 administration cases per provider | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602286234) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602286308) |
+| Managed application disclosure, including tokens and UserInfo | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602286380) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602286353) |
+| Provider and migrations | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602286015) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602285965) |
+| Accounts in Chromium | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602429007) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602429011) |
+| Accounts in WebKit | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602429420) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602429094) |
+| Deployed Aspire LocalDemo | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602286099) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602286157) |
+
+The account scenarios preserve legacy native claims that are outside the catalogue. The browser scenarios cover keyboard cancellation, a competing assignment, rejection of the stale review, and assignment after reloading. The managed application test seeds an ordinary account with a private attribute before consent and checks its issued tokens and UserInfo.
+
+The protected Scalar and Swagger UI viewers use the same permission-filtered contract. Contract assertions check bearer and cookie authentication, the conditional write and its dedicated browser proof. [Core contracts](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602427514) · [Chromium viewers](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602427424) · [WebKit viewers](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/47811230406/job/146602427469)
+
+Local verification passed all 2,435 host tests, 179 Admin UI tests, 65 core API contract tests and 47 JavaScript contract tests. The TypeScript declarations and seven frontend assets reproduced from their inputs. The local PostgreSQL attempt stopped at Docker container creation because its filesystem was full. The hosted runs above exercised both database providers.
