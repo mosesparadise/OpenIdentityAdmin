@@ -36,6 +36,7 @@ public sealed class DeviceKeyUpgradeTests
     internal const string SqlMigration = "20261128003647_ManagedDevicePollingAndClientKeys";
     internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
     internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
+    internal const string PgRecovery = "20261206193220_OrdinaryAccountRecovery", SqlRecovery = "20261206193224_OrdinaryAccountRecovery";
     private const string KeyAuditTable = "ApplicationKeyAuditDetail";
     private const string Read = "SELECT * FROM";
     private const string TablePrefix = "SELECT * FROM \"platform\".\"";
@@ -85,12 +86,13 @@ public sealed class DeviceKeyUpgradeTests
         var clock = new NativeConsumptionClock();
         clock.Freeze();
         await using var fixture = await ManagedSchemaFixture.CreateAsync(provider, protocolClock: clock, configure: ManagedKeyAssertionEvidence.Configure);
+        await fixture.MigrateAsync(provider == Postgres ? PostgresKeyAudit : SqlKeyAudit);
         await ManagedKeyAssertionEvidence.RequireAsync(fixture);
         var bound = await fixture.SnapshotAsync(provider);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(human));
         RequireEqual(bound, await fixture.SnapshotAsync(provider));
         await fixture.MigrateAsync(null);
-        RequireEqual(bound, await fixture.SnapshotAsync(provider));
+        RequireEqual(bound, RemoveRecovery(provider, await fixture.SnapshotAsync(provider)));
     }
 
     /// <summary>Checks persisted backoff including competing poll writers, exact interval equality and ten-minute expiry.</summary>
@@ -212,8 +214,17 @@ public sealed class DeviceKeyUpgradeTests
     }
 
     /// <summary>Projects the immediately preceding human-verification schema only while the newer audit table is still empty.</summary>
-    private static Dictionary<string, string[]> RemoveKeyAudit(string provider, Dictionary<string, string[]> source) =>
-        RemoveMigration(source, provider == Postgres ? PostgresKeyAudit : SqlKeyAudit, [KeyAuditTable]);
+    private static Dictionary<string, string[]> RemoveKeyAudit(string provider, Dictionary<string, string[]> source)
+    {
+        return RemoveMigration(RemoveRecovery(provider, source), provider == Postgres ? PostgresKeyAudit : SqlKeyAudit, [KeyAuditTable]);
+    }
+
+    /// <summary>Projects the predecessor only after checking the new recovery table is empty and its history is exact.</summary>
+    private static Dictionary<string, string[]> RemoveRecovery(string provider, Dictionary<string, string[]> source)
+    {
+        const string Recovery = "RecoveryRequest";
+        return source.ContainsKey(TablePrefix + Recovery + '"') ? RemoveMigration(source, provider == Postgres ? PgRecovery : SqlRecovery, [Recovery]) : source;
+    }
 
     /// <summary>Checks exact history growth and requires every removed table to be empty before comparing earlier rows.</summary>
     private static Dictionary<string, string[]> RemoveMigration(Dictionary<string, string[]> source, string migration, string[] tables)

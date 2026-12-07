@@ -54,7 +54,8 @@ internal static class Setup
         if (startup.PilotEnabled || startup.AdministratorEnabled)
         {
             builder.Services.AddAccounts(startup.PilotEnabled, startup.AdministratorEnabled,
-                startup.LocalDemoEnabled ? new BrowserAccountProfile(LocalDemoProfile.Issuer, LocalDemoProfile.Client) : null, startup.LocalDemoEnabled);
+                startup.LocalDemoEnabled ? new BrowserAccountProfile(LocalDemoProfile.Issuer, LocalDemoProfile.Client) : null, startup.LocalDemoEnabled,
+                startup.AdministratorProtocol is not null && builder.Configuration.GetValue<bool>(IdentityPlatform.Core.Features.Users.RequestUserRecovery.EnabledSetting));
         }
         if (startup.PilotEnabled || startup.AdministratorProtocol is not null)
         {

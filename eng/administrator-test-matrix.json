@@ -8,6 +8,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountRecoveryHttpTests.Given_AConfirmedOrdinaryUser_When_TheOwnerCompletesRecovery_Then_OnePasswordChangeCommits(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountUnlockHttpTests.Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_FullBrowserBudget_When_NinthPasswordRequestArrives_Then_ExistingInteractionsRemainIntact(provider: \"PostgreSql\")",
@@ -1551,6 +1552,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AnOrdinaryProfile_When_CreatedAndEditedThroughBothTransports_Then_OnlyTheRequestedIdentityFieldsChange(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_AuditPersistenceFails_When_AccountsAreCreatedOrEdited_Then_TheNativeProfileAndPriorAuditsRemainAtomic(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountEditorHttpTests.Given_TwoEditorsWithTheSameVersion_When_BothSave_Then_ExactlyOneProfileAndAuditAdvance(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountRecoveryHttpTests.Given_AConfirmedOrdinaryUser_When_TheOwnerCompletesRecovery_Then_OnePasswordChangeCommits(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountUnlockHttpTests.Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_AbandonedEnrollment_When_NewPasswordAdmissionSucceeds_Then_DestinationIsNeverReused(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdmissionTests.Given_FullBrowserBudget_When_NinthPasswordRequestArrives_Then_ExistingInteractionsRemainIntact(provider: \"SqlServer\")",
@@ -68604,6 +68606,25 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountRecoveryHttpTests.Given_AConfirmedOrdinaryUser_When_TheOwnerCompletesRecovery_Then_OnePasswordChangeCommits(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountRecoveryHttpTests",
+        "methodName": "Given_AConfirmedOrdinaryUser_When_TheOwnerCompletesRecovery_Then_OnePasswordChangeCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountUnlockHttpTests.Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists(provider: \"PostgreSql\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
@@ -68620,6 +68641,25 @@
         {
           "key": "Provider",
           "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountRecoveryHttpTests.Given_AConfirmedOrdinaryUser_When_TheOwnerCompletesRecovery_Then_OnePasswordChangeCommits(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountRecoveryHttpTests",
+        "methodName": "Given_AConfirmedOrdinaryUser_When_TheOwnerCompletesRecovery_Then_OnePasswordChangeCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
         }
       ]
     },

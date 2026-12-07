@@ -30,12 +30,12 @@ internal static class PilotReplayJourney
     }
 
     /// <summary>Retains the caller's genuine login cookie for subsequent session revocation observations.</summary>
-    internal static async Task<TestFlow> AuthorizeAsync(BrowserHttpsFixture environment, TestRelyingParty client, HttpClient browser)
+    internal static async Task<TestFlow> AuthorizeAsync(BrowserHttpsFixture environment, TestRelyingParty client, HttpClient browser, string? password = null)
     {
         var token = TestContext.Current.CancellationToken;
         client.Issuer = environment.Profile.Issuer;
         var flow = client.Prepare();
-        using var completed = await PasswordAsync(environment, client, flow, browser, token);
+        using var completed = await PasswordAsync(environment, client, flow, browser, token, password);
         Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
         Assert.Equal(Complete, completed.RequestMessage!.RequestUri!.AbsolutePath);
         await BindIdentityAsync(environment, client, flow);

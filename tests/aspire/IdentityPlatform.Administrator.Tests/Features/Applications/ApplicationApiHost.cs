@@ -28,7 +28,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
     internal IServiceProvider Services => host.Services;
 
     /// <summary>Uses native HTTPS and real provider stores without issuer signing keys, cookies or authentication substitutes.</summary>
-    internal static async Task<ApplicationApiHost> CreateAsync(JourneyScenario scenario, string provider, Uri issuer, string callback, ApplicationProxyProbe? probe = null, ApplicationMutationProbe? mutationProbe = null, Action<IServiceCollection>? configure = null, bool protectedDocuments = false)
+    internal static async Task<ApplicationApiHost> CreateAsync(JourneyScenario scenario, string provider, Uri issuer, string callback, ApplicationProxyProbe? probe = null, ApplicationMutationProbe? mutationProbe = null, Action<IServiceCollection>? configure = null, bool protectedDocuments = false, bool recovery = false)
     {
         var endpoint = new BrowserHttpsEndpoint();
         IHost? host = null;
@@ -41,6 +41,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
                 web.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     [TitleSetting] = Title,
+                    [IdentityPlatform.Core.Features.Users.RequestUserRecovery.EnabledSetting] = recovery.ToString(),
                     [DescriptionSetting] = Description
                 }));
                 web.ConfigureServices((context, services) =>
@@ -62,15 +63,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
                     {
                         app.Use(mutationProbe.InvokeAsync);
                     }
-                    app.UseRouting();
-                    app.UseEndpoints(routes =>
-                    {
-                        routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles();
-                        if (protectedDocuments)
-                        {
-                            routes.MapProtectedApiDocument();
-                        }
-                    });
+                    MapEndpoints(app, protectedDocuments);
                 });
             }).Build();
             await host.StartAsync(TestContext.Current.CancellationToken);
@@ -88,6 +81,20 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
             }
             throw;
         }
+    }
+
+    /// <summary>Maps the protected management surface selected by the integration fixture.</summary>
+    private static void MapEndpoints(IApplicationBuilder app, bool protectedDocuments)
+    {
+        app.UseRouting();
+        app.UseEndpoints(routes =>
+        {
+            routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles();
+            if (protectedDocuments)
+            {
+                routes.MapProtectedApiDocument();
+            }
+        });
     }
 
     /// <summary>Joins network work before disposing scoped services and the bound listener.</summary>

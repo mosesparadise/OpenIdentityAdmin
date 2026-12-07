@@ -117,6 +117,7 @@ const localTokens = new Map([
   ['/bff/api/v1/roles/antiforgery/token', { operation: 'GetBrowserRoleAntiforgery', schema: 'RoleAntiforgeryToken', permission: 'roles.write' }],
   ['/bff/api/v1/users/disable/antiforgery/token', { operation: 'GetBrowserDisableUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.disable' }],
   ['/bff/api/v1/users/unlock/antiforgery/token', { operation: 'GetBrowserUnlockUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.unlock' }],
+  ['/bff/api/v1/users/recovery-requests/antiforgery/token', { operation: 'GetBrowserUserRecoveryAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.recovery' }],
   ['/bff/api/v1/users/antiforgery/token', { operation: 'GetBrowserUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.write' }]
 ]);
 

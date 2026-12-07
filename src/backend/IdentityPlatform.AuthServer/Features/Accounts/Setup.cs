@@ -3,6 +3,7 @@ using IdentityPlatform.AuthServer.Features.Accounts.Enrollment;
 using IdentityPlatform.AuthServer.Features.Accounts.Login;
 using IdentityPlatform.AuthServer.Features.Accounts.Maintenance;
 using IdentityPlatform.AuthServer.Features.Accounts.Mfa;
+using IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery;
 using IdentityPlatform.AuthServer.Features.Accounts.Recovery;
 using IdentityPlatform.AuthServer.Features.Accounts.Security;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
@@ -18,7 +19,7 @@ namespace IdentityPlatform.AuthServer.Features.Accounts;
 internal static class Setup
 {
     /// <summary>Registers common protections and only the requested authentication schemes and page families.</summary>
-    internal static IServiceCollection AddAccounts(this IServiceCollection services, bool pilot, bool administrator, BrowserAccountProfile? browser = null, bool managed = false)
+    internal static IServiceCollection AddAccounts(this IServiceCollection services, bool pilot, bool administrator, BrowserAccountProfile? browser = null, bool managed = false, bool recovery = false)
     {
         services.AddIdentityCore<PlatformUser>().AddSignInManager();
         services.Configure<IdentityOptions>(AccountOptions.Identity);
@@ -30,8 +31,12 @@ internal static class Setup
         services.AddRazorPages(options =>
         {
             options.RootDirectory = AccountPolicy.PageRoot;
-            options.Conventions.Add(new AccountPageConvention(pilot, administrator, browser is not null, managed));
+            options.Conventions.Add(new AccountPageConvention(pilot, administrator, browser is not null, managed, recovery));
         });
+        if (recovery)
+        {
+            services.AddOrdinaryRecovery();
+        }
         if (pilot)
         {
             AddPilot(services);

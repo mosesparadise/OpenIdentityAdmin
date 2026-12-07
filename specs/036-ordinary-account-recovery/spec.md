@@ -16,6 +16,10 @@ Commit the request, sanitized audit and durable mail work in one transaction. Bi
 
 The issuer renders a server-side reset page. Opening or previewing the email link cannot change a credential or consume the request. On explicit submission, recheck the account binding and password policy and consume the request atomically with the password change and sanitized audit. A simultaneous second submission must fail. Use generic public failure responses, bounded lifetimes and rate controls. Keep credentials out of logs, telemetry, referrers, administrator responses and application-managed browser storage.
 
+## Owner recovery settings
+
+On 7 December 2026 the requesting user approved an account-only issuer page for existing password holders. The owner enters their username and current password at `/account/recovery/account`. The issuer checks the password and native lockout for this request. An owner may also enter their exact stored unconfirmed address to receive a separate mailbox challenge. Confirmation requires the emailed code at the fixed issuer form. Each visit that requests an account action requires fresh password verification. No client registration, authorization grant, reusable login cookie or protocol continuation is created. Privileged accounts and accounts requiring a second factor use their existing sign-in flows.
+
 ## Effect on existing access
 
 End the subject’s issuer sessions and revoke their outstanding revocable tokens and application grants when the owner successfully sets the new password. An application may then require fresh sign-in and consent. Independently validated access tokens may remain usable until expiry plus configured clock skew. The requesting user selected this policy on 6 December 2026. Sending the notification has no revocation effect. [Published revocation semantics](../../docs/approved-v0.2/00-prd.md)

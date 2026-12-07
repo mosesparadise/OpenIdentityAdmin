@@ -54,4 +54,9 @@ internal static class AccountActionProxy
     internal static Task UnlockAsync(HttpContext http, string id) => HandleAsync<UnlockUser, AccountLockout>(http, id, UnlockUser.Suffix,
         input => input.Confirmed, (status, write) => status.IsValid(id) && (!write || status.Enabled && !status.Locked), status => status.ExpiresAt,
         (status, expires) => status with { ExpiresAt = expires }, UnlockProblems.Title);
+
+    /// <summary>Forwards a reviewed recovery request and a generic account acknowledgement.</summary>
+    internal static Task RecoveryAsync(HttpContext http, string id) => HandleAsync<RequestUserRecovery, AccountStatus>(http, id, RequestUserRecovery.Suffix,
+        input => input.Confirmed, (status, _) => status.IsValid(id), status => status.ExpiresAt,
+        (status, expires) => status with { ExpiresAt = expires }, RecoveryProblems.Title);
 }

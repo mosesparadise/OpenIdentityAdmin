@@ -6,6 +6,7 @@ namespace IdentityPlatform.Admin.Api.Features.Users;
 /// <summary>Registers the versioned user directory within the explicitly enabled management surface.</summary>
 internal static class Setup
 {
+    private const string RecoveryPath = DetailsPath + RequestUserRecovery.Suffix, Recover = "RequestUserRecovery", ReadRecovery = "GetUserRecovery";
     private const string UnlockPath = DetailsPath + UnlockUser.Suffix, Unlock = "UnlockUser", ReadUnlock = "GetUserLockout";
     private const string DisablePath = DetailsPath + DisableUser.Suffix, Disable = "DisableUser", ReadDisable = "GetUserDisablement";
     private const string RemoveRole = "RemoveUserRole";
@@ -47,6 +48,7 @@ internal static class Setup
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         MapDisablement(group);
         MapUnlock(group);
+        MapRecovery(group);
         return endpoints;
     }
 
@@ -71,6 +73,15 @@ internal static class Setup
         var change = group.MapPost(UnlockPath, (Func<HttpContext, string, Task>)UnlockEndpoint.HandleAsync).WithName(Unlock)
             .Accepts<UnlockUser>(JsonType).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
         DescribeStatus<AccountLockout>(read, change);
+    }
+
+    /// <summary>Publishes the independent status observation and recovery request.</summary>
+    private static void MapRecovery(RouteGroupBuilder group)
+    {
+        var read = group.MapGet(RecoveryPath, (Func<HttpContext, string, Task>)RecoveryEndpoint.HandleAsync).WithName(ReadRecovery);
+        var change = group.MapPost(RecoveryPath, (Func<HttpContext, string, Task>)RecoveryEndpoint.HandleAsync).WithName(Recover)
+            .Accepts<RequestUserRecovery>(JsonType).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        DescribeStatus<AccountStatus>(read, change);
     }
 
     /// <summary>Describes the finite outcomes shared by reviewed ordinary account actions.</summary>

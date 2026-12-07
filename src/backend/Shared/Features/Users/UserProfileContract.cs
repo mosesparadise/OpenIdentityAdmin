@@ -23,6 +23,8 @@ internal static class UserProfileContract
     private const string VersionPattern = "^\"[0-9a-f]{64}\"$";
     private const int VersionLength = 66;
     private const int ProofLength = 4096;
+    private const string RecoveryCondition = "Supply the strong ETag from the reviewed account.";
+    private const string RecoveryVersion = "Strong ETag for the recovery request.";
     private const string UnlockCondition = "Supply the strong ETag from the reviewed sign-in lockout.";
     private const string UnlockVersion = "Strong ETag for this account lockout decision.";
     private const string DisableCondition = "Supply the strong ETag from the reviewed account disablement status.";
@@ -85,8 +87,17 @@ internal static class UserProfileContract
         {
             ((OpenApiSchema)fields[Confirmed]).Enum = [JsonValue.Create(true)];
         }
+        var recovery = path + DetailsSuffix + RequestUserRecovery.Suffix;
+        Describe(document, recovery, HttpMethod.Get, browser, permission: RequestUserRecovery.Permission, condition: RecoveryCondition, version: RecoveryVersion);
+        Describe(document, recovery, HttpMethod.Post, browser, permission: RequestUserRecovery.Permission, condition: RecoveryCondition, version: RecoveryVersion);
+        UserContract.CloseSchema(document, nameof(RequestUserRecovery));
+        if (document.Components?.Schemas?.TryGetValue(nameof(RequestUserRecovery), out var recoverySchema) == true && recoverySchema is OpenApiSchema { Properties: { } recoveryFields })
+        {
+            ((OpenApiSchema)recoveryFields[Confirmed]).Enum = [JsonValue.Create(true)];
+        }
         if (browser)
         {
+            Describe(document, path + RequestUserRecovery.Suffix + ProofSuffix, HttpMethod.Get, browser, proof: true, permission: RequestUserRecovery.Permission);
             Describe(document, path + UnlockUser.Suffix + ProofSuffix, HttpMethod.Get, browser, proof: true, permission: UnlockUser.Permission);
             Describe(document, path + DisableUser.Suffix + ProofSuffix, HttpMethod.Get, browser, proof: true, permission: DisableUser.Permission);
         }
