@@ -1,5 +1,6 @@
 using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
+using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,7 @@ namespace IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 /// <summary>Reclaims bounded terminal metadata using the same admission/browser/account order as authentication.</summary>
 internal sealed class CeremonyCleanup(PlatformDbContext database, NativeOperation operation, CeremonyClock clock)
 {
-    /// <summary>Attempts four independently atomic ordered category batches within one shared five-second deadline.</summary>
+    /// <summary>Attempts independently atomic, bounded metadata batches within one shared five-second deadline.</summary>
     internal async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -21,6 +22,7 @@ internal sealed class CeremonyCleanup(PlatformDbContext database, NativeOperatio
         removed += await SessionsAsync(deadline.Token);
         removed += await BrowsersAsync(deadline.Token);
         removed += await ReplaysAsync(deadline.Token);
+        removed += await RolePermissionsAsync(deadline.Token);
         return removed;
     }
 
@@ -99,6 +101,24 @@ internal sealed class CeremonyCleanup(PlatformDbContext database, NativeOperatio
         now = clock.Now;
         var removed = await database.Set<AdministratorBrowserBudget>().Where(row => ids.Contains(row.Id) && row.ExpiresAt <= now &&
             !database.Set<AdministratorInteraction>().Any(interaction => interaction.BrowserBudgetId == row.Id)).ExecuteDeleteAsync(transaction.Token);
+        await transaction.CommitMaintenanceAsync();
+        return removed;
+    }
+
+    /// <summary>Reclaims only expired API admissions under the same governance lock used by prepare, cancel and confirmation.</summary>
+    private async Task<int> RolePermissionsAsync(CancellationToken token)
+    {
+        var now = clock.Now;
+        var intents = database.Set<RolePermissionIntent>();
+        var handles = await intents.AsNoTracking().Where(row => row.ExpiresAt <= now).OrderBy(row => row.ExpiresAt).ThenBy(row => row.Handle)
+            .Select(row => row.Handle).Take(AdministratorPolicy.CleanupRows).ToArrayAsync(token);
+        if (handles.Length == 0)
+        {
+            return 0;
+        }
+        await using var transaction = await CeremonyTransaction.OpenMaintenanceAsync(database, operation, new(true, false, [], []), token);
+        now = clock.Now;
+        var removed = await intents.Where(row => handles.Contains(row.Handle) && row.ExpiresAt <= now).ExecuteDeleteAsync(transaction.Token);
         await transaction.CommitMaintenanceAsync();
         return removed;
     }

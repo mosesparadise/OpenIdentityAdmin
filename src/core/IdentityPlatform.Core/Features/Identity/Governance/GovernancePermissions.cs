@@ -6,10 +6,10 @@ namespace IdentityPlatform.Core.Features.Identity.Governance;
 /// <example><code>var required = GovernancePermissions.Required(GovernanceAction.DisableAccount);</code></example>
 public static class GovernancePermissions
 {
-    private const string AssignAdministrators = "administrators.assign";
+    internal const string AssignAdministrators = "administrators.assign";
     private const string WriteUsers = "users.write";
     private const string DisableUsers = "users.disable";
-    private const string ChangeGrants = "roles.permissions";
+    internal const string ChangeGrants = "roles.permissions";
     private static readonly FrozenSet<string> Membership = new[] { AssignAdministrators, WriteUsers }.ToFrozenSet(StringComparer.Ordinal);
     private static readonly FrozenSet<string> Grants = new[] { AssignAdministrators, ChangeGrants }.ToFrozenSet(StringComparer.Ordinal);
     private static readonly FrozenSet<string> Account = new[] { AssignAdministrators, DisableUsers }.ToFrozenSet(StringComparer.Ordinal);

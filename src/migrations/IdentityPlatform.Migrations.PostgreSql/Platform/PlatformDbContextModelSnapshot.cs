@@ -853,6 +853,57 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         });
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Governance.RolePermissionAuditDetail", b =>
+                {
+                    b.Property<Guid>("AuditId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Permission")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("ReviewedAuthorityRevision")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("AuditId");
+
+                    b.ToTable("RolePermissionAuditDetail", "platform");
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Governance.RolePermissionIntent", b =>
+                {
+                    b.Property<string>("Handle")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasMaxLength(16384)
+                        .HasColumnType("character varying(16384)");
+
+                    b.HasKey("Handle");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.ToTable("RolePermissionIntent", "platform");
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications.ManagedLoginInteraction", b =>
                 {
                     b.Property<string>("SelectorDigest")
@@ -2372,6 +2423,15 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.HasOne("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreScope", null)
                         .WithOne()
                         .HasForeignKey("IdentityPlatform.Infrastructure.Features.Catalogue.ScopePolicy", "ScopeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Governance.RolePermissionAuditDetail", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Identity.Persistence.SecurityAuditIntent", null)
+                        .WithOne()
+                        .HasForeignKey("IdentityPlatform.Infrastructure.Features.Identity.Governance.RolePermissionAuditDetail", "AuditId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

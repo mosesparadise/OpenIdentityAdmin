@@ -87,6 +87,10 @@ internal sealed class AccountEditorAuditFault : SaveChangesInterceptor
     {
         get; set;
     }
+    internal string? ArmedOutcome
+    {
+        get; set;
+    }
     internal int Fired
     {
         get; private set;
@@ -97,7 +101,8 @@ internal sealed class AccountEditorAuditFault : SaveChangesInterceptor
         CancellationToken cancellationToken = default)
     {
         if (ArmedEvent is not null && eventData.Context!.ChangeTracker.Entries<SecurityAuditIntent>()
-            .Any(entry => entry.State == EntityState.Added && entry.Entity.Event == ArmedEvent))
+            .Any(entry => entry.State == EntityState.Added && entry.Entity.Event == ArmedEvent &&
+                (ArmedOutcome is null || entry.Entity.Outcome == ArmedOutcome)))
         {
             Fired++;
             throw new InvalidOperationException(Failure);

@@ -101,6 +101,7 @@ public sealed class UserDirectoryHttpTests(BootstrapFixture fixture)
         request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, UserDirectoryData.Private);
         using var response = await test.Browser.SendAsync(request, TestContext.Current.CancellationToken);
         await RequireProblemAsync(response, HttpStatusCode.BadRequest);
+        await GovernedRoleSourceEvidence.RequireOriginalAsync(test);
     }
 
     /// <summary>A shortened native access-token row bounds the signed credential and both projections; the same token loses access at equality.</summary>

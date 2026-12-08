@@ -29,6 +29,9 @@ public sealed class RoleCreationHttpTests(BootstrapFixture fixture)
     public async Task Given_CurrentWriteAuthority_When_CreatingACustomRole_Then_TheRoleIsEmptyAuditedAndRequiresItsOwnProof(string provider)
     {
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider);
+        await GovernedRoleReviewEvidence.RequireAsync(test);
+        await GovernedRoleDenials.RequireAdmissionAsync(test);
+        await GovernedRoleEvidence.RequireChangesAsync(test);
         var account = test.Environment.Issuer.Account;
         await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
         var proof = await ProofAsync(test);
@@ -46,6 +49,7 @@ public sealed class RoleCreationHttpTests(BootstrapFixture fixture)
         await AccountEditorWire.DeniedAsync(CreateAsync(test, First.ToLowerInvariant()), HttpStatusCode.Conflict);
         await GrantState.RemoveClaimAsync(account, GrantCases.Identity, RoleDirectoryContractJourney.RoleWrite);
         await AccountEditorWire.DeniedAsync(CreateAsync(test, Second, proof), HttpStatusCode.Forbidden);
+        await GovernedRoleDenials.RequireRevokedSessionAsync(test);
     }
 
     /// <summary>Rolls back failed audit persistence, reserves the last slot once and observes expiry of the original MFA evidence.</summary>
@@ -55,8 +59,13 @@ public sealed class RoleCreationHttpTests(BootstrapFixture fixture)
     public async Task Given_OneRemainingSlot_When_TwoRoleCreatesRace_Then_OnlyOneAuditedRoleCommits(string provider)
     {
         var fault = new AccountEditorAuditFault();
+        var grantFault = new AccountEditorAuditFault();
+        var deadline = new GovernedRoleDeadline();
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider,
+            configureIssuer: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(grantFault, deadline)),
             configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)));
+        await deadline.RequireRollbackAsync(test);
+        await GovernedRoleDenials.RequireConfirmationAsync(test, grantFault);
         await using var scope = test.Scope();
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var token = TestContext.Current.CancellationToken;
@@ -106,7 +115,7 @@ public sealed class RoleCreationHttpTests(BootstrapFixture fixture)
             }), direct: proof is null, csrf: proof);
 
     /// <summary>Obtains role-specific antiforgery proof from the live session.</summary>
-    private static async Task<string> ProofAsync(ApplicationHttpFixture test)
+    internal static async Task<string> ProofAsync(ApplicationHttpFixture test)
     {
         using var result = await test.Browser.GetAsync(ProofPath, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);

@@ -11,6 +11,7 @@ using IdentityPlatform.Infrastructure.Features.Catalogue;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.ProtocolAdmission;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
+using IdentityPlatform.Infrastructure.Features.Roles;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 
@@ -90,6 +91,14 @@ internal sealed class ApiMutationAuthority
     {
         var observation = await ObserveAsync(scope, ownership, identity, RoleCreation.Permission, true, callback, token);
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, RoleCreation.Permission, true);
+    }
+
+    /// <summary>Admits only preparation under both current governance grants. Command-bound credential verification belongs to the issuer.</summary>
+    internal static async Task<ApiMutationAuthority> AcquireRolePermissionAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
+        ApiIdentity identity, RolePermissionPreparation command, string callback, CancellationToken token)
+    {
+        var observation = await ObserveAsync(scope, ownership, identity, RolePermissionRules.Permission, false, callback, token, RolePermissionRules.AssignPermission);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, RolePermissionRules.Permission, false, RolePermissionRules.AssignPermission);
     }
 
     /// <summary>Admits only a validated grant intent with current persisted revocation permission and original fresh MFA bounds.</summary>

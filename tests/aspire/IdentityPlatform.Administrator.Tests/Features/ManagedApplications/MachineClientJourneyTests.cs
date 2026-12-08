@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using IdentityPlatform.Administrator.Tests.Features.Accounts;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
@@ -52,6 +53,8 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         await MachineClientProtocol.RequireErrorAsync(identity, HttpStatusCode.BadRequest, InvalidRequest);
         using var response = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, service.ClientSecret);
         await MachineClientProtocol.RequireAccessAsync(http.IssuerClient, response, service.Application.Id);
+        using var machine = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        await GovernedRoleSourceEvidence.RequireMachineAsync(http, machine.RootElement.GetProperty(Access).GetString()!);
         var replacement = await RotateAsync(http, service);
         await RequireRetainedScopeAsync(test, scopeId);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, enabled: false, revision: ReassignedRevision);

@@ -28,6 +28,26 @@ internal static class Setup
             .WithName(Create).WithSummary(CreateSummary).Accepts<RoleCreation>(JsonType).Produces<CreatedRole>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        MapPermissions(group);
         return endpoints;
+    }
+
+    /// <summary>Maps dual-authority review, conditional pending preparation and its independent native proof.</summary>
+    private static void MapPermissions(RouteGroupBuilder group)
+    {
+        const string Read = "GetBrowserRolePermissions", Prepare = "PrepareBrowserRolePermissionChange", Proof = "GetBrowserRolePermissionAntiforgery";
+        group.MapGet(RoleDirectoryRules.Collection + RolePermissionRules.Suffix + RoleCreationProxy.ProofPath, (Func<HttpContext, Task>)RolePermissionProxy.TokenAsync)
+            .WithName(Proof).Produces<RoleAntiforgeryToken>().ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        var read = group.MapGet(RolePermissionRules.Route, (Func<HttpContext, string, Task>)RolePermissionProxy.HandleAsync)
+            .WithName(Read).Produces<RolePermissionReview>();
+        var prepare = group.MapPut(RolePermissionRules.Route, (Func<HttpContext, string, Task>)RolePermissionProxy.HandleAsync)
+            .WithName(Prepare).Accepts<RolePermissionChange>(JsonType).Produces<BrowserRolePermissionPending>(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status412PreconditionFailed).ProducesProblem(StatusCodes.Status428PreconditionRequired);
+        foreach (var route in new[] { read, prepare })
+        {
+            route.ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
+                .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        }
     }
 }

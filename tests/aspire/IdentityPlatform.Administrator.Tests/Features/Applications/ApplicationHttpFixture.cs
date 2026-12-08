@@ -88,28 +88,14 @@ internal sealed class ApplicationHttpFixture(BrowserHttpsFixture environment, Ht
     }
 
     /// <summary>Uses platform TLS trust and explicit redirects without authentication replacements, retries or private-key sharing with the API.</summary>
-    private static HttpClient Client(Uri address, CookieContainer cookies) => new(new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = cookies }) { BaseAddress = address };
+    internal static HttpClient Client(Uri address, CookieContainer cookies) => new(new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = cookies }) { BaseAddress = address };
 
     /// <summary>Follows only the actual known BFF/issuer redirect chain while submitting genuine native form proofs and unused MFA.</summary>
     private async Task SignInAsync()
     {
-        using var page = await browser.GetAsync(LoginPath, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        var csrf = AdministratorJourney.Input(await page.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), AdministratorJourney.Antiforgery);
-        using var start = await BrowserIssuerHttp.PostAsync(browser, LoginPath, new Dictionary<string, string> { [AdministratorJourney.Antiforgery] = csrf });
-        Assert.Equal(HttpStatusCode.SeeOther, start.StatusCode);
-        var entry = await BrowserIssuerHttp.EntryAsync(issuer, QueryHelpers.ParseQuery(start.Headers.Location!.Query)[BrowserIssuerHttp.Intent].Single()!);
-        using var password = await BrowserIssuerHttp.PasswordAsync(issuer, environment.Issuer.Account.Journey, entry);
-        var factor = await BrowserIssuerHttp.FactorAsync(issuer, password, environment.Profile.ClientUri);
-        factor[FactorCode] = await IssuerContinuationProviderFixture.UnusedCodeAsync(environment.Issuer.Account.Journey);
-        using var complete = await BrowserIssuerHttp.PostAsync(issuer, BrowserIssuerHttp.Mfa, factor);
-        Assert.Equal(HttpStatusCode.Redirect, complete.StatusCode);
-        using var resume = await browser.GetAsync(complete.Headers.Location, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.Redirect, resume.StatusCode);
-        using var authorize = await issuer.GetAsync(resume.Headers.Location, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.Redirect, authorize.StatusCode);
-        using var callback = await browser.GetAsync(authorize.Headers.Location, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.SeeOther, callback.StatusCode);
+        var journey = environment.Issuer.Account.Journey;
+        await SignInBrowserAsync(environment, browser, issuer, journey.Lease.Username, journey.Lease.Password,
+            () => IssuerContinuationProviderFixture.UnusedCodeAsync(journey));
         await using var scope = environment.Client.Services.CreateAsyncScope();
         var row = await scope.ServiceProvider.GetRequiredService<AdminSessionDbContext>().Set<AdminSessionTicket>().AsNoTracking()
             .SingleAsync(value => value.RevokedAt == null, TestContext.Current.CancellationToken);
@@ -118,6 +104,30 @@ internal sealed class ApplicationHttpFixture(BrowserHttpsFixture environment, Ht
         var access = BrowserAccessCredential.Read(ticket.Properties, Now)!;
         Access = access.Value;
         AccessExpiresAt = access.ExpiresAt;
+    }
+
+    /// <summary>Authenticates an individual account through the real fixed-client password, factor and callback using its own cookie jar.</summary>
+    internal static async Task SignInBrowserAsync(BrowserHttpsFixture environment, HttpClient browser, HttpClient issuer, string username, string credential, Func<Task<string>> unusedCode)
+    {
+        using var page = await browser.GetAsync(LoginPath, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var csrf = AdministratorJourney.Input(await page.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), AdministratorJourney.Antiforgery);
+        using var start = await BrowserIssuerHttp.PostAsync(browser, LoginPath, new Dictionary<string, string> { [AdministratorJourney.Antiforgery] = csrf });
+        Assert.Equal(HttpStatusCode.SeeOther, start.StatusCode);
+        var entry = await BrowserIssuerHttp.EntryAsync(issuer, QueryHelpers.ParseQuery(start.Headers.Location!.Query)[BrowserIssuerHttp.Intent].Single()!);
+        entry[BrowserIssuerHttp.Username] = username;
+        entry[BrowserIssuerHttp.Password] = credential;
+        using var password = await BrowserIssuerHttp.PostAsync(issuer, BrowserIssuerHttp.Login, entry);
+        var factor = await BrowserIssuerHttp.FactorAsync(issuer, password, environment.Profile.ClientUri);
+        factor[FactorCode] = await unusedCode();
+        using var complete = await BrowserIssuerHttp.PostAsync(issuer, BrowserIssuerHttp.Mfa, factor);
+        Assert.Equal(HttpStatusCode.Redirect, complete.StatusCode);
+        using var resume = await browser.GetAsync(complete.Headers.Location, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Redirect, resume.StatusCode);
+        using var authorize = await issuer.GetAsync(resume.Headers.Location, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Redirect, authorize.StatusCode);
+        using var callback = await browser.GetAsync(authorize.Headers.Location, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.SeeOther, callback.StatusCode);
     }
 
     /// <summary>Acquires the actual native application-family proof through the authenticated BFF route.</summary>

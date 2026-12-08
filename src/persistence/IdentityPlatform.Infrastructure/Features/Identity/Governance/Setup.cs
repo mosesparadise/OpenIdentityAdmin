@@ -14,6 +14,6 @@ internal static class Setup
         services.Replace(ServiceDescriptor.Scoped<RoleManager<IdentityRole>, GovernanceRoleManager>());
         services.TryAddScoped<JourneyRevocation>();
         return services.AddScoped<GovernanceGrants>().AddScoped<GovernanceDiscovery>().AddScoped<GovernanceUsability>()
-            .AddScoped<GovernanceSurvival>().AddScoped<GovernanceMutation>().AddScoped<GovernanceService>();
+            .AddScoped<GovernanceSurvival>().AddScoped<GovernanceMutation>().AddScoped<GovernanceService>().AddScoped<RolePermissionConfirmation>();
     }
 }

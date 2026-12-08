@@ -1,10 +1,10 @@
 # Change one permission on an administrator role
 
-## Decision requested
+## Approved workflow
 
 In **Roles**, an authorized administrator reviews a built-in specialist role, selects one permission to restore or remove, and sees which role and permission will change. Selecting **Continue to issuer** opens a confirmation page on the sign-in service. That page shows the exact change and asks for the administrator’s password and an unused authenticator code. The change takes effect on successful confirmation. Cancellation invalidates that request across tabs. Closing the page applies no change and an abandoned request expires.
 
-FR-06 calls for role permission administration. The versioned management contract sketches a conditional `PUT /roles/{id}/permissions`. The existing grant writer is an internal service. It verifies the password and active TOTP for one command and consumes that proof in the same database transaction as the grant change. **Proposed for approval:** let the management API admit and own one immutable command, then have the issuer confirm and execute only that admitted command inside the existing governance transaction. The previous internal design did not establish this cross-service interaction. [Management contract](../../docs/approved-v0.2/04-data-api-contracts.md) · [Approved governance design](../008-administrator-foundation/governance-design.md)
+FR-06 calls for role permission administration. The versioned management contract sketches a conditional `PUT /roles/{id}/permissions`. The existing grant writer is an internal service. It verifies the password and active TOTP for one command and consumes that proof in the same database transaction as the grant change. On 8 December 2026 the requesting user approved having the management API admit and own one immutable command and the issuer confirm and execute that command inside the existing governance transaction. The previous internal design did not establish this cross-service interaction. [Management contract](../../docs/approved-v0.2/04-data-api-contracts.md) · [Approved governance design](../008-administrator-foundation/governance-design.md)
 
 ## Who and what can change
 

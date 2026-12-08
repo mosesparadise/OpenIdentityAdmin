@@ -104,8 +104,8 @@ test('unsupported referenced or path-level preconditions fail closed even unchan
 const browserStatus = JSON.parse(fs.readFileSync(new URL('../generated/bff-v1.browser.json', import.meta.url)));
 const statusChanged = mutate => { const candidate = structuredClone(browserStatus); mutate(candidate.paths['/bff/session'].get, candidate); return candidate; };
 test('Given dormant browser status When inventoried Then only the explicit public local read is admitted', () => {
-  assert.equal(inventory(browserStatus, 'bff').size, 62);
-  assert.deepEqual(Object.keys(browserStatus.paths).sort(), ['/bff/api/v1/applications', '/bff/api/v1/applications/antiforgery', '/bff/api/v1/applications/browser-registrations', '/bff/api/v1/applications/device-registrations', '/bff/api/v1/applications/machine-registrations', '/bff/api/v1/applications/machine-key-registrations', '/bff/api/v1/applications/web-key-registrations', '/bff/api/v1/applications/{id}/key-replacements', '/bff/api/v1/applications/native-registrations', '/bff/api/v1/applications/{id}', '/bff/api/v1/applications/{id}/clone', '/bff/api/v1/applications/{id}/disable', '/bff/api/v1/applications/{id}/enable', '/bff/api/v1/applications/{id}/grant-revocations', '/bff/api/v1/applications/{id}/grant-revocations/{jobId}', '/bff/api/v1/applications/{id}/grant-revocations/{jobId}/continue', '/bff/api/v1/applications/{id}/retirement', '/bff/api/v1/applications/{id}/scopes', '/bff/api/v1/applications/{id}/secret-replacements', '/bff/api/v1/audiences', '/bff/api/v1/audiences/antiforgery', '/bff/api/v1/audiences/deletions/{jobId}', '/bff/api/v1/audiences/{id}', '/bff/api/v1/retired-applications', '/bff/api/v1/roles', '/bff/api/v1/roles/antiforgery/token', '/bff/api/v1/scopes', '/bff/api/v1/scopes/antiforgery', '/bff/api/v1/scopes/deletions/{jobId}', '/bff/api/v1/scopes/{id}', '/bff/api/v1/users', '/bff/api/v1/users/{id}', '/bff/api/v1/users/{id}/claims', '/bff/api/v1/users/claims/antiforgery/token', '/bff/api/v1/users/{id}/roles', '/bff/api/v1/users/{id}/roles/removals', '/bff/api/v1/users/{id}/disable', '/bff/api/v1/users/disable/antiforgery/token', '/bff/api/v1/users/{id}/unlock', '/bff/api/v1/users/{id}/recovery-requests', '/bff/api/v1/users/recovery-requests/antiforgery/token', '/bff/api/v1/users/unlock/antiforgery/token', '/bff/api/v1/users/antiforgery/token', '/bff/session'].sort());
+  assert.equal(inventory(browserStatus, 'bff').size, 65);
+  assert.deepEqual(Object.keys(browserStatus.paths).sort(), ['/bff/api/v1/applications', '/bff/api/v1/applications/antiforgery', '/bff/api/v1/applications/browser-registrations', '/bff/api/v1/applications/device-registrations', '/bff/api/v1/applications/machine-registrations', '/bff/api/v1/applications/machine-key-registrations', '/bff/api/v1/applications/web-key-registrations', '/bff/api/v1/applications/{id}/key-replacements', '/bff/api/v1/applications/native-registrations', '/bff/api/v1/applications/{id}', '/bff/api/v1/applications/{id}/clone', '/bff/api/v1/applications/{id}/disable', '/bff/api/v1/applications/{id}/enable', '/bff/api/v1/applications/{id}/grant-revocations', '/bff/api/v1/applications/{id}/grant-revocations/{jobId}', '/bff/api/v1/applications/{id}/grant-revocations/{jobId}/continue', '/bff/api/v1/applications/{id}/retirement', '/bff/api/v1/applications/{id}/scopes', '/bff/api/v1/applications/{id}/secret-replacements', '/bff/api/v1/audiences', '/bff/api/v1/audiences/antiforgery', '/bff/api/v1/audiences/deletions/{jobId}', '/bff/api/v1/audiences/{id}', '/bff/api/v1/retired-applications', '/bff/api/v1/roles', '/bff/api/v1/roles/antiforgery/token', '/bff/api/v1/roles/permissions/antiforgery/token', '/bff/api/v1/roles/{id}/permissions', '/bff/api/v1/scopes', '/bff/api/v1/scopes/antiforgery', '/bff/api/v1/scopes/deletions/{jobId}', '/bff/api/v1/scopes/{id}', '/bff/api/v1/users', '/bff/api/v1/users/{id}', '/bff/api/v1/users/{id}/claims', '/bff/api/v1/users/claims/antiforgery/token', '/bff/api/v1/users/{id}/roles', '/bff/api/v1/users/{id}/roles/removals', '/bff/api/v1/users/{id}/disable', '/bff/api/v1/users/disable/antiforgery/token', '/bff/api/v1/users/{id}/unlock', '/bff/api/v1/users/{id}/recovery-requests', '/bff/api/v1/users/recovery-requests/antiforgery/token', '/bff/api/v1/users/unlock/antiforgery/token', '/bff/api/v1/users/antiforgery/token', '/bff/session'].sort());
   const membership = browserStatus.paths['/bff/api/v1/users/{id}/roles'];
   assert.equal(membership.get['x-required-permission'], 'users.write');
   assert.equal(membership.post['x-persisted-mfa-max-age-exclusive-seconds'], 300);
@@ -116,6 +116,19 @@ test('Given dormant browser status When inventoried Then only the explicit publi
     assert.equal(operation['x-required-permission'], 'users.write');
     operation.parameters = operation.parameters.filter(p => p.name !== 'If-Match');
     assert.throws(() => inventory(document, 'bff'), /precondition/);
+  }
+  const permissions = browserStatus.paths['/bff/api/v1/roles/{id}/permissions'];
+  assert.deepEqual(permissions.put['x-required-permissions'], ['roles.permissions', 'administrators.assign']);
+  assert.equal(permissions.put['x-persisted-mfa-max-age-exclusive-seconds'], undefined);
+  for (const mutation of [
+    doc => { delete doc.paths['/bff/api/v1/roles/{id}/permissions'].put['x-required-permissions']; },
+    doc => { doc.paths['/bff/api/v1/roles/{id}/permissions'].put['x-persisted-mfa-max-age-exclusive-seconds'] = 300; },
+    doc => { delete doc.paths['/bff/api/v1/roles/permissions/antiforgery/token'].get['x-required-permissions']; },
+    doc => { delete doc.paths['/bff/api/v1/roles/{id}/permissions'].put.responses['202']; }
+  ]) {
+    const changed = structuredClone(browserStatus);
+    mutation(changed);
+    assert.throws(() => inventory(changed, 'bff'), ContractViolation);
   }
   const roles = browserStatus.paths['/bff/api/v1/roles'];
   assert.deepEqual(Object.keys(roles).sort(), ['get', 'post']);

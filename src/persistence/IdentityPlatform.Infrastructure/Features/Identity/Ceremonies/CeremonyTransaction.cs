@@ -253,23 +253,47 @@ internal sealed class CeremonyTransaction : IAsyncDisposable
     }
 
     /// <summary>Commits governance only through a private-factory capability that checks actual state and derives the accepted audit.</summary>
-    internal async Task CommitGovernanceAsync(GovernanceCommit capability, CeremonyClock clock)
+    internal async Task CommitGovernanceAsync(GovernanceCommit capability, CeremonyClock clock, RolePermissionLease? permission = null)
     {
         RequireGovernance();
         await capability.WriteAsync(database, this, clock.Now);
+        var detail = permission?.AddAuditDetail(database);
         await database.SaveChangesAsync(Token);
-        capability.RequireFinal(this, clock.Now);
+        if (permission is not null)
+        {
+            await permission.RequireEvidenceAsync(database, detail!.AuditId, Token);
+            await permission.ConsumeAsync(database, this, clock);
+        }
+        var final = clock.Now;
+        permission?.RequireTime(final);
+        capability.RequireFinal(this, final);
+        await transaction.CommitAsync(Token);
+        completed = true;
+    }
+
+    /// <summary>Commits only deletion of the matched pending role permission command; account observations remain rollback-only.</summary>
+    internal async Task CancelRolePermissionAsync(RolePermissionLease permission, CeremonyClock clock)
+    {
+        RequireGovernance();
+        await permission.ConsumeAsync(database, this, clock);
+        permission.RequireTime(clock.Now);
         await transaction.CommitAsync(Token);
         completed = true;
     }
 
     /// <summary>Persists an actual failed native attempt with its denial audit, retaining no verification or target-side effects.</summary>
-    internal async Task CommitGovernanceDenialAsync(GovernanceDenial capability, CeremonyClock clock)
+    internal async Task CommitGovernanceDenialAsync(GovernanceDenial capability, CeremonyClock clock, RolePermissionLease? permission = null)
     {
         RequireGovernance();
         await capability.WriteAsync(database, this, clock.Now);
         await database.SaveChangesAsync(Token);
-        capability.RequireFinal(this, clock.Now);
+        if (permission is not null)
+        {
+            await permission.RequireSourceAsync(database, this, clock);
+        }
+        var final = clock.Now;
+        permission?.RequireTime(final);
+        capability.RequireFinal(this, final);
         await transaction.CommitAsync(Token);
         completed = true;
     }

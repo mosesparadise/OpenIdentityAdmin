@@ -43,6 +43,7 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             await using var session = await BrowserSession.CreateAsync();
             var page = await session.Context.NewPageAsync();
             await OpenAdministratorAsync(environment, page);
+            await GovernedRoleBrowserJourney.RequireAsync(environment, page);
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
             await RoleDirectoryPaging.VerifyAsync(page, account, RequirePresentationAsync);
             await GrantState.SetMembershipsAsync(account, GrantCases.Identity);
