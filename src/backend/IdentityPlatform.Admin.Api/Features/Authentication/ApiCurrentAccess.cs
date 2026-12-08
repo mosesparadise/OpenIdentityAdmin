@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Core.Features.Documentation;
+using IdentityPlatform.Core.Features.Identity.Governance;
 using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
@@ -23,8 +24,14 @@ internal static class ApiCurrentAccess
         CeremonyTransaction transaction, ApiIdentity identity, string callback, TimeProvider clock, ApiReadResource resource = ApiReadResource.Applications)
     {
         var current = await PermissionsAsync(services, database, transaction, identity, callback, clock);
-        return current is null ? (StatusCodes.Status401Unauthorized, 0) :
-            (current.Grants.Contains(Permission(resource)) ? StatusCodes.Status200OK : StatusCodes.Status403Forbidden, current.ExpiresAt);
+        if (current is null)
+        {
+            return (StatusCodes.Status401Unauthorized, 0);
+        }
+        var allowed = resource == ApiReadResource.RolePermissions
+            ? GovernancePermissions.Required(GovernanceAction.AddGrant).IsSubsetOf(current.Grants)
+            : current.Grants.Contains(Permission(resource));
+        return (allowed ? StatusCodes.Status200OK : StatusCodes.Status403Forbidden, current.ExpiresAt);
     }
 
     /// <summary>Derives the complete current grant set from the same independently verified source session and native client profile as management reads.</summary>
@@ -108,5 +115,5 @@ internal static class ApiCurrentAccess
 /// <summary>Enumerates fixed management read authority without accepting route-selected permission strings.</summary>
 internal enum ApiReadResource
 {
-    Applications, Scopes, Audiences, Users, UserProfile, Roles, Disablement, Unlock, Recovery
+    Applications, Scopes, Audiences, Users, UserProfile, Roles, RolePermissions, Disablement, Unlock, Recovery
 }

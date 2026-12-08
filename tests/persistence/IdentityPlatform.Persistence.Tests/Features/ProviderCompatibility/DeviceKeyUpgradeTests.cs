@@ -37,6 +37,7 @@ public sealed class DeviceKeyUpgradeTests
     internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
     internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
     internal const string PgRecovery = "20261206193220_OrdinaryAccountRecovery", SqlRecovery = "20261206193224_OrdinaryAccountRecovery";
+    internal const string PgPermissions = "20261208202147_GovernedRolePermissions", SqlPermissions = "20261208202151_GovernedRolePermissions";
     private const string KeyAuditTable = "ApplicationKeyAuditDetail";
     private const string Read = "SELECT * FROM";
     private const string TablePrefix = "SELECT * FROM \"platform\".\"";
@@ -49,6 +50,7 @@ public sealed class DeviceKeyUpgradeTests
     {
         await RequireDeviceUpgradeAsync(provider);
         await RequireKeyAuditAsync(provider);
+        await RolePermissionUpgradeEvidence.RequireAsync(provider);
     }
 
     /// <summary>Checks retained native device and replay rows across the published human-verification schema and the key-audit upgrade.</summary>
@@ -222,7 +224,11 @@ public sealed class DeviceKeyUpgradeTests
     /// <summary>Projects the predecessor only after checking the new recovery table is empty and its history is exact.</summary>
     private static Dictionary<string, string[]> RemoveRecovery(string provider, Dictionary<string, string[]> source)
     {
-        const string Recovery = "RecoveryRequest";
+        const string Intent = "RolePermissionIntent", Detail = "RolePermissionAuditDetail", Recovery = "RecoveryRequest";
+        if (source.ContainsKey(TablePrefix + Intent + '"'))
+        {
+            source = RemoveMigration(source, provider == Postgres ? PgPermissions : SqlPermissions, [Intent, Detail]);
+        }
         return source.ContainsKey(TablePrefix + Recovery + '"') ? RemoveMigration(source, provider == Postgres ? PgRecovery : SqlRecovery, [Recovery]) : source;
     }
 

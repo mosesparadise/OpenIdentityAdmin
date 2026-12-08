@@ -1,0 +1,71 @@
+using System.Net;
+using IdentityPlatform.Administrator.Tests.Features.Applications;
+using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
+using IdentityPlatform.Administrator.Tests.Features.Governance.Policy;
+using IdentityPlatform.Administrator.Tests.Fixtures;
+using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
+
+/// <summary>Owns a separate enrolled administrator and real browser session to observe the effect of another operator's role changes.</summary>
+internal sealed class SpecialistMember(HttpClient browser, string userId) : IDisposable
+{
+    /// <summary>Authenticates an eligible Auditor using their own native password and factor, independently of the operator session.</summary>
+    internal static async Task<SpecialistMember> CreateAsync(ApplicationHttpFixture test)
+    {
+        var actor = test.Environment.Issuer.Account;
+        var id = await GovernanceAccounts.AddAsync(actor, platformMember: false);
+        await using var scope = test.Scope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var token = TestContext.Current.CancellationToken;
+        var username = await db.Users.Where(user => user.Id == id).Select(user => user.UserName).SingleAsync(token);
+        await MembershipAsync(db, id, GrantCases.Auditor, present: true);
+        var cookies = new CookieContainer();
+        var browser = ApplicationHttpFixture.Client(test.Environment.Profile.ClientUri, cookies);
+        try
+        {
+            using var issuer = ApplicationHttpFixture.Client(test.Environment.Profile.Issuer, cookies);
+            await ApplicationHttpFixture.SignInBrowserAsync(test.Environment, browser, issuer, username!, GovernanceAccounts.Password(actor),
+                async () => FactorOracle.UnusedCode(FactorScenario.Seed, (await IssuerContinuationProviderFixture.AcceptedCodesAsync(actor.Journey)).ToHashSet(StringComparer.Ordinal)));
+            return new(browser, id);
+        }
+        catch { browser.Dispose(); throw; }
+    }
+
+    /// <summary>Changes only the independent observer's secondary bundle to exercise union of currently effective role grants.</summary>
+    internal async Task OverlapAsync(ApplicationHttpFixture test, bool present)
+    {
+        await using var scope = test.Scope();
+        await MembershipAsync(scope.ServiceProvider.GetRequiredService<PlatformDbContext>(), userId, GrantCases.Identity, present);
+    }
+
+    /// <summary>Uses one retained session to call the real protected Users directory, checking the permission on each request.</summary>
+    internal async Task RequireDirectoryAsync(HttpStatusCode status)
+    {
+        using var result = await browser.GetAsync(UserDirectoryData.BrowserCollection, TestContext.Current.CancellationToken);
+        Assert.Equal(status, result.StatusCode);
+    }
+
+    /// <summary>Installs or removes an explicit fixture membership without altering the governed role grant under test.</summary>
+    private static async Task MembershipAsync(PlatformDbContext db, string id, string role, bool present)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var roleId = await db.Roles.Where(row => row.Name == role).Select(row => row.Id).SingleAsync(token);
+        if (present)
+        {
+            db.UserRoles.Add(new IdentityUserRole<string> { UserId = id, RoleId = roleId });
+            await db.SaveChangesAsync(token);
+        }
+        else
+        {
+            Assert.Equal(1, await db.UserRoles.Where(row => row.UserId == id && row.RoleId == roleId).ExecuteDeleteAsync(token));
+        }
+    }
+
+    /// <summary>Releases the member's cookie-backed client without disposing the operator's fixture.</summary>
+    public void Dispose() => browser.Dispose();
+}

@@ -34,6 +34,11 @@ internal static class GovernanceAudit
             OccurredAt = now
         });
 
+    /// <summary>Checks persisted public grant provenance against the immutable request that the issuer confirmed.</summary>
+    internal static bool IsAccepted(SecurityAuditIntent audit, GovernanceRequest request, string actor) =>
+        audit.ActorType == User && audit.ActorId == actor && audit.TargetType == Role && audit.TargetId == request.RoleId &&
+        audit.Event == Event(request.Action) && audit.Outcome == Accepted && audit.CorrelationId != Guid.Empty;
+
     /// <summary>Maps only the fixed supported actions; no caller-provided event name reaches persistence.</summary>
     private static string Event(GovernanceAction action) => action switch
     {

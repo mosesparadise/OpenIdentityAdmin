@@ -69,18 +69,7 @@ internal sealed class GovernanceService(PlatformDbContext database, NativeOperat
             var plan = await discovery.DiscoverAsync(candidate.UserId, request, deadline.Token);
             await using var transaction = await CeremonyTransaction.OpenGovernanceAsync(database, operation, plan, deadline.Token);
             await discovery.RequireUnchangedAsync(transaction, candidate.UserId, request);
-            var state = await GovernanceState.ReadAsync(database, grants, transaction, candidate.UserId, request);
-            if (await JourneySessionProof.ReadAsync(database, users, clock, transaction, state.Actor, candidate) is null ||
-                !await usability.IsEligibleAsync(transaction, state.Actor))
-            {
-                return GovernanceOutcome.Denied;
-            }
-            if (state.IsNoChange())
-            {
-                return GovernanceOutcome.NoChange;
-            }
-            await survival.RequireProjectedAsync(transaction, state);
-            return await VerifyAndApplyAsync(transaction, state, candidate, password, code);
+            return await ExecuteLockedAsync(transaction, request, candidate, password, code, null);
         }
         catch (Exception exception) when (exception is DbException or DbUpdateException or InvalidOperationException or OverflowException)
         {
@@ -88,16 +77,39 @@ internal sealed class GovernanceService(PlatformDbContext database, NativeOperat
         }
     }
 
+    /// <summary>Uses the same locked native governance decision and proof for internal commands and authenticated issuer confirmation.</summary>
+    internal async Task<GovernanceOutcome> ExecuteLockedAsync(CeremonyTransaction transaction, GovernanceRequest request, JourneySessionCandidate candidate,
+        string password, string code, RolePermissionLease? lease)
+    {
+        access.RequireActive();
+        if (lease is not null && (!ReferenceEquals(request, lease.Request) || candidate.UserId != lease.Command.Origin.ActorId || candidate.SessionId != lease.Command.Origin.SessionId))
+        {
+            throw new GovernanceUnavailableException();
+        }
+        var state = await GovernanceState.ReadAsync(database, grants, transaction, candidate.UserId, request);
+        if (await JourneySessionProof.ReadAsync(database, users, clock, transaction, state.Actor, candidate) is null ||
+            !await usability.IsEligibleAsync(transaction, state.Actor))
+        {
+            return GovernanceOutcome.Denied;
+        }
+        if (state.IsNoChange())
+        {
+            return GovernanceOutcome.NoChange;
+        }
+        await survival.RequireProjectedAsync(transaction, state);
+        return await VerifyAndApplyAsync(transaction, state, candidate, password, code, lease);
+    }
+
     /// <summary>Separates failed native proof from accepted writes, with one typed audit capability per path.</summary>
     private async Task<GovernanceOutcome> VerifyAndApplyAsync(CeremonyTransaction transaction, GovernanceState state,
-        JourneySessionCandidate candidate, string password, string code)
+        JourneySessionCandidate candidate, string password, string code, RolePermissionLease? lease)
     {
         var verification = await GovernanceVerification.VerifyAsync(database, users, access, budget, clock, ledger, usability,
             transaction, state, candidate, password, code);
         if (!verification.Accepted)
         {
             var denial = await GovernanceDenial.RecordAsync(database, transaction, verification, budget, clock);
-            await transaction.CommitGovernanceDenialAsync(denial, clock);
+            await transaction.CommitGovernanceDenialAsync(denial, clock, lease);
             return GovernanceOutcome.Denied;
         }
         state.RequireAuthorized(transaction);
@@ -105,7 +117,7 @@ internal sealed class GovernanceService(PlatformDbContext database, NativeOperat
         await budget.CompleteGovernanceAsync(transaction, state.Actor, proof);
         await mutation.ApplyAsync(transaction, state, proof, clock.Now);
         var commit = await GovernanceCommit.CreateAsync(database, transaction, state, proof, survival, clock);
-        await transaction.CommitGovernanceAsync(commit, clock);
+        await transaction.CommitGovernanceAsync(commit, clock, lease);
         return GovernanceOutcome.Accepted;
     }
 

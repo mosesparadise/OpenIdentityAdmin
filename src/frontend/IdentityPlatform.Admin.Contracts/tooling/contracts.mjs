@@ -55,6 +55,7 @@ export function inventory(document, surface, allowEmpty = false) {
       if (!isDeepStrictEqual(op.security, [{ [scheme]: [] }])) throw new ContractViolation('Missing or weakened authentication requirement');
       if (typeof op['x-required-permission'] !== 'string' || !op['x-required-permission']) throw new ContractViolation('Missing permission');
       if (surface === 'bff' && op['x-downstream-api-version'] !== 1) throw new ContractViolation('Missing explicit downstream mapping');
+      if (route === prefix + 'roles/{id}/permissions') requireRolePermissions(op, method, surface);
       if (['put', 'patch', 'delete', 'post'].includes(method)) {
         const versionedPost = ['applications/{id}/secret-replacements', 'applications/{id}/clone', 'applications/{id}/retirement',
           'users/{id}/claims', 'users/{id}/roles', 'users/{id}/roles/removals', 'users/{id}/disable', 'users/{id}/unlock'].some(path => route === prefix + path);
@@ -114,6 +115,7 @@ const localTokens = new Map([
   ['/bff/api/v1/applications/antiforgery', { operation: 'GetApplicationAntiforgeryToken', schema: 'ApplicationAntiforgeryToken' }],
   ['/bff/api/v1/scopes/antiforgery', { operation: 'GetCatalogueAntiforgeryScope', schema: 'CatalogueAntiforgeryToken' }],
   ['/bff/api/v1/audiences/antiforgery', { operation: 'GetCatalogueAntiforgeryAudience', schema: 'CatalogueAntiforgeryToken' }],
+  ['/bff/api/v1/roles/permissions/antiforgery/token', { operation: 'GetBrowserRolePermissionAntiforgery', schema: 'RoleAntiforgeryToken', permission: 'roles.permissions', permissions: ['roles.permissions', 'administrators.assign'] }],
   ['/bff/api/v1/roles/antiforgery/token', { operation: 'GetBrowserRoleAntiforgery', schema: 'RoleAntiforgeryToken', permission: 'roles.write' }],
   ['/bff/api/v1/users/claims/antiforgery/token', { operation: 'GetBrowserUserClaimAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.write' }],
   ['/bff/api/v1/users/disable/antiforgery/token', { operation: 'GetBrowserDisableUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.disable' }],
@@ -125,7 +127,7 @@ const localTokens = new Map([
 function requireLocalToken(op, method, item, proof) {
   if (item.parameters?.length || method !== 'get' || op.operationId !== proof.operation ||
       !isDeepStrictEqual(op.security, [{ BrowserSession: [] }]) || op.requestBody || op.parameters?.length ||
-      op['x-required-permission'] !== proof.permission || op['x-downstream-api-version'] !== undefined ||
+      op['x-required-permission'] !== proof.permission || !isDeepStrictEqual(op['x-required-permissions'], proof.permissions) || op['x-downstream-api-version'] !== undefined ||
       Object.keys(op.responses ?? {}).sort().join() !== '200,400,401,503') {
     throw new ContractViolation('Invalid local antiforgery acquisition boundary');
   }
@@ -135,4 +137,23 @@ function requireLocalToken(op, method, item, proof) {
   if (op.responses['200'].content?.['application/json']?.schema?.$ref !== `#/components/schemas/${proof.schema}`) {
     throw new ContractViolation('Unexpected antiforgery response');
   }
+}
+
+// Preparation admits an issuer-confirmed command; it neither executes a grant change nor accepts credentials.
+function requireRolePermissions(op, method, surface) {
+  const browser = surface === 'bff';
+  const operation = method === 'get' ? browser ? 'GetBrowserRolePermissions' : 'GetRolePermissions'
+    : browser ? 'PrepareBrowserRolePermissionChange' : 'PrepareRolePermissionChange';
+  const statuses = method === 'get' ? '200,400,401,403,404,503' : '202,400,401,403,404,409,412,428,503';
+  if (!['get', 'put'].includes(method) || op.operationId !== operation ||
+      op['x-required-permission'] !== 'roles.permissions' ||
+      !isDeepStrictEqual(op['x-required-permissions'], ['roles.permissions', 'administrators.assign']) ||
+      op['x-persisted-mfa-max-age-exclusive-seconds'] !== undefined ||
+      Object.keys(op.responses ?? {}).sort().join() !== statuses) throw new ContractViolation('Invalid role permission preparation boundary');
+  for (const response of Object.values(op.responses)) {
+    if (response.headers?.['Cache-Control']?.schema?.const !== 'no-store') throw new ContractViolation('Cacheable role permission decision');
+  }
+  const success = op.responses[method === 'get' ? '200' : '202'];
+  if (success.headers?.Location || (method === 'put' && success.headers?.ETag)) throw new ContractViolation('Unexpected pending-command headers');
+  if (method === 'get' && success.headers?.ETag?.required !== true) throw new ContractViolation('Missing role review version');
 }

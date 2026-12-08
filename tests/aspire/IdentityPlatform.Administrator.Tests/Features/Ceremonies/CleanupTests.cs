@@ -1,6 +1,7 @@
 using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
+using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +13,8 @@ public sealed class CleanupTests(BootstrapFixture fixture)
 {
     private const int OverBatch = 101;
     private const int Lifetime = 300;
+    private const int BatchSize = 100;
+    private const string HandleFormat = "N";
     private const string Consumed = "Consumed";
     private const string ReplayMaterial = "not-decrypted-by-cleanup";
 
@@ -40,6 +43,24 @@ public sealed class CleanupTests(BootstrapFixture fixture)
         Assert.Equal(now, (await factors.Database.Set<AdministratorAuthentication>().SingleAsync(factors.Token)).ObservedAt);
         Assert.Equal(4, await scenario.Get<CeremonyCleanup>().RunAsync(factors.Token));
         Assert.Equal(1, await factors.Database.Set<AdministratorInteraction>().CountAsync(factors.Token));
+        await RequirePermissionCleanupAsync(factors, scenario, now);
+    }
+
+    /// <summary>Reclaims expired commands across bounded passes, including exact expiry equality, without consuming a live request.</summary>
+    private static async Task RequirePermissionCleanupAsync(FactorScenario factors, CeremonyScenario scenario, long now)
+    {
+        var live = Guid.NewGuid().ToString(HandleFormat);
+        var rows = factors.Database.Set<RolePermissionIntent>();
+        rows.Add(new RolePermissionIntent { Handle = live, ActorId = scenario.UserId, CreatedAt = now, ExpiresAt = now + Lifetime });
+        for (var index = 0; index < OverBatch; index++)
+        {
+            rows.Add(new RolePermissionIntent { Handle = Guid.NewGuid().ToString(HandleFormat), ActorId = scenario.UserId, CreatedAt = now - Lifetime, ExpiresAt = now });
+        }
+        await factors.Database.SaveChangesAsync(factors.Token);
+        Assert.Equal(BatchSize, await scenario.Get<CeremonyCleanup>().RunAsync(factors.Token));
+        Assert.Equal(1, await rows.CountAsync(row => row.ExpiresAt <= now, factors.Token));
+        Assert.Equal(1, await scenario.Get<CeremonyCleanup>().RunAsync(factors.Token));
+        Assert.Equal(live, await rows.Select(row => row.Handle).SingleAsync(factors.Token));
     }
 
     /// <summary>Creates terminal rows and one live replay entry using independent retention values.</summary>

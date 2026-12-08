@@ -2,7 +2,7 @@ using IdentityPlatform.Core.Features.Configuration;
 
 namespace IdentityPlatform.AuthServer.Features.Accounts.Browser;
 
-/// <summary>Fixes the issuer origin and single BFF return from explicit configuration, with no submitted client or return destination.</summary>
+/// <summary>Fixes the issuer origin and the login and Roles destinations from the configured workspace.</summary>
 internal sealed class BrowserAccountProfile
 {
     internal const string LoginPath = "/account/administrator/browser/login";
@@ -10,12 +10,18 @@ internal sealed class BrowserAccountProfile
     internal const string Intent = "Intent";
     internal const string Completion = "Completion";
     private const string ResumePath = "/bff/login/resume";
+    private const string RolesPath = "/roles";
     private const string Unavailable = "Browser account destinations are unavailable.";
     internal string Origin
     {
         get;
     }
     internal Uri Resume
+    {
+        get;
+    }
+
+    internal Uri Roles
     {
         get;
     }
@@ -31,5 +37,6 @@ internal sealed class BrowserAccountProfile
         }
         Origin = server.GetLeftPart(UriPartial.Authority);
         Resume = new(destination, ResumePath);
+        Roles = new(destination, RolesPath);
     }
 }

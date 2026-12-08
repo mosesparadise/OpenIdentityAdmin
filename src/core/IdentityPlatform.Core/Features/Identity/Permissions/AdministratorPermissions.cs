@@ -27,9 +27,9 @@ public static class AdministratorPermissions
     /// <summary>Identifies the permission-bundle contract recorded by administrator bootstrap.</summary>
     public const int BundleVersion = 1;
 
-    private const string ApplicationRole = "ApplicationAdministrator";
-    private const string IdentityRole = "IdentityAdministrator";
-    private const string AuditorRole = "Auditor";
+    internal const string ApplicationRole = "ApplicationAdministrator";
+    internal const string IdentityRole = "IdentityAdministrator";
+    internal const string AuditorRole = "Auditor";
     private const string AssignAdministratorsPermission = "administrators.assign";
 
     private static readonly FrozenSet<string> ApplicationAdministratorPermissions = new[]

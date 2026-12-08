@@ -40,7 +40,8 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     private static readonly Dictionary<string, string> BrowserPages = new(StringComparer.Ordinal)
     {
         ["/Browser/Login"] = "account/administrator/browser/login",
-        ["/Browser/Mfa"] = "account/administrator/browser/mfa"
+        ["/Browser/Mfa"] = "account/administrator/browser/mfa",
+        ["/RolePermissions/Confirm"] = "account/administrator/roles/permissions/confirm"
     };
 
     /// <summary>Retains only an enabled page's exact intended route; aliases and unknown pages receive no selectors.</summary>

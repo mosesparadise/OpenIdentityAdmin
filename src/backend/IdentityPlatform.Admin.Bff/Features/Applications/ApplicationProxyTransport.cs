@@ -137,6 +137,10 @@ internal sealed class ApplicationProxyTransport : IDisposable
     internal Task<CreatedRole> CreateRoleAsync(BrowserAccessCredential access, RoleCreation input, CancellationToken token) =>
         RoleCreationTransport.SendAsync(client, target, access, input, token);
 
+    /// <summary>Shares the fixed redirect-free owner with independently governed role permission review and preparation.</summary>
+    internal Task<RolePermissionResult> RolePermissionsAsync(BrowserAccessCredential access, RolePermissionRequest input, CancellationToken token) =>
+        RolePermissionTransport.SendAsync(client, target, access, input, token);
+
     private const string IfMatchHeader = "If-Match";
 
     /// <summary>Forwards only code-owned method/path/media, current server bearer and canonical precondition; neither cookies nor retries are enabled.</summary>
