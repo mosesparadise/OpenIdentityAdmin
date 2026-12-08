@@ -17,6 +17,7 @@ internal static class GovernedRoleBrowserJourney
     private const string Back = "Back to roles", Href = "href";
     private const string Review = "Review change", CancelReview = "Cancel review", Continue = "Continue to issuer", Enter = "Enter";
     private const string Remove = "Remove audit.read from Auditor?", Restore = "Restore audit.read to Auditor?";
+    private const string RemoveDirection = "Remove permission";
     private const string IssuerReview = "Review role permission change", Cancel = "Cancel request", Confirm = "Confirm change";
     private const string Cancelled = "Request cancelled", Confirmed = "Request confirmed", Return = "Return to Roles", RolesPath = "/roles";
     private const string Stale = "The role permissions changed. Reload and review the current grants.", Reload = "Reload permissions";
@@ -50,6 +51,7 @@ internal static class GovernedRoleBrowserJourney
         await ReviewAsync(page, Restore);
         await Button(page, CancelReview).PressAsync(Enter);
         await Button(page, Back).PressAsync(Enter);
+        await Assertions.Expect(Button(page, Manage)).ToBeFocusedAsync();
     }
 
     /// <summary>Changes the native review version separately and observes the original browser PUT and its required fresh read.</summary>
@@ -89,6 +91,19 @@ internal static class GovernedRoleBrowserJourney
         var location = new Uri(page.Url);
         Assert.True(location.GetLeftPart(UriPartial.Authority) == environment.Profile.Issuer.GetLeftPart(UriPartial.Authority) &&
             location.AbsolutePath == GovernedRoleWire.ConfirmPath);
+        var description = page.GetByRole(AriaRole.Main);
+        await description.GetByText(GrantCases.Auditor, new()
+        {
+            Exact = true
+        }).WaitForAsync();
+        await description.GetByText(Grant, new()
+        {
+            Exact = true
+        }).WaitForAsync();
+        await description.GetByText(RemoveDirection, new()
+        {
+            Exact = true
+        }).WaitForAsync();
     }
 
     /// <summary>Observes actual credential field destinations without logging their values, the private selector, form HTML or cookies.</summary>
