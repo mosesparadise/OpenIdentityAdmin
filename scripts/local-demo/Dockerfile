@@ -10,31 +10,31 @@ RUN dotnet publish src/migrations/IdentityPlatform.Migrator/IdentityPlatform.Mig
 RUN dotnet publish src/samples/IdentityPlatform.Sample.Client/IdentityPlatform.Sample.Client.csproj -c Release -o /publish/sample-client -p:RestoreLockedMode=true
 RUN dotnet publish src/samples/IdentityPlatform.Sample.Api/IdentityPlatform.Sample.Api.csproj -c Release -o /publish/sample-api -p:RestoreLockedMode=true
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS issuer
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS issuer
 WORKDIR /app
 COPY --from=build /publish/issuer .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "IdentityPlatform.AuthServer.dll"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS bff
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS bff
 WORKDIR /app
 COPY --from=build /publish/bff .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "IdentityPlatform.Admin.Bff.dll"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS api
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS api
 WORKDIR /app
 COPY --from=build /publish/api .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "IdentityPlatform.Admin.Api.dll"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS worker
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS worker
 WORKDIR /app
 COPY --from=build /publish/worker .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "IdentityPlatform.Worker.dll"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS migrator
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS migrator
 WORKDIR /app
 COPY --from=build /publish/migrator .
 USER $APP_UID
@@ -44,13 +44,13 @@ FROM migrator AS initializer
 COPY --chmod=0555 scripts/local-demo/register.sh /app/register.sh
 ENTRYPOINT ["sleep", "infinity"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS sample-client
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS sample-client
 WORKDIR /app
 COPY --from=build /publish/sample-client .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "IdentityPlatform.Sample.Client.dll"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS sample-api
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS sample-api
 WORKDIR /app
 COPY --from=build /publish/sample-api .
 USER $APP_UID

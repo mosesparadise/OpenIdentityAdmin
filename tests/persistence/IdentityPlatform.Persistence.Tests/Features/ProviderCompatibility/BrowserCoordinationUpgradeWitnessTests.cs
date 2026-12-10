@@ -10,7 +10,7 @@ public sealed class BrowserCoordinationUpgradeWitnessTests
     private const string Postgres = "PostgreSql";
     private const string SqlServer = "SqlServer";
     // Newly applied rows use the reviewed EF runtime; captured historical rows retain their original versions.
-    private const string ProductVersion = "10.0.14";
+    private const string ProductVersion = "10.0.16";
     private const string IncorrectNewVersion = "10.0.12";
     private const string ExistingMigration = "existing-migration";
     private const string AddedMigration = "approved-migration";

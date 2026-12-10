@@ -1,5 +1,7 @@
 # Documentation approval
 
+**Frozen migration fixture advisory exception (10 December 2026).** The owner accepted a 30-day exception for the isolated provider-compatibility producer at `38eb41e06d40b6addbe57e3af839f912645e6dea`. Through 8 January 2027 UTC, it may use Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.12 and Microsoft.Extensions.Identity.Core 10.0.12 with GHSA-47j5-f64q-w7xc, and Microsoft.Bcl.Cryptography 10.0.2 with GHSA-jhxf-6qff-p2jg. Audit the locked graph afresh on every preparation. Each other finding blocks the build. The exception expires at 00:00 UTC on 9 January 2027. The active application and release dependency gates continue to require zero known vulnerabilities. [Identity advisory](https://github.com/advisories/GHSA-47j5-f64q-w7xc) · [Cryptography advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)
+
 **Managed client profile batch (21 November 2026).** The user requested the next
 three roadmap items after the feature025 lifecycle delivery and confirmed the
 recommendation. M04-B, M04-C and M04-D are selected for internal development

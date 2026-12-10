@@ -116,6 +116,27 @@ public sealed class LocalDemoNavigationTests
         var evidence = LocalDemoFailureEvidence.Describe(error);
         Assert.EndsWith(Expected, evidence, StringComparison.Ordinal);
         Assert.DoesNotContain(Canary, evidence, StringComparison.Ordinal);
+        await RequireHomeResponseAsync(page);
+    }
+
+    /// <summary>A terminal home document with an unsuccessful HTTP status stays a failure, even when it contains recognizable markup.</summary>
+    private static async Task RequireHomeResponseAsync(Microsoft.Playwright.IPage page)
+    {
+        const string Html = "text/html", Body = "<p>Configure this sample</p>", Status = "home=503";
+        var requests = 0;
+        await page.RouteAsync(SampleBrowserJourney.Address, async route =>
+        {
+            requests++;
+            await route.FulfillAsync(new()
+            {
+                Status = (int)HttpStatusCode.ServiceUnavailable,
+                ContentType = Html,
+                Body = Body
+            });
+        });
+        var error = await Assert.ThrowsAsync<Xunit.Sdk.EqualException>(() => SampleConsentNavigation.OpenHomeAsync(page));
+        Assert.Equal(1, requests);
+        Assert.Contains(Status, LocalDemoFailureEvidence.Describe(error), StringComparison.Ordinal);
     }
 
     /// <summary>Requires the original twenty-second native navigation failure instead of accepting click completion or resetting the wait.</summary>
