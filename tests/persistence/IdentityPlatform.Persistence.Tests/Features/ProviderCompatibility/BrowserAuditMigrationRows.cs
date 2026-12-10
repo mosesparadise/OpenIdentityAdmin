@@ -25,7 +25,7 @@ internal static class BrowserAuditMigrationRows
     private const string PlatformHistory = "SELECT * FROM \"platform\".\"PlatformMigrations\" ORDER BY \"MigrationId\"";
     private const string SessionsHistory = "SELECT * FROM \"bff\".\"SessionMigrations\" ORDER BY \"MigrationId\"";
     // Newly applied rows use the reviewed EF runtime; captured historical rows retain their original versions.
-    private const string ProductVersion = "10.0.14";
+    private const string ProductVersion = "10.0.16";
     private const string ActorParameter = "legacyActor";
     private const string TargetParameter = "legacyTarget";
     private const string SubjectParameter = "legacySubject";
