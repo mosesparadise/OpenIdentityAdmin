@@ -13,9 +13,9 @@ OFFICIAL = 'archive.ubuntu.com'
 HOSTED_MIRROR = 'mirror+file:/etc/apt/apt-mirrors.txt'
 MIRROR_FILE = 'identity-browser-mirrors.txt'
 MIRROR_URI = 'mirror+file:/etc/apt/' + MIRROR_FILE
-# APT can select another official HTTPS origin while validating the same signed suite and package digests.
+# APT distributes package requests across the two first-priority archives and verifies their signed digests.
 MIRRORS = ('https://azure.archive.ubuntu.com/ubuntu/\tpriority:1\n'
-           'https://archive.ubuntu.com/ubuntu/\tpriority:2\n'
+           'https://archive.ubuntu.com/ubuntu/\tpriority:1\n'
            'https://security.ubuntu.com/ubuntu/\tpriority:3\n')
 # Cold signed indexes can take several minutes across concurrent hosted browser jobs.
 INDEX_REFRESH_SECONDS = 420
