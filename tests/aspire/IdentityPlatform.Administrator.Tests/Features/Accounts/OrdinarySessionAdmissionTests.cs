@@ -25,7 +25,7 @@ public sealed class OrdinarySessionAdmissionTests(BootstrapFixture fixture)
     internal const string Password = "Synthetic-ordinary-admission-passphrase-01!";
     private const string NamePrefix = "ordinary-race-", UsernameField = "Username", PasswordField = "Password", SetCookie = "Set-Cookie";
     private const string UnexpectedSession = "The pre-change password received an ordinary session.";
-    private const string CookieAssignment = "=";
+    private const string CookieAssignment = "=", SignedOut = "You’re signed out";
     private const int Competitor = 1, MaximumBatches = 8;
     private static readonly TimeSpan Delivery = TimeSpan.FromSeconds(20);
 
@@ -186,7 +186,8 @@ public sealed class OrdinarySessionAdmissionTests(BootstrapFixture fixture)
         await original.RequireHomeAsync(Owner);
         await OrdinarySessionCandidates.RequireCountsAsync(host, id, 1, 1);
         using var signedOut = await browser.PostAsync(OrdinarySessionBrowser.Logout, await browser.FormAsync(OrdinarySessionBrowser.Logout));
-        Assert.Equal(HttpStatusCode.Redirect, signedOut.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, signedOut.StatusCode);
+        Assert.True(await OrdinarySessionBrowser.ContainsAsync(signedOut, SignedOut));
         await original.RequireUnavailableAsync();
         await OrdinarySessionCandidates.RequireGrantsAsync(host, grants);
     }
