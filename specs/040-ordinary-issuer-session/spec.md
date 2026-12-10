@@ -1,10 +1,10 @@
 # Ordinary sign-in and sign-out at the issuer
 
-**Status:** Proposed on 10 December 2026 for M05-B. The session policy below awaits the requesting owner's decision.
+**Status:** Approved by the requesting owner on 10 December 2026 for M05-B.
 
 An ordinary password holder would be able to sign in to a first-party account page, see which username is signed in, reach recovery settings and sign out of this browser. Today the recovery page verifies a password for a single request. The pilot login accepts its manifest-bound identity, and managed application sign-in uses a separately approved administrator password, MFA and consent journey. [Recovery decision](../036-ordinary-account-recovery/spec.md#owner-recovery-settings) · [Pilot eligibility](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/PilotEligibility.cs) · [Managed application decision](../../docs/approval.md)
 
-**Recommended decision.** Give an eligible ordinary password holder a session usable only on the issuer's own account pages. Give it a fixed 15-minute maximum lifetime from sign-in, without renewal. Confirmed sign-out ends this browser's ordinary session. Admission to relying parties, the pilot, the administrator BFF and protocol token endpoints continues to use each surface's own authentication requirements. The recovery form continues to require a fresh password for each account action. This adds a reusable credential where the approved recovery flow establishes one-request proof. [FR-07](../../docs/approved-v0.2/00-prd.md) · [Session and logout policy](../../docs/approved-v0.2/03-protocol-security.md)
+**Owner decision.** Give an eligible ordinary password holder a session usable only on the issuer's own account pages. Give it a fixed 15-minute maximum lifetime from sign-in, without renewal. Confirmed sign-out ends this browser's ordinary session. Admission to relying parties, the pilot, the administrator BFF and protocol token endpoints continues to use each surface's own authentication requirements. The recovery form continues to require a fresh password for each account action. This adds a reusable credential where the approved recovery flow establishes one-request proof. [FR-07](../../docs/approved-v0.2/00-prd.md) · [Session and logout policy](../../docs/approved-v0.2/03-protocol-security.md)
 
 ## User scenarios and testing
 
