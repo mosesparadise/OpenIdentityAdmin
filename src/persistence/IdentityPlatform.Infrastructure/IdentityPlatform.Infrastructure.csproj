@@ -18,6 +18,7 @@
     <ProjectReference Include="../IdentityPlatform.Database.Abstractions/IdentityPlatform.Database.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
