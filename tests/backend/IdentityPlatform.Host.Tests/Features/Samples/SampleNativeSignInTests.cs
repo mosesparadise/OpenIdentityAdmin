@@ -1,5 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace IdentityPlatform.Host.Tests.Features.Samples;
 
@@ -31,13 +33,16 @@ public sealed class SampleNativeSignInTests
     private const string IssuerParameter = "iss";
     private const string ReferrerPolicy = "Referrer-Policy";
     private const string InertReferrer = "no-referrer";
+    private const string RedeemedStateReport = "StateAlreadyRedeemed";
+    private const string IdentityTokenReport = "IdentityToken";
 
     /// <summary>Waiting and process health do not initialize native options; setup later enables a complete sign-in and terminal logout.</summary>
     [Fact]
     public async Task Given_WaitingHost_When_ConfiguredAndNativeCallbackCompletes_Then_SessionIsPrivateAndLogoutIsTerminal()
     {
         using var issuer = new SampleNativeIssuer();
-        await using var browser = new SampleNativeClient(issuer);
+        using var log = new SampleCallbackLog();
+        await using var browser = new SampleNativeClient(issuer, services => services.AddSingleton<ILoggerProvider>(log));
         await browser.App.StartAsync(TestContext.Current.CancellationToken);
         using (var health = await browser.SendAsync(HttpMethod.Get, HealthPath))
         {
@@ -61,6 +66,7 @@ public sealed class SampleNativeSignInTests
         Assert.Contains("synthetic-subject", body, StringComparison.Ordinal);
         Assert.DoesNotContain("synthetic-server-only-access-token", body, StringComparison.Ordinal);
         Assert.DoesNotContain("synthetic-secret", body, StringComparison.Ordinal);
+        log.Require();
         using var replay = await browser.SendAsync(HttpMethod.Get, callback);
         Assert.NotEqual(HttpStatusCode.Redirect, replay.StatusCode);
         Assert.Equal(1, issuer.TokenCalls);
@@ -68,6 +74,8 @@ public sealed class SampleNativeSignInTests
         Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
         using var ended = await browser.SendAsync(HttpMethod.Get, HomePath);
         Assert.DoesNotContain("Signed in as", await ended.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        log.Require(RedeemedStateReport);
+        SampleCallbackReports.Require(browser.App.Services, log);
     }
 
     /// <summary>A cancelled browser attempt or invalid native nonce cannot create cookie authority after code redemption.</summary>
@@ -77,7 +85,8 @@ public sealed class SampleNativeSignInTests
     public async Task Given_PendingChallenge_When_LogoutOrBadNonceOccurs_Then_CallbackCannotPublishSession(string fault)
     {
         using var issuer = new SampleNativeIssuer { Fault = fault };
-        await using var browser = new SampleNativeClient(issuer);
+        using var log = new SampleCallbackLog();
+        await using var browser = new SampleNativeClient(issuer, services => services.AddSingleton<ILoggerProvider>(log));
         await browser.App.StartAsync(TestContext.Current.CancellationToken);
         await browser.ConfigureAsync();
         var callback = await ChallengeAsync(browser, issuer);
@@ -88,6 +97,7 @@ public sealed class SampleNativeSignInTests
         }
         using var response = await browser.SendAsync(HttpMethod.Get, callback);
         Assert.Equal(fault == LogoutText ? HttpStatusCode.OK : HttpStatusCode.BadRequest, response.StatusCode);
+        log.Require(fault == LogoutText ? [] : [IdentityTokenReport]);
         NoSessionCookie(response);
         Assert.Equal(1, issuer.TokenCalls);
         using var home = await browser.SendAsync(HttpMethod.Get, HomePath);
