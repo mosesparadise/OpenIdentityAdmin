@@ -1542,7 +1542,9 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_ExpiredCompletedStatus_When_QueuePrunes_Then_OnlyCompletedReceiptIsRemoved(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_QueuedAccountDeletion_When_TwoHostedWorkersContend_Then_OneCompletionAndScrubbedHistoryRemain(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3191,7 +3193,9 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_MalformedLookaheadUsername_When_TheFirstPageIsRead_Then_NoPartialDirectoryIsPublished(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_NativeAccountsWithoutEnrollment_When_DirectorySearchedAndPaged_Then_ExactEnabledAndDisabledRowsAreReturned(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.UserDirectoryHttpTests.Given_PersistedTokenExpiresEarlier_When_UsersObserved_Then_BothTransportsHonorItsOriginalDeadline(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.UserDirectoryBrowserTests.Given_OrdinaryUsers_When_AuditorSearchesAndLosesAccess_Then_TheBrowserShowsOnlyCurrentDirectoryData(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_ExpiredCompletedStatus_When_QueuePrunes_Then_OnlyCompletedReceiptIsRemoved(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_QueuedAccountDeletion_When_TwoHostedWorkersContend_Then_OneCompletionAndScrubbedHistoryRemain(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -68669,6 +68673,82 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
         "typeName": "AccountUnlockHttpTests",
         "methodName": "Given_ANativePasswordLock_When_ReviewedUnlockCommits_Then_FreshSignInSucceedsAndOnlyOneAuditExists",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_QueuedAccountDeletion_When_TwoHostedWorkersContend_Then_OneCompletionAndScrubbedHistoryRemain(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountDeletionWorkerTests",
+        "methodName": "Given_QueuedAccountDeletion_When_TwoHostedWorkersContend_Then_OneCompletionAndScrubbedHistoryRemain",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_ExpiredCompletedStatus_When_QueuePrunes_Then_OnlyCompletedReceiptIsRemoved(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountDeletionWorkerTests",
+        "methodName": "Given_ExpiredCompletedStatus_When_QueuePrunes_Then_OnlyCompletedReceiptIsRemoved",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_QueuedAccountDeletion_When_TwoHostedWorkersContend_Then_OneCompletionAndScrubbedHistoryRemain(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountDeletionWorkerTests",
+        "methodName": "Given_QueuedAccountDeletion_When_TwoHostedWorkersContend_Then_OneCompletionAndScrubbedHistoryRemain",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDeletionWorkerTests.Given_ExpiredCompletedStatus_When_QueuePrunes_Then_OnlyCompletedReceiptIsRemoved(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AccountDeletionWorkerTests",
+        "methodName": "Given_ExpiredCompletedStatus_When_QueuePrunes_Then_OnlyCompletedReceiptIsRemoved",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

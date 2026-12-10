@@ -14,7 +14,7 @@ from test_selection import catalogue, require_partition, require_execution_names
 from apphost_selection import apphost_invocations, apphost_catalogue, apphost_filter, require_apphost_selections
 from issuer_selection import issuer_catalogue, issuer_invocations, issuer_filter, require_issuer_inventory, require_issuer_selections
 from browser_deferrals import CERTIFICATE_METHOD, select_required, receipt as browser_deferral_receipt
-from administrator_group_selection import administrator_execution_invocations, browser_execution_invocations, group_invocations, group_filter, require_group_selections
+from administrator_group_selection import administrator_execution_invocations, browser_execution_invocations, group_invocations, group_filter, require_group_selections, registration_runs, browser_application_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
@@ -92,9 +92,10 @@ for project, expected_count, story, browser_story, administrator_group in invoca
     results.mkdir(parents=True, exist_ok=True)
     name = f"IdentityPlatform.{project}.Tests"
     command = ["dotnet", "test", "--project", str(ROOT / "tests" / matrix["projects"][project]["group"] / name / f"{name}.csproj"),
-               "--no-build", "--no-restore", "--no-progress", "--report-trx", "--report-trx-filename", f"{project}.trx",
+               "--no-build", "--no-restore", "--no-progress", "--report-trx",
                "--results-directory", str(results), "--pre-enumerate-theories", "on"]
     selected = None
+    runs = None
     if project in ("Issuer", "Issuer.Lifecycle", "Administrator", "Persistence") or (project == "AppHost" and args.profile != "unit"):
         # Invoke the native executable: the SDK's discovery transport does not forward JSON output.
         discovery = ["dotnet", "run", "--project", command[3], "--no-build", "--no-restore", "--",
@@ -144,7 +145,12 @@ for project, expected_count, story, browser_story, administrator_group in invoca
                 expression = f"Provider={args.profile}&FullyQualifiedName~IdentityPlatform.Administrator.Tests.Features.{story}."
                 selected = discover(expression)
                 require_administrator_story(all_tests, selected, args.profile, story, matrix, inventory)
-            command += ["--filter", expression]
+            if story == "Applications" and administrator_group == "Registration":
+                runs = registration_runs(matrix, args.profile, native_inventory, selected, discover)
+            elif browser_story == "BrowserProtection" and administrator_group == "Applications":
+                runs = browser_application_runs(matrix, args.profile, native_inventory, selected, discover)
+            else:
+                command += ["--filter", expression]
         elif project == "Issuer.Lifecycle":
             expression = f"Provider={args.profile}&FullyQualifiedName~IdentityPlatform.Issuer.Lifecycle.Tests.Features.{story}."
             selected = discover(expression)
@@ -188,13 +194,23 @@ for project, expected_count, story, browser_story, administrator_group in invoca
         environment["IDENTITY_TEST_BROWSER"] = args.browser
     if project in ("AppHost", "Issuer", "Issuer.Lifecycle", "Administrator"):
         environment["DOTNET_ENVIRONMENT"] = "Development"
-    report = results / f"{project}.trx"
-    report.unlink(missing_ok=True)
-    print(f"Running {project}/{label}", flush=True)
-    execute(command, environment, timeout=180 if args.profile == "unit" else 660)
-    count = require_complete_trx(report, expected_count=expected_count)
-    if selected is not None:
-        require_execution_names(report, selected)
-        if project in ("AppHost", "Issuer", "Issuer.Lifecycle", "Administrator", "Persistence"):
-            require_lifecycle_execution(report, selected)
-    print(f"Verified {project}/{label}: {count} required tests passed; none skipped", flush=True)
+    if runs is None:
+        runs = [(project, None, selected, expected_count)]
+    else:
+        # A prior single-process receipt cannot witness either new process.
+        (results / f"{project}.trx").unlink(missing_ok=True)
+    for run_name, _, _, _ in runs:
+        (results / f"{run_name}.trx").unlink(missing_ok=True)
+    for run_name, expression, cases, required in runs:
+        report = results / f"{run_name}.trx"
+        invocation = command + ["--report-trx-filename", report.name]
+        if expression:
+            invocation += ["--filter", expression]
+        print(f"Running {run_name}/{label}", flush=True)
+        execute(invocation, environment, timeout=180 if args.profile == "unit" else 660)
+        count = require_complete_trx(report, expected_count=required)
+        if cases is not None:
+            require_execution_names(report, cases)
+            if project in ("AppHost", "Issuer", "Issuer.Lifecycle", "Administrator", "Persistence"):
+                require_lifecycle_execution(report, cases)
+        print(f"Verified {run_name}/{label}: {count} required tests passed; none skipped", flush=True)

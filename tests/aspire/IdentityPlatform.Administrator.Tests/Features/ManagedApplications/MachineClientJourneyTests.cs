@@ -54,7 +54,10 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         using var response = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, service.ClientSecret);
         await MachineClientProtocol.RequireAccessAsync(http.IssuerClient, response, service.Application.Id);
         using var machine = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
-        await GovernedRoleSourceEvidence.RequireMachineAsync(http, machine.RootElement.GetProperty(Access).GetString()!);
+        var machineAccess = machine.RootElement.GetProperty(Access).GetString()!;
+        await GovernedRoleSourceEvidence.RequireMachineAsync(http, machineAccess);
+        using var deletion = await http.DirectGetAsync(DeletionWire.Path(http.Environment.Issuer.Account.ActorId) + DeletionWire.Review, credential: machineAccess);
+        await UserDirectoryHttpTests.RequireProblemAsync(deletion, HttpStatusCode.Unauthorized);
         var replacement = await RotateAsync(http, service);
         await RequireRetainedScopeAsync(test, scopeId);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, enabled: false, revision: ReassignedRevision);

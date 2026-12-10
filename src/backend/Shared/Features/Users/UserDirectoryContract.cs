@@ -20,6 +20,7 @@ internal static class UserDirectoryContract
     {
         RoleCreationContract.Apply(document, browser);
         RolePermissionContract.Apply(document, browser);
+        AccountDeletionContract.Apply(document, browser);
         Describe(document, browser, browser ? UserDirectoryRules.BrowserPath : UserDirectoryRules.ApiPath, UserDirectoryRules.Permission,
             SearchDescription, nameof(UserSummary), nameof(UserPage));
         Describe(document, browser, browser ? RoleDirectoryRules.BrowserPath : RoleDirectoryRules.ApiPath, RoleDirectoryRules.Permission,

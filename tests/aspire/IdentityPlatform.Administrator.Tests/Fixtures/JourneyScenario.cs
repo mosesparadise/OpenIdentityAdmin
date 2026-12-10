@@ -38,7 +38,7 @@ internal sealed class JourneyScenario : IAsyncDisposable
 
     /// <summary>Initializes the real protected bootstrap operation, then registers isolated journey dependencies.</summary>
     internal static async Task<JourneyScenario> CreateAsync(BootstrapFixture fixture, string provider,
-        Action<IServiceCollection>? configure = null, Uri? issuer = null, FactorClock? clock = null)
+        Action<IServiceCollection>? configure = null, Uri? issuer = null, FactorClock? clock = null, bool historicalBootstrap = false)
     {
         SetupDiagnostics.Write(SetupStage.JourneyLease);
         var lease = await fixture.LeaseAsync(provider);
@@ -52,7 +52,14 @@ internal sealed class JourneyScenario : IAsyncDisposable
         try
         {
             SetupDiagnostics.Write(SetupStage.JourneyInitialize);
-            await lease.InitializeAsync(TestContext.Current.CancellationToken);
+            if (historicalBootstrap)
+            {
+                await HistoricalBootstrap.InitializeAsync(lease, provider, TestContext.Current.CancellationToken);
+            }
+            else
+            {
+                await lease.InitializeAsync(TestContext.Current.CancellationToken);
+            }
             SetupDiagnostics.Write(SetupStage.JourneyServices);
             services = new FactorServices(provider, lease, material, clock, collection =>
             {

@@ -8,7 +8,7 @@ import sys
 import unittest
 
 from administrator_inventory import load_inventory, require_native_inventory
-from administrator_group_selection import administrator_execution_invocations, group_invocations, group_filter, require_group_selections
+from administrator_group_selection import administrator_execution_invocations, group_invocations, group_filter, require_group_selections, registration_runs
 from test_selection import catalogue
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +38,7 @@ class ApplicationSelectionTests(unittest.TestCase):
 
     def test_Given_DefaultAndExplicitStory_When_Grouped_Then_AllOldAndRetirementCasesRunExactlyOnce(self):
         """Check both default and explicit execution preserve every original and retirement identity."""
-        for provider, total in (('PostgreSql', 1456), ('SqlServer', 1561)):
+        for provider, total in (('PostgreSql', 1458), ('SqlServer', 1563)):
             self.verify(provider)
             expected = [(STORY, group, count) for group, count in EXPECTED]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))
@@ -54,6 +54,58 @@ class ApplicationSelectionTests(unittest.TestCase):
                     self.assertEqual(group == 'Retirement', name.startswith('ApplicationRetirement'))
         self.assertEqual(35, len(self.matrix['application_groups']['Registration']['classes']))
         self.assertEqual(13, len(self.matrix['application_groups']['Retirement']['classes']))
+
+    def registration_cases(self, provider):
+        """Recover all historical application cases directly from committed discovery metadata."""
+        return {uid: row for uid, row in self.catalogue.items() if row[1] == provider and
+                row[3] == NAMESPACE and not row[0].startswith(NAMESPACE + '.ApplicationRetirement')}
+
+    def discover_registration(self, provider, expression):
+        """Interpret positive full-class selectors independently against the complete native inventory."""
+        prefix = f'Provider={provider}&Category!=Browser&('
+        self.assertTrue(expression.startswith(prefix) and expression.endswith(')'))
+        clauses = expression[len(prefix):-1].split('|')
+        self.assertTrue(all(re.fullmatch(r'FullyQualifiedName~' + re.escape(NAMESPACE) + r'\.[A-Za-z0-9]+\.', clause)
+                            for clause in clauses))
+        types = {clause.removeprefix('FullyQualifiedName~') for clause in clauses}
+        return {uid: row for uid, row in self.catalogue.items() if row[1] == provider and not row[2] and
+                any(row[0].startswith(name) for name in types)}
+
+    def test_Given_Registration_When_Split_Then_BothProcessesPreserveEveryHistoricalNativeIdentity(self):
+        """Independently recover the original 141 cases for each provider and reconcile the process receipts."""
+        for provider in ('PostgreSql', 'SqlServer'):
+            original = self.registration_cases(provider)
+            self.assertEqual(141, len(original))
+            self.assertEqual(original, self.groups[provider]['Registration'])
+            runs = registration_runs(self.matrix, provider, self.inventory, original,
+                                     lambda expression: self.discover_registration(provider, expression))
+            self.assertEqual([('EditorAndCloning', 68), ('LifecycleScopesAndMutations', 73)],
+                             [(name, count) for name, _, _, count in runs])
+            first, second = (cases for _, _, cases, _ in runs)
+            self.assertFalse(first.keys() & second.keys())
+            self.assertEqual(original, first | second)
+
+    def test_Given_IncorrectRegistrationProcesses_When_Reconciled_Then_BadCountsOverlapAndSubstitutionFail(self):
+        """Reject errors even if the total count, or the entire cross-process union, still appears correct."""
+        for provider in ('PostgreSql', 'SqlServer'):
+            original = self.registration_cases(provider)
+            baseline = registration_runs(self.matrix, provider, self.inventory, original,
+                                         lambda expression: self.discover_registration(provider, expression))
+            for fault in ('missing', 'overlap', 'swap', 'foreign-uid'):
+                with self.subTest(provider=provider, fault=fault):
+                    parts = {expression: cases.copy() for _, expression, cases, _ in baseline}
+                    first, second = parts.values()
+                    a, b = next(iter(first)), next(iter(second))
+                    if fault == 'missing':
+                        del first[a]
+                    elif fault == 'overlap':
+                        first[b] = second[b]
+                    elif fault == 'swap':
+                        first[b], second[a] = second.pop(b), first.pop(a)
+                    else:
+                        first['different-uid'] = first.pop(a)
+                    with self.assertRaises(ValueError):
+                        registration_runs(self.matrix, provider, self.inventory, original, parts.__getitem__)
 
     def test_Given_ManifestDrift_When_Validated_Then_MissingOverlappingAndSubstitutedClassesFail(self):
         """Seed independent manifest defects without changing actual native discovery."""

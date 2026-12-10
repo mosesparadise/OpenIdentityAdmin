@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
-from administrator_group_selection import browser_execution_invocations, group_invocations, group_filter, require_group_selections
+from administrator_group_selection import browser_application_runs, browser_execution_invocations, group_invocations, group_filter, require_group_selections
 from administrator_inventory import load_inventory, require_native_inventory
 from test_selection import catalogue
 
@@ -31,6 +31,35 @@ class BrowserProtectionSelectionTests(unittest.TestCase):
             result[group] = {uid: t for uid, t in self.tests.items() if t[1] == provider and t[2] and t[4] == STORY and
                              self.inventory['metadata'][t[0]]['type']['typeName'] in classes}
         return result
+
+    def discover_application_classes(self, provider, expression):
+        """Match the native positive class filter against independently catalogued provider, browser and story traits."""
+        prefix = f'Provider={provider}&Category=Browser&BrowserStory=BrowserProtection&('
+        self.assertTrue(expression.startswith(prefix) and expression.endswith(')'))
+        clauses = expression[len(prefix):-1].split('|')
+        for clause in clauses:
+            self.assertRegex(clause, r'^FullyQualifiedName~IdentityPlatform\.Administrator\.Tests\.Features\.Browser\.[A-Za-z0-9]+\.$')
+        types = tuple(clause.removeprefix('FullyQualifiedName~') for clause in clauses)
+        return {uid: row for uid, row in self.tests.items() if row[1] == provider and row[2] and row[4] == STORY
+                and row[0].startswith(types)}
+
+    def test_split_application_runs_keep_each_exact_browser_identity(self):
+        """Prove both provider cells still run all 27 native cases and reject balanced cross-run substitutions."""
+        for provider in ('PostgreSql', 'SqlServer'):
+            original = self.selections(provider)['Applications']
+            runs = browser_application_runs(self.matrix, provider, self.inventory, original,
+                                            lambda expression: self.discover_application_classes(provider, expression))
+            self.assertEqual([('EditorAndCatalogue', 10), ('AuthorityAndGrants', 17)],
+                             [(name, count) for name, _, _, count in runs])
+            first, second = (selected for _, _, selected, _ in runs)
+            self.assertFalse(first.keys() & second.keys())
+            self.assertEqual(original, first | second)
+            portions = {expression: dict(selected) for _, expression, selected, _ in runs}
+            left, right = portions.values()
+            left_id, right_id = next(iter(left)), next(iter(right))
+            left[right_id], right[left_id] = right.pop(right_id), left.pop(left_id)
+            with self.assertRaises(ValueError):
+                browser_application_runs(self.matrix, provider, self.inventory, original, portions.__getitem__)
 
     def test_Given_OriginalStory_When_DefaultOrExplicitExecutionExpands_Then_AllGroupsAreMandatory(self):
         """Preserve all 45 cases per provider, their reviewed traits and the complete 86-case browser inventory."""

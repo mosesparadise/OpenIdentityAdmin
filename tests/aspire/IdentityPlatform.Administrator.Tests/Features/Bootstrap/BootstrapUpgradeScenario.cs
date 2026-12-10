@@ -2,6 +2,7 @@ using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -59,7 +60,8 @@ internal static class BootstrapUpgradeScenario
             var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
             var migrations = (await database.Database.GetAppliedMigrationsAsync(Token)).ToArray();
             await database.GetService<IMigrator>().MigrateAsync(migrations[^PreviousMigrationOffset], Token);
-            var users = scope.ServiceProvider.GetRequiredService<UserManager<PlatformUser>>();
+            using var predecessorStore = new UserStore<PlatformUser>(database);
+            using var users = ActivatorUtilities.CreateInstance<UserManager<PlatformUser>>(scope.ServiceProvider, predecessorStore);
             var user = new PlatformUser { UserName = PriorPilotUsername };
             Require(await users.CreateAsync(user, lease.Password));
             Require(await users.AddClaimAsync(user, new System.Security.Claims.Claim(PriorClaim, PreservedClaimValue)));

@@ -56,6 +56,7 @@ internal static class SampleSignIn
     internal static async Task CallbackAsync(HttpContext context)
     {
         var result = await context.AuthenticateAsync(NativeScheme);
+        SampleCallbackDiagnostic.Observe(context, result);
         var browser = context.RequestServices.GetRequiredService<AttemptCookie>().Read(context);
         using var lease = await context.RequestServices.GetRequiredService<BrowserAttempts>().EnterAsync(browser, context.RequestAborted);
         if (!result.Succeeded || result.Principal is null || result.Properties is null || lease is null || !lease.Pending ||

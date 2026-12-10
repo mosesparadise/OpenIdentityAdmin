@@ -625,7 +625,8 @@ jobs:
     if: needs.scope.outputs.scope == 'full'
     name: Application mutations ${{ matrix.provider }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Four sequential native suites share the job budget and enforce their own execution deadlines.
+    timeout-minutes: ${{ matrix.provider == 'SqlServer' && 55 || 45 }}
     strategy:
       fail-fast: false
       matrix:

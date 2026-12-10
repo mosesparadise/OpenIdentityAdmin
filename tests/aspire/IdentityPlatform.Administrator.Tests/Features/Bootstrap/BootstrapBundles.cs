@@ -13,21 +13,36 @@ internal static class BootstrapBundles
     private const string IdentityPermissions = "users.read users.write users.disable users.unlock users.recovery roles.read roles.write roles.permissions grants.read grants.revoke sessions.read sessions.revoke";
     private const string Auditor = "Auditor";
     private const string AuditorPermissions = "applications.read scopes.read audiences.read users.read roles.read grants.read sessions.read audit.read configuration.read keys.read";
-    private const string PlatformAdministrator = "PlatformAdministrator";
-    private const string AssignAdministrators = "administrators.assign";
-    private const string PermissionClaimType = "identityplatform.permission";
+    internal const string PlatformAdministrator = "PlatformAdministrator";
+    private const string AssignAdministrators = "administrators.assign", DeleteUsers = "users.delete";
+    internal const string PermissionClaimType = "identityplatform.permission";
 
-    /// <summary>Checks the independently specified role, claim and administrator-binding contract.</summary>
-    internal static async Task AssertBundlesAsync(PlatformDbContext database, string userId)
+    /// <summary>Returns the independently pinned v1 catalogue, including the original platform union.</summary>
+    internal static Dictionary<string, string> VersionOne()
     {
-        // Independent approved contract values: do not derive the oracle from production constants.
-        var expected = new Dictionary<string, string>(StringComparer.Ordinal)
+        var bundles = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             [ApplicationAdministrator] = ApplicationPermissions,
             [IdentityAdministrator] = IdentityPermissions,
             [Auditor] = AuditorPermissions
         };
-        expected[PlatformAdministrator] = string.Join(' ', expected.Values.SelectMany(value => value.Split(' ')).Append(AssignAdministrators).Distinct(StringComparer.Ordinal));
+        bundles[PlatformAdministrator] = string.Join(' ', bundles.Values.SelectMany(value => value.Split(' ')).Append(AssignAdministrators).Distinct(StringComparer.Ordinal));
+        return bundles;
+    }
+
+    /// <summary>Checks the independently specified role, claim and administrator-binding contract.</summary>
+    internal static async Task AssertBundlesAsync(PlatformDbContext database, string userId)
+    {
+        var platformId = await RequireCurrentCatalogueAsync(database);
+        var binding = await database.UserRoles.SingleAsync(value => value.UserId == userId, Token);
+        Assert.Equal(platformId, binding.RoleId);
+    }
+
+    /// <summary>Verifies each v2 role and every exact permission claim, including before the account and its membership are created.</summary>
+    internal static async Task<string> RequireCurrentCatalogueAsync(PlatformDbContext database)
+    {
+        var expected = VersionOne();
+        expected[PlatformAdministrator] += ' ' + DeleteUsers;
         var roles = await database.Roles.ToListAsync(Token);
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), roles.Select(value => value.Name!).Order(StringComparer.Ordinal));
         foreach (var role in roles)
@@ -36,7 +51,6 @@ internal static class BootstrapBundles
             Assert.All(claims, claim => Assert.Equal(PermissionClaimType, claim.ClaimType));
             Assert.Equal(expected[role.Name!].Split(' ').Order(StringComparer.Ordinal), claims.Select(value => value.ClaimValue!).Order(StringComparer.Ordinal));
         }
-        var binding = await database.UserRoles.SingleAsync(value => value.UserId == userId, Token);
-        Assert.Equal(roles.Single(value => value.Name == PlatformAdministrator).Id, binding.RoleId);
+        return roles.Single(value => value.Name == PlatformAdministrator).Id;
     }
 }

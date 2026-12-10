@@ -67,11 +67,52 @@ def group_filter(matrix, provider, story, group):
     """Build only positive full-class native filters from reviewed identifiers."""
     group_invocations(matrix, provider, story, group)
     key, _ = definition(story)
+    return class_filter(provider, story, matrix[key][group]['classes'])
+
+
+def class_filter(provider, story, classes):
+    """Build a native filter over fully qualified, complete class names."""
     namespace = 'Browser' if story == 'BrowserProtection' else story
     types = '|'.join('FullyQualifiedName~' + NAMESPACE + namespace + '.' + name + '.'
-                     for name in sorted(matrix[key][group]['classes']))
+                     for name in sorted(classes))
     category = 'Category=Browser&BrowserStory=BrowserProtection' if story == 'BrowserProtection' else 'Category!=Browser'
     return f'Provider={provider}&{category}&({types})'
+
+
+def registration_runs(matrix, provider, inventory, original, discover):
+    """Reconcile each smaller native process against the verified original Registration selection."""
+    group_invocations(matrix, provider, 'Applications', 'Registration')
+    classes = set(matrix['application_groups']['Registration']['classes'])
+    mutations = {name for name in classes if name.startswith(('ApplicationLifecycle', 'ApplicationScope', 'ApplicationMutation'))}
+    return verified_class_runs(provider, 'Applications', inventory, original, discover, (
+        ('EditorAndCloning', classes - mutations, 68), ('LifecycleScopesAndMutations', mutations, 73)))
+
+
+def browser_application_runs(matrix, provider, inventory, original, discover):
+    """Separate editing and catalogue journeys from the other protected application journeys in the same browser cell."""
+    group_invocations(matrix, provider, 'BrowserProtection', 'Applications')
+    classes = set(matrix['browser_protection_groups']['Applications']['classes'])
+    editor = {'ApplicationEditorBrowserTests', 'ApplicationScopeBrowserTests', 'ApplicationListBrowserTests', 'CatalogueBrowserTests'}
+    return verified_class_runs(provider, 'BrowserProtection', inventory, original, discover, (
+        ('EditorAndCatalogue', editor, 10), ('AuthorityAndGrants', classes - editor, 17)))
+
+
+def verified_class_runs(provider, story, inventory, original, discover, partitions):
+    """Reconcile exact native case tuples per process and prove their disjoint union exhausts the original cell."""
+    runs = []
+    combined = {}
+    for name, members, count in partitions:
+        expression = class_filter(provider, story, members)
+        selected = discover(expression)
+        expected = {uid: row for uid, row in original.items()
+                    if inventory['metadata'][row[0]]['type']['typeName'] in members}
+        if len(selected) != count or selected != expected or selected.keys() & combined.keys():
+            raise ValueError(f'{story}/{name} native identities or count changed')
+        combined.update(selected)
+        runs.append((name, expression, selected, count))
+    if combined != original:
+        raise ValueError(f'{story} processes do not exhaust the original native identities')
+    return runs
 
 
 def browser_execution_invocations(matrix, provider, story=None, group=None):

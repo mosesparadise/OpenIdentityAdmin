@@ -33,7 +33,7 @@ internal static class ApplicationMutationInput
     }
 
     /// <summary>Rejects aliases before persistence while leaving canonical resource/version comparison to the owned native writer.</summary>
-    private static string? ReadVersion(HttpContext http, bool required, Func<string?, bool> canonical, int malformedStatus)
+    internal static string? ReadVersion(HttpContext http, bool required, Func<string?, bool> canonical, int malformedStatus)
     {
         var values = http.Request.Headers.IfMatch;
         if (!required)

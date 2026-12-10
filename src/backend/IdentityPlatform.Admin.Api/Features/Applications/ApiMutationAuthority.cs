@@ -78,6 +78,7 @@ internal sealed class ApiMutationAuthority
             RecoveryIntent => RequestUserRecovery.Permission,
             UnlockIntent => UnlockUser.Permission,
             DisablementIntent => DisableUser.Permission,
+            DeletionIntent or DeletionResumeIntent => AccountDeletionRules.Permission,
             UserProfileIntent or MembershipIntent or ClaimIntent => UserProfileRules.Permission,
             _ => throw ProtocolStorageOwner.Unavailable()
         };

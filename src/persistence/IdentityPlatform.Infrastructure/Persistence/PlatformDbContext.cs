@@ -8,6 +8,7 @@ using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
+using IdentityPlatform.Infrastructure.Features.Users;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -27,6 +28,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         base.OnModelCreating(builder);
         builder.HasDefaultSchema(PlatformSchema);
         RecoveryModel.Configure(builder);
+        AccountDeletionJob.Configure(builder, ProviderOptions.Provider(options).Model.SessionOrdinalCollation);
         RolePermissionIntent.Configure(builder);
         CatalogueModel.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationPolicyModel.Configure(builder, ProviderOptions.Provider(options).Model);

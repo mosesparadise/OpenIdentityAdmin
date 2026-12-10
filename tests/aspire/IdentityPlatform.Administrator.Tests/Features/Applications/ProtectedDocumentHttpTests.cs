@@ -23,6 +23,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     private const string Write = "applications.write";
     private const string Credentials = "applications.credentials";
 
+    private const string DeleteGrant = "users.delete", Deletion = "/deletion", DeletionJob = "/deletion-job", Resume = "/resume", Delete = "delete";
     private const string UnlockGrant = "users.unlock", UnlockSuffix = "/unlock";
     private const string DisableGrant = "users.disable", DisableSuffix = "/disable";
     private const string UserRead = "users.read", UserWrite = "users.write";
@@ -61,7 +62,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
 
-        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
+        string[][] permissions = [[Read], [Write], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
@@ -130,6 +131,12 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         Assert.Equal(roleWrite, paths[roles]?[Post] is not null);
         Assert.Equal(roleWrite && browser, paths[roles + UserProof]?[Get] is not null);
         var users = browser ? BrowserUsers : ApiUsers;
+        var deletion = allowed.Contains(DeleteGrant);
+        Assert.Equal(deletion, paths[users + UserProfile]?[Delete] is not null);
+        Assert.Equal(deletion, paths[users + UserProfile + Deletion]?[Get] is not null);
+        Assert.Equal(deletion, paths[users + UserProfile + DeletionJob]?[Get] is not null);
+        Assert.Equal(deletion, paths[users + UserProfile + DeletionJob + Resume]?[Post] is not null);
+        Assert.Equal(browser && deletion, paths[users + Deletion + UserProof]?[Get] is not null);
         var write = allowed.Contains(UserWrite);
         var unlock = allowed.Contains(UnlockGrant);
         Assert.Equal(unlock, paths[users + UserProfile + UnlockSuffix]?[Get] is not null);

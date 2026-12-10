@@ -2,6 +2,7 @@ using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -72,7 +73,7 @@ internal sealed class CeremonyAccount
         {
             throw new FactorUnavailableException();
         }
-        var user = await database.Users.SingleOrDefaultAsync(row => row.Id == userId, transaction.Token);
+        var user = await ClosedAccountSubject.LiveUsers(database).SingleOrDefaultAsync(row => row.Id == userId, transaction.Token);
         var enrollment = await database.Set<AdministratorEnrollment>().SingleOrDefaultAsync(row => row.UserId == userId, transaction.Token);
         var authentication = await database.Set<AdministratorAuthentication>().SingleOrDefaultAsync(row => row.UserId == userId, transaction.Token);
         if (user is null || enrollment is null || authentication is null || user.Id != userId ||

@@ -1,35 +1,31 @@
 using System.Collections.Concurrent;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.AspNetCore.Identity;
 
 namespace IdentityPlatform.Issuer.Tests.Fixtures;
 
-public sealed class BootstrapCreationBarrier(CancellationToken deadline) : SaveChangesInterceptor
+/// <summary>Waits after native user validation and before either independent store owns the creation gate.</summary>
+public sealed class BootstrapCreationBarrier(CancellationToken deadline) : IUserValidator<PlatformUser>
 {
-    private readonly ConcurrentDictionary<Guid, byte> contexts = new();
+    private const int Creators = 2;
+    private readonly ConcurrentDictionary<UserManager<PlatformUser>, byte> managers = new(ReferenceEqualityComparer.Instance);
     private readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource firstArrival = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public int Arrivals => contexts.Count;
+    public int Arrivals => managers.Count;
     public Task FirstArrival => firstArrival.Task;
 
-    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
-        InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    /// <summary>Releases both validated creators together, so the native store can commit one and reject its competitor.</summary>
+    public async Task<IdentityResult> ValidateAsync(UserManager<PlatformUser> manager, PlatformUser user)
     {
-        var database = eventData.Context!;
-        if (database.ChangeTracker.Entries<PlatformUser>().Any(value => value.State == EntityState.Added) &&
-            contexts.TryAdd(database.ContextId.InstanceId, 0))
+        if (managers.TryAdd(manager, 0))
         {
             firstArrival.TrySetResult();
-            if (contexts.Count == 2)
+            if (managers.Count == Creators)
             {
                 ready.TrySetResult();
             }
-            // Only a synchronization signal is awaited; no database task is abandoned on cancellation.
-            // Identity's UserManager can pass CancellationToken.None: bind to the test's own deadline too.
-            using var waiting = CancellationTokenSource.CreateLinkedTokenSource(deadline, cancellationToken);
-            await ready.Task.WaitAsync(waiting.Token);
+            await ready.Task.WaitAsync(deadline);
         }
-        return result;
+        return IdentityResult.Success;
     }
 }

@@ -55,10 +55,12 @@ export function inventory(document, surface, allowEmpty = false) {
       if (!isDeepStrictEqual(op.security, [{ [scheme]: [] }])) throw new ContractViolation('Missing or weakened authentication requirement');
       if (typeof op['x-required-permission'] !== 'string' || !op['x-required-permission']) throw new ContractViolation('Missing permission');
       if (surface === 'bff' && op['x-downstream-api-version'] !== 1) throw new ContractViolation('Missing explicit downstream mapping');
+      const deletion = deletionOperations.get(`${method} ${route.slice(prefix.length)}`);
+      if (deletion) requireAccountDeletion(op, deletion, surface);
       if (route === prefix + 'roles/{id}/permissions') requireRolePermissions(op, method, surface);
       if (['put', 'patch', 'delete', 'post'].includes(method)) {
         const versionedPost = ['applications/{id}/secret-replacements', 'applications/{id}/clone', 'applications/{id}/retirement',
-          'users/{id}/claims', 'users/{id}/roles', 'users/{id}/roles/removals', 'users/{id}/disable', 'users/{id}/unlock'].some(path => route === prefix + path);
+          'users/{id}/deletion-job/resume', 'users/{id}/claims', 'users/{id}/roles', 'users/{id}/roles/removals', 'users/{id}/disable', 'users/{id}/unlock'].some(path => route === prefix + path);
         const names = method === 'post' && !versionedPost ? [] : ['If-Match'];
         if (surface === 'bff') names.push('X-CSRF-TOKEN');
         for (const name of names) {
@@ -117,6 +119,7 @@ const localTokens = new Map([
   ['/bff/api/v1/audiences/antiforgery', { operation: 'GetCatalogueAntiforgeryAudience', schema: 'CatalogueAntiforgeryToken' }],
   ['/bff/api/v1/roles/permissions/antiforgery/token', { operation: 'GetBrowserRolePermissionAntiforgery', schema: 'RoleAntiforgeryToken', permission: 'roles.permissions', permissions: ['roles.permissions', 'administrators.assign'] }],
   ['/bff/api/v1/roles/antiforgery/token', { operation: 'GetBrowserRoleAntiforgery', schema: 'RoleAntiforgeryToken', permission: 'roles.write' }],
+  ['/bff/api/v1/users/deletion/antiforgery/token', { operation: 'GetBrowserAccountDeletionAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.delete' }],
   ['/bff/api/v1/users/claims/antiforgery/token', { operation: 'GetBrowserUserClaimAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.write' }],
   ['/bff/api/v1/users/disable/antiforgery/token', { operation: 'GetBrowserDisableUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.disable' }],
   ['/bff/api/v1/users/unlock/antiforgery/token', { operation: 'GetBrowserUnlockUserAntiforgery', schema: 'UserAntiforgeryToken', permission: 'users.unlock' }],
@@ -156,4 +159,32 @@ function requireRolePermissions(op, method, surface) {
   const success = op.responses[method === 'get' ? '200' : '202'];
   if (success.headers?.Location || (method === 'put' && success.headers?.ETag)) throw new ContractViolation('Unexpected pending-command headers');
   if (method === 'get' && success.headers?.ETag?.required !== true) throw new ContractViolation('Missing role review version');
+}
+
+const deletionOperations = new Map([
+  ['get users/{id}/deletion', { api: 'GetAccountDeletionReview', browser: 'GetBrowserAccountDeletionReview', schema: 'AccountStatus' }],
+  ['delete users/{id}', { api: 'DeleteAccount', browser: 'DeleteBrowserAccount', schema: 'AccountDeletionReceipt', write: true }],
+  ['get users/{id}/deletion-job', { api: 'GetAccountDeletionStatus', browser: 'GetBrowserAccountDeletionStatus', schema: 'AccountDeletionStatus' }],
+  ['post users/{id}/deletion-job/resume', { api: 'ResumeAccountDeletion', browser: 'ResumeBrowserAccountDeletion', schema: 'AccountDeletionReceipt', write: true }]
+]);
+
+// Deletion admission and resumption share one protected, bodyless conditional boundary; reads retain distinct versions.
+function requireAccountDeletion(op, expected, surface) {
+  const browser = surface === 'bff', write = expected.write === true;
+  const statuses = write ? '202,400,401,403,404,409,412,428,503'
+    : expected.schema === 'AccountDeletionStatus' ? '200,400,401,403,404,503' : '200,400,401,403,404,409,503';
+  if (op.operationId !== expected[browser ? 'browser' : 'api'] || op['x-required-permission'] !== 'users.delete' ||
+      op['x-persisted-mfa-max-age-exclusive-seconds'] !== (write ? 300 : undefined) || op.requestBody ||
+      Object.keys(op.responses ?? {}).sort().join() !== statuses) throw new ContractViolation('Invalid controlled deletion boundary');
+  const required = write ? browser ? ['If-Match', 'X-CSRF-TOKEN', 'id'] : ['If-Match', 'id'] : ['id'];
+  if (!isDeepStrictEqual((op.parameters ?? []).map(p => p.name).sort(), required) || op.parameters.some(p => p.required !== true)) {
+    throw new ContractViolation('Invalid deletion preconditions');
+  }
+  for (const response of Object.values(op.responses)) {
+    if (response.headers?.['Cache-Control']?.schema?.const !== 'no-store') throw new ContractViolation('Cacheable deletion decision');
+  }
+  const success = op.responses[write ? '202' : '200'];
+  if (success.content?.['application/json']?.schema?.$ref !== `#/components/schemas/${expected.schema}`) throw new ContractViolation('Invalid deletion receipt');
+  if (write ? success.headers?.ETag || success.headers?.Location?.required !== true
+    : success.headers?.Location || success.headers?.ETag?.required !== true) throw new ContractViolation('Invalid deletion success headers');
 }

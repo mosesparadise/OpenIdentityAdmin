@@ -4,12 +4,11 @@ using System.Net.Sockets;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
 using Microsoft.Extensions.Hosting;
 
 namespace IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 
-/// <summary>Retains a bound loopback socket until its real Kestrel host has stopped and every request has completed.</summary>
+/// <summary>Retains the loopback listeners for the published HTTPS origin until Kestrel and every request have stopped.</summary>
 internal sealed class BrowserHttpsEndpoint : IDisposable
 {
     private const string EndSessionPath = "/connect/end-session";
@@ -25,10 +24,9 @@ internal sealed class BrowserHttpsEndpoint : IDisposable
     private const string StrictOrigin = "strict-origin";
     private const string NoStore = "no-store";
     private const int CleanupSeconds = 30;
-    private const int ReservationBacklog = 1;
-    private readonly Socket socket;
+    private readonly Socket[] listeners;
+    private readonly ConcurrentDictionary<EndPoint, Socket> reservations = new();
     private readonly ConcurrentDictionary<long, TaskCompletionSource> pending = new();
-    private int claimed;
     private long requests;
     private int par;
     private int token;
@@ -71,30 +69,39 @@ internal sealed class BrowserHttpsEndpoint : IDisposable
     /// <summary>Fixes the public identity before any credential, registration or account profile is constructed, without releasing the port.</summary>
     internal BrowserHttpsEndpoint(bool ipAddress = false)
     {
-        socket = SocketTransportOptions.CreateDefaultBoundListenSocket(new IPEndPoint(IPAddress.Loopback, 0));
+        listeners = BrowserLoopbackReservations.Acquire(!ipAddress, BrowserLoopbackReservations.Listen);
         try
         {
-            socket.Listen(ReservationBacklog);
-            Address = new UriBuilder(Uri.UriSchemeHttps, ipAddress ? IPAddress.Loopback.ToString() : HostName, ((IPEndPoint)socket.LocalEndPoint!).Port).Uri;
+            foreach (var socket in listeners)
+            {
+                Assert.True(reservations.TryAdd(socket.LocalEndPoint!, socket));
+            }
+            var port = ((IPEndPoint)listeners[0].LocalEndPoint!).Port;
+            Address = new UriBuilder(Uri.UriSchemeHttps, ipAddress ? IPAddress.Loopback.ToString() : HostName, port).Uri;
             Policy = new(Address);
         }
         catch
         {
-            socket.Dispose();
+            Dispose();
             throw;
         }
     }
 
-    /// <summary>Transfers this exact managed socket to Kestrel once, retaining ordinary development-certificate TLS validation.</summary>
+    /// <summary>Transfers each reserved socket to Kestrel once, retaining ordinary development-certificate TLS validation.</summary>
     internal void Configure(IWebHostBuilder builder)
     {
         builder.UseSockets(options => options.CreateBoundListenSocket = endpoint =>
         {
-            Assert.True(endpoint.Equals(socket.LocalEndPoint));
-            Assert.Equal(0, Interlocked.Exchange(ref claimed, 1));
+            Assert.True(reservations.TryRemove(endpoint, out var socket));
             return socket;
         });
-        builder.UseKestrel(options => options.Listen(IPAddress.Loopback, Address.Port, listener => listener.UseHttps()));
+        builder.UseKestrel(options =>
+        {
+            foreach (var socket in listeners)
+            {
+                options.Listen((IPEndPoint)socket.LocalEndPoint!, listener => listener.UseHttps());
+            }
+        });
     }
 
     /// <summary>Counts actual backchannel requests and joins completion without retaining secret-bearing HTTP contexts or payloads.</summary>
@@ -226,8 +233,14 @@ internal sealed class BrowserHttpsEndpoint : IDisposable
         }
     }
 
-    /// <summary>Releases an unclaimed socket after startup failure or the same already-stopped managed socket after host disposal.</summary>
-    public void Dispose() => socket.Dispose();
+    /// <summary>Releases every reservation on partial construction, startup failure or completed host shutdown.</summary>
+    public void Dispose()
+    {
+        foreach (var socket in listeners)
+        {
+            socket.Dispose();
+        }
+    }
 
     /// <summary>Retains synthetic form content in memory only until its single response is served.</summary>
     private sealed record AttackerDocument(string Form, string Target, bool Fetch);

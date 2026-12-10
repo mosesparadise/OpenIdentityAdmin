@@ -141,6 +141,10 @@ internal sealed class ApplicationProxyTransport : IDisposable
     internal Task<RolePermissionResult> RolePermissionsAsync(BrowserAccessCredential access, RolePermissionRequest input, CancellationToken token) =>
         RolePermissionTransport.SendAsync(client, target, access, input, token);
 
+    /// <summary>Sends one canonical deletion operation through the fixed cookie-free and redirect-free API transport.</summary>
+    internal Task<UserDeletionResult> UserDeletionAsync(BrowserAccessCredential access, UserDeletionRequest input, CancellationToken token) =>
+        UserDeletionTransport.SendAsync(client, target, access, input, token);
+
     private const string IfMatchHeader = "If-Match";
 
     /// <summary>Forwards only code-owned method/path/media, current server bearer and canonical precondition; neither cookies nor retries are enabled.</summary>

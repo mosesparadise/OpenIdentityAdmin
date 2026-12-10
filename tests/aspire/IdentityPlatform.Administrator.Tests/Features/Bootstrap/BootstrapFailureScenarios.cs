@@ -64,9 +64,11 @@ internal static class BootstrapFailureScenarios
     /// <summary>Uses the rejected native manager and requires initialization failure.</summary>
     private static async Task ManagerRejectedAsync(BootstrapDatabase lease)
     {
-        await using (var rejected = lease.WithRejectedUsers())
+        var observed = false;
+        await using (var rejected = lease.WithRejectedUsers(() => observed = true))
         {
             await Assert.ThrowsAsync<InvalidOperationException>(() => lease.InitializeAsync(Token, rejected));
+            Assert.True(observed);
         }
     }
 

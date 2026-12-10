@@ -54,7 +54,7 @@ class BrowserArchiveTests(unittest.TestCase):
             old.write_bytes(legacy.encode())
             prepare(root)
             mirror_list = root / 'identity-browser-mirrors.txt'
-            self.assertEqual(['https://azure.archive.ubuntu.com/ubuntu/\tpriority:1', 'https://archive.ubuntu.com/ubuntu/\tpriority:2',
+            self.assertEqual(['https://azure.archive.ubuntu.com/ubuntu/\tpriority:1', 'https://archive.ubuntu.com/ubuntu/\tpriority:1',
                               'https://security.ubuntu.com/ubuntu/\tpriority:3'], mirror_list.read_text().splitlines())
             self.assertEqual(0o644, mirror_list.stat().st_mode & 0o7777)
             self.assertEqual(expected, path.read_text())

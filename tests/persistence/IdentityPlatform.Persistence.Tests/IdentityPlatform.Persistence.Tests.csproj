@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="../../../specs/039-controlled-account-deletion/restore-check.sql" LogicalName="AccountDeletionRestore" />
     <EmbeddedResource Include="Features/ProviderCompatibility/DeviceHumanChecks.json" LogicalName="DeviceHumanChecks" />
     <EmbeddedResource Include="Features/ProviderCompatibility/ManagedClientProfileSchema.json" LogicalName="ManagedClientProfileSchema" />
     <PackageReference Include="xunit.v3.mtp-v2" />

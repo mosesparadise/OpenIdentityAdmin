@@ -61,6 +61,7 @@ internal static class Setup
         MapUnlock(group);
         MapRecovery(group);
         MapClaims(group);
+        UserDeletionSetup.Map(group);
         return endpoints;
     }
 

@@ -11,6 +11,7 @@ internal sealed class BrowserRequestBinding
     private const string RolePurpose = "role-mutation-v1";
     private const string RolePermissionPurpose = "role-permission-preparation-v1";
     private const string UserClaimPurpose = "user-claim-assignment-v1";
+    private const string UserDeletionPurpose = "user-deletion-v1";
     private const string UserPurpose = "user-mutation-v1";
     private const string CataloguePurpose = "catalogue-mutation-v1";
     private const string ApplicationPurpose = "application-mutation-v1";
@@ -34,6 +35,10 @@ internal sealed class BrowserRequestBinding
     /// <summary>Binds claim assignment to the current durable session and a purpose specific to this editor.</summary>
     internal static BrowserRequestBinding? ForUserClaims(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
         generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, UserClaimPurpose) : null;
+
+    /// <summary>Separates permanent account deletion and job resumption from all other browser mutation families.</summary>
+    internal static BrowserRequestBinding? ForUserDeletion(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
+        generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, UserDeletionPurpose) : null;
 
     /// <summary>Issues user profile proof only for the authenticated browser digest and its current durable generation.</summary>
     internal static BrowserRequestBinding? ForUsers(string digest, long generation, BrowserContext row, DateTimeOffset now) =>

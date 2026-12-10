@@ -1,3 +1,4 @@
+using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ internal static class PilotAccountLock
         {
             throw new InvalidOperationException();
         }
-        var target = database.Users.Where(row => row.Id == userId && row.IsEnabled && row.SecurityStamp == stamp);
+        var target = ClosedAccountSubject.LiveUsers(database).Where(row => row.Id == userId && row.IsEnabled && row.SecurityStamp == stamp);
         if (await target.ExecuteUpdateAsync(update => update.SetProperty(row => row.IsEnabled, row => row.IsEnabled), cancellation) != 1)
         {
             return false;

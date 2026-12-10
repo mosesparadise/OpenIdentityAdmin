@@ -4,6 +4,7 @@ using System.Text.Json;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
+using IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 using IdentityPlatform.AppHost.Tests.Features;
 using IdentityPlatform.Core.Features.Configuration;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
@@ -288,15 +289,17 @@ public sealed class BootstrapDatabase : IAsyncDisposable
 
     public ServiceProvider WithInterceptor(IInterceptor interceptor) => Services(runtimeConnection, interceptor);
 
-    public ServiceProvider WithRejectedUsers() => Services(runtimeConnection, rejectUsers: true);
+    /// <summary>Installs a native validator that records reaching the complete staged catalogue before rejecting the account.</summary>
+    public ServiceProvider WithRejectedUsers(Action observed) => Services(runtimeConnection, rejected: observed);
 
-    private ServiceProvider Services(string connection, IInterceptor? interceptor = null, bool rejectUsers = false)
+    /// <summary>Builds a scoped lease using the native bootstrap managers and the requested test observations.</summary>
+    private ServiceProvider Services(string connection, IInterceptor? interceptor = null, Action? rejected = null)
     {
         var services = new ServiceCollection().AddLogging(logging => logging.ClearProviders())
             .AddIdentityPersistence(provider, connection).AddAdministratorBootstrap();
-        if (rejectUsers)
+        if (rejected is not null)
         {
-            services.AddScoped<IUserValidator<PlatformUser>, RejectUserValidator>();
+            services.AddScoped<IUserValidator<PlatformUser>>(scope => new RejectUserValidator(scope.GetRequiredService<PlatformDbContext>(), rejected));
         }
         services.ConfigureDbContext<PlatformDbContext>(options =>
         {
@@ -374,12 +377,16 @@ public sealed class BootstrapDatabase : IAsyncDisposable
     }
 }
 
-public sealed class RejectUserValidator(PlatformDbContext database) : IUserValidator<PlatformUser>
+/// <summary>Rejects native account creation after the complete current role catalogue has been staged.</summary>
+public sealed class RejectUserValidator(PlatformDbContext database, Action observed) : IUserValidator<PlatformUser>
 {
+    private const string RejectionCode = "SyntheticReject", RejectionDescription = "Synthetic rejection.";
+
+    /// <summary>Verifies the expected pre-failure native grants before injecting the manager rejection used by the rollback test.</summary>
     public async Task<IdentityResult> ValidateAsync(UserManager<PlatformUser> manager, PlatformUser user)
     {
-        Assert.Equal(4, await database.Roles.CountAsync(TestContext.Current.CancellationToken));
-        Assert.Equal(57, await database.RoleClaims.CountAsync(TestContext.Current.CancellationToken));
-        return IdentityResult.Failed(new IdentityError { Code = "SyntheticReject", Description = "Synthetic rejection." });
+        await BootstrapBundles.RequireCurrentCatalogueAsync(database);
+        observed();
+        return IdentityResult.Failed(new IdentityError { Code = RejectionCode, Description = RejectionDescription });
     }
 }
