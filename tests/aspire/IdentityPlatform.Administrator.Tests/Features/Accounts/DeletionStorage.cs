@@ -155,7 +155,7 @@ internal static class DeletionStorage
     /// <summary>Counts the exact linked and standalone records, including a collation neighbour that must remain untouched.</summary>
     private static async Task RequireGrantsAsync(PlatformDbContext db, string id, DisablementEvidence native, CancellationToken token)
     {
-        var consent = await db.Set<OpenIddictEntityFrameworkCoreAuthorization>().SingleAsync(row => row.Subject == id, token);
+        var consent = await db.Set<OpenIddictEntityFrameworkCoreAuthorization>().SingleAsync(row => row.Subject == id && row.Application == null, token);
         Assert.Equal(Statuses.Revoked, consent.Status);
         Assert.True(consent.Properties is null && consent.Scopes is null);
         var tokens = db.Set<OpenIddictEntityFrameworkCoreToken>();
