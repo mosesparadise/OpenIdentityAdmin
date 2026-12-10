@@ -31,6 +31,8 @@ public static class NativeProviderConformance
     private const string HistoryMutation = "INSERT INTO \"platform\".\"PlatformMigrations\" (\"MigrationId\", \"ProductVersion\") VALUES ('provider-conformance-denied', '10.0.12')";
     private const string ReadSessionHistory = "SELECT COUNT(*) FROM \"bff\".\"SessionMigrations\"";
     private const string ReadPlatformHistory = "SELECT COUNT(*) FROM \"platform\".\"PlatformMigrations\"";
+    private const string SubjectDelete = """DELETE FROM "platform"."ClosedAccountSubject" WHERE 1 = 0""";
+    private const string SubjectUpdate = """UPDATE "platform"."ClosedAccountSubject" SET "SubjectId" = "SubjectId" WHERE 1 = 0""";
     private const int OriginalCommandSeconds = 17;
 
     /// <summary>Runs unchanged assertions using a supplied implementation and disposable native fixture.</summary>
@@ -47,6 +49,8 @@ public static class NativeProviderConformance
         var sessions = scope.ServiceProvider.GetRequiredService<AdminSessionDbContext>();
         await RequireDeniedAsync(platform, SchemaDdl, fixture, token);
         await RequireDeniedAsync(platform, HistoryMutation, fixture, token);
+        await RequireDeniedAsync(platform, SubjectDelete, fixture, token);
+        await RequireDeniedAsync(platform, SubjectUpdate, fixture, token);
         await RequireDeniedAsync(platform, ReadSessionHistory, fixture, token);
         await RequireDeniedAsync(sessions, ReadPlatformHistory, fixture, token);
         await VerifyConnectionOwnershipAsync(platform, fixture, token);

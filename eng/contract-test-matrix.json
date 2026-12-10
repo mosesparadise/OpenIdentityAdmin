@@ -1,7 +1,7 @@
 {
   "core": 65,
   "browser": 7,
-  "node": 47,
+  "node": 48,
   "browsers": [
     "chromium",
     "firefox",
@@ -54,6 +54,7 @@
     "Given an amplifying header pattern When the fixed parser matches Then bounded execution omits the out-of-limit header",
     "Given scopes token acquisition When local authority shape changes Then the narrow exception rejects it",
     "Given audiences token acquisition When local authority shape changes Then the narrow exception rejects it",
-    "Given permanent retirement When dual authority or replay bindings drift Then compatibility rejects the change"
+    "Given permanent retirement When dual authority or replay bindings drift Then compatibility rejects the change",
+    "Given controlled deletion When body authority or job receipt semantics drift Then inventory rejects the boundary"
   ]
 }

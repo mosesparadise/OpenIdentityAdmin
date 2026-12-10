@@ -49,6 +49,10 @@ internal sealed class PostgreSqlLocalProvisioner : ILocalDatabaseProvisioner
                 REVOKE INSERT, UPDATE, DELETE ON {1}."{2}" FROM {0};
                 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {1} TO {0};
                 """;
-        return string.Format(System.Globalization.CultureInfo.InvariantCulture, RuntimeGrants, role, schema, history, password);
+        const string SubjectReservationGrants = """
+                REVOKE UPDATE, DELETE ON {1}."ClosedAccountSubject" FROM {0};
+                """;
+        var grants = store == DatabaseStore.Platform ? RuntimeGrants + Environment.NewLine + SubjectReservationGrants : RuntimeGrants;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, grants, role, schema, history, password);
     }
 }

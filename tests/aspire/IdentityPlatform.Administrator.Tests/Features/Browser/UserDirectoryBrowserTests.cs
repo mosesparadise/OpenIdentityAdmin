@@ -68,6 +68,8 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             {
                 Exact = true
             }).CountAsync());
+            await GrantState.SetMembershipsAsync(account, GrantCases.Platform);
+            await DeletionBrowserJourney.RequireAsync(environment, provider, page, new Uri(item).Segments[^1], RequirePresentationAsync);
             Assert.Equal(1, environment.TokenRequests);
         });
 

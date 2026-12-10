@@ -41,7 +41,8 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
     private const string AdminCollection = "/api/v1/applications";
     private const string Paths = "paths";
     private const string Get = "get";
-    private const string Post = "post";
+    private const string Post = "post", Delete = "delete", DeleteGrant = "users.delete";
+    private const string ApiUser = "/api/v1/users/{id}", BrowserUser = "/bff/api/v1/users/{id}";
     private const string Summary = "summary";
     private const string Tags = "tags";
     private static readonly System.Text.CompositeFormat EndpointSelector = System.Text.CompositeFormat.Parse("ul.endpoints a.endpoint[href$='/{0}{1}']");
@@ -97,8 +98,10 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
             {
                 var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
                 var roles = database.UserRoles.Where(row => row.UserId == environment.Issuer.Account.ActorId).Select(row => row.RoleId);
-                Assert.True(await database.RoleClaims.Where(row => roles.Contains(row.RoleId) &&
-                    row.ClaimType == AdministratorPermissions.ClaimType && row.ClaimValue == WriteGrant).ExecuteDeleteAsync(TestContext.Current.CancellationToken) > 0);
+                const int RemovedOperations = 2;
+                Assert.Equal(RemovedOperations, await database.RoleClaims.Where(row => roles.Contains(row.RoleId) &&
+                    row.ClaimType == AdministratorPermissions.ClaimType && (row.ClaimValue == WriteGrant || row.ClaimValue == DeleteGrant))
+                    .ExecuteDeleteAsync(TestContext.Current.CancellationToken));
             }
             await ReadBothAsync(page, origin, writeTags, canCreate: false);
             await using var tickets = environment.Client.Services.CreateAsyncScope();
@@ -176,7 +179,9 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
         var collection = browser ? BrowserCollection : AdminCollection;
         using var document = await documents.ReadAsync(browser);
         var root = document.RootElement;
-        var item = root.GetProperty(Paths).GetProperty(collection);
+        var paths = root.GetProperty(Paths);
+        Assert.Equal(canCreate, paths.GetProperty(browser ? BrowserUser : ApiUser).TryGetProperty(Delete, out _));
+        var item = paths.GetProperty(collection);
         var read = item.GetProperty(Get);
         Assert.Equal(list, read.GetProperty(Summary).GetString());
         Assert.Equal(canCreate, item.TryGetProperty(Post, out var write));

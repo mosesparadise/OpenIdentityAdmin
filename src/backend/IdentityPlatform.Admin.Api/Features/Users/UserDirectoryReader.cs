@@ -2,6 +2,7 @@ using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Users;
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ internal static class UserDirectoryReader
         DateTimeOffset expiry, CancellationToken token)
     {
         var ordinal = database.GetDatabaseProvider().Model.SessionOrdinalCollation;
-        var source = database.Users.AsNoTracking();
+        var source = ClosedAccountSubject.LiveUsers(database).AsNoTracking();
         if (query.Search.Length != 0)
         {
             var prefix = normalizer.NormalizeName(query.Search);

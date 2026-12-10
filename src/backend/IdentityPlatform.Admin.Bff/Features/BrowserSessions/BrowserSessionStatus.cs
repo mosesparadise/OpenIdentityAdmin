@@ -51,6 +51,10 @@ internal sealed class BrowserSessionRead(BrowserGenerationProof proof, BrowserCo
     internal BrowserRequestBinding? UserClaimBinding(DateTimeOffset now) => Status(now).Authenticated
         ? BrowserRequestBinding.ForUserClaims(proof.Digest, proof.Generation, browser, now) : null;
 
+    /// <summary>Binds deletion proof to the original authenticated browser digest and generation.</summary>
+    internal BrowserRequestBinding? UserDeletionBinding(DateTimeOffset now) => Status(now).Authenticated
+        ? BrowserRequestBinding.ForUserDeletion(proof.Digest, proof.Generation, browser, now) : null;
+
     /// <summary>Derives user profile antiforgery from the authenticated generation used to retain this ticket.</summary>
     internal BrowserRequestBinding? UserBinding(DateTimeOffset now) => Status(now).Authenticated
         ? BrowserRequestBinding.ForUsers(proof.Digest, proof.Generation, browser, now) : null;

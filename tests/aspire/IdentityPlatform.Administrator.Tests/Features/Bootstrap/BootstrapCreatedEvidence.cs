@@ -12,6 +12,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 internal static class BootstrapCreatedEvidence
 {
     private const string PendingEnrollment = "Pending";
+    private const int DeletionBundleVersion = 2;
     private const int ReceiptWindowMinutes = 10;
     private const string MissingNativeStamps = "Native stamps are missing.";
     private const int IdentityPrf = 2;
@@ -54,7 +55,7 @@ internal static class BootstrapCreatedEvidence
         Assert.Equal(operation, receipt.OperationId);
         Assert.Equal(user.Id, receipt.UserId);
         Assert.Equal(lease.Username.ToUpperInvariant(), receipt.OriginalNormalizedUserName);
-        Assert.Equal(1, receipt.BundleVersion);
+        Assert.Equal(DeletionBundleVersion, receipt.BundleVersion);
         Assert.InRange(receipt.CompletedAt, DateTimeOffset.UtcNow.AddMinutes(-ReceiptWindowMinutes).ToUnixTimeSeconds(), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         var enrollment = await database.Set<AdministratorEnrollment>().SingleAsync(Token);
         Assert.Equal(user.Id, enrollment.UserId);

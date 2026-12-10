@@ -29,7 +29,7 @@ public sealed class PopulationTests(BootstrapFixture fixture)
             var second = await service.ReadAsync(scenario.ActorId, TestContext.Current.CancellationToken);
             Assert.Equal(0, first.AuthorityRevision);
             Assert.Equal(first.AuthorityRevision, second.AuthorityRevision);
-            Assert.Equal(25, first.Permissions.Count);
+            Assert.Equal(26, first.Permissions.Count);
             Assert.Equal(first.Permissions.Order(StringComparer.Ordinal), second.Permissions.Order(StringComparer.Ordinal));
             Assert.Equal(scenario.ActorId, Assert.Single(first.UsableAdministrators));
             Assert.Equal(first.UsableAdministrators, second.UsableAdministrators);

@@ -194,12 +194,14 @@ test('Given_directory_views_When_rendered_Then_status_labels_and_rows_are_access
   const { createElement } = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { UserTable, UsersWorkspace } = await import('./views.mjs');
-  const rows = renderToStaticMarkup(createElement(UserTable, { page: 2, items: [
-    { ...user, userName: '<b>literal</b>' }, { ...user, id: 'enabled-id', enabled: true }
+  const rows = renderToStaticMarkup(createElement(UserTable, { page: 2, onDelete() {}, items: [
+    { ...user, userName: '<b>literal</b>' }, { ...user, id: 'enabled-id', enabled: true }, { ...user, id: 'bad/path', userName: 'No route' }
   ] }));
   assert.match(rows, /<caption[^>]*>Users, page 2<\/caption>/);
-  for (const column of ['Username', 'User ID', 'Status']) assert.ok(rows.includes(`<th scope="col">${column}</th>`));
-  assert.ok(rows.includes('&lt;b&gt;literal&lt;/b&gt;'));
+  for (const column of ['Username', 'User ID', 'Status', 'Delete']) assert.ok(rows.includes(`<th scope="col">${column}</th>`));
+  assert.ok(rows.includes('<td>&lt;b&gt;literal&lt;/b&gt;</td>'));
+  assert.ok(rows.includes('aria-label="Delete &lt;b&gt;literal&lt;/b&gt;"') && rows.includes('aria-label="Delete Mi.X_eD%"'));
+  assert.ok(!rows.includes('aria-label="Delete No route"'));
   assert.ok(rows.includes('<td>Disabled</td>') && rows.includes('<td>Enabled</td>'));
   for (const [kind, heading] of [['anonymous', 'Sign in to view users'], ['elapsed', 'Sign in to view users'],
     ['loading', 'Loading users…'], ['unavailable', 'Users are unavailable']]) {

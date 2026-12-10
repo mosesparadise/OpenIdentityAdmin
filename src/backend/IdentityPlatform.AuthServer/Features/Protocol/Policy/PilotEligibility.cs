@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using IdentityPlatform.AuthServer.Features.Pilot;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,12 +9,17 @@ using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.AuthServer.Features.Protocol.Policy;
 
+/// <summary>Checks the fixed pilot account, local session and registered protocol dependencies before issuing or exchanging credentials.</summary>
+/// <example><code>var session = await eligibility.SessionAsync(candidateSessionId, candidateSubject, cancellationToken);</code></example>
 public sealed class PilotEligibility(PlatformDbContext database, UserManager<PlatformUser> users,
     IOpenIddictApplicationManager applications, IOpenIddictScopeManager scopes, TimeProvider time)
 {
+    /// <summary>Requires the active manifest-bound native user with no role, lockout or permanent closure.</summary>
+    /// <example><code>if (!await eligibility.UserAsync(user, cancellationToken)) return SignInResult.NotAllowed;</code></example>
     public async Task<bool> UserAsync(PlatformUser user, CancellationToken cancellationToken = default)
     {
-        return user.IsEnabled && user.LockoutEnabled && !user.TwoFactorEnabled && !await users.IsLockedOutAsync(user) &&
+        return user.IsEnabled && user.LockoutEnabled && !user.TwoFactorEnabled && !await ClosedAccountSubject.ExistsAsync(database, user.Id, cancellationToken) &&
+            !await users.IsLockedOutAsync(user) &&
             (await users.GetRolesAsync(user)).Count == 0 &&
             await database.Set<PilotManifest>().AnyAsync(value => value.Id == PilotProfile.Id && value.UserId == user.Id, cancellationToken);
     }

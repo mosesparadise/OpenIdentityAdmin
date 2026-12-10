@@ -1,21 +1,28 @@
 using System.Net;
+using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
+using IdentityPlatform.Admin.Bff.Features.Sessions;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.Governance.Policy;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
+using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
 
 /// <summary>Owns a separate enrolled administrator and real browser session to observe the effect of another operator's role changes.</summary>
 internal sealed class SpecialistMember(HttpClient browser, string userId) : IDisposable
 {
-    /// <summary>Authenticates an eligible Auditor using their own native password and factor, independently of the operator session.</summary>
-    internal static async Task<SpecialistMember> CreateAsync(ApplicationHttpFixture test)
+    internal HttpClient Browser => browser;
+    internal string Id => userId;
+
+    /// <summary>Authenticates an eligible member using their own native password and factor, independently of the operator session.</summary>
+    internal static async Task<SpecialistMember> CreateAsync(ApplicationHttpFixture test, string role = GrantCases.Auditor)
     {
         var actor = test.Environment.Issuer.Account;
         var id = await GovernanceAccounts.AddAsync(actor, platformMember: false);
@@ -23,7 +30,7 @@ internal sealed class SpecialistMember(HttpClient browser, string userId) : IDis
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var token = TestContext.Current.CancellationToken;
         var username = await db.Users.Where(user => user.Id == id).Select(user => user.UserName).SingleAsync(token);
-        await MembershipAsync(db, id, GrantCases.Auditor, present: true);
+        await MembershipAsync(db, id, role, present: true);
         var cookies = new CookieContainer();
         var browser = ApplicationHttpFixture.Client(test.Environment.Profile.ClientUri, cookies);
         try
@@ -34,6 +41,18 @@ internal sealed class SpecialistMember(HttpClient browser, string userId) : IDis
             return new(browser, id);
         }
         catch { browser.Dispose(); throw; }
+    }
+
+    /// <summary>Reads this operator's original signed access deadline from their own BFF session, independently of the test fixture's first actor.</summary>
+    internal async Task<DateTimeOffset> AccessExpiryAsync(ApplicationHttpFixture test)
+    {
+        await using var scope = test.Environment.Client.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AdminSessionDbContext>();
+        var row = await db.Set<AdminSessionTicket>().AsNoTracking().SingleAsync(ticket => ticket.Subject == userId && ticket.RevokedAt == null,
+            TestContext.Current.CancellationToken);
+        var ticket = scope.ServiceProvider.GetRequiredService<SessionTicketCodec>().Unprotect(row)!;
+        var access = BrowserAccessCredential.Read(ticket.Properties, test.Now)!;
+        return new JsonWebToken(access.Value).ValidTo;
     }
 
     /// <summary>Changes only the independent observer's secondary bundle to exercise union of currently effective role grants.</summary>

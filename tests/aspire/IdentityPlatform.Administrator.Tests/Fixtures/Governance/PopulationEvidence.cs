@@ -15,7 +15,7 @@ internal static class PopulationEvidence
         "scopes.read", "scopes.write", "audiences.read", "audiences.write", "configuration.read", "configuration.evaluate",
         "users.read", "users.write", "users.disable", "users.unlock", "users.recovery", "roles.read", "roles.write",
         "roles.permissions", "grants.read", "grants.revoke", "sessions.read", "sessions.revoke", "audit.read", "keys.read",
-        "administrators.assign"
+        "administrators.assign", "users.delete"
     ];
 
     /// <summary>Proves that the real native enrollment starts with the exact complete independently specified bundle and one usable actor.</summary>

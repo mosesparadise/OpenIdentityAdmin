@@ -14,7 +14,7 @@ internal static class BootstrapBundles
     private const string Auditor = "Auditor";
     private const string AuditorPermissions = "applications.read scopes.read audiences.read users.read roles.read grants.read sessions.read audit.read configuration.read keys.read";
     private const string PlatformAdministrator = "PlatformAdministrator";
-    private const string AssignAdministrators = "administrators.assign";
+    private const string AssignAdministrators = "administrators.assign", DeleteUsers = "users.delete";
     private const string PermissionClaimType = "identityplatform.permission";
 
     /// <summary>Checks the independently specified role, claim and administrator-binding contract.</summary>
@@ -27,7 +27,7 @@ internal static class BootstrapBundles
             [IdentityAdministrator] = IdentityPermissions,
             [Auditor] = AuditorPermissions
         };
-        expected[PlatformAdministrator] = string.Join(' ', expected.Values.SelectMany(value => value.Split(' ')).Append(AssignAdministrators).Distinct(StringComparer.Ordinal));
+        expected[PlatformAdministrator] = string.Join(' ', expected.Values.SelectMany(value => value.Split(' ')).Append(AssignAdministrators).Append(DeleteUsers).Distinct(StringComparer.Ordinal));
         var roles = await database.Roles.ToListAsync(Token);
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), roles.Select(value => value.Name!).Order(StringComparer.Ordinal));
         foreach (var role in roles)

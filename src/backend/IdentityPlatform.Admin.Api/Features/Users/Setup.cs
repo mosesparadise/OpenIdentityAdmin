@@ -51,6 +51,7 @@ internal static class Setup
         MapDisablement(group);
         MapUnlock(group);
         MapRecovery(group);
+        group.MapAccountDeletion();
         return endpoints;
     }
 

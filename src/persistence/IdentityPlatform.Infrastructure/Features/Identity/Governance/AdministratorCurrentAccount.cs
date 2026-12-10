@@ -1,6 +1,7 @@
 using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,7 +15,7 @@ internal static class AdministratorCurrentAccount
     /// <summary>Checks active account, enrollment, lockout budget and factor metadata without loading or decrypting protected seed material.</summary>
     internal static async Task<AdministratorCurrentBinding?> ReadAsync(PlatformDbContext database, string actor, TimeProvider clock, CancellationToken token)
     {
-        var user = await database.Users.AsNoTracking().SingleOrDefaultAsync(row => row.Id == actor, token);
+        var user = await ClosedAccountSubject.LiveUsers(database).AsNoTracking().SingleOrDefaultAsync(row => row.Id == actor, token);
         var enrollment = await database.Set<AdministratorEnrollment>().AsNoTracking().SingleOrDefaultAsync(row => row.UserId == actor, token);
         var authentication = await database.Set<AdministratorAuthentication>().AsNoTracking().SingleOrDefaultAsync(row => row.UserId == actor, token);
         if (user is null || enrollment is null || authentication is null || user.Id != actor || enrollment.UserId != actor || authentication.UserId != actor ||

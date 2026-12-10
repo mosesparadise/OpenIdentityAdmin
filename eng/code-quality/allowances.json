@@ -1202,36 +1202,6 @@
     },
     {
       "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/PilotEligibility.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Policy.PilotEligibility",
-        "Fingerprint": "CD0860AB63FC05AAF09730A24C93A5EDFD5877823AA3DF7807BDC588F049A001"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/PilotEligibility.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Policy.PilotEligibility.UserAsync(PlatformUser,CancellationToken)",
-        "Fingerprint": "F0A65003293B79C954F6074115A0FF9A2EF3DEAC43E537A0DCB21575BCD9D686"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/PilotEligibility.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Policy.PilotEligibility.UserAsync(PlatformUser,CancellationToken)",
-        "Fingerprint": "F0A65003293B79C954F6074115A0FF9A2EF3DEAC43E537A0DCB21575BCD9D686"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
         "Rule": "CQ002",
         "Path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/PilotEligibility.cs",
         "Symbol": "IdentityPlatform.AuthServer.Features.Protocol.Policy.PilotEligibility.SessionAsync(string?,string?,CancellationToken)",

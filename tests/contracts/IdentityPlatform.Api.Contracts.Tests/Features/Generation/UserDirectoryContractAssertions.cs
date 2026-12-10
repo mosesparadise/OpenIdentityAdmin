@@ -54,6 +54,7 @@ internal static class UserDirectoryContractAssertions
     {
         UserProfileContractAssertions.Require(document, browser);
         UserClaimContractAssertions.Require(document, browser);
+        AccountDeletionContractAssertions.Require(document, browser);
         RequireRoleWrite(document, browser);
         RolePermissionContractAssertions.Require(document, browser);
         Verify(document, browser, browser ? BrowserPath : ApiPath, Grant, browser ? ListBrowser : ListApi, Summary, SummaryFields, Page, CollectionMethods);

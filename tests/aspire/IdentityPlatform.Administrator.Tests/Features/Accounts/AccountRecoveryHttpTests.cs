@@ -34,9 +34,10 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
     {
         var token = TestContext.Current.CancellationToken;
         var fault = new AccountEditorAuditFault();
+        var publication = new DeletionResponseWitness();
         await using var pilot = await BrowserPilotClient.CreateAsync();
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, pilot: pilot, recovery: true, clock: new FactorClock(TimeProvider.System),
-            configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)),
+            configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault, publication)),
             configureIssuer: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(fault)));
         using var mailbox = new RecoveryMailbox();
         var relay = mailbox.Start(test.Environment.Profile.Issuer);
@@ -61,6 +62,10 @@ public sealed class AccountRecoveryHttpTests(BootstrapFixture fixture)
         await RequireFreshSignInAsync(test, pilot, existing, token);
         mailbox.Stop();
         await RecoveryDispatchEvidence.RequireSuppressedAsync(test, relay, id, token);
+        var restarted = mailbox.Start(test.Environment.Profile.Issuer);
+        var replacement = await DeletionLifecycle.RequireAsync(test, id, fault, () => ReceiveAsync(test, mailbox, restarted, token),
+            credential => SubmitAsync(test, credential, token));
+        await publication.RequireAsync(test, replacement);
     }
 
     /// <summary>Verifies the previous code and password are unusable and a new sign-in succeeds with the recovered credential.</summary>

@@ -28,6 +28,7 @@ internal static class Setup
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<NativeOperation>();
         services.AddScoped<UserProfileManager>();
+        services.AddAccountDeletionRetention();
         services.AddScoped<GovernanceRoleManager>();
         services.AddProtocolStorageSelection();
         services.AddOpenIddict().AddValidation(options =>

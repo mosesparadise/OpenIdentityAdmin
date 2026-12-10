@@ -1,5 +1,7 @@
 # Documentation approval
 
+**Controlled account deletion (10 December 2026).** The requesting owner accepted permanent closure of ordinary accounts, removal of the live profile and credentials, retention of the opaque subject and sanitized audit, and username reuse after cleanup. The owner also approved a dedicated deletion grant initially held by PlatformAdministrator, with recent MFA for execution. The decision applies to product development. [Approved specification](../specs/039-controlled-account-deletion/spec.md)
+
 **Managed client profile batch (21 November 2026).** The user requested the next
 three roadmap items after the feature025 lifecycle delivery and confirmed the
 recommendation. M04-B, M04-C and M04-D are selected for internal development

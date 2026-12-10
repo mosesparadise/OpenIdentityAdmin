@@ -1,7 +1,9 @@
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace IdentityPlatform.Infrastructure.Features.Identity.Factors;
 
@@ -9,6 +11,33 @@ namespace IdentityPlatform.Infrastructure.Features.Identity.Factors;
 internal sealed class PlatformIdentityStore(PlatformDbContext database, FactorStore factors, IdentityErrorDescriber errors)
     : UserStore<PlatformUser>(database, errors)
 {
+
+    /// <summary>Reserves every retired subject across ordinary, bootstrap and explicit-ID creation, including callers without an ambient transaction.</summary>
+    public override async Task<IdentityResult> CreateAsync(PlatformUser user, CancellationToken cancellationToken = default)
+    {
+        await using var owned = Context.Database.CurrentTransaction is null ? await Context.Database.BeginTransactionAsync(cancellationToken) : null;
+        await PilotProtocolGate.AcquireAsync((PlatformDbContext)Context, cancellationToken);
+        if (await Context.Set<ClosedAccountSubject>().AnyAsync(row => row.SubjectId == user.Id, cancellationToken))
+        {
+            return IdentityResult.Failed(ErrorDescriber.ConcurrencyFailure());
+        }
+        var result = await base.CreateAsync(user, cancellationToken);
+        if (owned is not null && result.Succeeded)
+        {
+            await owned.CommitAsync(cancellationToken);
+        }
+        return result;
+    }
+
+    /// <summary>Prevents native account updates from releasing the username or reviving credentials while deletion remains pending.</summary>
+    public override async Task<IdentityResult> UpdateAsync(PlatformUser user, CancellationToken cancellationToken = default)
+    {
+        if (await ClosedAccountSubject.ExistsAsync((PlatformDbContext)Context, user.Id, cancellationToken))
+        {
+            return IdentityResult.Failed(ErrorDescriber.ConcurrencyFailure());
+        }
+        return await base.UpdateAsync(user, cancellationToken);
+    }
 
     /// <summary>Dispatches native authenticator reading through the protected factor adapter.</summary>
     public override Task<string?> GetAuthenticatorKeyAsync(PlatformUser user, CancellationToken cancellationToken = default) => factors.ReadAsync(user, cancellationToken);

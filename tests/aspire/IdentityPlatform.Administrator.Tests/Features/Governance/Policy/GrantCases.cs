@@ -53,7 +53,7 @@ public static class GrantCases
     private static readonly string[] PlatformPermissions = ["applications.read", "applications.write", "applications.credentials", "applications.disable", "scopes.read", "scopes.write",
             "audiences.read", "audiences.write", "configuration.read", "configuration.evaluate", "users.read", "users.write", "users.disable",
             "users.unlock", "users.recovery", "roles.read", "roles.write", "roles.permissions", "grants.read", "grants.revoke", "sessions.read",
-            "sessions.revoke", "audit.read", "keys.read", "administrators.assign"];
+            "sessions.revoke", "audit.read", "keys.read", "administrators.assign", "users.delete"];
     private static readonly string[] ApplicationPermissions = ["applications.read", "applications.write", "applications.credentials", "applications.disable", "scopes.read", "scopes.write",
             "audiences.read", "audiences.write", "configuration.read", "configuration.evaluate"];
     private static readonly string[] IdentityPermissions = ["users.read", "users.write", "users.disable", "users.unlock", "users.recovery", "roles.read", "roles.write", "roles.permissions",

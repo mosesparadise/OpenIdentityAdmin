@@ -5,6 +5,7 @@ using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
@@ -50,7 +51,9 @@ public sealed class ManagedSchemaTests
         await using var scope = fixture.Scope();
         var services = scope.ServiceProvider;
         var user = new PlatformUser { UserName = ExistingUser };
-        Assert.True((await services.GetRequiredService<UserManager<PlatformUser>>().CreateAsync(user)).Succeeded);
+        using var predecessorStore = new UserStore<PlatformUser>(services.GetRequiredService<PlatformDbContext>());
+        using var users = ActivatorUtilities.CreateInstance<UserManager<PlatformUser>>(services, predecessorStore);
+        Assert.True((await users.CreateAsync(user)).Succeeded);
         await services.GetRequiredService<IOpenIddictApplicationManager>().CreateAsync(new OpenIddictApplicationDescriptor
         {
             ClientId = ExistingClient,

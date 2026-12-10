@@ -16,10 +16,19 @@ internal static class ApiReadRequest
         var request = http.Request;
         var target = path + (collection ? request.QueryString.Value : string.Empty);
         if (!request.IsHttps || !HttpMethods.IsGet(request.Method) || !ApplicationHttpBoundary.PathMatches(http, path, escapedSegment) ||
-            !collection && request.QueryString.HasValue || request.ContentLength is not (null or 0) ||
-            request.Headers.ContainsKey(TransferEncoding) || request.Headers.ContainsKey(ContentEncoding) ||
-            http.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true ||
-            http.Features.Get<IHttpRequestFeature>()?.RawTarget is { Length: > 0 } raw && raw != target)
+            !collection && request.QueryString.HasValue || http.Features.Get<IHttpRequestFeature>()?.RawTarget is { Length: > 0 } raw && raw != target)
+        {
+            throw new ApplicationHttpRejected(StatusCodes.Status400BadRequest);
+        }
+        await RequireEmptyAsync(http);
+    }
+
+    /// <summary>Rejects encoded, transferred, advertised or actual body bytes for operations whose contract has no request body.</summary>
+    internal static async Task RequireEmptyAsync(HttpContext http)
+    {
+        var request = http.Request;
+        if (request.ContentLength is not (null or 0) || request.Headers.ContainsKey(TransferEncoding) || request.Headers.ContainsKey(ContentEncoding) ||
+            http.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true)
         {
             throw new ApplicationHttpRejected(StatusCodes.Status400BadRequest);
         }

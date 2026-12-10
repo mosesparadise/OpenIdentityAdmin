@@ -13,6 +13,16 @@ internal static class UserProfileTarget
     /// <summary>Checks the actor and persisted target restrictions even for disabled users and incomplete enrollments.</summary>
     internal static async Task RequireOrdinaryAsync(PlatformDbContext database, string actor, string target, CancellationToken token)
     {
+        if (await ClosedAccountSubject.ExistsAsync(database, target, token))
+        {
+            throw new UserProfileRejected(UserProfileFailure.Missing);
+        }
+        await RequireUnprotectedAsync(database, actor, target, token);
+    }
+
+    /// <summary>Checks immutable account protections independently of a retained deletion job.</summary>
+    internal static async Task RequireUnprotectedAsync(PlatformDbContext database, string actor, string target, CancellationToken token)
+    {
         if (target == actor || await database.Set<AdministratorEnrollment>().AnyAsync(row => row.UserId == target, token) ||
             await database.Set<AdministratorBootstrapReceipt>().AnyAsync(row => row.UserId == target, token))
         {

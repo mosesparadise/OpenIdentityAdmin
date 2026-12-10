@@ -36,6 +36,10 @@ internal sealed class SqlServerLocalProvisioner : ILocalDatabaseProvisioner
                 GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::[{1}] TO [{0}];
                 DENY INSERT, UPDATE, DELETE ON OBJECT::[{1}].[{2}] TO [{0}];
                 """;
-        return string.Format(System.Globalization.CultureInfo.InvariantCulture, RuntimeGrants, role, schema, history, password);
+        const string SubjectReservationGrants = """
+                DENY UPDATE, DELETE ON OBJECT::[{1}].[ClosedAccountSubject] TO [{0}];
+                """;
+        var grants = store == DatabaseStore.Platform ? RuntimeGrants + Environment.NewLine + SubjectReservationGrants : RuntimeGrants;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, grants, role, schema, history, password);
     }
 }
