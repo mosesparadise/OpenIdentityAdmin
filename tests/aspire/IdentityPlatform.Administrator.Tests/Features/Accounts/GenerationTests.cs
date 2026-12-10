@@ -24,7 +24,7 @@ public sealed class GenerationTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_PreviousSchemaWithRetainedFactors_When_JourneySchemaUpgrades_Then_AllGenerationSourcesAndLegacyDenialArePreserved(string provider)
     {
-        await using var scenario = await JourneyScenario.CreateAsync(fixture, provider);
+        await using var scenario = await JourneyScenario.CreateAsync(fixture, provider, historicalBootstrap: true);
         await scenario.StageAsync();
         await using var scope = scenario.Lease.Administrator.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
@@ -43,6 +43,7 @@ public sealed class GenerationTests(BootstrapFixture fixture)
         {
             await RequireBackfillAsync(database, provider, maximum);
         }
+        await HistoricalBootstrap.ProvisionAsync(scenario.Lease, database, TestContext.Current.CancellationToken);
         Assert.Null(await scenario.Get<JourneyStaging>().ReadAsync(scenario.Interaction, scenario.Correlation, TestContext.Current.CancellationToken));
     }
 

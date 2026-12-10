@@ -51,7 +51,7 @@ public sealed class MigrationTests(BootstrapFixture fixture)
     {
         await using var lease = await fixture.LeaseAsync(provider);
         var token = TestContext.Current.CancellationToken;
-        await lease.InitializeAsync(token);
+        await HistoricalBootstrap.InitializeAsync(lease, provider, token);
         await using var scope = lease.Administrator.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var user = await database.Users.AsNoTracking().SingleAsync(token);
@@ -84,7 +84,7 @@ public sealed class MigrationTests(BootstrapFixture fixture)
     {
         await using var lease = await fixture.LeaseAsync(provider);
         var token = TestContext.Current.CancellationToken;
-        await lease.InitializeAsync(token);
+        await HistoricalBootstrap.InitializeAsync(lease, provider, token);
         await using var scope = lease.Administrator.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var previous = provider == PostgreSqlProvider ? PostgreSqlPreviousMigration : SqlServerPreviousMigration;

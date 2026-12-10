@@ -66,7 +66,7 @@ internal static class BootstrapProcessScenarios
         Assert.True(before == await SnapshotAsync(lease), ChangedAmbiguousResultState);
     }
 
-    /// <summary>Downgrades one Platform migration and proves initialization refuses the old schema.</summary>
+    /// <summary>An empty installation can move to an old schema that rejects current bootstrap; a completed current bootstrap prevents downgrading.</summary>
     private static async Task OldSchemaAsync(BootstrapDatabase lease, string provider)
     {
         await using (var scope = lease.Administrator.CreateAsyncScope())
@@ -79,8 +79,13 @@ internal static class BootstrapProcessScenarios
         Assert.Equal(1, old.ExitCode);
         await using (var scope = lease.Administrator.CreateAsyncScope())
         {
-            Assert.Empty(await scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Users.ToListAsync(Token));
+            var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            Assert.Empty(await database.Users.ToListAsync(Token));
+            await database.Database.MigrateAsync(Token);
+            await HistoricalBootstrap.ProvisionAsync(lease, database, Token);
         }
+        await lease.InitializeAsync(Token);
+        await HistoricalBootstrap.RequireCurrentDowngradeRejectedAsync(lease, provider, Token);
     }
 
     /// <summary>Proves the runtime credential cannot create a table while ordinary initialization succeeds.</summary>

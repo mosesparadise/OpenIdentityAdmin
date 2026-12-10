@@ -23,7 +23,7 @@ public sealed class RecoveryMigrationTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_LegacyPasswordInteraction_When_RecoverySchemaUpgrades_Then_NoProofIsInferredAndPartialMetadataIsRejected(string provider)
     {
-        await using var scenario = await JourneyScenario.CreateAsync(fixture, provider);
+        await using var scenario = await JourneyScenario.CreateAsync(fixture, provider, historicalBootstrap: true);
         var grant = await scenario.EnrollAsync();
         var initial = await SecurityScenario.BeginAsync(scenario, SecurityScenario.Replacement, grant);
         var token = TestContext.Current.CancellationToken;
@@ -31,6 +31,7 @@ public sealed class RecoveryMigrationTests(BootstrapFixture fixture)
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         await database.GetService<IMigrator>().MigrateAsync(provider == PostgreSql ? PreviousPostgres : PreviousSqlServer, token);
         await database.Database.MigrateAsync(token);
+        await HistoricalBootstrap.ProvisionAsync(scenario.Lease, database, token);
         var row = await database.Set<AdministratorInteraction>().SingleAsync(value => value.PublicId == initial, token);
         Assert.Null(row.AuthorizationKind);
         Assert.Null(row.AuthorizationVerifiedAt);

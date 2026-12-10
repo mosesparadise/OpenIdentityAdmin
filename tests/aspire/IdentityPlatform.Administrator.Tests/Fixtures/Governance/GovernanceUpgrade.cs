@@ -21,7 +21,7 @@ internal static class GovernanceUpgrade
     /// <summary>Uses native enrollment for nonempty authority, restores the prior layout, and verifies preservation through UP.</summary>
     internal static async Task RequireAsync(BootstrapFixture fixture, string provider)
     {
-        await using var scenario = await GovernanceScenario.CreateAsync(fixture, provider);
+        await using var scenario = await GovernanceScenario.CreateAsync(fixture, provider, historicalBootstrap: true);
         var lease = scenario.Journey.Lease;
         var token = TestContext.Current.CancellationToken;
         await using var scope = lease.Administrator.CreateAsyncScope();
@@ -31,21 +31,39 @@ internal static class GovernanceUpgrade
         await RequireReadyAsync(lease, expected, HealthStatus.Healthy);
         await RequirePopulatedAsync(database);
         await RequireNoContinuationAsync(database);
+        var authority = expected.Single(migration => migration.EndsWith(AuthoritySuffix, StringComparison.Ordinal));
+        await database.GetService<IMigrator>().MigrateAsync(authority, token);
+        database.ChangeTracker.Clear();
+        await RequireAuthorityAsync(database, lease, expected, authority, provider);
+        await database.Database.MigrateAsync(token);
+        await database.Database.MigrateAsync(token);
+        database.ChangeTracker.Clear();
+        await HistoricalBootstrap.ProvisionAsync(lease, database, token);
+        await RequireNoContinuationAsync(database);
+        Assert.Equal(expected, await database.Database.GetAppliedMigrationsAsync(token));
+        await RequireReadyAsync(lease, expected, HealthStatus.Healthy);
+    }
+
+    /// <summary>Isolates the additive authority migration from later permission grants and their intentional stamp rotations.</summary>
+    private static async Task RequireAuthorityAsync(PlatformDbContext database, BootstrapDatabase lease,
+        IReadOnlyList<string> expected, string authority, string provider)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var canonical = expected.TakeWhile(migration => migration != authority).Append(authority).ToArray();
+        Assert.Equal(canonical, await database.Database.GetAppliedMigrationsAsync(token));
         var before = await GovernanceUpgradeSnapshot.ReadAsync(database);
         await database.GetService<IMigrator>().MigrateAsync(provider == PostgreSql ? PreviousPostgreSql : PreviousSqlServer, token);
         database.ChangeTracker.Clear();
         Assert.DoesNotContain(await database.Database.GetAppliedMigrationsAsync(token), migration => migration.EndsWith(AuthoritySuffix, StringComparison.Ordinal));
         Assert.Equal(before, await GovernanceUpgradeSnapshot.ReadAsync(database));
         await RequireReadyAsync(lease, expected, HealthStatus.Unhealthy);
-        await database.Database.MigrateAsync(token);
-        await database.Database.MigrateAsync(token);
+        await database.GetService<IMigrator>().MigrateAsync(authority, token);
+        await database.GetService<IMigrator>().MigrateAsync(authority, token);
         database.ChangeTracker.Clear();
         Assert.Equal(before, await GovernanceUpgradeSnapshot.ReadAsync(database));
-        await RequireNoContinuationAsync(database);
         Assert.Equal(0, await database.Set<AdministratorGovernance>().Select(row => row.AuthorityRevision).SingleAsync(token));
         Assert.True(await database.Set<AdministratorGovernance>().Select(row => row.BootstrapConsumed).SingleAsync(token));
-        Assert.Equal(expected, await database.Database.GetAppliedMigrationsAsync(token));
-        await RequireReadyAsync(lease, expected, HealthStatus.Healthy);
+        Assert.Equal(canonical, await database.Database.GetAppliedMigrationsAsync(token));
     }
 
     /// <summary>Prevents the historical downgrade fixture from discarding real continuation data and requires null defaults after re-upgrade.</summary>
