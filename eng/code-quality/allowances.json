@@ -2404,26 +2404,6 @@
       "Finding": {
         "Rule": "CQ002",
         "Path": "tests/aspire/IdentityPlatform.Administrator.Tests/Fixtures/BootstrapFixture.cs",
-        "Symbol": "IdentityPlatform.Administrator.Tests.Fixtures.BootstrapDatabase.WithRejectedUsers()",
-        "Fingerprint": "82E4A33BD8AB9E6A864FDD0F7DF7638D9910BFED3EF9D34FAA28D01AAC7C43F6"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Administrator.Tests/Fixtures/BootstrapFixture.cs",
-        "Symbol": "IdentityPlatform.Administrator.Tests.Fixtures.BootstrapDatabase.Services(string,IInterceptor?,bool)",
-        "Fingerprint": "38C85D56BE37E7B8D60125379C7B49F579C62126D6AAD237470039F2F4107F1F"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Administrator.Tests/Fixtures/BootstrapFixture.cs",
         "Symbol": "IdentityPlatform.Administrator.Tests.Fixtures.BootstrapDatabase.Input(string?,Guid?,string?)",
         "Fingerprint": "4B10361C18B7312D23C2FA311724AF98B9AFFB1C1308AF87F6A2B472C5A1F885"
       },
@@ -2506,26 +2486,6 @@
         "Path": "tests/aspire/IdentityPlatform.Administrator.Tests/Fixtures/BootstrapFixture.cs",
         "Symbol": "IdentityPlatform.Administrator.Tests.Fixtures.BootstrapDatabase.DisposeAsync()",
         "Fingerprint": "8046C9568DCA778CB4C12030AA6F870D71188065C2D90553FA0C423E7FFDF34B"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Administrator.Tests/Fixtures/BootstrapFixture.cs",
-        "Symbol": "IdentityPlatform.Administrator.Tests.Fixtures.RejectUserValidator.ValidateAsync(UserManager<PlatformUser>,PlatformUser)",
-        "Fingerprint": "A8522D58B94C798B6E9D44DB490F8C3B26AB23D8F6028BDE76195AF336B8A7BE"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "tests/aspire/IdentityPlatform.Administrator.Tests/Fixtures/BootstrapFixture.cs",
-        "Symbol": "IdentityPlatform.Administrator.Tests.Fixtures.RejectUserValidator.ValidateAsync(UserManager<PlatformUser>,PlatformUser)",
-        "Fingerprint": "A8522D58B94C798B6E9D44DB490F8C3B26AB23D8F6028BDE76195AF336B8A7BE"
       },
       "Task": "T015",
       "Owner": "Implementation lead"
@@ -11283,26 +11243,6 @@
     {
       "Finding": {
         "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/BootstrapCreationBarrier.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.BootstrapCreationBarrier.SavingChangesAsync(DbContextEventData,InterceptionResult<int>,CancellationToken)",
-        "Fingerprint": "0BB39587A44CFB0B6A4EBDE7A8E279E18DD8EC4E0521650B035D842CF8DA8F00"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/BootstrapCreationBarrier.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.BootstrapCreationBarrier.SavingChangesAsync(DbContextEventData,InterceptionResult<int>,CancellationToken)",
-        "Fingerprint": "0BB39587A44CFB0B6A4EBDE7A8E279E18DD8EC4E0521650B035D842CF8DA8F00"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
         "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/BootstrapFixture.cs",
         "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.BootstrapFixture.InitializeAsync()",
         "Fingerprint": "818A3A58B3E8914868513D1270E30854AF1000CBA674B187631373886ED626EC"
@@ -11506,36 +11446,6 @@
         "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/BootstrapFixture.cs",
         "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.BootstrapDatabase.BootstrapDatabase(DatabaseProvider,string,string,Func<Task>)",
         "Fingerprint": "BDBA0B8AA3C59977CA5876FAC7F7B0F7F24EAF2548DCF92B1637BFB977B296A4"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/BootstrapFixture.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.BootstrapDatabase.WithInterceptor(SaveChangesInterceptor)",
-        "Fingerprint": "177B547C68D529E9188FD48C4F6D1BA0236ADA1B43A000B591F27D4857784ED9"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/BootstrapFixture.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.BootstrapDatabase.Services(string,SaveChangesInterceptor?)",
-        "Fingerprint": "D128F32D0DBDE66BF9CE3C52FA71FA2F57A01282A30003EC70C1D1A0C25881D3"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/BootstrapFixture.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.BootstrapDatabase.Services(string,SaveChangesInterceptor?)",
-        "Fingerprint": "D128F32D0DBDE66BF9CE3C52FA71FA2F57A01282A30003EC70C1D1A0C25881D3"
       },
       "Task": "T015",
       "Owner": "Implementation lead"

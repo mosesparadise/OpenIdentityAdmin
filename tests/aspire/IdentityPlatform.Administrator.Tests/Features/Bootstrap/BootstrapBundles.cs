@@ -33,6 +33,14 @@ internal static class BootstrapBundles
     /// <summary>Checks the independently specified role, claim and administrator-binding contract.</summary>
     internal static async Task AssertBundlesAsync(PlatformDbContext database, string userId)
     {
+        var platformId = await RequireCurrentCatalogueAsync(database);
+        var binding = await database.UserRoles.SingleAsync(value => value.UserId == userId, Token);
+        Assert.Equal(platformId, binding.RoleId);
+    }
+
+    /// <summary>Verifies each v2 role and every exact permission claim, including before the account and its membership are created.</summary>
+    internal static async Task<string> RequireCurrentCatalogueAsync(PlatformDbContext database)
+    {
         var expected = VersionOne();
         expected[PlatformAdministrator] += ' ' + DeleteUsers;
         var roles = await database.Roles.ToListAsync(Token);
@@ -43,7 +51,6 @@ internal static class BootstrapBundles
             Assert.All(claims, claim => Assert.Equal(PermissionClaimType, claim.ClaimType));
             Assert.Equal(expected[role.Name!].Split(' ').Order(StringComparer.Ordinal), claims.Select(value => value.ClaimValue!).Order(StringComparer.Ordinal));
         }
-        var binding = await database.UserRoles.SingleAsync(value => value.UserId == userId, Token);
-        Assert.Equal(roles.Single(value => value.Name == PlatformAdministrator).Id, binding.RoleId);
+        return roles.Single(value => value.Name == PlatformAdministrator).Id;
     }
 }

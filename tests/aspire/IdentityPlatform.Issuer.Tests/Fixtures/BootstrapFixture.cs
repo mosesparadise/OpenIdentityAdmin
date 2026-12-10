@@ -7,12 +7,12 @@ using IdentityPlatform.AppHost.Tests.Features;
 using IdentityPlatform.AuthServer.Features.Pilot;
 using IdentityPlatform.AuthServer.Features.Protocol.Policy;
 using IdentityPlatform.Core.Features.Configuration;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Migrator.Features.Database.LocalRoles;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -169,6 +169,8 @@ public sealed class BootstrapHost : IAsyncDisposable
 
 public sealed class BootstrapDatabase : IAsyncDisposable
 {
+    private const string PilotUserName = "Pilot:UserName", PilotPassword = "Pilot:Password", PilotSecret = "Pilot:ClientSecret", PilotRedirect = "Pilot:RedirectUri";
+    private const int PasswordIterations = 210_000, PasswordLength = 16, FailedAttempts = 5, LockoutMinutes = 5;
     private readonly Func<Task> drop;
     private readonly DatabaseProvider provider;
     private readonly string runtimeConnection;
@@ -195,40 +197,39 @@ public sealed class BootstrapDatabase : IAsyncDisposable
         Runtime = Services(runtimeConnection);
     }
 
-    public ServiceProvider WithInterceptor(SaveChangesInterceptor interceptor) => Services(runtimeConnection, interceptor);
+    /// <summary>Uses independent native Identity managers and a shared pre-insert witness for the two first-creation contenders.</summary>
+    public ServiceProvider WithInterceptor(BootstrapCreationBarrier barrier) => Services(runtimeConnection, barrier);
 
-    private ServiceProvider Services(string connection, SaveChangesInterceptor? interceptor = null)
+    /// <summary>Registers the same real pilot stores and validation, appending an optional rendezvous after the native username check.</summary>
+    private ServiceProvider Services(string connection, BootstrapCreationBarrier? barrier = null)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Pilot:UserName"] = Username,
-            ["Pilot:Password"] = Password,
-            ["Pilot:ClientSecret"] = ClientSecret,
-            ["Pilot:RedirectUri"] = Callback
+            [PilotUserName] = Username,
+            [PilotPassword] = Password,
+            [PilotSecret] = ClientSecret,
+            [PilotRedirect] = Callback
         }).Build();
         var services = new ServiceCollection().AddLogging(logging => logging.ClearProviders())
             .AddSingleton<IConfiguration>(configuration).AddSingleton(TimeProvider.System)
             .AddScoped<PilotBootstrap>().AddScoped<PilotEligibility>()
-            .Configure<PasswordHasherOptions>(options => options.IterationCount = 210_000)
+            .Configure<PasswordHasherOptions>(options => options.IterationCount = PasswordIterations)
             .AddIdentityPersistence(provider, connection);
         // Match the pilot policy without installing a second protocol server in this database fixture.
         services.Configure<IdentityOptions>(options =>
         {
-            options.Password.RequiredLength = 16;
+            options.Password.RequiredLength = PasswordLength;
             options.Password.RequireDigit = false;
             options.Password.RequireUppercase = false;
             options.Password.RequireLowercase = false;
             options.Password.RequireNonAlphanumeric = false;
-            options.Lockout.MaxFailedAccessAttempts = 5;
-            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            options.Lockout.MaxFailedAccessAttempts = FailedAttempts;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(LockoutMinutes);
         });
-        services.ConfigureDbContext<PlatformDbContext>(options =>
+        if (barrier is not null)
         {
-            if (interceptor is not null)
-            {
-                options.AddInterceptors(interceptor);
-            }
-        });
+            services.AddSingleton<IUserValidator<PlatformUser>>(barrier);
+        }
         return services.BuildServiceProvider(validateScopes: true);
     }
 
