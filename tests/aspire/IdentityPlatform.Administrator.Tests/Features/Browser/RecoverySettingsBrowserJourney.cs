@@ -54,11 +54,10 @@ internal static class RecoverySettingsBrowserJourney
         }).WaitForAsync();
         var cookies = await owner.Context.CookiesAsync();
         Assert.All(cookies, cookie => Assert.Equal(AntiforgeryCookie, cookie.Name));
-        await OrdinarySessionJourney.RequireAsync(environment, Name, Credential);
     }
 
     /// <summary>Models a pre-existing ordinary password and unconfirmed address using the issuer's configured native hasher.</summary>
-    private static async Task SeedAsync(BrowserHttpsFixture environment, CancellationToken token)
+    internal static async Task<(string Username, string Password)> SeedAsync(BrowserHttpsFixture environment, CancellationToken token)
     {
         await using var scope = environment.IssuerServices.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
@@ -73,6 +72,7 @@ internal static class RecoverySettingsBrowserJourney
         owner.PasswordHash = scope.ServiceProvider.GetRequiredService<IPasswordHasher<PlatformUser>>().HashPassword(owner, Credential);
         db.Add(owner);
         await db.SaveChangesAsync(token);
+        return (Name, Credential);
     }
 
     /// <summary>Runs the worker with the issuer fixture clock and delivers one synthetic private message.</summary>

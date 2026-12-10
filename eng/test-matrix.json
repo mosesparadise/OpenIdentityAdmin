@@ -49,7 +49,7 @@
   },
   "browser": {
     "Issuer": 30,
-    "Administrator": 86
+    "Administrator": 87
   },
   "lifecycle_stories": {
     "Restart": {
@@ -136,7 +136,7 @@
     }
   },
   "administrator_browser_stories": {
-    "Accounts": 9,
+    "Accounts": 10,
     "Security": 5,
     "BrowserSessions": 13,
     "BrowserProtection": 45,

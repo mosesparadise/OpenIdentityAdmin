@@ -1548,7 +1548,8 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionAdmissionTests.Given_CompetingAccountChanges_When_OrdinaryAdmissionWaits_Then_ResetDisableAndDeletionWinUnderTheNativeLock(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionAdmissionTests.Given_OrdinaryCredentialCandidates_When_EligibilityOrAdmissionAuditFails_Then_NoSessionOrUnrelatedGrantChanges(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_IndependentOrdinarySessions_When_ReplacedExpiredOrSignedOut_Then_BothIssuersEnforceTheSelectedHandle(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_TwoIssuerRoots_When_AttemptsAndEligibilityChange_Then_SharedLimitsAndCurrentSubjectDecideAdmission(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_TwoIssuerRoots_When_AttemptsAndEligibilityChange_Then_SharedLimitsAndCurrentSubjectDecideAdmission(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3203,7 +3204,8 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionAdmissionTests.Given_CompetingAccountChanges_When_OrdinaryAdmissionWaits_Then_ResetDisableAndDeletionWinUnderTheNativeLock(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionAdmissionTests.Given_OrdinaryCredentialCandidates_When_EligibilityOrAdmissionAuditFails_Then_NoSessionOrUnrelatedGrantChanges(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_IndependentOrdinarySessions_When_ReplacedExpiredOrSignedOut_Then_BothIssuersEnforceTheSelectedHandle(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_TwoIssuerRoots_When_AttemptsAndEligibilityChange_Then_SharedLimitsAndCurrentSubjectDecideAdmission(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_TwoIssuerRoots_When_AttemptsAndEligibilityChange_Then_SharedLimitsAndCurrentSubjectDecideAdmission(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -68916,6 +68918,60 @@
         ]
       },
       "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "OrdinarySessionBrowserTests",
+        "methodName": "Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "OrdinarySessionBrowserTests",
+        "methodName": "Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
         {
           "key": "Provider",
           "value": "SqlServer"
