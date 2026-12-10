@@ -13,7 +13,7 @@ internal static class ManagedApplicationUpgradeWitness
     internal static readonly (string Schema, string Table)[] Tables = [("platform", "ApplicationPolicy"), ("platform", "ManagedLoginInteraction")];
     internal static readonly string[] Queries = [PolicyQuery, InteractionQuery];
     private const string Postgres = "PostgreSql";
-    private const string ProductVersion = "10.0.14";
+    private const string ProductVersion = "10.0.16";
     private const string TablePrefix = "SELECT * FROM \"";
 
     /// <summary>Rejects old-row damage, undocumented schema ownership, extra history and nonempty automatic policy adoption.</summary>
