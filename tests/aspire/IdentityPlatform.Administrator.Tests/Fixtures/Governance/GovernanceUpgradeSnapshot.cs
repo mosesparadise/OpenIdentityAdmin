@@ -27,7 +27,7 @@ internal static class GovernanceUpgradeSnapshot
             UserLogins = await database.UserLogins.AsNoTracking().OrderBy(row => row.UserId).ThenBy(row => row.LoginProvider).ThenBy(row => row.ProviderKey).ToArrayAsync(token),
             Tokens = await database.UserTokens.AsNoTracking().OrderBy(row => row.UserId).ThenBy(row => row.LoginProvider).ThenBy(row => row.Name).ToArrayAsync(token),
             Passkeys = await database.Set<IdentityUserPasskey<string>>().AsNoTracking().OrderBy(row => row.CredentialId).ToArrayAsync(token),
-            LocalSessions = await database.Set<LocalIdentitySession>().AsNoTracking().OrderBy(row => row.Id).ToArrayAsync(token),
+            LocalSessions = await HistoricalLocalSession.ReadAsync(database, token),
             Admission = await database.Set<AdministratorAdmission>().AsNoTracking().OrderBy(row => row.Id).ToArrayAsync(token),
             Browsers = await database.Set<AdministratorBrowserBudget>().AsNoTracking().OrderBy(row => row.Id).ToArrayAsync(token)
         };

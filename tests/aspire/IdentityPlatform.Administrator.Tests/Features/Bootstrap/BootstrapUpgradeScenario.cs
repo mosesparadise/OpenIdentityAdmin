@@ -19,7 +19,6 @@ internal static class BootstrapUpgradeScenario
     private const string UpgradeDisclosedInput = "Upgrade disclosed unused stdin.";
     private const string ChangedHistoricalState = "Upgrade modified prior Identity, pilot or session data.";
     private const int PreviousMigrationOffset = 2;
-    private const int PriorSessionExpiry = 2;
     private const string PriorPilotUsername = "prior.pilot";
     private const string PriorClaim = "prior-claim";
     private const string PreservedClaimValue = "preserved";
@@ -29,13 +28,12 @@ internal static class BootstrapUpgradeScenario
     private const string PriorClient = "prior-pilot";
     private const string PriorScope = "prior-scope";
     private const string PriorRedirect = "https://localhost/prior-callback";
-    private const int PriorSessionIdentifierLength = 43;
 
     /// <summary>Runs the real upgrade and proves the complete historical state and unconsumed singleton survive.</summary>
     internal static async Task RunAsync(BootstrapDatabase lease, string provider)
     {
-        await PrepareHistoricalStateAsync(lease);
-        var priorState = await SnapshotAsync(lease, includeBootstrap: false);
+        var session = await PrepareHistoricalStateAsync(lease);
+        var priorState = await SnapshotAsync(lease, BootstrapSnapshotLayout.PriorIdentity);
         await using (var process = new BootstrapProcess(provider, lease.AdministratorConnection, UpgradeOperation, sessionConnection: lease.AdministratorConnection))
         {
             await process.SendAsync(lease.Input());
@@ -46,14 +44,15 @@ internal static class BootstrapUpgradeScenario
         await using (var scope = lease.Administrator.CreateAsyncScope())
         {
             var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            await session.RequireCurrentAsync(database, Token);
             Assert.Single(await database.Users.ToListAsync(Token));
             Assert.False((await database.Set<AdministratorGovernance>().SingleAsync(Token)).BootstrapConsumed);
-            Assert.True(priorState == await SnapshotAsync(lease, includeBootstrap: false), ChangedHistoricalState);
+            Assert.True(priorState == await SnapshotAsync(lease, BootstrapSnapshotLayout.PriorIdentity), ChangedHistoricalState);
         }
     }
 
     /// <summary>Creates the exact prior-schema Identity, pilot, claim, token and session preservation witness.</summary>
-    private static async Task PrepareHistoricalStateAsync(BootstrapDatabase lease)
+    private static async Task<HistoricalLocalSession> PrepareHistoricalStateAsync(BootstrapDatabase lease)
     {
         await using (var scope = lease.Administrator.CreateAsyncScope())
         {
@@ -70,8 +69,8 @@ internal static class BootstrapUpgradeScenario
             var scopeRow = new OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreScope { Name = PriorScope };
             database.AddRange(application, scopeRow);
             database.Add(new PilotManifest { UserId = user.Id, UserName = user.UserName, ApplicationId = application.Id!, ScopeId = scopeRow.Id!, RedirectUri = PriorRedirect });
-            database.Add(new LocalIdentitySession { Id = new string('s', PriorSessionIdentifierLength), UserId = user.Id, SecurityStamp = user.SecurityStamp!, AuthenticatedAt = 1, ExpiresAt = PriorSessionExpiry });
             await database.SaveChangesAsync(Token);
+            return await HistoricalLocalSession.InsertAsync(database, user.Id, user.SecurityStamp!, Token);
         }
     }
 }
