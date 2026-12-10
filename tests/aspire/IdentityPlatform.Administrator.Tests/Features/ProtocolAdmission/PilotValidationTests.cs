@@ -30,6 +30,7 @@ public sealed class PilotValidationTests(BootstrapFixture fixture)
             configureIssuer: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(probe, new PilotValidationWrites(probe))),
             clock: new FactorClock(TimeProvider.System));
         var flow = await PilotReplayJourney.AuthorizeAsync(environment, pilot.Client);
+        probe.BeginExchange();
         using var winner = await pilot.Client.ExchangeAsync(flow.Code, flow.Verifier, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, winner.StatusCode);
         using var body = JsonDocument.Parse(await winner.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
@@ -76,6 +77,7 @@ internal sealed class PilotValidationProbe : DbCommandInterceptor
     private const int ValidationAndGeneration = 2;
     private const int ValidationGenerationAndReplay = 3;
     private readonly List<Guid> contexts = [];
+    private bool observingExchange;
     internal Guid Consumption
     {
         get; set;
@@ -84,15 +86,13 @@ internal sealed class PilotValidationProbe : DbCommandInterceptor
     {
         get; set;
     }
-    internal int Acquisitions
-    {
-        get; private set;
-    }
+    /// <summary>Starts observing the two token requests after pilot account creation and authorization have completed.</summary>
+    internal void BeginExchange() => observingExchange = true;
 
     /// <summary>Requires distinct initial validation, gate-owning generation and independently committed consumption contexts.</summary>
     internal void RequireGeneration()
     {
-        Assert.Equal(ValidationAndGeneration, Acquisitions);
+        Assert.Equal(ValidationAndGeneration, contexts.Count);
         Assert.Equal(ValidationAndGeneration, contexts.Distinct().Count());
         Assert.NotEqual(Guid.Empty, Consumption);
         Assert.DoesNotContain(Consumption, contexts);
@@ -102,7 +102,7 @@ internal sealed class PilotValidationProbe : DbCommandInterceptor
     /// <summary>Requires the first replay's separate validation gate after both successful issuance phases.</summary>
     internal void RequireReplay()
     {
-        Assert.Equal(ValidationGenerationAndReplay, Acquisitions);
+        Assert.Equal(ValidationGenerationAndReplay, contexts.Count);
         Assert.Equal(ValidationGenerationAndReplay, contexts.Distinct().Count());
         Assert.NotEqual(Generation, contexts.Last());
     }
@@ -111,13 +111,12 @@ internal sealed class PilotValidationProbe : DbCommandInterceptor
     public override ValueTask<int> NonQueryExecutedAsync(DbCommand command, CommandExecutedEventData eventData, int result,
         CancellationToken cancellationToken = default)
     {
-        if (command.CommandText.TrimStart().StartsWith(Update, StringComparison.OrdinalIgnoreCase) &&
+        if (observingExchange && command.CommandText.TrimStart().StartsWith(Update, StringComparison.OrdinalIgnoreCase) &&
             command.CommandText.Contains(Gate, StringComparison.Ordinal))
         {
             Assert.NotNull(command.Transaction);
             Assert.Equal(1, result);
             contexts.Add(eventData.Context!.ContextId.InstanceId);
-            Acquisitions++;
         }
         return ValueTask.FromResult(result);
     }
