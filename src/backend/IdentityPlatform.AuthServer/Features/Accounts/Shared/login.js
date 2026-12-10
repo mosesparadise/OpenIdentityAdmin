@@ -22,6 +22,11 @@
   window.addEventListener("pageshow", event => {
     if (event.persisted && sensitiveAccountPage) location.replace("/account/administrator/security");
   });
+  const ordinaryAccount = document.querySelector("[data-ordinary-account]");
+  if (ordinaryAccount) {
+    window.addEventListener("pagehide", () => ordinaryAccount.remove());
+    window.addEventListener("pageshow", event => { if (event.persisted) location.replace("/account"); });
+  }
   const continuation = document.getElementById("continue-link");
   if (continuation && continuation.origin === location.origin) location.replace(continuation.href);
 })();

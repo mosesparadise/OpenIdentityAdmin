@@ -1,0 +1,15 @@
+# Ordinary issuer session operation and verification
+
+## Using the account page
+
+On an issuer with administrator protocol configuration and `AccountRecovery:Enabled=true`, open `/account` over HTTPS. An eligible ordinary password holder can sign in, open recovery settings and sign out of the current browser. The 15-minute interval begins at sign-in. The issuer checks the database again when the account page is loaded. A completed password reset, account disablement or accepted deletion ends access for the old subject. A temporarily locked account can resume its original, unexpired session after unlock.
+
+Use the same protected issuer Data Protection key ring across replicas and synchronize their clocks. The fixed session deadline and cookie audience are code-owned. Configure `OrdinarySession:AttemptsPerMinute` on every issuer replica and `OrdinarySession:RetentionDays` on the worker. The default admission budget covers 120 credential submissions per minute across the database. The default worker retention is 30 days from expiry or earlier revocation. When the 65,536-row ordinary session limit is reached, sign-in returns the generic credential failure until cleanup frees capacity. Existing live sessions retain their original deadline.
+
+## Verification scope
+
+On PostgreSQL and SQL Server, the ordinary-session provider cases use existing native password accounts and two issuer instances. The Accounts browser journey covers sign-in, failure focus, recovery reauthentication, cancelling and confirming sign-out, and a second independent browser. Empty sign-in forms are captured for visual review in light and dark themes. The previous migration history and existing session rows are checked on both providers.
+
+The full verification workflow collects the provider, browser, coverage and contract results. Independent screen-reader and visual approval are tracked separately from browser automation. [Approved policy](spec.md) · [Delivery register](tasks.md) · [Browser deferral](../../docs/amendments/A-009-roadmap-browser-deferral.md)
+
+All 2,473 host tests passed locally on .NET SDK 10.0.405. The targeted page and composition selection passed all 16 cases, including cookie-purpose separation, rejection of a stale confirmation and route behavior when ordinary recovery is disabled.

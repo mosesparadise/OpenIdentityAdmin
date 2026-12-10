@@ -1973,16 +1973,6 @@
     {
       "Finding": {
         "Rule": "CQ003",
-        "Path": "src/persistence/IdentityPlatform.Infrastructure/Features/Identity/Persistence/LocalIdentitySession.cs",
-        "Symbol": "IdentityPlatform.Infrastructure.Features.Identity.Persistence.LocalIdentitySession",
-        "Fingerprint": "A2CEACF1A56F1DF07E925F912836638710500C054803B8DC719836BB18D4D07F"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
         "Path": "src/persistence/IdentityPlatform.Infrastructure/Features/Identity/Persistence/LoginBrowserBudget.cs",
         "Symbol": "IdentityPlatform.Infrastructure.Features.Identity.Persistence.LoginBrowserBudget",
         "Fingerprint": "21369CB89B058C06AE7E2306861155C7AA16A57ACB67C0774EF75735EC08BAF6"

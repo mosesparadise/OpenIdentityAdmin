@@ -54,6 +54,7 @@ public sealed class DeviceKeyUpgradeTests
         await RequireKeyAuditAsync(provider);
         await RolePermissionUpgradeEvidence.RequireAsync(provider);
         await AccountDeletionUpgradeEvidence.RequireAsync(provider);
+        await OrdinarySessionUpgradeEvidence.RequireAsync(provider);
     }
 
     /// <summary>Checks retained native device and replay rows across the published human-verification schema and the key-audit upgrade.</summary>
@@ -229,6 +230,7 @@ public sealed class DeviceKeyUpgradeTests
     {
         const string Intent = "RolePermissionIntent", Detail = "RolePermissionAuditDetail", Recovery = "RecoveryRequest";
         const string Subject = "ClosedAccountSubject", Job = "AccountDeletionJob";
+        source = OrdinarySessionSchemaWitness.Predecessor(provider, source);
         if (source.ContainsKey(TablePrefix + Subject + '"'))
         {
             source = RemoveMigration(source, provider == Postgres ? PgDeletion : SqlDeletion, [Subject, Job]);

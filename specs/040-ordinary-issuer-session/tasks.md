@@ -6,4 +6,4 @@
 - [ ] T004 Deliver the themed account pages and verify independent browser sessions, cookie replay, expiry, CSRF, recovery reauthentication and protocol isolation on both providers.
 - [ ] T005 Record hosted provider, browser and coverage results and update M05-B with its delivered scope.
 
-[Approved policy and acceptance criteria](spec.md)
+[Approved policy and acceptance criteria](spec.md) · [Implementation plan](plan.md) · [Operator guide and verification](verification.md)

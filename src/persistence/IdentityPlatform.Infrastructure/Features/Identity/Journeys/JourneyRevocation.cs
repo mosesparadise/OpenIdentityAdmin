@@ -2,12 +2,13 @@ using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
+using IdentityPlatform.Infrastructure.Features.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 
 /// <summary>Invalidates all earlier local authority within the owning credential mutation transaction.</summary>
-internal sealed class JourneyRevocation(PlatformDbContext database)
+internal sealed class JourneyRevocation(PlatformDbContext database, TimeProvider? clock = null)
 {
     /// <summary>Preserves replay evidence and permanent bootstrap ownership while ending old sessions and interactions.</summary>
     internal async Task RevokeAsync(CeremonyTransaction transaction, CeremonyAccount account, Guid? preservedInteraction = null)
@@ -18,8 +19,7 @@ internal sealed class JourneyRevocation(PlatformDbContext database)
         await database.Set<AdministratorSession>().Where(row => row.UserId == userId && !row.Revoked)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true)
                 .SetProperty(row => row.Revision, row => row.Revision + 1), transaction.Token);
-        await database.Set<LocalIdentitySession>().Where(row => row.UserId == userId && !row.Revoked)
-            .ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true), transaction.Token);
+        await AccountSessionRevocation.RevokeAsync(database, userId, (clock ?? TimeProvider.System).GetUtcNow().ToUnixTimeSeconds(), transaction.Token);
         await database.Set<AdministratorInteraction>().Where(row => row.UserId == userId && row.State == AdministratorPolicy.Pending && row.Id != preservedInteraction)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.State, AdministratorPolicy.Consumed)
                 .SetProperty(row => row.StagedSeed, (string?)null)

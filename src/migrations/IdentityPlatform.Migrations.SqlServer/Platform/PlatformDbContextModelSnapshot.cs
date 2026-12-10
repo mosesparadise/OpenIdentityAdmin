@@ -18,7 +18,7 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("platform")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1642,6 +1642,9 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.Property<long>("AuthenticatedAt")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("EndedAt")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ExpiresAt")
                         .HasColumnType("bigint");
 
@@ -2072,6 +2075,30 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasKey("SubjectId");
 
                     b.ToTable("ClosedAccountSubject", "platform");
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Users.OrdinarySignInWindow", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<long>("StartedAt")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrdinarySignInWindow", "platform");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Attempts = 0,
+                            StartedAt = 0L
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

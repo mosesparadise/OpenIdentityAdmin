@@ -54,6 +54,7 @@ internal static class RecoverySettingsBrowserJourney
         }).WaitForAsync();
         var cookies = await owner.Context.CookiesAsync();
         Assert.All(cookies, cookie => Assert.Equal(AntiforgeryCookie, cookie.Name));
+        await OrdinarySessionJourney.RequireAsync(environment, Name, Credential);
     }
 
     /// <summary>Models a pre-existing ordinary password and unconfirmed address using the issuer's configured native hasher.</summary>

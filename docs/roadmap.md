@@ -2,7 +2,7 @@
 
 ## In progress — ordinary issuer sign-in and sign-out
 
-M05-B now has a [approved ordinary account session](../specs/040-ordinary-issuer-session/spec.md). Existing password holders would be able to visit their account page and sign out of this browser. The owner approved issuer-only access, a fixed 15-minute expiry and sign-out limited to the current browser. [Delivery register](../specs/040-ordinary-issuer-session/tasks.md)
+M05-B now has an [approved ordinary account session](../specs/040-ordinary-issuer-session/spec.md). Eligible password holders can sign in at the issuer and end the session in their current browser. The approved lifetime is 15 minutes from sign-in. [Operator guide and verification](../specs/040-ordinary-issuer-session/verification.md) · [Delivery register](../specs/040-ordinary-issuer-session/tasks.md)
 
 ## Completed — controlled ordinary account deletion, 10 December 2026
 

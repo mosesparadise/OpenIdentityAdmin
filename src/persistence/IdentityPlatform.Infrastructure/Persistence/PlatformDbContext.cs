@@ -28,6 +28,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         base.OnModelCreating(builder);
         builder.HasDefaultSchema(PlatformSchema);
         RecoveryModel.Configure(builder);
+        OrdinarySignInWindow.Configure(builder);
         AccountDeletionJob.Configure(builder, ProviderOptions.Provider(options).Model.SessionOrdinalCollation);
         RolePermissionIntent.Configure(builder);
         CatalogueModel.Configure(builder, ProviderOptions.Provider(options).Model);

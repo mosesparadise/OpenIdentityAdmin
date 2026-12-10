@@ -90,39 +90,17 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
         {
             return SignInResult.NotAllowed;
         }
-        if (await signIn.UserManager.IsLockedOutAsync(user) || !await CanPersistLockoutAsync(signIn.UserManager, user))
-        {
-            return SignInResult.NotAllowed;
-        }
-        var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        var result = await OrdinaryPasswordProof.CheckAsync(signIn, user, password);
         if (!result.Succeeded)
         {
             return result;
         }
-        var saved = await db.Users.AsNoTracking().SingleAsync(row => row.Id == user.Id, token);
-        if (saved.Id != user.Id || saved.SecurityStamp != user.SecurityStamp || saved.PasswordHash != user.PasswordHash ||
-            saved.ConcurrencyStamp != user.ConcurrencyStamp || saved.Email != user.Email || saved.EmailConfirmed != user.EmailConfirmed)
-        {
-            throw new InvalidDataException();
-        }
+        var saved = await OrdinaryPasswordProof.RequireSavedAsync(db, user, token);
         if (email is not null && email == saved.Email && RecoveryRequest.Bind(saved, confirmAddress: true) is { } binding)
         {
             await QueueAsync(db, saved.Id, binding, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);
         }
         return SignInResult.Success;
-    }
-
-    /// <summary>Requires a profile accepted by the native validators used when Identity persists its failed-attempt counter.</summary>
-    private static async Task<bool> CanPersistLockoutAsync(UserManager<PlatformUser> manager, PlatformUser user)
-    {
-        foreach (var validator in manager.UserValidators)
-        {
-            if (!(await validator.ValidateAsync(manager, user)).Succeeded)
-            {
-                return false;
-            }
-        }
-        return true;
     }
 
     /// <summary>Coalesces repeats for this exact mailbox and queues a new generation with the owner's sanitized audit.</summary>
