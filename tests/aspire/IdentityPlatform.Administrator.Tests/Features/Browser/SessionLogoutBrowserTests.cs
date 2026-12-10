@@ -31,6 +31,7 @@ public sealed class SessionLogoutBrowserTests(BootstrapFixture fixture)
     public Task Given_RealHttpsSession_When_LocalLogoutAndFreshSignIn_Then_OldCookiesDenyAndIssuerAuthorityIsSeparate(string provider) =>
         AdministratorBrowserEvidence.RunAsync(async () =>
         {
+            BrowserLoopbackControl.RequireAvailablePair();
             await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider);
             await using var session = await BrowserSession.CreateAsync();
             var page = await session.Context.NewPageAsync();
