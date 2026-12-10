@@ -35,7 +35,7 @@ internal static class SampleRuntimeScenario
             await fresh.WaitForSamplesAsync(deadline.Token);
             await using var replay = await LocalDemoBrowser.CreateAsync(engine);
             await replay.RestoreAsync(cookies);
-            await replay.Page.GotoAsync(SampleBrowserJourney.Address);
+            await SampleConsentNavigation.OpenHomeAsync(replay.Page);
             await replay.Page.GetByText(Waiting, new()
             {
                 Exact = true
@@ -59,7 +59,7 @@ internal static class SampleRuntimeScenario
         phase(Browser);
         await using var browser = await LocalDemoBrowser.CreateAsync(engine);
         phase(Navigation);
-        await browser.Page.GotoAsync(SampleBrowserJourney.Address);
+        await SampleConsentNavigation.OpenHomeAsync(browser.Page);
         phase(WaitingPage);
         await browser.Page.GetByText(Waiting, new()
         {

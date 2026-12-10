@@ -12,6 +12,7 @@ internal sealed class SampleConsentNavigation
 {
     private const string Callback = SampleBrowserJourney.Address + "callback";
     private const string HomeRequired = "The sample callback completed without returning to the sample home.";
+    private const string HomeResponseRequired = "The sample home required its own successful document response.";
     private const string ConsentPath = "/account/application/sign-in";
     private const string AuthorizePath = "/connect/authorize";
     private static readonly Uri Consent = new(SampleCloneJourney.Issuer, ConsentPath);
@@ -26,7 +27,25 @@ internal sealed class SampleConsentNavigation
     private volatile bool homeLoaded;
 
     /// <summary>Observes the existing one-click, exact-destination operation and detaches all listeners even on a timeout.</summary>
-    internal static async Task SubmitAsync(IPage page, ILocator allow, string destination)
+    internal static Task SubmitAsync(IPage page, ILocator allow, string destination) => ObserveAsync(page, async evidence =>
+    {
+        await LocalDemoNavigation.SubmitAsync(page, allow, address => address == destination || evidence.IsCallbackDocument(address));
+        Assert.True(page.Url == destination, HomeRequired);
+        Assert.Equal((int)HttpStatusCode.Found, evidence.Status(Route.Callback));
+        Assert.Equal(CallbackFields.Code | CallbackFields.State, evidence.callbackFields);
+    });
+
+    /// <summary>Requires the true sample home document after one direct navigation, including when replaying a former run's cookies.</summary>
+    internal static Task OpenHomeAsync(IPage page) => ObserveAsync(page, async _ =>
+    {
+        var response = await page.GotoAsync(SampleBrowserJourney.Address);
+        Assert.NotNull(response);
+        Assert.True(response.Url == SampleBrowserJourney.Address && page.Url == SampleBrowserJourney.Address, HomeResponseRequired);
+        Assert.Equal((int)HttpStatusCode.OK, response.Status);
+    });
+
+    /// <summary>Records only known routes, document events and statuses for the single operation instead of recording browser messages or cookies.</summary>
+    private static async Task ObserveAsync(IPage page, Func<SampleConsentNavigation, Task> operation)
     {
         var evidence = new SampleConsentNavigation();
         page.Request += evidence.Requested;
@@ -36,10 +55,7 @@ internal sealed class SampleConsentNavigation
         page.Load += evidence.Loaded;
         try
         {
-            await LocalDemoNavigation.SubmitAsync(page, allow, address => address == destination || evidence.IsCallbackDocument(address));
-            Assert.True(page.Url == destination, HomeRequired);
-            Assert.Equal((int)HttpStatusCode.Found, evidence.Status(Route.Callback));
-            Assert.Equal(CallbackFields.Code | CallbackFields.State, evidence.callbackFields);
+            await operation(evidence);
         }
         catch (Exception error)
         {
