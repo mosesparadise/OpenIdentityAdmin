@@ -7,6 +7,10 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 /// <summary>Retains only finite navigation facts around the unchanged native acknowledgement, never URLs, cookie values or error text.</summary>
 internal sealed class EnrollmentNavigationObservation : IDisposable
 {
+    private const string SecurityHeading = "Account security";
+    private const int SuccessfulResponse = 200;
+    private static readonly TimeSpan NavigationTimeout = TimeSpan.FromSeconds(20);
+    private readonly TaskCompletionSource targetLoaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private const string SessionCookie = "__Host-identity-administrator";
     private const string Href = "href";
     private const string Root = "/";
@@ -43,7 +47,8 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
             Exact = true
         });
         Assert.Equal(1, await link.CountAsync());
-        Assert.True(Uri.TryCreate(new Uri(page.Url), await link.GetAttributeAsync(Href), out var destination) && destination == target);
+        Assert.True(Uri.TryCreate(new Uri(page.Url), await link.GetAttributeAsync(Href), out var destination) &&
+            string.Equals(destination.AbsoluteUri, target.AbsoluteUri, StringComparison.Ordinal));
         var cookies = (await page.Context.CookiesAsync([target.AbsoluteUri])).Where(cookie => cookie.Name == SessionCookie).ToArray();
         var cookiesCount = cookies.Length;
         Assert.Equal(1, cookiesCount);
@@ -55,7 +60,7 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
     private bool Matches(IRequest request) => request.IsNavigationRequest && request.Frame == page.MainFrame && Matches(request.Url);
 
     /// <summary>Compares the private runtime address without rendering it in any diagnostic.</summary>
-    private bool Matches(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri == target;
+    private bool Matches(string value) => string.Equals(value, target.AbsoluteUri, StringComparison.Ordinal);
 
     /// <summary>Counts the exact request.</summary>
     private void Request(object? sender, IRequest request)
@@ -109,7 +114,24 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
         if (Matches(value.Url))
         {
             loaded = true;
+            targetLoaded.TrySetResult();
         }
+    }
+
+    /// <summary>Joins the load observation armed before the click, then verifies the actual document, response and exact location.</summary>
+    internal async Task RequireSecurityPageAsync(CancellationToken token)
+    {
+        await targetLoaded.Task.WaitAsync(NavigationTimeout, token);
+        Assert.Equal(1, requests);
+        Assert.Equal(1, responses);
+        Assert.Equal(SuccessfulResponse, status);
+        Assert.Equal(0, failures);
+        Assert.True(committed && dom && loaded && Matches(page.Url));
+        await page.GetByRole(AriaRole.Heading, new()
+        {
+            Name = SecurityHeading,
+            Exact = true
+        }).WaitForAsync();
     }
 
     /// <summary>Detaches before reporting scalar facts; a diagnostic sink cannot replace the original test failure.</summary>
