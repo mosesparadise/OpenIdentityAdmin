@@ -124,7 +124,7 @@ public sealed class AccountDeletionWorkerTests(BootstrapFixture fixture)
         var audit = await db.Set<SecurityAuditIntent>().SingleAsync(row => row.CorrelationId == id && row.Event == AccountDeletionJob.Accepted, test.Token);
         db.Remove(audit);
         await db.SaveChangesAsync(test.Token);
-        await Assert.ThrowsAnyAsync<Exception>(() => AccountDeletionProcessor.ExecuteAsync(test.Api.GetRequiredService<IServiceScopeFactory>(), id, test.Clock, test.Token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => AccountDeletionProcessor.ExecuteAsync(test.Api.GetRequiredService<IServiceScopeFactory>(), id, test.Clock, test.Token));
         Assert.Equal(Backlog, await db.Set<OpenIddictEntityFrameworkCoreToken>().CountAsync(row => row.Subject == Subject && row.Status == Statuses.Valid, test.Token));
         Assert.Equal(AccountDeletionState.Pending, (await db.Set<AccountDeletionJob>().AsNoTracking().SingleAsync(row => row.Id == id, test.Token)).State);
         db.Add(audit);

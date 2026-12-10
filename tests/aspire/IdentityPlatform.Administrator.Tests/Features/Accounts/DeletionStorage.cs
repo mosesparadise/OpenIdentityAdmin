@@ -129,6 +129,19 @@ internal static class DeletionStorage
         await RequireReservedAsync(test, id);
     }
 
+    /// <summary>Verifies the replacement has its own unconfirmed profile and no retained sessions, tokens, consent or recovery work.</summary>
+    internal static async Task RequireReplacementAsync(ApplicationHttpFixture test, string id)
+    {
+        Assert.False((await AccountEditorEvidence.ReadAsync(test, id)).EmailConfirmed);
+        await using var scope = test.Scope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var token = TestContext.Current.CancellationToken;
+        Assert.False(await db.Set<LocalIdentitySession>().AnyAsync(row => row.UserId == id, token));
+        Assert.False(await db.Set<RecoveryRequest>().AnyAsync(row => row.UserId == id, token));
+        Assert.False(await db.Set<OpenIddictEntityFrameworkCoreToken>().AnyAsync(row => row.Subject == id, token));
+        Assert.False(await db.Set<OpenIddictEntityFrameworkCoreAuthorization>().AnyAsync(row => row.Subject == id, token));
+    }
+
     /// <summary>Calls the ordinary native manager directly to prove the former subject can never be allocated to another profile.</summary>
     private static async Task RequireReservedAsync(ApplicationHttpFixture test, string id)
     {

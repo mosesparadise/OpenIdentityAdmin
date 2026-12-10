@@ -1,5 +1,5 @@
-using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
+using IdentityPlatform.Infrastructure.Features.Users;
 
 namespace IdentityPlatform.Worker.Features.Users;
 

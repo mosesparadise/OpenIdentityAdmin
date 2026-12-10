@@ -1,10 +1,12 @@
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.BrowserCompletion;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace IdentityPlatform.Infrastructure.Features.Users;
 
@@ -25,11 +27,40 @@ internal static class AccountDeletionIssuer
         {
             return true;
         }
-        if (await ManagedAsync(db, subject, token))
+        if (await DevicesAsync(db, subject, token) || await ManagedAsync(db, subject, token))
         {
             return true;
         }
         return await RemoveAsync(db, db.Set<LocalIdentitySession>().Where(row => row.UserId == subject && EF.Functions.Collate(row.UserId + Sentinel, ordinal) == subject + Sentinel), row => row.UserId == subject, token);
+    }
+
+    /// <summary>Removes only windows owned by the exact retained native authorization before managed interaction references disappear.</summary>
+    private static async Task<bool> DevicesAsync(PlatformDbContext db, string subject, CancellationToken token)
+    {
+        var ordinal = db.GetDatabaseProvider().Model.SessionOrdinalCollation;
+        var rows = await (from window in db.Set<DevicePollingWindow>()
+                          from grant in db.Set<OpenIddictEntityFrameworkCoreAuthorization>()
+                          where grant.Subject == subject && EF.Functions.Collate(grant.Subject + Sentinel, ordinal) == subject + Sentinel &&
+                              window.NativeAuthorizationId == EF.Functions.Collate(grant.Id!, ordinal) &&
+                              window.NativeAuthorizationId + Sentinel == EF.Functions.Collate(grant.Id + Sentinel, ordinal)
+                          orderby window.Digest
+                          select new
+                          {
+                              Window = window,
+                              grant.Subject,
+                              grant.Id
+                          }).Take(AccountDeletionNative.BatchSize).ToArrayAsync(token);
+        if (rows.Length == 0)
+        {
+            return false;
+        }
+        if (rows.Any(row => row.Subject != subject || row.Window.NativeAuthorizationId != row.Id))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        db.RemoveRange(rows.Select(row => row.Window));
+        await db.SaveChangesAsync(token);
+        return true;
     }
 
     /// <summary>Drains scope-reference fan-out before deleting a bounded set of owning interactions.</summary>
@@ -90,6 +121,10 @@ internal static class AccountDeletionIssuer
         await db.Set<LoginInteraction>().AnyAsync(row => row.CompletedUserId == subject && EF.Functions.Collate(row.CompletedUserId + Sentinel, ordinal) == subject + Sentinel, token) ||
         await db.Set<IssuerContinuation>().AnyAsync(row => row.UserId == subject && EF.Functions.Collate(row.UserId + Sentinel, ordinal) == subject + Sentinel, token) ||
         await db.Set<ManagedLoginInteraction>().AnyAsync(row => row.UserId == subject && EF.Functions.Collate(row.UserId + Sentinel, ordinal) == subject + Sentinel, token) ||
+        await db.Set<DevicePollingWindow>().AnyAsync(window => db.Set<OpenIddictEntityFrameworkCoreAuthorization>().Any(grant =>
+            grant.Subject == subject && EF.Functions.Collate(grant.Subject + Sentinel, ordinal) == subject + Sentinel &&
+            window.NativeAuthorizationId == EF.Functions.Collate(grant.Id!, ordinal) &&
+            window.NativeAuthorizationId + Sentinel == EF.Functions.Collate(grant.Id + Sentinel, ordinal)), token) ||
         await db.Set<LocalIdentitySession>().AnyAsync(row => row.UserId == subject && EF.Functions.Collate(row.UserId + Sentinel, ordinal) == subject + Sentinel, token);
     }
 }

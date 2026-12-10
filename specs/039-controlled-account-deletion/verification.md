@@ -76,3 +76,9 @@ try {
 A match requires the permanent reservation and either a disabled account with pending or paused work, or a fully removed account with completed or pruned status. The completion check also looks for remaining issuer sessions, interactions, recovery work and usable or unscrubbed native grants. A missing reservation, an earlier phase than the checkpoint, a mismatched state or a query error keeps service isolated. Record the recovery point, count checked and outcome in the protected recovery record.
 
 [Approved behavior and acceptance scenarios](spec.md) · [Delivery register](tasks.md)
+
+## Local verification
+
+The PostgreSQL and SQL Server upgrade scenarios passed against the previous schema. They exercised the permission grant, preserved an existing specialist-role change, refused incompatible authority and prevented a downgrade that would discard a permanent closure. The restore comparison detected an absent reservation, an active old profile, regression from a witnessed completion and a leftover usable token. It accepted a completed deletion after receipt pruning. Both providers also denied the runtime account permission to update or delete the permanent reservation.
+
+The native contract partition passed 65 cases. Six network-isolated host exports reproduced the contracts, all 48 contract-tooling tests passed, and all 190 frontend tests passed. A separate Chromium 151 check of the shipped UI with controlled HTTPS responses covered 30 keyboard, theme and reflow states at widths from 320 to 1280 pixels, with zero automated accessibility violations. The hosted workflow tracks the provider and pinned-browser acceptance for this change. [Feature PR and checks](https://github.com/mosesparadise/OpenIdentityAdmin/pull/197)

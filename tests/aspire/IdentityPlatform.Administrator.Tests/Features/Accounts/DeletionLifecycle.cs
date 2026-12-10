@@ -1,7 +1,7 @@
 using System.Net;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
-using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
 using IdentityPlatform.Administrator.Tests.Features.Governance.Policy;
+using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
 using IdentityPlatform.Tests.Fixtures;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
@@ -30,6 +30,7 @@ internal static class DeletionLifecycle
         Assert.True(await RecoveryOwnerBrowser.CheckAsync(test, Peer, password, RecoveryMailbox.Address));
         var native = await DisablementEvidence.SeedAsync(test, id);
         await DeletionStorage.SeedAsync(test, id, native);
+        var devices = await DeletionDeviceWindows.SeedAsync(test, id, peer);
         var tag = await DeletionWire.ReviewAsync(test, id, Owner, true);
         await AccountEditorWire.DeniedAsync(DeletionWire.DeleteAsync(test, id, null), HttpStatusCode.PreconditionRequired);
         await AccountEditorWire.DeniedAsync(DeletionWire.DeleteAsync(test, id, tag, direct: false, await test.TokenAsync()), HttpStatusCode.BadRequest);
@@ -44,9 +45,10 @@ internal static class DeletionLifecycle
         await AccountEditorWire.DeniedAsync(AccountEditorWire.SendAsync(test, HttpMethod.Get, true, id), HttpStatusCode.NotFound);
         await DeletionWorkerEvidence.RequireAsync(test, id, job, fault);
         await DeletionStorage.RequireCompletedAsync(test, id, peer, native);
+        await devices.RequireAsync(test);
         var replacement = await CreateAsync(test, Owner);
         Assert.NotEqual(id, replacement);
-        Assert.False((await AccountEditorEvidence.ReadAsync(test, replacement)).EmailConfirmed);
+        await DeletionStorage.RequireReplacementAsync(test, replacement);
         Assert.False(await reset(code));
         using var replay = await DeletionWire.DeleteAsync(test, id, tag);
         Assert.Equal(job, await DeletionWire.ReceiptAsync(test, replay, id));
