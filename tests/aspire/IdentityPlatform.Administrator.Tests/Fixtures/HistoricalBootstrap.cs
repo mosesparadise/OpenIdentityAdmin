@@ -24,6 +24,7 @@ internal static class HistoricalBootstrap
     private const string Pending = "enrollment-pending", OperatorReference = "synthetic-operator";
     private const int OriginalVersion = 1, DeletionBundleVersion = 2;
     private const string DowngradeRejected = "Account deletion evidence or a newer bootstrap receipt prevents downgrade";
+    private const string ControlledDeletion = "_ControlledAccountDeletion", OrdinarySession = "_OrdinaryIssuerSession";
     private const string PostgreSqlRaised = "P0001";
     private const int SqlServerRaised = 51000;
 
@@ -110,13 +111,29 @@ internal static class HistoricalBootstrap
         Assert.Equal(DeletionBundleVersion, await db.Set<AdministratorBootstrapReceipt>().Select(receipt => receipt.BundleVersion).SingleAsync(token));
         Assert.False(await db.Set<ClosedAccountSubject>().AnyAsync(token));
         Assert.False(await db.Set<AccountDeletionJob>().AnyAsync(token));
-        var snapshot = await BootstrapSnapshot.SnapshotAsync(lease);
+        var snapshot = await DowngradeToDeletionAsync(db, lease, token);
         var history = await db.Database.GetAppliedMigrationsAsync(token);
         var error = await Assert.ThrowsAnyAsync<DbException>(() => db.GetService<IMigrator>().MigrateAsync(provider == PostgreSql ? LastPostgres : LastSql, token));
         Assert.True(error is PostgresException { SqlState: PostgreSqlRaised, MessageText: DowngradeRejected } ||
             error is SqlException { Number: SqlServerRaised, Message: DowngradeRejected });
         Assert.Equal(history, await db.Database.GetAppliedMigrationsAsync(token));
-        Assert.True(snapshot == await BootstrapSnapshot.SnapshotAsync(lease));
+        Assert.True(snapshot == await BootstrapSnapshot.SnapshotAsync(lease, BootstrapSnapshotLayout.ControlledDeletion));
+        Assert.False(await db.Set<ClosedAccountSubject>().AnyAsync(token));
+        Assert.False(await db.Set<AccountDeletionJob>().AnyAsync(token));
+    }
+
+    /// <summary>Separately verifies the lawful ordinary-session downgrade with a version-two receipt and preserves the entire compatible bootstrap state.</summary>
+    private static async Task<string> DowngradeToDeletionAsync(PlatformDbContext db, BootstrapDatabase lease, CancellationToken token)
+    {
+        var source = (await db.Database.GetAppliedMigrationsAsync(token)).ToArray();
+        var deletion = source.Single(name => name.EndsWith(ControlledDeletion, StringComparison.Ordinal));
+        Assert.Contains(source, name => name.EndsWith(OrdinarySession, StringComparison.Ordinal));
+        var snapshot = await BootstrapSnapshot.SnapshotAsync(lease, BootstrapSnapshotLayout.ControlledDeletion);
+        await db.GetService<IMigrator>().MigrateAsync(deletion, token);
+        Assert.Equal(source.TakeWhile(name => name != deletion).Append(deletion), await db.Database.GetAppliedMigrationsAsync(token));
+        var retained = await BootstrapSnapshot.SnapshotAsync(lease, BootstrapSnapshotLayout.ControlledDeletion);
+        Assert.True(snapshot == retained);
+        return retained;
     }
 
     /// <summary>Applies the production runtime grants to newly recreated tables after a historical schema round trip.</summary>

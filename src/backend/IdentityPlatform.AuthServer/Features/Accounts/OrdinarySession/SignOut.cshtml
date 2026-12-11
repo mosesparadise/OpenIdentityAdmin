@@ -1,0 +1,22 @@
+@page "/account/sign-out"
+@using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession
+@model SignOutModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<AccountModel> Text
+@{ ViewData["Title"] = Model.Confirmation is null ? Text["SignedOut"] : Text["SignOut"]; }
+<section class="card" aria-labelledby="heading" data-ordinary-account>
+  @if (Model.Confirmation is not null)
+  {
+    <h1 id="heading">@Text["SignOutHere"]</h1>
+    <p>@Text["Scope"]</p>
+    <form asp-antiforgery="true" method="post" action="@SessionBrowser.Logout">
+      <input type="hidden" name="@SessionBrowser.Confirmation" value="@Model.Confirmation" />
+      <button class="primary" type="submit">@Text["SignOut"]</button>
+    </form>
+    <p><a href="@SessionBrowser.Home">@Text["Cancel"]</a></p>
+  }
+  else
+  {
+    <h1 id="heading">@Text["SignedOut"]</h1>
+    <a href="@SessionBrowser.Login">@Text["SignIn"]</a>
+  }
+</section>

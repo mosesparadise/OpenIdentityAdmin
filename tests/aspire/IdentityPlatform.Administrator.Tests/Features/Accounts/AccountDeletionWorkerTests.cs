@@ -22,6 +22,7 @@ public sealed class AccountDeletionWorkerTests(BootstrapFixture fixture)
     private const int Contenders = 2, Backlog = 129, RetainedDays = 31, RemainingReceipts = 3, PermanentReservations = 4;
     private const string PendingSuffix = "-pending", PausedSuffix = "-paused", RecentSuffix = "-recent";
     private const string Subject = "worker-deletion-subject", Name = "worker-deletion-name", Payload = "synthetic-private-data";
+    private const string SessionSubject = "worker-session-owner", OrdinarySession = "o1.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", LegacySession = "legacy-worker-session";
     private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(45), ObservationInterval = TimeSpan.FromMilliseconds(25);
 
     /// <summary>Both real workers contend before restartable batches remove the profile and commit exactly one completion audit.</summary>
@@ -98,6 +99,9 @@ public sealed class AccountDeletionWorkerTests(BootstrapFixture fixture)
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         db.Add(new PlatformUser { Id = Subject, UserName = Name, NormalizedUserName = Name.ToUpperInvariant(), IsEnabled = false });
         db.Add(new ClosedAccountSubject { SubjectId = Subject });
+        var expired = test.Clock.GetUtcNow().AddDays(-RetainedDays).ToUnixTimeSeconds();
+        db.AddRange(new LocalIdentitySession { Id = OrdinarySession, UserId = SessionSubject, SecurityStamp = Name, ExpiresAt = expired },
+            new LocalIdentitySession { Id = LegacySession, UserId = SessionSubject, SecurityStamp = Name, ExpiresAt = expired });
         var job = Job(test, Subject, AccountDeletionState.Pending, test.Clock.GetUtcNow().ToUnixTimeSeconds());
         db.Add(job);
         for (var index = 0; index < Backlog; index++)
@@ -151,11 +155,13 @@ public sealed class AccountDeletionWorkerTests(BootstrapFixture fixture)
         while (true)
         {
             await using var scope = test.Scope();
-            var row = await scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Set<AccountDeletionJob>().AsNoTracking()
+            var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            var row = await database.Set<AccountDeletionJob>().AsNoTracking()
                 .SingleAsync(job => job.Id == id, token);
             Assert.NotEqual(AccountDeletionState.InterventionRequired, row.State);
-            if (row.State == AccountDeletionState.Completed)
+            if (row.State == AccountDeletionState.Completed && !await database.Set<LocalIdentitySession>().AnyAsync(session => session.Id == OrdinarySession, token))
             {
+                Assert.True(await database.Set<LocalIdentitySession>().AnyAsync(session => session.Id == LegacySession, token));
                 return;
             }
             await Task.Delay(ObservationInterval, token);

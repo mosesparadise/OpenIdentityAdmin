@@ -10,8 +10,11 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     private const string DevicePage = "/Devices/Index";
     private const string DeviceRoute = "account/device";
     private const string ManagedRoute = "account/application/sign-in";
-    private static readonly Dictionary<string, string> RecoveryPages = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> OrdinaryPages = new(StringComparer.Ordinal)
     {
+        ["/OrdinarySession/Account"] = "account",
+        ["/OrdinarySession/SignIn"] = "account/sign-in",
+        ["/OrdinarySession/SignOut"] = "account/sign-out",
         ["/OrdinaryRecovery/Owner"] = "account/recovery/account",
         ["/OrdinaryRecovery/Reset"] = "account/recovery/reset",
         ["/OrdinaryRecovery/Confirm"] = "account/recovery/confirm-address"
@@ -69,7 +72,7 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     /// <summary>Resolves an explicitly supported page only when its feature was enabled at composition.</summary>
     private string? AllowedRoute(string page)
     {
-        if (recovery && RecoveryPages.TryGetValue(page, out var recoveryRoute))
+        if (recovery && OrdinaryPages.TryGetValue(page, out var recoveryRoute))
         {
             return recoveryRoute;
         }

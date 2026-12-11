@@ -1,0 +1,19 @@
+@page "/account"
+@using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession
+@model AccountModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<AccountModel> Text
+@{ ViewData["Title"] = Text["Account"]; }
+<section class="card" aria-labelledby="heading" data-ordinary-account>
+  @if (Model.AccountName is not null)
+  {
+    <h1 id="heading">@Text["Account"]</h1>
+    <p>@Text["Username"] <strong>@Model.AccountName</strong></p>
+    <p><a href="/account/recovery/account">@Text["Recovery"]</a></p>
+    <a href="@SessionBrowser.Logout">@Text["SignOut"]</a>
+  }
+  else
+  {
+    <h1 id="heading">@Text["Unavailable"]</h1>
+    <a href="@SessionBrowser.Login">@Text["SignIn"]</a>
+  }
+</section>

@@ -10,7 +10,7 @@ internal static class AccountSessionRevocation
     private const int SessionBatchSize = 64;
 
     /// <summary>Checks provider matches for exact ownership before updating session state under the issuance fence.</summary>
-    internal static async Task RevokeAsync(PlatformDbContext db, string subject, CancellationToken token)
+    internal static async Task RevokeAsync(PlatformDbContext db, string subject, long now, CancellationToken token)
     {
         var sessions = db.Set<LocalIdentitySession>().Where(row => row.UserId == subject && !row.Revoked);
         while (true)
@@ -21,7 +21,14 @@ internal static class AccountSessionRevocation
             {
                 return;
             }
-            var changed = await sessions.Where(row => ids.Contains(row.Id)).ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true), token);
+            var batch = sessions.Where(row => ids.Contains(row.Id));
+            var ordinary = ids.Where(OrdinarySessionPolicy.IsHandle).ToArray();
+            var changed = await batch.Where(row => !ordinary.Contains(row.Id)).ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true), token);
+            if (ordinary.Length != 0)
+            {
+                changed += await batch.Where(row => ordinary.Contains(row.Id)).ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true)
+                    .SetProperty(row => row.EndedAt, row => row.ExpiresAt < now ? row.ExpiresAt : now), token);
+            }
             if (changed != ids.Length)
             {
                 throw new InvalidDataException();

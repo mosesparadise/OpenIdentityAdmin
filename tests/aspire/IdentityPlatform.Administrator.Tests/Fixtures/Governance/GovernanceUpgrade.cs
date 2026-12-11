@@ -34,10 +34,13 @@ internal static class GovernanceUpgrade
         var authority = expected.Single(migration => migration.EndsWith(AuthoritySuffix, StringComparison.Ordinal));
         await database.GetService<IMigrator>().MigrateAsync(authority, token);
         database.ChangeTracker.Clear();
+        var user = await database.Users.OrderBy(row => row.Id).Select(row => new { row.Id, row.SecurityStamp }).FirstAsync(token);
+        var session = await HistoricalLocalSession.InsertAsync(database, user.Id, user.SecurityStamp!, token);
         await RequireAuthorityAsync(database, lease, expected, authority, provider);
         await database.Database.MigrateAsync(token);
         await database.Database.MigrateAsync(token);
         database.ChangeTracker.Clear();
+        await session.RequireCurrentAsync(database, token);
         await HistoricalBootstrap.ProvisionAsync(lease, database, token);
         await RequireNoContinuationAsync(database);
         Assert.Equal(expected, await database.Database.GetAppliedMigrationsAsync(token));

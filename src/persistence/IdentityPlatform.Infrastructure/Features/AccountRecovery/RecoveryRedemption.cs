@@ -104,7 +104,7 @@ internal sealed class RecoveryRedemption(IServiceScopeFactory factory, TimeProvi
         row.Revision = Guid.NewGuid();
         if (password is not null)
         {
-            await AccountSessionRevocation.RevokeAsync(db, user.Id, token);
+            await AccountSessionRevocation.RevokeAsync(db, user.Id, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);
         }
         await IdentityChangeAudit.SaveAsync(db, user.Id, user.Id, User, password is null ? Confirmed : Reset, row.Id,
             scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);

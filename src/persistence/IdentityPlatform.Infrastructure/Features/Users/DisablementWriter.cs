@@ -42,7 +42,7 @@ internal static class DisablementWriter
             }
             var fields = db.Entry(user).CurrentValues.Clone();
             await manager.DisableAsync(user);
-            await AccountSessionRevocation.RevokeAsync(db, intent.Id, current);
+            await AccountSessionRevocation.RevokeAsync(db, intent.Id, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), current);
             return fields;
         }, token, write: true);
         await DisablementGrants.RevokeAsync(scope, intent.Id, token);

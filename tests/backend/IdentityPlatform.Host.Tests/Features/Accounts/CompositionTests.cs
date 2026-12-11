@@ -20,7 +20,7 @@ public sealed class CompositionTests
         "/account/administrator/security/replacement", "/account/administrator/security/replacement/verify",
         "/account/administrator/security/replacement/confirm", "/account/administrator/security/recovery-codes",
         "/account/administrator/security/recovery-codes/verify", "/account/administrator/logout"];
-    private static readonly string[] UnavailableRoutes = ["/docs/scalar", "/docs/swagger", "/api/v1/users",
+    private static readonly string[] UnavailableRoutes = ["/account", "/account/sign-in", "/account/sign-out", "/docs/scalar", "/docs/swagger", "/api/v1/users",
         "/account/administrator/browser/login", "/account/administrator/browser/mfa", "/account/administrator/roles/permissions/confirm"];
     private static readonly string[] ProtocolRoutes = ["/.well-known/openid-configuration", "/connect/authorize", "/connect/token"];
 
