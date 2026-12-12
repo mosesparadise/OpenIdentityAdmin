@@ -5,6 +5,6 @@
 - [x] T003 Plan and implement the accepted eligibility checks, issuer-side session, revocation, retention and audit behavior. Verify competing account changes and fault handling on both databases.
 - [x] T004 Deliver the themed account pages and verify independent browser sessions, cookie replay, expiry, CSRF, recovery reauthentication and protocol isolation on both providers.
 - [x] T005 Record hosted provider, browser and coverage results and update M05-B with its delivered scope.
-- [ ] T006 Close the OS-02 gap between sign-in and recovery settings. Verify that password submissions share the existing database limit across both forms and issuer replicas. Preserve address confirmation, active sessions and native failure accounting.
+- [x] T006 Close the OS-02 gap between sign-in and recovery settings. Verify that password submissions share the existing database limit across both forms and issuer replicas. Preserve address confirmation, active sessions and native failure accounting. [Acceptance](verification.md#os-02-recovery-password-regression)
 
 [Approved policy and acceptance criteria](spec.md) · [Implementation plan](plan.md) · [Operator guide and verification](verification.md)
