@@ -18,8 +18,36 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
 {
     private const string User = "User", Requested = "UserRecoveryAddressConfirmationRequested";
 
-    /// <summary>Resolves an exact normalized name without taking governance locks for absent credentials.</summary>
+    /// <summary>Uses the shared sign-in budget before account lookup, including unknown names and requests for mail.</summary>
     internal async Task<bool> CheckAsync(string name, string password, string? email, CancellationToken token)
+    {
+        var request = new ProtocolStorageRequest(clock, token);
+        try
+        {
+            if (!await request.RunAsync(factory, OrdinaryPasswordBudget.ChargeAsync))
+            {
+                return false;
+            }
+            var candidate = await FindAsync(name, token);
+            if (candidate is null)
+            {
+                dummy.Verify(password);
+                return false;
+            }
+            var result = await request.RunAsync(factory, (scope, current) => VerifyAsync(scope, candidate,
+                password, email, current));
+            if (result.IsNotAllowed)
+            {
+                dummy.Verify(password);
+            }
+            return result.Succeeded;
+        }
+        catch (UserProfileRejected) { dummy.Verify(password); return false; }
+        finally { await request.DrainAsync(); }
+    }
+
+    /// <summary>Resolves a normalized name without taking governance locks for absent credentials.</summary>
+    private async Task<Candidate?> FindAsync(string name, CancellationToken token)
     {
         var normalized = names.NormalizeName(name);
         await using var lookup = factory.CreateAsyncScope();
@@ -38,22 +66,9 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
         if (account is null || account.NormalizedUserName != normalized || !account.IsEnabled || !account.HasPassword ||
             !account.LockoutEnabled || account.TwoFactorEnabled || string.IsNullOrEmpty(account.SecurityStamp))
         {
-            dummy.Verify(password);
-            return false;
+            return null;
         }
-        var request = new ProtocolStorageRequest(clock, token);
-        try
-        {
-            var result = await request.RunAsync(factory, (scope, current) => VerifyAsync(scope, new(account.Id, normalized!, account.SecurityStamp),
-                password, email, current));
-            if (result.IsNotAllowed)
-            {
-                dummy.Verify(password);
-            }
-            return result.Succeeded;
-        }
-        catch (UserProfileRejected) { dummy.Verify(password); return false; }
-        finally { await request.DrainAsync(); }
+        return new(account.Id, normalized!, account.SecurityStamp);
     }
 
     /// <summary>Serializes profile and privilege changes with the native lockout decision and any resulting mail work.</summary>

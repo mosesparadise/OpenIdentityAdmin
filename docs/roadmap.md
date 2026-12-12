@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — shared password limit for recovery settings, 12 December 2026
+
+M05-B extends the ordinary sign-in limit to recovery settings on every issuer replica. This covers the current-password check required before requesting a confirmation email. [OS-02 delivery task](../specs/040-ordinary-issuer-session/tasks.md) · [Admission policy](../specs/040-ordinary-issuer-session/plan.md#state-and-operations)
+
 ## Completed — optional public registration, 12 December 2026
 
 Public registration is off by default. When enabled, a person with an unused email address can enter a single-use code within 15 minutes, choose credentials and sign in separately. Administrators can continue managing shared mailboxes. [PR #204](https://github.com/mosesparadise/OpenIdentityAdmin/pull/204) · [Operator guide and hosted acceptance](../specs/041-optional-public-registration/verification.md#hosted-acceptance) · [Delivery register](../specs/041-optional-public-registration/tasks.md)

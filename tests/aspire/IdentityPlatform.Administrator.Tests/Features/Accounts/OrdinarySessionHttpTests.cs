@@ -3,6 +3,7 @@ using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
+using IdentityPlatform.Tests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Accounts;
@@ -68,15 +69,19 @@ public sealed class OrdinarySessionHttpTests(BootstrapFixture fixture)
         var origin = issuer.Profile.Issuer;
         using var first = new OrdinarySessionBrowser(origin, origin);
         using var second = new OrdinarySessionBrowser(endpoint.Address, origin);
-        var id = await OrdinarySessionEvidence.SeedAsync(issuer, Owner, Password);
+        var id = await OrdinarySessionEvidence.SeedAsync(issuer, Owner, Password, RecoveryMailbox.Address);
         const string wrong = "incorrect-ordinary-proof";
         await first.SignInAsync(Owner, wrong, accepted: false);
         await second.SignInAsync(UnknownOne, wrong, accepted: false);
         await first.SignInAsync(UnknownTwo, wrong, accepted: false);
         await second.SignInAsync(Owner, Password, accepted: false);
-        await OrdinarySessionEvidence.RequireFailuresAsync(issuer, id, 1);
+        await RecoveryPasswordEvidence.RequireSharedLimitAsync(issuer, first, second, clock, id, Owner, Password);
+        await OrdinarySessionEvidence.RequireFailuresAsync(issuer, id, 0);
         clock.Now += TimeSpan.FromMinutes(1);
+        await first.SignInAsync(Owner, wrong, accepted: false);
+        await OrdinarySessionEvidence.RequireFailuresAsync(issuer, id, 1);
         await second.SignInAsync(Owner, Password);
+        await RecoveryPasswordEvidence.RequireSessionSurvivesAsync(first, second, Owner, Password);
         await OrdinarySessionEvidence.RequireFailuresAsync(issuer, id, 0);
         await OrdinarySessionEvidence.RequireEligibilityAsync(issuer, second, origin, endpoint.Address, id, Owner);
     }
