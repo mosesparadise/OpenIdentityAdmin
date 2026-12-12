@@ -11,8 +11,8 @@ using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
 using IdentityPlatform.AuthServer.Features.Protocol.PilotReplay;
 using IdentityPlatform.AuthServer.Features.Storage;
 using IdentityPlatform.Core.Features.Configuration;
-using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.AccountRecovery;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.ServiceDefaults;
 

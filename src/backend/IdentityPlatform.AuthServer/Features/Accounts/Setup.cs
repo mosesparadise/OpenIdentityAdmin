@@ -9,10 +9,10 @@ using IdentityPlatform.AuthServer.Features.Accounts.Recovery;
 using IdentityPlatform.AuthServer.Features.Accounts.Security;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
 using IdentityPlatform.AuthServer.Features.Pilot;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
-using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using Microsoft.AspNetCore.Identity;
 

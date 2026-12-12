@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
-using Microsoft.AspNetCore.WebUtilities;
 using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace IdentityPlatform.Infrastructure.Features.AccountRecovery;
 
