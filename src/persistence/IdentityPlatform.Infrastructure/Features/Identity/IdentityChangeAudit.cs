@@ -12,14 +12,14 @@ internal static class IdentityChangeAudit
 
     /// <summary>Requires the original fixed intent in storage, even if an interceptor changed or suppressed a save.</summary>
     internal static async Task SaveAsync(PlatformDbContext database, string actor, string subject, string targetType, string action, Guid correlation,
-        long occurredAt, CancellationToken token)
+        long occurredAt, CancellationToken token, string actorType = User)
     {
         var id = Guid.NewGuid();
         database.Add(new SecurityAuditIntent
         {
             Id = id,
             Event = action,
-            ActorType = User,
+            ActorType = actorType,
             ActorId = actor,
             TargetType = targetType,
             TargetId = subject,
@@ -29,7 +29,7 @@ internal static class IdentityChangeAudit
         });
         await database.SaveChangesAsync(token);
         var audit = await database.Set<SecurityAuditIntent>().AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token);
-        if (audit is null || audit.Event != action || audit.ActorType != User || audit.ActorId != actor || audit.TargetType != targetType ||
+        if (audit is null || audit.Event != action || audit.ActorType != actorType || audit.ActorId != actor || audit.TargetType != targetType ||
             audit.TargetId != subject || audit.Outcome != Accepted || audit.CorrelationId != correlation || audit.OccurredAt != occurredAt ||
             audit.RelatedCorrelationId is not null)
         {

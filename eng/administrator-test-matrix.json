@@ -180,7 +180,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"deleted\")",
@@ -1549,7 +1549,13 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionAdmissionTests.Given_OrdinaryCredentialCandidates_When_EligibilityOrAdmissionAuditFails_Then_NoSessionOrUnrelatedGrantChanges(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_IndependentOrdinarySessions_When_ReplacedExpiredOrSignedOut_Then_BothIssuersEnforceTheSelectedHandle(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_TwoIssuerRoots_When_AttemptsAndEligibilityChange_Then_SharedLimitsAndCurrentSubjectDecideAdmission(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_IndependentRecipients_When_TheSameNameIsChosen_Then_TheOtherProofStillWorks(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_OneQueueSlot_When_TheRelayFails_Then_AdmissionAndRetriesStayBounded(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -1731,7 +1737,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"deleted\")",
@@ -3205,7 +3211,13 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionAdmissionTests.Given_OrdinaryCredentialCandidates_When_EligibilityOrAdmissionAuditFails_Then_NoSessionOrUnrelatedGrantChanges(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_IndependentOrdinarySessions_When_ReplacedExpiredOrSignedOut_Then_BothIssuersEnforceTheSelectedHandle(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinarySessionHttpTests.Given_TwoIssuerRoots_When_AttemptsAndEligibilityChange_Then_SharedLimitsAndCurrentSubjectDecideAdmission(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinarySessionBrowserTests.Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_IndependentRecipients_When_TheSameNameIsChosen_Then_TheOtherProofStillWorks(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_OneQueueSlot_When_TheRelayFails_Then_AdmissionAndRetriesStayBounded(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -10246,7 +10258,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -10366,7 +10378,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -68957,6 +68969,250 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
         "typeName": "OrdinarySessionBrowserTests",
         "methodName": "Given_TwoOrdinaryBrowserSessions_When_OneSignsOut_Then_TheOtherKeepsItsIssuerAccountAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_IndependentRecipients_When_TheSameNameIsChosen_Then_TheOtherProofStillWorks(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationBoundaryTests",
+        "methodName": "Given_IndependentRecipients_When_TheSameNameIsChosen_Then_TheOtherProofStillWorks",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_OneQueueSlot_When_TheRelayFails_Then_AdmissionAndRetriesStayBounded(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationBoundaryTests",
+        "methodName": "Given_OneQueueSlot_When_TheRelayFails_Then_AdmissionAndRetriesStayBounded",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationHttpTests",
+        "methodName": "Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationHttpTests",
+        "methodName": "Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationHttpTests",
+        "methodName": "Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_IndependentRecipients_When_TheSameNameIsChosen_Then_TheOtherProofStillWorks(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationBoundaryTests",
+        "methodName": "Given_IndependentRecipients_When_TheSameNameIsChosen_Then_TheOtherProofStillWorks",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationBoundaryTests.Given_OneQueueSlot_When_TheRelayFails_Then_AdmissionAndRetriesStayBounded(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationBoundaryTests",
+        "methodName": "Given_OneQueueSlot_When_TheRelayFails_Then_AdmissionAndRetriesStayBounded",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationHttpTests",
+        "methodName": "Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationHttpTests",
+        "methodName": "Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "RegistrationHttpTests",
+        "methodName": "Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "RegistrationBrowserTests",
+        "methodName": "Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "RegistrationBrowserTests",
+        "methodName": "Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

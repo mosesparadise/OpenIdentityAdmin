@@ -62,14 +62,14 @@ class BrowserProtectionSelectionTests(unittest.TestCase):
                 browser_application_runs(self.matrix, provider, self.inventory, original, portions.__getitem__)
 
     def test_Given_OriginalStory_When_DefaultOrExplicitExecutionExpands_Then_AllGroupsAreMandatory(self):
-        """Preserve all 45 cases per provider, their reviewed traits and the complete 87-case browser inventory."""
+        """Preserve all 45 cases per provider, their reviewed traits and the complete 88-case browser inventory."""
         require_native_inventory(json.dumps(self.raw), self.inventory, complete=True)
         for provider in ('PostgreSql', 'SqlServer'):
             expected = [(STORY, 'Sessions', 16), (STORY, 'Applications', 27), (STORY, 'Retirement', 2)]
             self.assertEqual(expected, browser_execution_invocations(self.matrix, provider, STORY))
             all_groups = browser_execution_invocations(self.matrix, provider)
             self.assertEqual(expected, [row for row in all_groups if row[0] == STORY])
-            self.assertEqual(87, sum(row[2] for row in all_groups))
+            self.assertEqual(88, sum(row[2] for row in all_groups))
             selections = self.selections(provider)
             require_group_selections(self.tests, selections, provider, STORY, self.matrix, self.inventory)
             self.assertFalse(selections['Sessions'].keys() & selections['Applications'].keys())

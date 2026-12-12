@@ -1,0 +1,33 @@
+@page "/account/register"
+@using IdentityPlatform.AuthServer.Features.Accounts.Registration
+@using IdentityPlatform.Core.Features.Users
+@using IdentityPlatform.Infrastructure.Features.Registration
+@model StartModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<StartModel> Text
+@{ ViewData["Title"] = Text["Create"]; }
+<section class="card" aria-labelledby="heading">
+  @if (Model.Accepted)
+  {
+    <h1 id="heading">@Text["Check"]</h1>
+    <p>@Text["Instructions"]</p>
+    <p>@Text["Help"]</p>
+    <a href="@RegistrationProtection.Complete">@Text["Enter"]</a>
+  }
+  else
+  {
+    <h1 id="heading">@Text["Create"]</h1>
+    <p>@Text["Introduction"]</p>
+    @if (Model.Attempted)
+    {
+      <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["InvalidEmail"]</p></div>
+    }
+    <form asp-antiforgery="true" method="post" action="@RegistrationProtection.Start">
+      <div class="field">
+        <label for="email">@Text["Email"]</label>
+        <input id="email" name="@StartModel.Email" type="email" autocomplete="email" required maxlength="@UserProfileRules.EmailLength" />
+      </div>
+      <button type="submit" class="primary">@Text["Send"]</button>
+    </form>
+  }
+  <p><a href="/account/sign-in">@Text["SignIn"]</a></p>
+</section>

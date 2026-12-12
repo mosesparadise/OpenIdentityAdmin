@@ -21,4 +21,8 @@
     </div>
     <button class="primary" type="submit">@Text["SignIn"]</button>
   </form>
+  @if (HttpContext.RequestServices.GetService<IdentityPlatform.Infrastructure.Features.Registration.RegistrationProtection>() is not null)
+  {
+    <p><a href="@IdentityPlatform.Infrastructure.Features.Registration.RegistrationProtection.Start">@Text["Register"]</a></p>
+  }
 </section>

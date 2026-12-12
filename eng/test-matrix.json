@@ -28,7 +28,7 @@
   "profiles": {
     "unit": {
       "Core": 94,
-      "Host": 2473,
+      "Host": 2478,
       "Architecture": 5,
       "AppHost": 118
     },
@@ -37,19 +37,19 @@
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
-      "Administrator": 1462
+      "Administrator": 1467
     },
     "SqlServer": {
       "Persistence": 44,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,
-      "Administrator": 1567
+      "Administrator": 1572
     }
   },
   "browser": {
     "Issuer": 30,
-    "Administrator": 87
+    "Administrator": 88
   },
   "lifecycle_stories": {
     "Restart": {
@@ -83,8 +83,8 @@
       "SqlServer": 41
     },
     "Accounts": {
-      "PostgreSql": 84,
-      "SqlServer": 84
+      "PostgreSql": 89,
+      "SqlServer": 89
     },
     "Security": {
       "PostgreSql": 21,
@@ -136,7 +136,7 @@
     }
   },
   "administrator_browser_stories": {
-    "Accounts": 10,
+    "Accounts": 11,
     "Security": 5,
     "BrowserSessions": 13,
     "BrowserProtection": 45,
@@ -619,12 +619,14 @@
         "MembershipRemovalHttpTests",
         "OrdinarySessionAdmissionTests",
         "OrdinarySessionHttpTests",
+        "RegistrationBoundaryTests",
+        "RegistrationHttpTests",
         "RoleCreationHttpTests",
         "UserDirectoryHttpTests"
       ],
       "counts": {
-        "PostgreSql": 26,
-        "SqlServer": 26
+        "PostgreSql": 31,
+        "SqlServer": 31
       }
     }
   }

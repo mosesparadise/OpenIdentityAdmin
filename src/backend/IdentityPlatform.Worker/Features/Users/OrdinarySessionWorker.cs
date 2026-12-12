@@ -1,5 +1,7 @@
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
+using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.Infrastructure.Features.Users;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace IdentityPlatform.Worker.Features.Users;
@@ -40,8 +42,15 @@ internal sealed class OrdinarySessionWorker(IServiceScopeFactory scopes, TimePro
             {
                 scope.Services.GetRequiredService<ProtocolStorageSelection>().Select(ProtocolStorageMode.Owned);
                 await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
-                var count = await scope.Owner.RunAsync(async cancellation => await OrdinarySessionRetention.PruneAsync(scope.Owner.Database,
-                    policy.Value, clock.GetUtcNow(), cancellation), current, write: true);
+                var count = await scope.Owner.RunAsync(async cancellation =>
+                {
+                    var now = clock.GetUtcNow();
+                    var expired = now.ToUnixTimeSeconds();
+                    var registrations = await scope.Owner.Database.Set<RegistrationRequest>().Where(row => row.ExpiresAt <= expired)
+                        .OrderBy(row => row.ExpiresAt).ThenBy(row => row.Id).Take(OrdinarySessionRetention.BatchSize).ExecuteDeleteAsync(cancellation);
+                    var sessions = await OrdinarySessionRetention.PruneAsync(scope.Owner.Database, policy.Value, now, cancellation);
+                    return Math.Max(registrations, sessions);
+                }, current, write: true);
                 await transaction.CommitAsync(current);
                 return count;
             });

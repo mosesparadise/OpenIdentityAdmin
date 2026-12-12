@@ -9,11 +9,19 @@ internal static class Setup
     internal static WebApplicationBuilder AddRecoveryMail(this WebApplicationBuilder builder)
     {
         const string Enabled = "RecoveryMail:Enabled";
-        if (builder.Configuration.GetValue<bool>(Enabled))
+        var mail = builder.Configuration.GetValue<bool>(Enabled)
+            ? new RecoveryMail(builder.Configuration, builder.Environment.IsDevelopment()) : null;
+        var registration = RecoveryMail.ReadRegistration(builder.Configuration, mail);
+        if (mail is not null)
         {
             builder.Services.TryAddSingleton(TimeProvider.System);
-            builder.Services.AddSingleton(new RecoveryMail(builder.Configuration, builder.Environment.IsDevelopment()));
+            builder.Services.AddSingleton(mail);
             builder.Services.AddHostedService<RecoveryMailWorker>();
+        }
+        if (registration is not null)
+        {
+            builder.Services.AddSingleton(registration);
+            builder.Services.AddHostedService<RegistrationMailWorker>();
         }
         return builder;
     }

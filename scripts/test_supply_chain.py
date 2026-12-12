@@ -14,10 +14,11 @@ class FrozenProducerAdvisoryTests(unittest.TestCase):
     """Bind the temporary historical exception to exact native findings and its UTC lifetime."""
 
     def setUp(self):
-        self.today = date(2026, 12, 10)
+        self.today = date(2026, 12, 12)
         self.findings = [
             ("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.12", "NU1902", "moderate", "GHSA-47j5-f64q-w7xc"),
             ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1902", "moderate", "GHSA-47j5-f64q-w7xc"),
+            ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1903", "high", "GHSA-fq9x-gv3c-8fxr"),
             ("Microsoft.Bcl.Cryptography", "10.0.2", "NU1903", "high", "GHSA-jhxf-6qff-p2jg"),
         ]
         self.assets = {"libraries": {}, "logs": []}
@@ -37,7 +38,7 @@ class FrozenProducerAdvisoryTests(unittest.TestCase):
             with self.subTest(today=today):
                 accepted = review_assets(self.assets, today)
                 self.assertIsInstance(accepted, list)
-                self.assertEqual(3, len(accepted))
+                self.assertEqual(4, len(accepted))
         self.assertEqual(original, self.assets)
 
     def test_each_exact_finding_can_be_reviewed_without_requiring_removed_findings(self):
@@ -46,8 +47,27 @@ class FrozenProducerAdvisoryTests(unittest.TestCase):
                 assets = {"libraries": self.assets["libraries"], "logs": [warning]}
                 self.assertEqual(1, len(review_assets(assets, self.today)))
 
+    def test_additional_identity_advisory_only_applies_from_approval_until_original_expiry(self):
+        original = copy.deepcopy(self.assets)
+        warning = original["logs"].pop(2)
+        current = {"libraries": original["libraries"], "logs": [warning]}
+        for day in (date(2026, 12, 10), date(2026, 12, 11)):
+            self.assertEqual(3, len(review_assets(original, day)))
+            with self.assertRaises(ValueError):
+                review_assets(self.assets, day)
+        for day in (date(2026, 12, 12), date(2027, 1, 8)):
+            self.assertEqual([{"package": "Microsoft.Extensions.Identity.Core", "version": "10.0.12",
+                               "severity": "high", "advisory": "https://github.com/advisories/GHSA-fq9x-gv3c-8fxr"}],
+                             review_assets(current, day))
+        with self.assertRaises(ValueError):
+            review_assets(current, date(2027, 1, 9))
+
     def test_changed_package_version_advisory_and_severity_are_rejected(self):
         variants = [
+            ("Microsoft.Extensions.Identity.Core", "10.0.13", "NU1903", "high", "GHSA-fq9x-gv3c-8fxr"),
+            ("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.12", "NU1903", "high", "GHSA-fq9x-gv3c-8fxr"),
+            ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1902", "moderate", "GHSA-fq9x-gv3c-8fxr"),
+            ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1903", "high", "GHSA-47j5-f64q-w7xc"),
             ("Unreviewed.Package", "10.0.2", "NU1903", "high", "GHSA-jhxf-6qff-p2jg"),
             ("Microsoft.Bcl.Cryptography", "10.0.14", "NU1903", "high", "GHSA-jhxf-6qff-p2jg"),
             ("Microsoft.Bcl.Cryptography", "10.0.2", "NU1903", "high", "GHSA-47j5-f64q-w7xc"),
@@ -192,6 +212,13 @@ class AdvisoryEvidenceTests(unittest.TestCase):
             report["projects"][0]["frameworks"] = [{group: [{"id": "synthetic", "resolvedVersion": "1.0.0", "vulnerabilities": [{"severity": "High"}]}]}]
             with self.assertRaisesRegex(ValueError, "Known vulnerability"):
                 require_no_vulnerabilities(report, {self.path})
+
+    def test_frozen_normalization_exception_does_not_apply_to_active_project(self):
+        package = {"id": "Microsoft.Extensions.Identity.Core", "resolvedVersion": "10.0.12",
+                   "vulnerabilities": [{"severity": "High", "advisoryurl": "https://github.com/advisories/GHSA-fq9x-gv3c-8fxr"}]}
+        self.report["projects"][0]["frameworks"] = [{"transitivePackages": [package]}]
+        with self.assertRaisesRegex(ValueError, "Known vulnerability"):
+            require_no_vulnerabilities(self.report, {self.path})
 
     def test_missing_license_inventory_fails(self):
         with tempfile.TemporaryDirectory() as temporary:

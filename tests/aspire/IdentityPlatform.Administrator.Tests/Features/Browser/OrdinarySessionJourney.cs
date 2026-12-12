@@ -52,7 +52,7 @@ internal static class OrdinarySessionJourney
     }
 
     /// <summary>Submits using the labelled controls and keyboard while leaving the real antiforgery form intact.</summary>
-    private static async Task SubmitAsync(IPage page, string username, string password)
+    internal static async Task SubmitAsync(IPage page, string username, string password)
     {
         await page.GetByLabel(Username, new()
         {
@@ -110,7 +110,7 @@ internal static class OrdinarySessionJourney
     }
 
     /// <summary>Checks reflow and accessibility and captures a public empty form before any account details are entered.</summary>
-    private static async Task InspectAsync(IPage page, string theme)
+    internal static async Task InspectAsync(IPage page, string theme, string folder = Folder)
     {
         await page.GetByRole(AriaRole.Combobox, new()
         {
@@ -118,7 +118,7 @@ internal static class OrdinarySessionJourney
         }).SelectOptionAsync(theme);
         Assert.True(await page.EvaluateAsync<bool>(NoOverflow));
         await BrowserAccessibility.RequireNoViolationsAsync(page);
-        var directory = Path.Combine(Environment.GetEnvironmentVariable(ArtifactVariable) ?? DefaultRoot, Folder);
+        var directory = Path.Combine(Environment.GetEnvironmentVariable(ArtifactVariable) ?? DefaultRoot, folder);
         Directory.CreateDirectory(directory);
         await page.ScreenshotAsync(new()
         {

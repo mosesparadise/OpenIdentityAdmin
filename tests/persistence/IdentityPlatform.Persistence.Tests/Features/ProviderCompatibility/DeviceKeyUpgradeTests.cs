@@ -36,6 +36,8 @@ public sealed class DeviceKeyUpgradeTests
     internal const string SqlMigration = "20261128003647_ManagedDevicePollingAndClientKeys";
     internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
     internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
+    internal const string PgRegistration = "20261212032248_OptionalPublicRegistration";
+    internal const string SqlRegistration = "20261212032251_OptionalPublicRegistration";
     internal const string PgDeletion = "20261210114329_ControlledAccountDeletion";
     internal const string SqlDeletion = "20261210114334_ControlledAccountDeletion";
     internal const string PgRecovery = "20261206193220_OrdinaryAccountRecovery", SqlRecovery = "20261206193224_OrdinaryAccountRecovery";
@@ -230,6 +232,18 @@ public sealed class DeviceKeyUpgradeTests
     {
         const string Intent = "RolePermissionIntent", Detail = "RolePermissionAuditDetail", Recovery = "RecoveryRequest";
         const string Subject = "ClosedAccountSubject", Job = "AccountDeletionJob";
+        const int WindowCount = 2;
+        const string First = "1", Second = "2", Empty = "0";
+        const string Requests = "RegistrationRequest", Windows = "RegistrationWindow";
+        var windowRows = TablePrefix + Windows + '"';
+        if (source.TryGetValue(windowRows, out var budgets))
+        {
+            Assert.Equal(WindowCount, budgets.Length);
+            Assert.Contains(budgets, row => Parts(row) is [First, Empty, Empty]);
+            Assert.Contains(budgets, row => Parts(row) is [Second, Empty, Empty]);
+            source = new Dictionary<string, string[]>(source, StringComparer.Ordinal) { [windowRows] = [] };
+            source = RemoveMigration(source, provider == Postgres ? PgRegistration : SqlRegistration, [Requests, Windows]);
+        }
         source = OrdinarySessionSchemaWitness.Predecessor(provider, source);
         if (source.ContainsKey(TablePrefix + Subject + '"'))
         {

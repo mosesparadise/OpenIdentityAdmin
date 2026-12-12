@@ -38,7 +38,7 @@ internal sealed class RecoveryMailbox : IDisposable
     }
 
     /// <summary>Requires the envelope recipient and one code from the body without returning private message content in a failed assertion.</summary>
-    internal async Task<string> ReceiveAsync(CancellationToken token)
+    internal async Task<string> ReceiveAsync(CancellationToken token, Uri? expectedPage = null, string address = Address)
     {
         using var client = await listener.AcceptTcpClientAsync(token);
         await using var stream = client.GetStream();
@@ -51,7 +51,7 @@ internal sealed class RecoveryMailbox : IDisposable
         {
             if (line.StartsWith(Recipient, StringComparison.OrdinalIgnoreCase))
             {
-                recipient = line.Contains('<' + Address + '>', StringComparison.Ordinal);
+                recipient = line.Contains('<' + address + '>', StringComparison.Ordinal);
             }
             if (line == Data)
             {
@@ -63,7 +63,12 @@ internal sealed class RecoveryMailbox : IDisposable
                     body.Append(content).Append('\n');
                     Assert.InRange(body.Length, 0, MaximumMessageLength);
                 }
-                var matches = Code.Matches(body.ToString().Replace(SoftBreak, string.Empty, StringComparison.Ordinal));
+                var contentText = body.ToString().Replace(SoftBreak, string.Empty, StringComparison.Ordinal);
+                if (expectedPage is not null)
+                {
+                    Assert.True(contentText.Contains(expectedPage.AbsoluteUri, StringComparison.Ordinal));
+                }
+                var matches = Code.Matches(contentText);
                 Assert.True(matches.Count == 1);
                 code = matches[0].Value;
             }

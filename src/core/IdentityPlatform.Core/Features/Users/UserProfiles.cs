@@ -45,6 +45,7 @@ public static class UserProfileRules
         UserDirectoryRules.IsValid(new(details.Id, details.UserName, details.Enabled)) && IsEmail(details.Email);
 
     /// <summary>Excludes display names, lists, normalization aliases and control characters from a supplied mailbox.</summary>
-    private static bool IsEmail(string? value) => value is null || ApplicationEditorRules.IsText(value, EmailLength) &&
+    /// <example><code>bool valid = UserProfileRules.IsEmail("owner@example.test");</code></example>
+    public static bool IsEmail(string? value) => value is null || ApplicationEditorRules.IsText(value, EmailLength) &&
         !value.Any(char.IsWhiteSpace) && MailAddress.TryCreate(value, out var address) && address.Address == value;
 }
