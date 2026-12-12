@@ -1,3 +1,4 @@
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.Infrastructure.Features.Users;
@@ -46,10 +47,12 @@ internal sealed class OrdinarySessionWorker(IServiceScopeFactory scopes, TimePro
                 {
                     var now = clock.GetUtcNow();
                     var expired = now.ToUnixTimeSeconds();
+                    var resets = await scope.Owner.Database.Set<ResetCooldown>().Where(row => row.ExpiresAt <= expired)
+                        .OrderBy(row => row.ExpiresAt).ThenBy(row => row.Subject).Take(OrdinarySessionRetention.BatchSize).ExecuteDeleteAsync(cancellation);
                     var registrations = await scope.Owner.Database.Set<RegistrationRequest>().Where(row => row.ExpiresAt <= expired)
                         .OrderBy(row => row.ExpiresAt).ThenBy(row => row.Id).Take(OrdinarySessionRetention.BatchSize).ExecuteDeleteAsync(cancellation);
                     var sessions = await OrdinarySessionRetention.PruneAsync(scope.Owner.Database, policy.Value, now, cancellation);
-                    return Math.Max(registrations, sessions);
+                    return Math.Max(resets, Math.Max(registrations, sessions));
                 }, current, write: true);
                 await transaction.CommitAsync(current);
                 return count;

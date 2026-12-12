@@ -1555,7 +1555,12 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_ChangingOwnership_When_ProofIsUsed_Then_ExclusivityAndOriginalLockAreEnforced(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_DeliveredPublicProof_When_AnAdministratorIntervenes_Then_PriorityRequiresCommit(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_OneRemainingSlot_When_ReplicasCompete_Then_OnlyOneSubmissionIsAdmitted(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_PublicRecovery_When_TwoIssuersRedeem_Then_OnlyTheCommittedResetEndsAccess(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.SelfServiceResetBrowserTests.Given_PublicResetIsEnabled_When_TheRecipientChangesTheirPassword_Then_TheyCanSignInIndependently(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3217,7 +3222,12 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_OneRegistrationCode_When_TwoIssuersComplete_Then_OneOrdinaryUserAndAuditCommit(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_PendingRegistration_When_TheAddressIsTakenOrProofExpires_Then_NoAccountIsClaimed(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.RegistrationHttpTests.Given_RegistrationLimits_When_PeersReachCapacity_Then_OnlyANewWindowRestoresAdmission(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.RegistrationBrowserTests.Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_ChangingOwnership_When_ProofIsUsed_Then_ExclusivityAndOriginalLockAreEnforced(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_DeliveredPublicProof_When_AnAdministratorIntervenes_Then_PriorityRequiresCommit(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_OneRemainingSlot_When_ReplicasCompete_Then_OnlyOneSubmissionIsAdmitted(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_PublicRecovery_When_TwoIssuersRedeem_Then_OnlyTheCommittedResetEndsAccess(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.SelfServiceResetBrowserTests.Given_PublicResetIsEnabled_When_TheRecipientChangesTheirPassword_Then_TheyCanSignInIndependently(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -69213,6 +69223,212 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
         "typeName": "RegistrationBrowserTests",
         "methodName": "Given_RegistrationIsEnabled_When_TheRecipientChoosesCredentials_Then_TheyCanSignInIndependently",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_ChangingOwnership_When_ProofIsUsed_Then_ExclusivityAndOriginalLockAreEnforced(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_ChangingOwnership_When_ProofIsUsed_Then_ExclusivityAndOriginalLockAreEnforced",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_ChangingOwnership_When_ProofIsUsed_Then_ExclusivityAndOriginalLockAreEnforced(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_ChangingOwnership_When_ProofIsUsed_Then_ExclusivityAndOriginalLockAreEnforced",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_DeliveredPublicProof_When_AnAdministratorIntervenes_Then_PriorityRequiresCommit(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_DeliveredPublicProof_When_AnAdministratorIntervenes_Then_PriorityRequiresCommit",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_DeliveredPublicProof_When_AnAdministratorIntervenes_Then_PriorityRequiresCommit(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_DeliveredPublicProof_When_AnAdministratorIntervenes_Then_PriorityRequiresCommit",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_OneRemainingSlot_When_ReplicasCompete_Then_OnlyOneSubmissionIsAdmitted(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_OneRemainingSlot_When_ReplicasCompete_Then_OnlyOneSubmissionIsAdmitted",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_OneRemainingSlot_When_ReplicasCompete_Then_OnlyOneSubmissionIsAdmitted(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_OneRemainingSlot_When_ReplicasCompete_Then_OnlyOneSubmissionIsAdmitted",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_PublicRecovery_When_TwoIssuersRedeem_Then_OnlyTheCommittedResetEndsAccess(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_PublicRecovery_When_TwoIssuersRedeem_Then_OnlyTheCommittedResetEndsAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.SelfServiceResetHttpTests.Given_PublicRecovery_When_TwoIssuersRedeem_Then_OnlyTheCommittedResetEndsAccess(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "SelfServiceResetHttpTests",
+        "methodName": "Given_PublicRecovery_When_TwoIssuersRedeem_Then_OnlyTheCommittedResetEndsAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.SelfServiceResetBrowserTests.Given_PublicResetIsEnabled_When_TheRecipientChangesTheirPassword_Then_TheyCanSignInIndependently(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "SelfServiceResetBrowserTests",
+        "methodName": "Given_PublicResetIsEnabled_When_TheRecipientChangesTheirPassword_Then_TheyCanSignInIndependently",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.SelfServiceResetBrowserTests.Given_PublicResetIsEnabled_When_TheRecipientChangesTheirPassword_Then_TheyCanSignInIndependently(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "SelfServiceResetBrowserTests",
+        "methodName": "Given_PublicResetIsEnabled_When_TheRecipientChangesTheirPassword_Then_TheyCanSignInIndependently",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

@@ -1,12 +1,14 @@
 using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 
 namespace IdentityPlatform.AuthServer.Features.Accounts.Shared;
 
 /// <summary>Fails closed for disabled or unknown compiled pages instead of exposing every Razor page through MapRazorPages.</summary>
-internal sealed class AccountPageConvention(bool pilot, bool administrator, bool browser = false, bool managed = false, bool recovery = false, bool registration = false) : IPageRouteModelConvention
+internal sealed class AccountPageConvention(bool pilot, bool administrator, bool browser = false, bool managed = false, bool recovery = false, bool registration = false, bool reset = false) : IPageRouteModelConvention
 {
+    private const string Forgot = "/SelfService/Forgot", Change = "/SelfService/Change";
     private const string Start = "/Registration/Start", Complete = "/Registration/Complete";
     private const string ManagedPage = "/ManagedApplications/Index";
     private const string DevicePage = "/Devices/Index";
@@ -74,6 +76,10 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     /// <summary>Resolves an explicitly supported page only when its feature was enabled at composition.</summary>
     private string? AllowedRoute(string page)
     {
+        if (recovery && reset && page is Forgot or Change)
+        {
+            return (page == Forgot ? SelfServiceResetPolicy.Start : SelfServiceResetPolicy.Finish).TrimStart('/');
+        }
         if (recovery && registration && page is Start or Complete)
         {
             return (page == Start ? RegistrationProtection.Start : RegistrationProtection.Complete).TrimStart('/');

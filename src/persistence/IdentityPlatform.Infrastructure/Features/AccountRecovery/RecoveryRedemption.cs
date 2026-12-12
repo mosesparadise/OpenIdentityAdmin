@@ -17,7 +17,7 @@ internal sealed class RecoveryRedemption(IServiceScopeFactory factory, TimeProvi
     private const string User = "User", Reset = "UserPasswordRecovered", Confirmed = "UserRecoveryAddressConfirmed";
 
     /// <summary>Resolves a valid privately posted proof before acquiring issuer locks, then revalidates it inside the write transaction.</summary>
-    internal async Task<bool> CompleteAsync(string code, string? password, CancellationToken token)
+    internal async Task<bool> CompleteAsync(string code, string? password, CancellationToken token, bool selfService = false)
     {
         if (!RecoveryTokenProvider.TryRead(code, out var id, out var proof))
         {
@@ -26,7 +26,7 @@ internal sealed class RecoveryRedemption(IServiceScopeFactory factory, TimeProvi
         await using var lookup = factory.CreateAsyncScope();
         var database = lookup.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var candidate = await database.Set<RecoveryRequest>().AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token);
-        if (candidate is null || candidate.Consumed || candidate.ConfirmAddress != (password is null) ||
+        if (candidate is null || candidate.SelfService != selfService || candidate.Consumed || candidate.ConfirmAddress != (password is null) ||
             candidate.ExpiresAt <= clock.GetUtcNow().ToUnixTimeSeconds() || !candidate.Accepts(proof))
         {
             return false;
@@ -90,7 +90,7 @@ internal sealed class RecoveryRedemption(IServiceScopeFactory factory, TimeProvi
         var manager = scope.Services.GetRequiredService<UserProfileManager>();
         manager.RequireContext(db, token);
         var user = await manager.FindByIdAsync(row.UserId);
-        if (user is null || user.Id != row.UserId || row.Binding != RecoveryRequest.Bind(user, row.ConfirmAddress))
+        if (user is null || user.Id != row.UserId || row.SelfService != original.SelfService || row.Binding != original.Binding)
         {
             return false;
         }
@@ -99,9 +99,17 @@ internal sealed class RecoveryRedemption(IServiceScopeFactory factory, TimeProvi
         {
             return false;
         }
-        row.Consumed = true;
-        row.Verifier = null;
-        row.Revision = Guid.NewGuid();
+        // A delivery acknowledgement can advance Revision while Identity hashes the new password.
+        // Only consume the verified request generation. A lost race rolls back the native change.
+        var revision = Guid.NewGuid();
+        var consumed = await db.Set<RecoveryRequest>().Where(item => item.UserId == original.UserId &&
+                item.Id == original.Id && item.Binding == original.Binding && !item.Consumed && item.Verifier == original.Verifier)
+            .ExecuteUpdateAsync(update => update.SetProperty(item => item.Consumed, true)
+                .SetProperty(item => item.Verifier, (string?)null).SetProperty(item => item.Revision, revision), token);
+        if (consumed != 1)
+        {
+            return false;
+        }
         if (password is not null)
         {
             await AccountSessionRevocation.RevokeAsync(db, user.Id, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);

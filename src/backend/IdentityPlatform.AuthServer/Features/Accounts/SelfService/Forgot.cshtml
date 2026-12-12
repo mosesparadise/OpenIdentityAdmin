@@ -1,0 +1,33 @@
+@page "/account/forgot-password"
+@using IdentityPlatform.AuthServer.Features.Accounts.SelfService
+@using IdentityPlatform.Core.Features.Users
+@using IdentityPlatform.Infrastructure.Features.AccountRecovery
+@model ForgotModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ForgotModel> Text
+@{ ViewData["Title"] = Text["Forgot"]; }
+<section class="card" aria-labelledby="heading">
+  @if (Model.Submitted)
+  {
+    <h1 id="heading">@Text["Check"]</h1>
+    <p>@Text["Delivery"]</p>
+    <a class="primary" href="@SelfServiceResetPolicy.Finish">@Text["Enter"]</a>
+    <p>@Text["Help"]</p>
+  }
+  else
+  {
+    <h1 id="heading">@Text["Forgot"]</h1>
+    <p>@Text["Introduction"]</p>
+    <form asp-antiforgery="true" method="post" action="@SelfServiceResetPolicy.Start">
+      <div class="field">
+        <label for="username">@Text["Username"]</label>
+        <input id="username" name="@ForgotModel.Username" autocomplete="username" autocapitalize="none" maxlength="@UserDirectoryRules.UserNameLength" required />
+      </div>
+      <div class="field">
+        <label for="email">@Text["Email"]</label>
+        <input id="email" name="@ForgotModel.Email" type="email" autocomplete="email" maxlength="@UserProfileRules.EmailLength" required />
+      </div>
+      <button class="primary" type="submit">@Text["Send"]</button>
+    </form>
+  }
+  <p><a href="/account/sign-in">@Text["SignIn"]</a></p>
+</section>

@@ -166,7 +166,7 @@ internal static class OrdinarySessionCandidates
     }
 
     /// <summary>Re-reads the previously selected linked refresh entries and their authorizations through an independent database context.</summary>
-    internal static async Task RequireGrantsAsync(BrowserHttpsFixture host, Dictionary<string, (string Grant, string Subject)> expected)
+    internal static async Task RequireGrantsAsync(BrowserHttpsFixture host, Dictionary<string, (string Grant, string Subject)> expected, string? revokedSubject = null)
     {
         await using var scope = host.IssuerServices.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
@@ -179,8 +179,9 @@ internal static class OrdinarySessionCandidates
         {
             var original = expected[row.Id!];
             Assert.Equal((original.Grant, original.Subject, original.Subject), (row.GrantId, row.GrantSubject, row.Subject));
-            Assert.Equal(Statuses.Valid, row.Status);
-            Assert.Equal(Statuses.Valid, row.GrantStatus);
+            var status = original.Subject == revokedSubject ? Statuses.Revoked : Statuses.Valid;
+            Assert.Equal(status, row.Status);
+            Assert.Equal(status, row.GrantStatus);
         });
     }
 }

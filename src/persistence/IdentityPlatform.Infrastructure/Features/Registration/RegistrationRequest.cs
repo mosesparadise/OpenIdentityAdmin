@@ -50,16 +50,19 @@ internal sealed class RegistrationRequest
         row.HasIndex(item => item.Recipient).IsUnique();
         row.HasIndex(item => item.ExpiresAt);
         row.HasIndex(item => new { item.Delivered, item.NextAttempt });
-        var budget = builder.Entity<RegistrationWindow>();
+        var budget = builder.Entity<PublicRequestWindow>();
+        const string OriginalTable = "RegistrationWindow";
+        budget.ToTable(OriginalTable);
         budget.Property(item => item.Id).ValueGeneratedNever();
-        budget.HasData(new RegistrationWindow { Id = RegistrationWindow.Request }, new RegistrationWindow { Id = RegistrationWindow.Complete });
+        budget.HasData(new PublicRequestWindow { Id = PublicRequestWindow.Request }, new PublicRequestWindow { Id = PublicRequestWindow.Complete },
+            new PublicRequestWindow { Id = PublicRequestWindow.ResetStart }, new PublicRequestWindow { Id = PublicRequestWindow.ResetFinish });
     }
 }
 
 /// <summary>Shares fixed request and completion limits between all issuer instances.</summary>
-internal sealed class RegistrationWindow
+internal sealed class PublicRequestWindow
 {
-    internal const int Request = 1, Complete = 2;
+    internal const int Request = 1, Complete = 2, ResetStart = 3, ResetFinish = 4;
     public int Id
     {
         get; init;

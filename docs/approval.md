@@ -1,5 +1,7 @@
 # Documentation approval
 
+**Self-service password reset (12 December 2026).** The owner approved [optional public initiation](../specs/042-self-service-password-reset/spec.md) with the username and a confirmed email address held by no other account. Operators must opt in separately. Shared addresses retain administrator-assisted recovery. The existing successful-reset revocation policy remains in force.
+
 **Optional public registration (12 December 2026).** The owner accepted the recommendation to require an unused email address for public registration. Registration is disabled by default. The mailbox holder chooses credentials after receiving a single-use proof. Administrators may continue to manage shared addresses. [Registration policy](../specs/041-optional-public-registration/spec.md)
 
 **Additional frozen migration fixture advisory (12 December 2026).** The owner approved [GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr) only for Microsoft.Extensions.Identity.Core 10.0.12 in the isolated producer at `38eb41e06d40b6addbe57e3af839f912645e6dea`. The affected Unicode normalization can cause denial of service. The fixture uses fixed synthetic names with disposable databases and preserves the historical dependency graph. The active project uses patched 10.0.16. This addition takes effect on 12 December 2026 and expires with the original exception at 00:00 UTC on 9 January 2027. All other audit requirements below remain in force.
