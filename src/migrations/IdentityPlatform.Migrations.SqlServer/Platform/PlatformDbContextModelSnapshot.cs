@@ -59,6 +59,11 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         .IsConcurrencyToken()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("SelfService")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Verifier")
                         .HasMaxLength(64)
                         .IsUnicode(false)
@@ -72,6 +77,32 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasIndex("Consumed", "Delivered", "NextAttemptAt");
 
                     b.ToTable("RecoveryRequest", "platform");
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.AccountRecovery.ResetCooldown", b =>
+                {
+                    b.Property<string>("Subject")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Subject");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.HasIndex("Recipient")
+                        .IsUnique();
+
+                    b.ToTable("ResetCooldown", "platform");
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.ApplicationGrantApproval", b =>
@@ -2016,6 +2047,48 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         });
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Registration.PublicRequestWindow", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<long>("StartedAt")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RegistrationWindow", "platform");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Attempts = 0,
+                            StartedAt = 0L
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Attempts = 0,
+                            StartedAt = 0L
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Attempts = 0,
+                            StartedAt = 0L
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Attempts = 0,
+                            StartedAt = 0L
+                        });
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Registration.RegistrationRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2059,36 +2132,6 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasIndex("Delivered", "NextAttempt");
 
                     b.ToTable("RegistrationRequest", "platform");
-                });
-
-            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Registration.RegistrationWindow", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Attempts")
-                        .HasColumnType("int");
-
-                    b.Property<long>("StartedAt")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("RegistrationWindow", "platform");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Attempts = 0,
-                            StartedAt = 0L
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Attempts = 0,
-                            StartedAt = 0L
-                        });
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Users.AccountDeletionJob", b =>

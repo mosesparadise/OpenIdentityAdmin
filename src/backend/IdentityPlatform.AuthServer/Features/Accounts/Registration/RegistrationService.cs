@@ -17,17 +17,16 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.Registration;
 internal sealed class RegistrationService(IServiceScopeFactory factory, TimeProvider clock, RegistrationProtection protection)
 {
     internal const int PasswordLimit = 256, CodeLength = 76;
-    private const int RequestLimit = 30, CompletionLimit = 120, WindowSeconds = 60;
     private const string Requested = "RegistrationRequested", Created = "RegistrationCompleted", Visitor = "Visitor";
     private const string Pending = "Registration", Subject = "User", IdFormat = "N";
 
     /// <summary>Charges even invalid addresses and never reports eligibility to the requesting browser.</summary>
     internal Task<RegistrationResult> RequestAsync(string? address, CancellationToken token) =>
-        RunAsync(RegistrationWindow.Request, (scope, db, current) => QueueAsync(scope, db, address, current), token);
+        RunAsync(PublicRequestWindow.Request, (scope, db, current) => QueueAsync(scope, db, address, current), token);
 
     /// <summary>Checks the deployment budget before any mailbox or username lookup.</summary>
     internal Task<RegistrationResult> CompleteAsync(string? code, string? username, string? password, CancellationToken token) =>
-        RunAsync(RegistrationWindow.Complete, (scope, db, current) => RedeemAsync(scope, db, code, username, password, current), token);
+        RunAsync(PublicRequestWindow.Complete, (scope, db, current) => RedeemAsync(scope, db, code, username, password, current), token);
 
     /// <summary>Commits the attempt independently so failures and cancelled writes cannot reopen the shared budget.</summary>
     private async Task<RegistrationResult> RunAsync(int window,
@@ -36,7 +35,7 @@ internal sealed class RegistrationService(IServiceScopeFactory factory, TimeProv
         var request = new ProtocolStorageRequest(clock, token);
         try
         {
-            if (!await request.RunAsync(factory, (scope, current) => ChargeAsync(scope, window, current)))
+            if (!await request.RunAsync(factory, (scope, current) => PublicFormBudget.ChargeAsync(scope, window, current)))
             {
                 return RegistrationResult.Invalid;
             }
@@ -44,26 +43,6 @@ internal sealed class RegistrationService(IServiceScopeFactory factory, TimeProv
                 (db, cancellation) => work(scope, db, cancellation), current));
         }
         finally { await request.DrainAsync(); }
-    }
-
-    /// <summary>Increments a fixed migration-seeded window with one conditional statement, including at rollover.</summary>
-    private static async ValueTask<bool> ChargeAsync(ProtocolStorageScope scope, int window, CancellationToken token)
-    {
-        scope.Services.GetRequiredService<ProtocolStorageSelection>().Select(ProtocolStorageMode.Owned);
-        await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
-        var admitted = await scope.Owner.RunAsync(async current =>
-        {
-            var db = (PlatformDbContext)scope.Owner.Database;
-            var now = scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds();
-            var cutoff = now - WindowSeconds;
-            var limit = window == RegistrationWindow.Request ? RequestLimit : CompletionLimit;
-            return await db.Set<RegistrationWindow>().Where(row => row.Id == window && row.StartedAt <= now &&
-                    (row.StartedAt <= cutoff || row.Attempts < limit))
-                .ExecuteUpdateAsync(update => update.SetProperty(row => row.Attempts, row => row.StartedAt <= cutoff ? 1 : row.Attempts + 1)
-                    .SetProperty(row => row.StartedAt, row => row.StartedAt <= cutoff ? now : row.StartedAt), current) == 1;
-        }, token, write: true);
-        await transaction.CommitAsync(token);
-        return admitted;
     }
 
     /// <summary>Coalesces by native normalized address without claiming a username or creating a provisional account.</summary>

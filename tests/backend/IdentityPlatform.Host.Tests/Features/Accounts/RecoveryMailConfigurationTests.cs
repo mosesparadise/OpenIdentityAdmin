@@ -22,6 +22,28 @@ public sealed class RecoveryMailConfigurationTests
 
     private const string RegistrationSwitch = "PublicRegistration:Enabled", RegistrationKey = "PublicRegistration:Key";
 
+    /// <summary>Rejects missing transport and equivalent keys, then checks independent worker activation.</summary>
+    [Fact]
+    public async Task Given_SelfServiceReset_When_ComposingDelivery_Then_OnlyAnIndependentKeyEnablesPublicProofs()
+    {
+        const string Reset = "SelfServiceReset:Enabled", Secret = "SelfServiceReset:Key", Space = " ";
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration[Reset] = bool.TrueString;
+        Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        Configure(builder);
+        Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        builder.Configuration[Secret] = builder.Configuration[Prefix + Key] + Space;
+        Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        builder.Configuration[Secret] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes));
+        builder.Configuration[RegistrationKey] = builder.Configuration[Secret] + Space;
+        Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        builder.Configuration[RegistrationKey] = null;
+        builder.AddRecoveryMail();
+        await using var app = builder.Build();
+        Assert.NotNull(app.Services.GetRequiredService<SelfServiceResetPolicy>());
+        Assert.Single(app.Services.GetServices<IHostedService>().OfType<RecoveryMailWorker>());
+    }
+
     /// <summary>Requires a separate key and a fully configured mail transport before enabling registration.</summary>
     [Fact]
     public async Task Given_RegistrationOptions_When_ComposingMail_Then_OnlyCompleteOptInEnablesDelivery()

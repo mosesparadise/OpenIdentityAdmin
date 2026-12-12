@@ -68,6 +68,41 @@ public sealed class LocalDemoIssuerTests(LocalDemoFixture fixture) : IClassFixtu
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task Given_SelfServiceReset_When_TheIssuerStarts_Then_OnlyExplicitOptInOffersBothForms(bool enabled)
+    {
+        const string ResetEnabled = "SelfServiceReset:Enabled", ResetKey = "SelfServiceReset:Key";
+        const string Forgot = "/account/forgot-password", Change = "/account/reset-password", ResetLink = "Forgot password?";
+        const string Query = "?returnUrl=/unexpected";
+        using var startup = new StartupContext([]);
+        var builder = Create(fixture.IssuerSettings(fixture.CreateRoot()));
+        builder.Configuration[Recovery] = bool.TrueString;
+        if (enabled)
+        {
+            builder.Configuration[ResetEnabled] = bool.TrueString;
+            builder.Configuration[ResetKey] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(KeySize));
+        }
+        await using var app = builder.AddConfigurations().ConfigureServices(startup).Build();
+        app.ConfigureApplication(startup);
+        var token = TestContext.Current.CancellationToken;
+        await app.StartAsync(token);
+        using var client = app.GetTestClient();
+        client.BaseAddress = new Uri(LocalDemoProfile.Issuer);
+        var login = await client.GetStringAsync(Login, token);
+        Assert.Equal(enabled, login.Contains(ResetLink, StringComparison.Ordinal));
+        foreach (var path in new[] { Forgot, Change })
+        {
+            using var page = await client.GetAsync(path, token);
+            Assert.Equal(enabled ? HttpStatusCode.OK : HttpStatusCode.NotFound, page.StatusCode);
+            using var redirected = await client.GetAsync(path + Query, token);
+            Assert.Equal(enabled ? HttpStatusCode.BadRequest : HttpStatusCode.NotFound, redirected.StatusCode);
+        }
+        await app.StopAsync(token);
+    }
+
+    /// <summary>Checks direct GET, link visibility and rejection of caller-selected destinations on the production route convention.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task Given_OptionalRegistration_When_TheIssuerStarts_Then_OnlyExplicitOptInOffersBothForms(bool enabled)
     {
         const string Query = "?returnUrl=/unexpected";

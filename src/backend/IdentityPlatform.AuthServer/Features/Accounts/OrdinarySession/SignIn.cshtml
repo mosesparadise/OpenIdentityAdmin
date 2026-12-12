@@ -1,5 +1,6 @@
 @page "/account/sign-in"
 @using IdentityPlatform.Core.Features.Users
+@using IdentityPlatform.Infrastructure.Features.AccountRecovery
 @using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession
 @model SignInModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<AccountModel> Text
@@ -21,6 +22,10 @@
     </div>
     <button class="primary" type="submit">@Text["SignIn"]</button>
   </form>
+  @if (HttpContext.RequestServices.GetService<SelfServiceResetPolicy>() is not null)
+  {
+    <p><a href="@SelfServiceResetPolicy.Start">@Text["Forgot"]</a></p>
+  }
   @if (HttpContext.RequestServices.GetService<IdentityPlatform.Infrastructure.Features.Registration.RegistrationProtection>() is not null)
   {
     <p><a href="@IdentityPlatform.Infrastructure.Features.Registration.RegistrationProtection.Start">@Text["Register"]</a></p>

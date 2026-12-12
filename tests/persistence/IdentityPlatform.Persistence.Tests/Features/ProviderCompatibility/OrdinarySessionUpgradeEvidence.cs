@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Globalization;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.Infrastructure.Features.Users;
@@ -50,8 +51,16 @@ internal static class OrdinarySessionUpgradeEvidence
         var token = fixture.Token;
         var requests = database.Set<RegistrationRequest>();
         Assert.False(await requests.AnyAsync(token));
-        const int WindowCount = 2;
-        Assert.Equal(WindowCount, await database.Set<RegistrationWindow>().CountAsync(row => row.Attempts == 0 && row.StartedAt == 0, token));
+        const int WindowCount = 4;
+        Assert.Equal(WindowCount, await database.Set<PublicRequestWindow>().CountAsync(row => row.Attempts == 0 && row.StartedAt == 0, token));
+        var cooldown = new ResetCooldown { Subject = Subject, Recipient = Stamp, ExpiresAt = Future };
+        database.Add(cooldown);
+        await database.SaveChangesAsync(token);
+        var registration = provider == PostgreSql ? DeviceKeyUpgradeTests.PgRegistration : DeviceKeyUpgradeTests.SqlRegistration;
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(registration));
+        Assert.Equal(Subject, await database.Set<ResetCooldown>().Select(row => row.Subject).SingleAsync(token));
+        database.Remove(cooldown);
+        await database.SaveChangesAsync(token);
         var pending = new RegistrationRequest { Id = Guid.NewGuid(), Recipient = Subject, Envelope = [1] };
         database.Add(pending);
         await database.SaveChangesAsync(token);

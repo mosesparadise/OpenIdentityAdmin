@@ -3,6 +3,7 @@ using IdentityPlatform.Administrator.Tests.Features.ApplicationGrants;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Core.Features.Users;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Identity;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Registration;
@@ -101,6 +102,8 @@ public sealed class AccountDeletionWorkerTests(BootstrapFixture fixture)
         db.Add(new PlatformUser { Id = Subject, UserName = Name, NormalizedUserName = Name.ToUpperInvariant(), IsEnabled = false });
         db.Add(new ClosedAccountSubject { SubjectId = Subject });
         var expired = test.Clock.GetUtcNow().AddDays(-RetainedDays).ToUnixTimeSeconds();
+        db.Add(new ResetCooldown { Subject = Subject, Recipient = Subject, ExpiresAt = expired });
+        db.Add(new ResetCooldown { Subject = Name, Recipient = Name, ExpiresAt = long.MaxValue });
         db.Add(new RegistrationRequest { Id = Guid.NewGuid(), Recipient = Subject, Envelope = [1], ExpiresAt = expired });
         db.Add(new RegistrationRequest { Id = Guid.NewGuid(), Recipient = Name, Envelope = [1], ExpiresAt = long.MaxValue });
         db.AddRange(new LocalIdentitySession { Id = OrdinarySession, UserId = SessionSubject, SecurityStamp = Name, ExpiresAt = expired },
@@ -164,6 +167,7 @@ public sealed class AccountDeletionWorkerTests(BootstrapFixture fixture)
             Assert.NotEqual(AccountDeletionState.InterventionRequired, row.State);
             if (row.State == AccountDeletionState.Completed && !await database.Set<LocalIdentitySession>().AnyAsync(session => session.Id == OrdinarySession, token))
             {
+                Assert.Equal(Name, await database.Set<ResetCooldown>().Select(row => row.Subject).SingleAsync(token));
                 Assert.Equal(Name, await database.Set<RegistrationRequest>().Select(request => request.Recipient).SingleAsync(token));
                 Assert.True(await database.Set<LocalIdentitySession>().AnyAsync(session => session.Id == LegacySession, token));
                 return;

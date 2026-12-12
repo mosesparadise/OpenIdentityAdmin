@@ -118,7 +118,7 @@ public sealed class RegistrationHttpTests(BootstrapFixture fixture)
         using var second = new OrdinarySessionBrowser(endpoint.Address, origin);
         await using var scope = issuer.IssuerServices.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
-        var windows = await db.Set<RegistrationWindow>().OrderBy(row => row.Id).ToArrayAsync(Token);
+        var windows = await db.Set<PublicRequestWindow>().OrderBy(row => row.Id).ToArrayAsync(Token);
         windows[0].Attempts = Requests - 1;
         windows[CompletionIndex].Attempts = Completions - 1;
         windows[0].StartedAt = windows[CompletionIndex].StartedAt = clock.Now.ToUnixTimeSeconds();

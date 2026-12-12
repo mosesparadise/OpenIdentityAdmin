@@ -40,6 +40,15 @@ internal static class RecoveryAdmission
         {
             throw new InvalidDataException();
         }
+        if (request is { SelfService: true })
+        {
+            // An administrator takes precedence even if the worker has just acknowledged delivery.
+            var prior = request.Id;
+            db.Entry(request).State = EntityState.Detached;
+            await db.Set<RecoveryRequest>().Where(row => row.Id == prior && row.UserId == intent.Id && row.SelfService)
+                .ExecuteDeleteAsync(current);
+            request = null;
+        }
         if (request is not null && now < request.ExpiresAt && !(request.ConfirmAddress && request.Consumed && binding is not null))
         {
             return view;

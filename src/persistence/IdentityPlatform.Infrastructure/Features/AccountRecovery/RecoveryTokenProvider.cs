@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IdentityPlatform.Infrastructure.Features.AccountRecovery;
 
 /// <summary>Lets native Identity validate the exact mail proof only inside its original redemption transaction.</summary>
-internal sealed class RecoveryTokenProvider(PlatformDbContext database, TimeProvider clock, NativeOperation operation) : IUserTwoFactorTokenProvider<PlatformUser>
+internal sealed class RecoveryTokenProvider(PlatformDbContext database, TimeProvider clock, NativeOperation operation, SelfServiceResetPolicy? policy = null) : IUserTwoFactorTokenProvider<PlatformUser>
 {
     internal const string Name = "OrdinaryAccountRecovery";
     private const string IdFormat = "N";
@@ -41,7 +41,8 @@ internal sealed class RecoveryTokenProvider(PlatformDbContext database, TimeProv
         operation.RequireContext(database, cancellation);
         var current = await database.Set<RecoveryRequest>().AsNoTracking().SingleOrDefaultAsync(row => row.Id == id && row.UserId == user.Id, cancellation);
         return current is not null && current.UserId == user.Id && current.ConfirmAddress == confirmAddress && !current.Consumed &&
-            current.ExpiresAt > clock.GetUtcNow().ToUnixTimeSeconds() && current.Binding == RecoveryRequest.Bind(user, confirmAddress) && current.Accepts(proof);
+            current.ExpiresAt > clock.GetUtcNow().ToUnixTimeSeconds() && current.Accepts(proof) &&
+            await current.MatchesAsync(database, user, policy, cancellation);
     }
 
     /// <summary>Only the delivery worker can issue the original mail proof.</summary>

@@ -12,6 +12,11 @@ internal static class Setup
         var mail = builder.Configuration.GetValue<bool>(Enabled)
             ? new RecoveryMail(builder.Configuration, builder.Environment.IsDevelopment()) : null;
         var registration = RecoveryMail.ReadRegistration(builder.Configuration, mail);
+        var selfService = RecoveryMail.ReadSelfService(builder.Configuration, mail);
+        if (selfService is not null)
+        {
+            builder.Services.AddSingleton(selfService);
+        }
         if (mail is not null)
         {
             builder.Services.TryAddSingleton(TimeProvider.System);
