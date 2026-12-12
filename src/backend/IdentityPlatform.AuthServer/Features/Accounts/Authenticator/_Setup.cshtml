@@ -1,0 +1,72 @@
+@using IdentityPlatform.AuthServer.Features.Accounts.Authenticator
+@model FactorPage
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VerifyModel> Text
+<section class="card" data-ordinary-account aria-labelledby="heading">
+  @if (Model.Codes is not null)
+  {
+    <h1 id="heading">@Text["Save"]</h1>
+    <p>@Text["Once"]</p>
+    <ul class="recovery-codes" aria-label="@Text["RecoveryCodes"]">
+      @foreach (var item in Model.Codes)
+      {
+        <li><code>@item</code></li>
+      }
+    </ul>
+    <p>@Text["Changed"]</p>
+    <a class="primary" href="/account/sign-in">@Text["SignIn"]</a>
+  }
+  else
+  {
+    <h1 id="heading">@Text[Model.Regenerate ? "ReplaceCodes" : Model.Recovery ? "Recover" : Model.Enrolled ? "Replace" : "Connect"]</h1>
+    @if (Model.Failed)
+    {
+      <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["Failed"]</p></div>
+    }
+    @if (Model.FormTicket is not null)
+    {
+      @if (Model.Recovery)
+      {
+        <p>@Text["LostHelp"]</p>
+      }
+      @if (!Model.Regenerate)
+      {
+        <p>@Text["Setup"]</p>
+        <div class="field">
+          <label for="setup-key">@Text["Key"]</label>
+          <input id="setup-key" value="@Model.Seed" readonly autocomplete="off" spellcheck="false" />
+        </div>
+      }
+      <p>@Text[Model.Regenerate ? "Refresh" : Model.Enrolled ? "Rotate" : "Enroll"]</p>
+      <form asp-antiforgery="true" method="post" action="@Model.Path">
+        <input type="hidden" name="Ticket" value="@Model.FormTicket" />
+        @if (!Model.Recovery)
+        {
+          <div class="field">
+            <label for="password">@Text["Password"]</label>
+            <input id="password" name="Password" type="password" maxlength="256" autocomplete="current-password" required />
+          </div>
+        }
+        @if (Model.Enrolled)
+        {
+          <div class="field">
+            <label for="proof">@Text[Model.Recovery ? "Backup" : "CurrentCode"]</label>
+            <input id="proof" name="Proof" type="@(Model.Recovery ? "password" : "text")" inputmode="@(Model.Recovery ? "text" : "numeric")" maxlength="@(Model.Recovery ? 32 : 6)" autocomplete="one-time-code" spellcheck="false" required />
+          </div>
+        }
+        @if (!Model.Regenerate)
+        {
+          <div class="field">
+            <label for="new-code">@Text["NewCode"]</label>
+            <input id="new-code" name="Code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required />
+          </div>
+        }
+        <button class="primary" type="submit">@Text[Model.Regenerate ? "ReplaceCodes" : Model.Enrolled ? "Replace" : "Enable"]</button>
+      </form>
+    }
+    @if (Model.Failed && Model.Recovery)
+    {
+      <p><a href="@FactorTickets.Recover">@Text["TryAgain"]</a></p>
+    }
+    <p><a href="@(Model.Recovery ? FactorTickets.Verify : "/account")">@Text["Cancel"]</a></p>
+  }
+</section>

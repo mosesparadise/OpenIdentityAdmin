@@ -7,6 +7,10 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession;
 /// <example><code>// GET /account on the issuer HTTPS origin.</code></example>
 public sealed class AccountModel : PageModel
 {
+    public bool Enrolled
+    {
+        get; private set;
+    }
     public string? AccountName
     {
         get; private set;
@@ -26,7 +30,9 @@ public sealed class AccountModel : PageModel
         }
         var browser = HttpContext.RequestServices.GetRequiredService<SessionBrowser>();
         var sessions = HttpContext.RequestServices.GetRequiredService<OrdinarySessionService>();
-        AccountName = await sessions.GetUsernameAsync(browser.Handle(Request), token);
+        var receipt = await sessions.CurrentAsync(browser.Handle(Request), token);
+        AccountName = receipt?.Username;
+        Enrolled = receipt?.Enrolled == true;
         return Page();
     }
 }

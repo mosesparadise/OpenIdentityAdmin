@@ -1,0 +1,22 @@
+@page "/account/verify"
+@using IdentityPlatform.AuthServer.Features.Accounts.Authenticator
+@model VerifyModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VerifyModel> Text
+@{ ViewData["Title"] = Text["Verify"]; }
+<section class="card" data-ordinary-account aria-labelledby="heading">
+  <h1 id="heading">@Text["Verify"]</h1>
+  @if (Model.Failed)
+  {
+    <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["VerifyFailed"]</p></div>
+  }
+  <p>@Text["Instructions"]</p>
+  <form asp-antiforgery="true" method="post" action="@FactorTickets.Verify">
+    <div class="field">
+      <label for="code">@Text["CurrentCode"]</label>
+      <input id="code" name="Code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required />
+    </div>
+    <button type="submit" class="primary">@Text["Continue"]</button>
+  </form>
+  <p><a href="@FactorTickets.Recover">@Text["Lost"]</a></p>
+  <p><a href="/account/sign-in">@Text["Restart"]</a></p>
+</section>

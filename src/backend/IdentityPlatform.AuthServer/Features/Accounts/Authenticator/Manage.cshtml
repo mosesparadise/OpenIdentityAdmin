@@ -1,0 +1,6 @@
+@page "/account/authenticator"
+@using IdentityPlatform.AuthServer.Features.Accounts.Authenticator
+@model ManageModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VerifyModel> Text
+@{ ViewData["Title"] = Text[Model.Codes is null ? "App" : "Save"]; }
+<partial name="/Features/Accounts/Authenticator/_Setup.cshtml" model="Model" />

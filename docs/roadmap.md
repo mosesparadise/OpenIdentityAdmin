@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — ordinary authenticator apps, 12 December 2026
+
+[Enrollment, two-step sign-in and recovery codes](../specs/043-ordinary-authenticators/spec.md) are the next three M05-C journeys. [Operator guide](../specs/043-ordinary-authenticators/verification.md) · [Delivery register](../specs/043-ordinary-authenticators/tasks.md)
+
 ## Completed — optional self-service password reset, 12 December 2026
 
 An ordinary password holder can request a reset from **Forgot password?** when the operator enables the feature. It requires the username and a confirmed email address held by no other account. Shared addresses still require administrator help. [PR #208](https://github.com/mosesparadise/OpenIdentityAdmin/pull/208) · [Operator guide and hosted acceptance](../specs/042-self-service-password-reset/verification.md#hosted-acceptance) · [Delivery register](../specs/042-self-service-password-reset/tasks.md)

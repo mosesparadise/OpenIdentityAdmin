@@ -14,6 +14,10 @@ internal sealed class ProtectedFactorStore(PlatformDbContext database, FactorPro
     internal override async Task<string?> ReadAsync(PlatformUser user, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (access.Ordinary(user, cancellationToken) is { } ordinary)
+        {
+            return ordinary.Seed;
+        }
         if (access.Staged is { } staged)
         {
             access.RequireCurrent();
@@ -51,9 +55,12 @@ internal sealed class ProtectedFactorStore(PlatformDbContext database, FactorPro
     }
 
     /// <summary>Dispatches native recovery replacement through the protected factor adapter.</summary>
-    internal override Task ReplaceAsync(PlatformUser user, IEnumerable<string> codes, CancellationToken cancellationToken) => recovery.ReplaceAsync(user, codes, cancellationToken);
+    internal override Task ReplaceAsync(PlatformUser user, IEnumerable<string> codes, CancellationToken cancellationToken) =>
+        access.Ordinary(user, cancellationToken) is { } ordinary ? ordinary.ReplaceAsync(codes) : recovery.ReplaceAsync(user, codes, cancellationToken);
     /// <summary>Dispatches native single-use recovery redemption through the protected factor adapter.</summary>
-    internal override Task<bool> RedeemAsync(PlatformUser user, string code, CancellationToken cancellationToken) => recovery.RedeemAsync(user, code, cancellationToken);
+    internal override Task<bool> RedeemAsync(PlatformUser user, string code, CancellationToken cancellationToken) =>
+        access.Ordinary(user, cancellationToken) is { } ordinary ? ordinary.RedeemAsync(code) : recovery.RedeemAsync(user, code, cancellationToken);
     /// <summary>Dispatches native recovery counting through the protected factor adapter.</summary>
-    internal override Task<int> CountAsync(PlatformUser user, CancellationToken cancellationToken) => recovery.CountAsync(user, cancellationToken);
+    internal override Task<int> CountAsync(PlatformUser user, CancellationToken cancellationToken) =>
+        access.Ordinary(user, cancellationToken) is { } ordinary ? Task.FromResult(ordinary.Verifiers.Count) : recovery.CountAsync(user, cancellationToken);
 }

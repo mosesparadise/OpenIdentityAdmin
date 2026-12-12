@@ -49,4 +49,9 @@
   </data>
   <data name="Register"><value>Create an account</value></data>
   <data name="Forgot"><value>Forgot password?</value></data>
+  <data name="Enabled"><value>Two-step verification is on.</value></data>
+  <data name="Replace"><value>Replace authenticator app</value></data>
+  <data name="Codes"><value>Replace recovery codes</value></data>
+  <data name="Connect"><value>Set up an authenticator app</value></data>
+  <data name="Help"><value>Contact your administrator if you need to reset your password.</value></data>
 </root>

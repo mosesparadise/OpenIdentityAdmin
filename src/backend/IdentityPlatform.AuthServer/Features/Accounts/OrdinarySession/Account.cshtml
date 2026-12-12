@@ -8,7 +8,18 @@
   {
     <h1 id="heading">@Text["Account"]</h1>
     <p>@Text["Username"] <strong>@Model.AccountName</strong></p>
-    <p><a href="/account/recovery/account">@Text["Recovery"]</a></p>
+    @if (Model.Enrolled)
+    {
+      <p>@Text["Enabled"]</p>
+      <p><a href="/account/authenticator">@Text["Replace"]</a></p>
+      <p><a href="/account/recovery-codes">@Text["Codes"]</a></p>
+      <p>@Text["Help"]</p>
+    }
+    else
+    {
+      <p><a href="/account/authenticator">@Text["Connect"]</a></p>
+      <p><a href="/account/recovery/account">@Text["Recovery"]</a></p>
+    }
     <a href="@SessionBrowser.Logout">@Text["SignOut"]</a>
   }
   else

@@ -11,7 +11,11 @@ internal sealed class OrdinarySessionService(IServiceScopeFactory factory, TimeP
     private const int PasswordLength = 256;
 
     /// <summary>Charges the deployment window before lookup and publishes only a committed, current session handle.</summary>
-    internal async Task<string?> SignInAsync(string username, string password, string? previousHandle, CancellationToken token)
+    internal async Task<string?> SignInAsync(string username, string password, string? previousHandle, CancellationToken token) =>
+        (await BeginAsync(username, password, previousHandle, token))?.Session?.Id;
+
+    /// <summary>Separates password-only admission from partial proof for an enrolled owner.</summary>
+    internal async Task<OrdinarySessionAdmission.Admission?> BeginAsync(string username, string password, string? previousHandle, CancellationToken token)
     {
         var request = new ProtocolStorageRequest(clock, token);
         OrdinarySessionAdmission.Admission result;
@@ -30,18 +34,22 @@ internal sealed class OrdinarySessionService(IServiceScopeFactory factory, TimeP
         {
             dummy.Verify(password);
         }
-        return result.Session?.Current(clock) == true ? result.Session.Id : null;
+        return result.Session?.Current(clock) == true || result.Challenge is not null ? result : null;
     }
 
     /// <summary>Checks current subject, credential, privilege and session state before disclosing the username.</summary>
-    internal async Task<string?> GetUsernameAsync(string? handle, CancellationToken token)
+    internal async Task<string?> GetUsernameAsync(string? handle, CancellationToken token) =>
+        (await CurrentAsync(handle, token))?.Username;
+
+    /// <summary>Includes the verified assurance level for choosing the owner's available settings.</summary>
+    internal async Task<OrdinarySessionReceipt?> CurrentAsync(string? handle, CancellationToken token)
     {
         if (!OrdinarySessionPolicy.IsHandle(handle))
         {
             return null;
         }
         var receipt = await WithSessionAsync((scope, db, current) => OrdinarySessionAdmission.ReadAsync(scope, db, handle!, current), token);
-        return receipt?.Current(clock) == true ? receipt.Username : null;
+        return receipt?.Current(clock) == true ? receipt : null;
     }
 
     /// <summary>Revokes just the current confirmed handle and commits the corresponding sanitized audit.</summary>
@@ -63,7 +71,7 @@ internal sealed class OrdinarySessionService(IServiceScopeFactory factory, TimeP
 }
 
 /// <summary>Carries the committed ordinary account observation only until the original session expires.</summary>
-internal sealed record OrdinarySessionReceipt(string Id, string Username, long Issued, long Expires)
+internal sealed record OrdinarySessionReceipt(string Id, string Username, long Issued, long Expires, bool Enrolled)
 {
     /// <summary>Checks the original closed-open validity interval, including at publication after cleanup.</summary>
     internal bool Current(TimeProvider clock)

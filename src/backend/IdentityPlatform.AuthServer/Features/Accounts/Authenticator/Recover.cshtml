@@ -1,0 +1,6 @@
+@page "/account/recover-authenticator"
+@using IdentityPlatform.AuthServer.Features.Accounts.Authenticator
+@model RecoverModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VerifyModel> Text
+@{ ViewData["Title"] = Text[Model.Codes is null ? "Recover" : "Save"]; }
+<partial name="/Features/Accounts/Authenticator/_Setup.cshtml" model="Model" />

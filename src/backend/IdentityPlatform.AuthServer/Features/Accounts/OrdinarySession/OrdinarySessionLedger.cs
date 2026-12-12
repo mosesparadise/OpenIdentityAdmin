@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
+using System.Text;
 using IdentityPlatform.Database;
 using IdentityPlatform.Infrastructure.Features.Identity;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -17,7 +19,7 @@ internal static class OrdinarySessionLedger
 
     /// <summary>Creates a new random ordinary handle and replaces only the prior ordinary ticket from this browser.</summary>
     internal static async Task<OrdinarySessionReceipt?> StartAsync(PlatformDbContext db, PlatformUser user, string? previousHandle,
-        TimeProvider clock, CancellationToken token)
+        TimeProvider clock, CancellationToken token, OrdinaryMaterial? factor = null)
     {
         var rows = db.Set<LocalIdentitySession>();
         var ordinal = db.GetDatabaseProvider().Model.SessionOrdinalCollation;
@@ -33,9 +35,9 @@ internal static class OrdinarySessionLedger
             await RevokeAsync(db, previous, now, token);
         }
         var id = OrdinarySessionPolicy.Prefix + WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(OrdinarySessionPolicy.HandleBytes));
-        var receipt = new OrdinarySessionReceipt(id, user.UserName!, now, checked(now + OrdinarySessionPolicy.LifetimeSeconds));
+        var receipt = new OrdinarySessionReceipt(id, user.UserName!, now, checked(now + OrdinarySessionPolicy.LifetimeSeconds), user.TwoFactorEnabled);
         var subject = user.Id;
-        var stamp = user.SecurityStamp!;
+        var stamp = Binding(user, factor);
         rows.Add(new LocalIdentitySession { Id = id, UserId = subject, SecurityStamp = stamp, AuthenticatedAt = now, ExpiresAt = receipt.Expires });
         await IdentityChangeAudit.SaveAsync(db, subject, subject, User, Started, Guid.NewGuid(), now, token);
         var stored = await FindAsync(db, id, clock, token);
@@ -48,6 +50,18 @@ internal static class OrdinarySessionLedger
             await RequireEndedAsync(db, previous, now, token);
         }
         return receipt;
+    }
+
+    /// <summary>Preserves password-only stamps while binding a two-step session to its exact authenticator generation.</summary>
+    internal static string Binding(PlatformUser user, OrdinaryMaterial? factor)
+    {
+        const string Prefix = "mfa.";
+        if (user.TwoFactorEnabled != (factor is not null) || factor is not null && factor.Owner != user.Id)
+        {
+            throw new FactorUnavailableException();
+        }
+        return factor is null ? user.SecurityStamp! : Prefix + Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes(user.SecurityStamp + factor.Generation.ToString())));
     }
 
     /// <summary>Resolves only an exact-case, complete ordinary handle within its original absolute lifetime.</summary>

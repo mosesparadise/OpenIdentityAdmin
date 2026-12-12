@@ -143,6 +143,15 @@ internal sealed class OrdinarySessionBrowser : IDisposable
         }
     }
 
+    /// <summary>Reads the issuer's setup form without including secrets in diagnostics.</summary>
+    internal async Task<string> SetupAsync(string path)
+    {
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore == true);
+        return await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Obtains hidden fields from the actual GET, including the session-bound sign-out confirmation.</summary>
     internal async Task<Dictionary<string, string>> FormAsync(string path)
     {
@@ -163,6 +172,17 @@ internal sealed class OrdinarySessionBrowser : IDisposable
         using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new FormUrlEncodedContent(fields) };
         request.Headers.Add(Origin, origin.GetLeftPart(UriPartial.Authority));
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Copies a password-only challenge to exercise simultaneous requests against independent issuers.</summary>
+    internal OrdinarySessionBrowser CopyChallenge(Uri endpoint)
+    {
+        const string name = AuthenticatorEvidence.Challenge;
+        var issued = cookies.GetCookies(origin)[name];
+        Assert.True(issued is { Secure: true, HttpOnly: true, Path: Root });
+        var snapshot = new CookieContainer();
+        snapshot.Add(origin, new Cookie(name, issued.Value, Root) { Secure = true, HttpOnly = true });
+        return new(endpoint, origin, snapshot);
     }
 
     /// <summary>Captures only this browser's ordinary handle into an independent jar for a later replica read.</summary>

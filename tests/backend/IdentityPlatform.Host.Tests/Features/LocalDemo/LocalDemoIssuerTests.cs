@@ -64,6 +64,34 @@ public sealed class LocalDemoIssuerTests(LocalDemoFixture fixture) : IClassFixtu
         Assert.Throws<InvalidOperationException>(() => builder.AddConfigurations().ConfigureServices(startup));
     }
 
+    /// <summary>Composes all ordinary authenticator forms with the protected issuer while requiring owner proof on direct entry.</summary>
+    [Fact]
+    public async Task Given_OrdinarySessions_When_OpeningAuthenticatorRoutes_Then_PartialAndAnonymousUsersCannotManageFactors()
+    {
+        const string Verify = "/account/verify", Manage = "/account/authenticator", Codes = "/account/recovery-codes";
+        const string Recover = "/account/recover-authenticator", Query = "?returnUrl=/unexpected";
+        using var startup = new StartupContext([]);
+        var builder = Create(fixture.IssuerSettings(fixture.CreateRoot()));
+        builder.Configuration[Recovery] = bool.TrueString;
+        await using var app = builder.AddConfigurations().ConfigureServices(startup).Build();
+        app.ConfigureApplication(startup);
+        var token = TestContext.Current.CancellationToken;
+        await app.StartAsync(token);
+        using var client = app.GetTestClient();
+        client.BaseAddress = new Uri(LocalDemoProfile.Issuer);
+        foreach (var path in new[] { Verify, Manage, Codes, Recover })
+        {
+            using var anonymous = await client.GetAsync(path, token);
+            Assert.Equal(HttpStatusCode.Redirect, anonymous.StatusCode);
+            Assert.Equal(Login, anonymous.Headers.Location?.OriginalString);
+            using var redirected = await client.GetAsync(path + Query, token);
+            Assert.Equal(HttpStatusCode.BadRequest, redirected.StatusCode);
+            using var forged = await client.PostAsync(path, null, token);
+            Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
+        }
+        await app.StopAsync(token);
+    }
+
     /// <summary>Checks direct GET, link visibility and rejection of caller-selected destinations on the production route convention.</summary>
     [Theory]
     [InlineData(false)]

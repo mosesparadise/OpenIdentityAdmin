@@ -327,17 +327,6 @@ public sealed class SelfServiceResetHttpTests(BootstrapFixture fixture)
         await RequireAdministratorAsync(browser, replacement);
     }
 
-    /// <summary>Completes the higher-priority reset through the independent administrator-assisted form.</summary>
-    private static async Task RequireAdministratorAsync(OrdinarySessionBrowser browser, string replacement)
-    {
-        const string AdminCode = "code", AdminPassword = "password", Success = "Your password was changed.";
-        var form = await browser.FormAsync(AdminPath);
-        form[AdminCode] = replacement;
-        form[AdminPassword] = New;
-        using var result = await browser.PostAsync(AdminPath, form);
-        Assert.True(await OrdinarySessionBrowser.ContainsAsync(result, Success));
-    }
-
     /// <summary>Shares one canonical origin and provider across independent host instances.</summary>
     private static Task<BrowserIssuerHost> PeerAsync(BrowserHttpsFixture host, BrowserHttpsEndpoint endpoint, string provider, string? key) =>
         BrowserIssuerHost.CreateHttpsAsync(host.Issuer.Account.Journey, provider, host.Profile.Registration, host.Profile.ClientUri,

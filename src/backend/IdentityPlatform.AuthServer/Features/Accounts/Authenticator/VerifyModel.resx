@@ -1,0 +1,44 @@
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="App"><value>Authenticator app</value></data>
+  <data name="Verify"><value>Two-step verification</value></data>
+  <data name="VerifyFailed"><value>We couldn’t verify this code. Use a fresh code or start sign-in again.</value></data>
+  <data name="Instructions"><value>Enter the six-digit code from your authenticator app. If you just used a code, wait for the next one.</value></data>
+  <data name="CurrentCode"><value>Current app code</value></data>
+  <data name="Continue"><value>Verify and sign in</value></data>
+  <data name="Lost"><value>Lost your device? Use a recovery code</value></data>
+  <data name="Restart"><value>Start sign-in again</value></data>
+  <data name="Save"><value>Save your recovery codes</value></data>
+  <data name="Once"><value>These codes appear only once. Store them in a secure password manager, separate from your app. You can use one with your password to replace a lost device.</value></data>
+  <data name="RecoveryCodes"><value>Single-use recovery codes</value></data>
+  <data name="Changed"><value>Your changes are saved. Sign in again using a fresh code from your app.</value></data>
+  <data name="SignIn"><value>Sign in</value></data>
+  <data name="ReplaceCodes"><value>Replace recovery codes</value></data>
+  <data name="Recover"><value>Recover your authenticator</value></data>
+  <data name="Replace"><value>Replace authenticator app</value></data>
+  <data name="Connect"><value>Set up an authenticator app</value></data>
+  <data name="Failed"><value>We couldn’t save your changes. Check your details and use fresh codes. If the form expired, start again.</value></data>
+  <data name="LostHelp"><value>Use one saved recovery code to connect a new app. If you have no codes or device, contact your administrator.</value></data>
+  <data name="Setup"><value>Add a time-based account in your new app using this private setup key. Finish within five minutes.</value></data>
+  <data name="Key"><value>Setup key</value></data>
+  <data name="Refresh"><value>This replaces all recovery codes and signs you out on every device. Your app stays connected.</value></data>
+  <data name="Rotate"><value>This replaces your current app and all recovery codes, and signs you out on every device.</value></data>
+  <data name="Enroll"><value>You’ll need your app to sign in. This ends existing account sessions. Save the recovery codes on the next screen.</value></data>
+  <data name="Password"><value>Current password</value></data>
+  <data name="Backup"><value>Recovery code</value></data>
+  <data name="NewCode"><value>New app code</value></data>
+  <data name="Enable"><value>Turn on two-step verification</value></data>
+  <data name="Cancel"><value>Cancel</value></data>
+  <data name="TryAgain"><value>Start again with a new setup key</value></data>
+</root>
