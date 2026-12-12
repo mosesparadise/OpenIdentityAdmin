@@ -9,7 +9,7 @@ namespace IdentityPlatform.Worker.Features.Recovery;
 
 /// <summary>Claims and delivers a bounded recovery notification without keeping a database transaction open over SMTP.</summary>
 internal sealed class RecoveryMailWorker(IServiceScopeFactory scopes, RecoveryMail mail, TimeProvider clock,
-    ILogger<RecoveryMailWorker> logger) : BackgroundService
+    ILogger<RecoveryMailWorker> logger, SelfServiceResetPolicy? policy = null) : BackgroundService
 {
     private const int PollSeconds = 2, LeaseSeconds = 45, SendSeconds = 15;
     private static readonly Action<ILogger, Exception?> DispatchFailure = LoggerMessage.Define(LogLevel.Warning, new EventId(1, nameof(DispatchFailure)), Failure);
@@ -39,7 +39,8 @@ internal sealed class RecoveryMailWorker(IServiceScopeFactory scopes, RecoveryMa
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var now = clock.GetUtcNow().ToUnixTimeSeconds();
-        var row = await db.Set<RecoveryRequest>().Where(item => !item.Delivered && !item.Consumed && item.ExpiresAt > now &&
+        var enabled = policy is not null;
+        var row = await db.Set<RecoveryRequest>().Where(item => (enabled || !item.SelfService) && !item.Delivered && !item.Consumed && item.ExpiresAt > now &&
             item.Attempts < RecoveryRequest.MaximumDeliveries && item.NextAttemptAt <= now)
             .OrderBy(item => item.NextAttemptAt).ThenBy(item => item.Id).FirstOrDefaultAsync(token);
         if (row is null)
@@ -65,11 +66,11 @@ internal sealed class RecoveryMailWorker(IServiceScopeFactory scopes, RecoveryMa
     }
 
     /// <summary>Rechecks the exact native destination, restrictions and verifier and rejects stale or rekeyed work.</summary>
-    private static async Task<MailAddress?> ClaimAsync(PlatformDbContext db, RecoveryRequest row, byte[] secret, long now, CancellationToken token)
+    private async Task<MailAddress?> ClaimAsync(PlatformDbContext db, RecoveryRequest row, byte[] secret, long now, CancellationToken token)
     {
         var digest = Convert.ToHexString(SHA256.HashData(secret));
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(item => item.Id == row.UserId, token);
-        var valid = user?.Id == row.UserId && RecoveryRequest.Bind(user, row.ConfirmAddress) == row.Binding &&
+        var valid = user is not null && await row.MatchesAsync(db, user, policy, token) &&
             (row.Verifier is null || row.Verifier == digest);
         MailAddress? recipient = null;
         if (valid && MailAddress.TryCreate(user!.Email, out recipient) && recipient.Address == user.Email)

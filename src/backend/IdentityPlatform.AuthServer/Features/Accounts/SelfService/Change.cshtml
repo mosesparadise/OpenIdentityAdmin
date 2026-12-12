@@ -1,0 +1,36 @@
+@page "/account/reset-password"
+@using IdentityPlatform.AuthServer.Features.Accounts.SelfService
+@using IdentityPlatform.Infrastructure.Features.AccountRecovery
+@model ChangeModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ForgotModel> Text
+@{ ViewData["Title"] = Text["Reset"]; }
+<section class="card" aria-labelledby="heading">
+  @if (Model.Changed == true)
+  {
+    <h1 id="heading">@Text["Changed"]</h1>
+    <p>@Text["Success"]</p>
+    <a href="/account/sign-in">@Text["SignIn"]</a>
+  }
+  else
+  {
+    <h1 id="heading">@Text["Reset"]</h1>
+    @if (Model.Changed == false)
+    {
+      <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["Invalid"]</p></div>
+    }
+    <p>@Text["Impact"]</p>
+    <form asp-antiforgery="true" method="post" action="@SelfServiceResetPolicy.Finish">
+      <div class="field">
+        <label for="code">@Text["Code"]</label>
+        <input id="code" name="@ChangeModel.Code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="76" required />
+      </div>
+      <div class="field">
+        <label for="password">@Text["Password"]</label>
+        <input id="password" name="@ChangeModel.Password" type="password" autocomplete="new-password" maxlength="256" aria-describedby="requirements" required />
+        <p id="requirements">@Text["Requirements"]</p>
+      </div>
+      <button class="primary" type="submit">@Text["Submit"]</button>
+    </form>
+    <p><a href="@SelfServiceResetPolicy.Start">@Text["Restart"]</a></p>
+  }
+</section>

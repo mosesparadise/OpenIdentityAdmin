@@ -36,7 +36,9 @@ public sealed class DeviceKeyUpgradeTests
     internal const string SqlMigration = "20261128003647_ManagedDevicePollingAndClientKeys";
     internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
     internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
+    internal const string PgSelfService = "20261212183221_SelfServiceReset";
     internal const string PgRegistration = "20261212032248_OptionalPublicRegistration";
+    internal const string SqlSelfService = "20261212183226_SelfServiceReset";
     internal const string SqlRegistration = "20261212032251_OptionalPublicRegistration";
     internal const string PgDeletion = "20261210114329_ControlledAccountDeletion";
     internal const string SqlDeletion = "20261210114334_ControlledAccountDeletion";
@@ -238,6 +240,14 @@ public sealed class DeviceKeyUpgradeTests
         var windowRows = TablePrefix + Windows + '"';
         if (source.TryGetValue(windowRows, out var budgets))
         {
+            const string Cooldown = "ResetCooldown", Third = "3", Fourth = "4";
+            if (source.ContainsKey(TablePrefix + Cooldown + '"'))
+            {
+                source = RemoveMigration(source, provider == Postgres ? PgSelfService : SqlSelfService, [Cooldown]);
+                Assert.Contains(budgets, row => Parts(row) is [Third, Empty, Empty]);
+                Assert.Contains(budgets, row => Parts(row) is [Fourth, Empty, Empty]);
+                budgets = budgets.Where(row => Parts(row) is not ([Third, Empty, Empty] or [Fourth, Empty, Empty])).ToArray();
+            }
             Assert.Equal(WindowCount, budgets.Length);
             Assert.Contains(budgets, row => Parts(row) is [First, Empty, Empty]);
             Assert.Contains(budgets, row => Parts(row) is [Second, Empty, Empty]);

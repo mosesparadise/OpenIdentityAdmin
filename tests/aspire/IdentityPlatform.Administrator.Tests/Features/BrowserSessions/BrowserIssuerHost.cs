@@ -16,6 +16,7 @@ using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
@@ -52,19 +53,19 @@ internal sealed class BrowserIssuerHost(WebApplication app, IssuerCredentials cr
     /// <summary>Runs the full native account/protocol pipeline over a retained real HTTPS listener and immutable BFF identity.</summary>
     internal static Task<BrowserIssuerHost> CreateHttpsAsync(JourneyScenario scenario, string provider,
         AdministratorRegistrationPolicy policy, Uri client, BrowserHttpsEndpoint endpoint, Action<IServiceCollection>? configure = null,
-        BrowserPilotClient? pilot = null, bool managed = false, bool standalonePilot = false, bool recovery = false, string? registrationKey = null) =>
-        CreateCoreAsync(scenario, provider, pilot is not null, [], standalonePilot ? null : policy, configure, endpoint, client, pilot, managed, recovery, registrationKey);
+        BrowserPilotClient? pilot = null, bool managed = false, bool standalonePilot = false, bool recovery = false, string? registrationKey = null, string? resetKey = null) =>
+        CreateCoreAsync(scenario, provider, pilot is not null, [], standalonePilot ? null : policy, configure, endpoint, client, pilot, managed, recovery, registrationKey, resetKey);
 
     /// <summary>Composes one explicit account host and preserves cleanup ownership under failed startup.</summary>
     private static async Task<BrowserIssuerHost> CreateCoreAsync(JourneyScenario scenario, string provider, bool pilot, IInterceptor[] faults,
         AdministratorRegistrationPolicy? logout = null, Action<IServiceCollection>? configure = null,
-        BrowserHttpsEndpoint? endpoint = null, Uri? client = null, BrowserPilotClient? pilotClient = null, bool managed = false, bool recovery = false, string? registrationKey = null)
+        BrowserHttpsEndpoint? endpoint = null, Uri? client = null, BrowserPilotClient? pilotClient = null, bool managed = false, bool recovery = false, string? registrationKey = null, string? resetKey = null)
     {
         IssuerCredentials? credentials = null;
         BrowserIssuerHost? owner = null;
         try
         {
-            var builder = CreateBuilder(scenario, provider, pilot, faults, out credentials, endpoint, client, managed, recovery, registrationKey);
+            var builder = CreateBuilder(scenario, provider, pilot, faults, out credentials, endpoint, client, managed, recovery, registrationKey, resetKey);
             pilotClient?.Configure(builder);
             if (logout is not null)
             {
@@ -142,7 +143,7 @@ internal sealed class BrowserIssuerHost(WebApplication app, IssuerCredentials cr
 
     /// <summary>Shares real provider, key and account setup while limiting the optional pilot to explicit disposable tests.</summary>
     private static WebApplicationBuilder CreateBuilder(JourneyScenario scenario, string provider, bool pilot, IInterceptor[] faults,
-        out IssuerCredentials credentials, BrowserHttpsEndpoint? endpoint, Uri? client, bool managed, bool recovery, string? registrationKey)
+        out IssuerCredentials credentials, BrowserHttpsEndpoint? endpoint, Uri? client, bool managed, bool recovery, string? registrationKey, string? resetKey)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -169,8 +170,9 @@ internal sealed class BrowserIssuerHost(WebApplication app, IssuerCredentials cr
         }
         builder.Services.AddSingleton<TimeProvider>(scenario.Clock);
         builder.Services.AddAdministratorFactors(credentials.Issuer).AddAdministratorCeremonies();
+        var reset = resetKey is null ? null : new SelfServiceResetPolicy(credentials.Issuer, resetKey);
         var registration = registrationKey is null ? null : new RegistrationProtection(credentials.Issuer, registrationKey);
-        builder.Services.AddAccounts(pilot, administrator: true, new BrowserAccountProfile(credentials.Issuer.AbsoluteUri, client?.AbsoluteUri ?? Client), managed, recovery, registration);
+        builder.Services.AddAccounts(pilot, administrator: true, new BrowserAccountProfile(credentials.Issuer.AbsoluteUri, client?.AbsoluteUri ?? Client), managed, recovery, registration, reset);
         ExcludeBackgroundCleanup(builder.Services);
         return builder;
     }

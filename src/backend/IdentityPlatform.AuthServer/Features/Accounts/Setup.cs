@@ -12,6 +12,7 @@ using IdentityPlatform.AuthServer.Features.Pilot;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using Microsoft.AspNetCore.Identity;
 
@@ -21,7 +22,7 @@ namespace IdentityPlatform.AuthServer.Features.Accounts;
 internal static class Setup
 {
     /// <summary>Registers common protections and only the requested authentication schemes and page families.</summary>
-    internal static IServiceCollection AddAccounts(this IServiceCollection services, bool pilot, bool administrator, BrowserAccountProfile? browser = null, bool managed = false, bool recovery = false, RegistrationProtection? registration = null)
+    internal static IServiceCollection AddAccounts(this IServiceCollection services, bool pilot, bool administrator, BrowserAccountProfile? browser = null, bool managed = false, bool recovery = false, RegistrationProtection? registration = null, SelfServiceResetPolicy? reset = null)
     {
         services.AddIdentityCore<PlatformUser>().AddSignInManager();
         services.Configure<IdentityOptions>(AccountOptions.Identity);
@@ -33,12 +34,17 @@ internal static class Setup
         services.AddRazorPages(options =>
         {
             options.RootDirectory = AccountPolicy.PageRoot;
-            options.Conventions.Add(new AccountPageConvention(pilot, administrator, browser is not null, managed, recovery, registration is not null));
+            options.Conventions.Add(new AccountPageConvention(pilot, administrator, browser is not null, managed, recovery, registration is not null, reset is not null));
         });
         if (recovery)
         {
             services.AddOrdinaryRecovery();
             services.AddOrdinarySessions();
+            if (reset is not null)
+            {
+                services.AddSingleton(reset);
+                services.AddScoped<SelfService.PublicResetService>();
+            }
             if (registration is not null)
             {
                 services.AddSingleton(registration);

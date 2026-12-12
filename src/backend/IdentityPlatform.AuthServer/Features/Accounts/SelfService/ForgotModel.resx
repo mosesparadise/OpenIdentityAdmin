@@ -1,0 +1,34 @@
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Forgot"><value>Forgot password?</value></data>
+  <data name="Introduction"><value>Enter your username and the confirmed email address on your account.</value></data>
+  <data name="Username"><value>Username</value></data>
+  <data name="Email"><value>Email address</value></data>
+  <data name="Send"><value>Send reset code</value></data>
+  <data name="Check"><value>Check your email</value></data>
+  <data name="Delivery"><value>If your account is eligible, you’ll receive a reset code by email. It expires 15 minutes after your request.</value></data>
+  <data name="Enter"><value>Enter reset code</value></data>
+  <data name="Help"><value>If no message arrives, you share an email address or you can’t access your inbox, contact your administrator.</value></data>
+  <data name="SignIn"><value>Sign in</value></data>
+  <data name="Reset"><value>Reset your password</value></data>
+  <data name="Code"><value>Reset code</value></data>
+  <data name="Password"><value>New password</value></data>
+  <data name="Requirements"><value>Use 16 to 256 characters.</value></data>
+  <data name="Impact"><value>Changing your password ends your sign-in sessions here and revokes existing application grants.</value></data>
+  <data name="Submit"><value>Set new password</value></data>
+  <data name="Invalid"><value>We couldn’t reset your password. Check the code and password. If the code expired, request another one.</value></data>
+  <data name="Restart"><value>Request another code</value></data>
+  <data name="Changed"><value>Password changed</value></data>
+  <data name="Success"><value>Sign in with your new password. If your account is temporarily locked, wait until the lock ends.</value></data>
+</root>

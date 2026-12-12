@@ -52,13 +52,17 @@ internal sealed class RecoveryMail
     internal static RegistrationProtection? ReadRegistration(IConfiguration config, RecoveryMail? mail) =>
         RegistrationProtection.Read(config, mail?.issuer, mail?.key);
 
+    /// <summary>Requires explicit activation with the same issuer and a key distinct from the worker proof key.</summary>
+    internal static SelfServiceResetPolicy? ReadSelfService(IConfiguration config, RecoveryMail? mail) =>
+        SelfServiceResetPolicy.Read(config, mail?.issuer, mail?.key);
+
     /// <summary>Reconstructs the same request-specific random-looking proof after restart without storing a bearer secret in the database.</summary>
     internal byte[] Token(RecoveryRequest row) => HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(row.Id.ToString(IdFormat) + row.Binding));
 
     /// <summary>Sends the original code and fixed issuer page. The credential stays out of URLs and recipient-visible headers.</summary>
     internal Task SendAsync(RecoveryRequest row, MailAddress recipient, byte[] secret, CancellationToken token)
     {
-        var page = new Uri(issuer, row.ConfirmAddress ? ConfirmPath : ResetPath);
+        var page = new Uri(issuer, row.SelfService ? SelfServiceResetPolicy.Finish : row.ConfirmAddress ? ConfirmPath : ResetPath);
         return DeliverAsync(recipient, Subject, page, row.Id, WebEncoders.Base64UrlEncode(secret), token);
     }
 

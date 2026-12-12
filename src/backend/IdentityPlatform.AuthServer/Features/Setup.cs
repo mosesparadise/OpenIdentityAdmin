@@ -12,6 +12,7 @@ using IdentityPlatform.AuthServer.Features.Protocol.PilotReplay;
 using IdentityPlatform.AuthServer.Features.Storage;
 using IdentityPlatform.Core.Features.Configuration;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
+using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.ServiceDefaults;
 
@@ -54,12 +55,13 @@ internal static class Setup
         }
         var recovery = startup.AdministratorProtocol is not null &&
             builder.Configuration.GetValue<bool>(IdentityPlatform.Core.Features.Users.RequestUserRecovery.EnabledSetting);
+        var reset = SelfServiceResetPolicy.Read(builder.Configuration, recovery ? startup.Credentials?.Issuer : null);
         var registration = RegistrationProtection.Read(builder.Configuration, recovery ? startup.Credentials?.Issuer : null);
         if (startup.PilotEnabled || startup.AdministratorEnabled)
         {
             builder.Services.AddAccounts(startup.PilotEnabled, startup.AdministratorEnabled,
                 startup.LocalDemoEnabled ? new BrowserAccountProfile(LocalDemoProfile.Issuer, LocalDemoProfile.Client) : null, startup.LocalDemoEnabled,
-                recovery, registration);
+                recovery, registration, reset);
         }
         if (startup.PilotEnabled || startup.AdministratorProtocol is not null)
         {

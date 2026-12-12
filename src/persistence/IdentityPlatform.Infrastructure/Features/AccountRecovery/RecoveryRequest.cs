@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using Microsoft.AspNetCore.WebUtilities;
+using IdentityPlatform.Infrastructure.Persistence;
 
 namespace IdentityPlatform.Infrastructure.Features.AccountRecovery;
 
@@ -21,6 +22,10 @@ internal sealed class RecoveryRequest
         get; set;
     }
     public required string Binding
+    {
+        get; set;
+    }
+    public bool SelfService
     {
         get; set;
     }
@@ -75,11 +80,25 @@ internal sealed class RecoveryRequest
         return Convert.ToHexString(SHA256.HashData(input));
     }
 
+    /// <summary>Rechecks purpose and destination at dispatch and before the native credential change.</summary>
+    internal async Task<bool> MatchesAsync(PlatformDbContext db, PlatformUser user, SelfServiceResetPolicy? policy, CancellationToken token)
+    {
+        if (UserId != user.Id)
+        {
+            return false;
+        }
+        return SelfService
+            ? !ConfirmAddress && policy is not null && Binding == policy.Bind(user, this) &&
+              await SelfServiceResetPolicy.EligibleAsync(db, user, token)
+            : Binding == Bind(user, ConfirmAddress);
+    }
+
     /// <summary>Starts a new generation only after the caller has serialized admission and verified the native account.</summary>
-    internal void Begin(string binding, bool confirmAddress, long now)
+    internal void Begin(string binding, bool confirmAddress, long now, bool selfService = false)
     {
         Id = Guid.NewGuid();
         Binding = binding;
+        SelfService = selfService;
         ConfirmAddress = confirmAddress;
         ExpiresAt = checked(now + LifetimeSeconds);
         NextAttemptAt = now;

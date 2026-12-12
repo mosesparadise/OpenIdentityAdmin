@@ -48,4 +48,5 @@
     <value>You’re signed out</value>
   </data>
   <data name="Register"><value>Create an account</value></data>
+  <data name="Forgot"><value>Forgot password?</value></data>
 </root>
