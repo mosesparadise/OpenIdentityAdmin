@@ -19,11 +19,11 @@ internal static class OrdinarySessionEvidence
     private static readonly TimeSpan EnforcementBound = TimeSpan.FromSeconds(5);
 
     /// <summary>Uses the actual native manager to create an independent ordinary credential outside pilot and administrator bootstrap.</summary>
-    internal static async Task<string> SeedAsync(BrowserHttpsFixture issuer, string name, string password)
+    internal static async Task<string> SeedAsync(BrowserHttpsFixture issuer, string name, string password, string? email = null)
     {
         await using var scope = issuer.IssuerServices.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<PlatformUser>>();
-        var user = new PlatformUser { UserName = name, LockoutEnabled = true };
+        var user = new PlatformUser { UserName = name, Email = email, LockoutEnabled = true };
         Assert.True((await users.CreateAsync(user, password)).Succeeded, MissingOwner);
         return user.Id;
     }
