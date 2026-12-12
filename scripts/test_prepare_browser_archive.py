@@ -250,7 +250,7 @@ class BrowserArchiveTests(unittest.TestCase):
         self.assertEqual({'verify', 'browser', 'contrast-experiment', 'contracts'}, selected)
         # Native image and package preparation can consume most of a cold hosted job.
         limits = {
-            'verify': ("${{ (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample')) && 40 || 20 }}", 20, ['Test with child-process coverage']),
+            'verify': ("${{ (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample')) && 40 || (matrix.partition == 'administrator' && matrix.story == 'Accounts') && 30 || 20 }}", 20, ['Test with child-process coverage']),
             'browser': ('40', 20, ['Test native window lifecycle with child-process coverage', 'Test with child-process coverage']),
             'contrast-experiment': ('40', 20, ['Compare bounded synthetic scanner and page lifecycles']),
             'contracts': ("${{ matrix.partition == 'core' && 15 || 35 }}", 15, ['Verify isolated contract evidence and coverage']),

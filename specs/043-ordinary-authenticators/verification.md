@@ -34,6 +34,10 @@ The initial Chromium and WebKit checks measured a 2.85 to 1 contrast ratio on th
 
 Human screen-reader and release visual approval are separate. Firefox follows [A-009](../../docs/amendments/A-009-roadmap-browser-deferral.md). Passkey origin, RP ID and user verification remain separate M05-C work.
 
+### Hosted timing
+
+The [first SQL Server Accounts run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49025417138/job/150796733154) spent 3 minutes 38 seconds on setup. Both groups passed all 97 tests, but the 20-minute job deadline interrupted coverage collection. That run did not qualify for acceptance. Both providers now have ten additional minutes for setup and evidence processing in the Accounts jobs. The test step still has 20 minutes, each test group still has 660 seconds and coverage requirements are unchanged.
+
 ## Local verification
 
 The .NET SDK 10.0.405 builds completed without warnings. The host test executable passed all 2,483 cases. The administrator executable with `--pre-enumerate-theories on` and class filters for `OrdinaryAuthenticatorHttpTests` and `OrdinaryAuthenticatorBrowserTests` passed eight HTTP cases and four HTTPS browser journeys across PostgreSQL and SQL Server. Both Chromium and WebKit passed the original accessibility check after the contrast correction. Local WebKit used the private test trust bundle and engine libraries with host dependency discovery disabled.
