@@ -1,0 +1,47 @@
+@page "/account/passkeys"
+@using IdentityPlatform.AuthServer.Features.Accounts.Passkeys
+@using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession
+@model ManagePasskeyModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PasskeyLoginModel> Text
+@{ ViewData["Title"] = Text["Title"]; }
+<section class="card" data-ordinary-account aria-labelledby="heading">
+  <h1 id="heading">@Text["Title"]</h1>
+  @if (Model.Setup is { } setup)
+  {
+    <p>@Text[setup.Registered ? "Active" : "Empty"]</p>
+    <p>@Text["Help"]</p>
+    <form asp-antiforgery="true" method="post" action="@PasskeyTickets.Manage" data-passkey="create" data-options="@setup.Options">
+      <input type="hidden" name="Ticket" value="@setup.Ticket" />
+      <div class="field">
+        <label for="password">@Text["Password"]</label>
+        <input id="password" type="password" name="Password" autocomplete="current-password" required maxlength="256" />
+      </div>
+      <div class="field">
+        <label for="code">@Text["Code"]</label>
+        <input id="code" name="Code" autocomplete="one-time-code" inputmode="numeric" required pattern="[0-9]{6}" maxlength="6" />
+      </div>
+      <button class="primary" type="submit" hidden>@Text[setup.Registered ? "Replace" : "Add"]</button>
+      <p data-unsupported>@Text["Unsupported"]</p>
+      <p class="error-summary" tabindex="-1" role="alert" hidden>@Text["Cancelled"]</p>
+      @if (setup.Registered)
+      {
+        <details>
+          <summary>@Text["Remove"]</summary>
+          <p>@Text["Warning"]</p>
+          <button class="secondary" type="submit" name="Remove" value="Remove">@Text["Confirm"]</button>
+        </details>
+      }
+    </form>
+    <p><a href="@SessionBrowser.Home">@Text["Cancel"]</a></p>
+  }
+  else if (Model.Changed)
+  {
+    <p>@Text["Changed"]</p>
+    <a class="primary" href="@SessionBrowser.Login">@Text["SignIn"]</a>
+  }
+  else
+  {
+    <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["Failed"]</p></div>
+    <a href="@PasskeyTickets.Manage">@Text["Retry"]</a>
+  }
+</section>

@@ -1,5 +1,7 @@
 using IdentityPlatform.AuthServer.Features.Accounts.Authenticator;
 using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession;
+using IdentityPlatform.AuthServer.Features.Accounts.Passkeys;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -102,6 +104,55 @@ public sealed class OrdinarySessionPageTests
             Assert.IsType<BadRequestResult>(await form.OnGetAsync(token));
             Assert.IsType<BadRequestResult>(await form.OnPostAsync(token));
         }
+    }
+
+    /// <summary>Rejects cross-purpose routing, duplicate fields and ambiguous removal requests before opening any native state.</summary>
+    [Fact]
+    public async Task Given_AmbiguousPasskeyForms_When_Submitted_Then_TheIssuerRejectsThemBeforeCredentialLookup()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var login = Attach(new PasskeyLoginModel());
+        var manage = Attach(new ManagePasskeyModel());
+        Assert.IsType<BadRequestResult>(await login.OnPostAsync(token));
+        Assert.IsType<BadRequestResult>(await manage.OnPostAsync(token));
+        login.Request.QueryString = manage.Request.QueryString = new(RedirectQuery);
+        Assert.IsType<BadRequestResult>(await login.OnGetAsync());
+        Assert.IsType<BadRequestResult>(await manage.OnGetAsync(token));
+        login.Request.QueryString = manage.Request.QueryString = QueryString.Empty;
+        login.Request.Scheme = manage.Request.Scheme = Uri.UriSchemeHttp;
+        Assert.IsType<BadRequestResult>(await login.OnGetAsync());
+        Assert.IsType<BadRequestResult>(await manage.OnGetAsync(token));
+        login.Request.Scheme = manage.Request.Scheme = Uri.UriSchemeHttps;
+        login.Request.ContentType = manage.Request.ContentType = FormType;
+        const string Credential = "Credential", Antiforgery = "__RequestVerificationToken", Ticket = "Ticket", Remove = "Remove", Code = "Code";
+        login.Request.Form = new FormCollection(new()
+        {
+            [Credential] = new[] { Handle, Replacement },
+            [Antiforgery] = Handle
+        });
+        Assert.IsType<BadRequestResult>(await login.OnPostAsync(token));
+        manage.Request.Form = new FormCollection(new()
+        {
+            [Antiforgery] = Handle,
+            [Credential] = Handle,
+            [Ticket] = Handle,
+            [Password] = Handle,
+            [Code] = Handle,
+            [Remove] = Remove
+        });
+        Assert.IsType<BadRequestResult>(await manage.OnPostAsync(token));
+    }
+
+    /// <summary>Proves a backwards clock cannot put the accepted assertion above the persisted replay cutoff.</summary>
+    [Fact]
+    public void Given_AnIssuerClockRollback_When_RecordingAnAssertion_Then_TheAcceptedIssueTimeIsStillRetired()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var future = now.AddDays(1).UtcTicks;
+        var bound = new OrdinaryPasskey(Handle, now.UtcTicks);
+        var accepted = bound.Invalidate(TimeProvider.System, future);
+        Assert.Equal(future, accepted.After);
+        Assert.Equal(accepted, accepted.Invalidate(TimeProvider.System));
     }
 
     /// <summary>Provides a separate in-memory HTTPS request to each page handler.</summary>

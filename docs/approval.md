@@ -1,5 +1,7 @@
 # Documentation approval
 
+**Ordinary passkeys (12 December 2026).** The owner selected the next three journeys and confirmed the [authenticator prerequisite](../specs/044-ordinary-passkeys/spec.md). An ordinary owner first enrolls an authenticator app. After passkey enrollment, device verification with the passkey can sign in without a password.
+
 **Self-service password reset (12 December 2026).** The owner approved [optional public initiation](../specs/042-self-service-password-reset/spec.md) with the username and a confirmed email address held by no other account. Operators must opt in separately. Shared addresses retain administrator-assisted recovery. The existing successful-reset revocation policy remains in force.
 
 **Optional public registration (12 December 2026).** The owner accepted the recommendation to require an unused email address for public registration. Registration is disabled by default. The mailbox holder chooses credentials after receiving a single-use proof. Administrators may continue to manage shared addresses. [Registration policy](../specs/041-optional-public-registration/spec.md)

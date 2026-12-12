@@ -78,18 +78,27 @@ internal sealed class FactorOwner(ProtocolStorageScope scope, PlatformDbContext 
     /// <summary>Rotates credentials, all backup codes, session authority and the sanitized audit in the caller's transaction.</summary>
     internal async Task<string[]> CommitAsync(OrdinaryMaterial selected, string action, OrdinaryVault vault)
     {
-        const string Target = "User";
-        var before = user.SecurityStamp;
-        selected.Pending = null;
-        await ResetAsync();
+        selected.Passkey = active?.Passkey;
         Require(await Manager.SetTwoFactorEnabledAsync(user, true));
-        Require(await Manager.UpdateSecurityStampAsync(user));
         using var selection = Access.SelectOrdinary(selected, token);
         var codes = (await Manager.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryVerifier.Count))?.ToArray();
         if (codes?.Length != RecoveryVerifier.Count || selected.Verifiers.Count != RecoveryVerifier.Count)
         {
             throw new FactorUnavailableException();
         }
+        await RotateAsync(selected, action, vault);
+        return codes;
+    }
+
+    /// <summary>Retires partial sign-ins and old sessions atomically with each ordinary credential mutation.</summary>
+    internal async Task RotateAsync(OrdinaryMaterial selected, string action, OrdinaryVault vault)
+    {
+        const string Target = "User";
+        var before = user.SecurityStamp;
+        selected.Pending = null;
+        selected.Passkey = selected.Passkey?.Invalidate(scope.Owner.Clock);
+        await ResetAsync();
+        Require(await Manager.UpdateSecurityStampAsync(user));
         await vault.SaveAsync(db, selected, token);
         var now = scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds();
         await AccountSessionRevocation.RevokeAsync(db, user.Id, now, token);
@@ -99,7 +108,6 @@ internal sealed class FactorOwner(ProtocolStorageScope scope, PlatformDbContext 
         {
             throw new FactorUnavailableException();
         }
-        return codes;
     }
 
     /// <summary>Prevents a failed native update from committing any partial changes.</summary>

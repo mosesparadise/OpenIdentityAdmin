@@ -175,14 +175,27 @@ internal sealed class OrdinarySessionBrowser : IDisposable
     }
 
     /// <summary>Copies a password-only challenge to exercise simultaneous requests against independent issuers.</summary>
-    internal OrdinarySessionBrowser CopyChallenge(Uri endpoint)
+    internal OrdinarySessionBrowser CopyChallenge(Uri endpoint) => CopyCookies(endpoint, AuthenticatorEvidence.Challenge);
+
+    /// <summary>Copies only explicitly named private browser state for a concurrent request to a second replica.</summary>
+    internal OrdinarySessionBrowser CopyCookies(Uri endpoint, params string[] names)
     {
-        const string name = AuthenticatorEvidence.Challenge;
-        var issued = cookies.GetCookies(origin)[name];
-        Assert.True(issued is { Secure: true, HttpOnly: true, Path: Root });
         var snapshot = new CookieContainer();
-        snapshot.Add(origin, new Cookie(name, issued.Value, Root) { Secure = true, HttpOnly = true });
+        foreach (var name in names)
+        {
+            var issued = cookies.GetCookies(origin)[name];
+            Assert.True(issued is { Secure: true, HttpOnly: true, Path: Root });
+            snapshot.Add(origin, new Cookie(name, issued.Value, Root) { Secure = true, HttpOnly = true });
+        }
         return new(endpoint, origin, snapshot);
+    }
+
+    /// <summary>Requires an unauthorised settings request to return only to its fixed destination.</summary>
+    internal async Task RequireRedirectAsync(string path, string expected)
+    {
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(expected, response.Headers.Location?.OriginalString);
     }
 
     /// <summary>Captures only this browser's ordinary handle into an independent jar for a later replica read.</summary>

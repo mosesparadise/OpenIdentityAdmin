@@ -16,6 +16,8 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     private const string ManagedRoute = "account/application/sign-in";
     private static readonly Dictionary<string, string> OrdinaryPages = new(StringComparer.Ordinal)
     {
+        ["/Passkeys/Manage"] = "account/passkeys",
+        ["/Passkeys/SignIn"] = "account/passkey",
         ["/Authenticator/Manage"] = "account/authenticator",
         ["/Authenticator/Codes"] = "account/recovery-codes",
         ["/Authenticator/Verify"] = "account/verify",

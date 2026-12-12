@@ -11,6 +11,7 @@
   {
     <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["Failure"]</p></div>
   }
+  <p class="passkey-link"><a href="/account/passkey">@Text["Passkey"]</a></p>
   <form asp-antiforgery="true" method="post" action="@SessionBrowser.Login">
     <div class="field">
       <label for="username">@Text["Username"]</label>
