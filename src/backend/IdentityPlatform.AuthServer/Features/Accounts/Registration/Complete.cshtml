@@ -1,0 +1,42 @@
+@page "/account/register/complete"
+@using IdentityPlatform.AuthServer.Features.Accounts.Registration
+@using IdentityPlatform.Core.Features.Users
+@using IdentityPlatform.Infrastructure.Features.Registration
+@model CompleteModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<StartModel> Text
+@{ ViewData["Title"] = Text["Create"]; }
+<section class="card" aria-labelledby="heading">
+  @if (Model.Result == RegistrationResult.Created)
+  {
+    <h1 id="heading">@Text["Created"]</h1>
+    <p>@Text["Ready"]</p>
+    <a href="/account/sign-in">@Text["SignIn"]</a>
+  }
+  else
+  {
+    <h1 id="heading">@Text["Finish"]</h1>
+    @if (Model.Result is not null)
+    {
+      <div class="error-summary" id="error-summary" role="alert" tabindex="-1">
+        <p>@Text[Model.Result == RegistrationResult.Credentials ? "Credentials" : "Invalid"]</p>
+      </div>
+    }
+    <form asp-antiforgery="true" method="post" action="@RegistrationProtection.Complete">
+      <div class="field">
+        <label for="code">@Text["Code"]</label>
+        <input id="code" name="@CompleteModel.Code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required maxlength="@RegistrationService.CodeLength" />
+      </div>
+      <div class="field">
+        <label for="username">@Text["Username"]</label>
+        <input id="username" name="@CompleteModel.Username" autocomplete="username" required maxlength="@UserDirectoryRules.UserNameLength" />
+      </div>
+      <div class="field">
+        <label for="password">@Text["Password"]</label>
+        <input id="password" name="@CompleteModel.Password" type="password" autocomplete="new-password" aria-describedby="requirements" required maxlength="@RegistrationService.PasswordLimit" />
+        <p id="requirements">@Text["Length"]</p>
+      </div>
+      <button class="primary" type="submit">@Text["Create"]</button>
+    </form>
+    <p><a href="@RegistrationProtection.Start">@Text["Restart"]</a></p>
+  }
+</section>

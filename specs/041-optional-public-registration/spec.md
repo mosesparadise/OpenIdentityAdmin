@@ -1,8 +1,8 @@
 # Optional public registration at the issuer
 
-**Proposed on 12 December 2026 for M05-B.** FR-07 allows operators to offer registration and requires it to be off by default. The owner decision concerns who may register when an address already belongs to an account. [Product requirements](../../docs/approved-v0.2/00-prd.md) · [Delivery register](tasks.md)
+**Approved by the owner on 12 December 2026 for M05-B.** FR-07 allows operators to offer registration and requires it to be off by default. [Product requirements](../../docs/approved-v0.2/00-prd.md) · [Delivery register](tasks.md)
 
-## Proposed mailbox policy
+## Approved mailbox policy
 
 Require an unused email address for public registration. Compare the address under the issuer’s existing email normalization rules. An address held by any account, including an unconfirmed, disabled, credentialless or pending-deletion account, blocks public creation. Someone with a pre-created account needs administrator help. Once deletion releases the address, a new registration can proceed if no other account holds it. The new subject inherits nothing from the old one.
 
@@ -36,4 +36,4 @@ This restriction applies at public creation only. Administrators can already ass
 
 ## Assumptions
 
-The operator opts in for a single issuer. Users choose a distinct username under the existing directory rules. Mailbox proof establishes the new account’s confirmed address. Existing-account onboarding, administrator invitations, application access and federation have separate policies. The proposed 15-minute deadline follows the existing [mail challenge lifetime](../../src/persistence/IdentityPlatform.Infrastructure/Features/AccountRecovery/RecoveryRequest.cs).
+The operator opts in for a single issuer. Users choose a distinct username under the existing directory rules. Mailbox proof establishes the new account’s confirmed address. Existing-account onboarding, administrator invitations, application access and federation have separate policies. The 15-minute deadline follows the existing [mail challenge lifetime](../../src/persistence/IdentityPlatform.Infrastructure/Features/AccountRecovery/RecoveryRequest.cs).

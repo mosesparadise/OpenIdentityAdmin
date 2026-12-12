@@ -15,6 +15,10 @@ namespace IdentityPlatform.Host.Tests.Features.LocalDemo;
 /// <summary>Exercises normal issuer activation and retained account/protocol wiring through its actual composition.</summary>
 public sealed class LocalDemoIssuerTests(LocalDemoFixture fixture) : IClassFixture<LocalDemoFixture>
 {
+    private const string Registration = "PublicRegistration:Enabled", RegistrationKey = "PublicRegistration:Key";
+    private const string Recovery = "AccountRecovery:Enabled", Start = "/account/register", Complete = "/account/register/complete";
+    private const string Login = "/account/sign-in", Link = "Create an account";
+    private const int KeySize = 32;
     private const string AlivePath = "/alive";
     private const string LoginPath = "/account/administrator/browser/login";
     private const string EnrollmentPath = "/account/administrator/enrollment";
@@ -46,6 +50,51 @@ public sealed class LocalDemoIssuerTests(LocalDemoFixture fixture) : IClassFixtu
             await app.StopAsync(TestContext.Current.CancellationToken);
         }
         Assert.Empty(Directory.EnumerateFileSystemEntries(root));
+    }
+
+    /// <summary>Registration requires a working account service even when its dedicated secret is present.</summary>
+    [Fact]
+    public void Given_RegistrationWithoutRecovery_When_ComposingTheIssuer_Then_StartupFailsClosed()
+    {
+        using var startup = new StartupContext([]);
+        var builder = Create(fixture.IssuerSettings(fixture.CreateRoot()));
+        builder.Configuration[Registration] = bool.TrueString;
+        builder.Configuration[Recovery] = bool.FalseString;
+        builder.Configuration[RegistrationKey] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(KeySize));
+        Assert.Throws<InvalidOperationException>(() => builder.AddConfigurations().ConfigureServices(startup));
+    }
+
+    /// <summary>Checks direct GET, link visibility and rejection of caller-selected destinations on the production route convention.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Given_OptionalRegistration_When_TheIssuerStarts_Then_OnlyExplicitOptInOffersBothForms(bool enabled)
+    {
+        const string Query = "?returnUrl=/unexpected";
+        using var startup = new StartupContext([]);
+        var builder = Create(fixture.IssuerSettings(fixture.CreateRoot()));
+        builder.Configuration[Recovery] = bool.TrueString;
+        if (enabled)
+        {
+            builder.Configuration[Registration] = bool.TrueString;
+            builder.Configuration[RegistrationKey] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(KeySize));
+        }
+        await using var app = builder.AddConfigurations().ConfigureServices(startup).Build();
+        app.ConfigureApplication(startup);
+        var token = TestContext.Current.CancellationToken;
+        await app.StartAsync(token);
+        using var client = app.GetTestClient();
+        client.BaseAddress = new Uri(LocalDemoProfile.Issuer);
+        var login = await client.GetStringAsync(Login, token);
+        Assert.Equal(enabled, login.Contains(Link, StringComparison.Ordinal));
+        foreach (var path in new[] { Start, Complete })
+        {
+            using var page = await client.GetAsync(path, token);
+            Assert.Equal(enabled ? HttpStatusCode.OK : HttpStatusCode.NotFound, page.StatusCode);
+            using var redirected = await client.GetAsync(path + Query, token);
+            Assert.Equal(enabled ? HttpStatusCode.BadRequest : HttpStatusCode.NotFound, redirected.StatusCode);
+        }
+        await app.StopAsync(token);
     }
 
     /// <summary>Conflicting issuer/callback identities deny before generating any demo material.</summary>

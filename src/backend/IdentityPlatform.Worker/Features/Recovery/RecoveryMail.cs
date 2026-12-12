@@ -3,6 +3,7 @@ using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
 using IdentityPlatform.Infrastructure.Features.AccountRecovery;
+using IdentityPlatform.Infrastructure.Features.Registration;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace IdentityPlatform.Worker.Features.Recovery;
@@ -47,17 +48,34 @@ internal sealed class RecoveryMail
         }
     }
 
+    /// <summary>Checks key separation on the worker without sharing its recovery key with the issuer.</summary>
+    internal static RegistrationProtection? ReadRegistration(IConfiguration config, RecoveryMail? mail) =>
+        RegistrationProtection.Read(config, mail?.issuer, mail?.key);
+
     /// <summary>Reconstructs the same request-specific random-looking proof after restart without storing a bearer secret in the database.</summary>
     internal byte[] Token(RecoveryRequest row) => HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(row.Id.ToString(IdFormat) + row.Binding));
 
     /// <summary>Sends the original code and fixed issuer page. The credential stays out of URLs and recipient-visible headers.</summary>
-    internal async Task SendAsync(RecoveryRequest row, MailAddress recipient, byte[] secret, CancellationToken token)
+    internal Task SendAsync(RecoveryRequest row, MailAddress recipient, byte[] secret, CancellationToken token)
     {
         var page = new Uri(issuer, row.ConfirmAddress ? ConfirmPath : ResetPath);
+        return DeliverAsync(recipient, Subject, page, row.Id, WebEncoders.Base64UrlEncode(secret), token);
+    }
+
+    /// <summary>Uses the separate registration page and subject with the same validated relay and fixed issuer origin.</summary>
+    internal Task SendRegistrationAsync(MailAddress recipient, Guid id, string proof, CancellationToken token)
+    {
+        const string RegistrationSubject = "Account registration";
+        return DeliverAsync(recipient, RegistrationSubject, new Uri(issuer, RegistrationProtection.Complete), id, proof, token);
+    }
+
+    /// <summary>Delivers the purpose-specific code in the body of a single-recipient message.</summary>
+    private async Task DeliverAsync(MailAddress recipient, string subject, Uri page, Guid id, string proof, CancellationToken token)
+    {
         using var message = new MailMessage(sender, recipient)
         {
-            Subject = Subject,
-            Body = string.Format(System.Globalization.CultureInfo.InvariantCulture, Instructions, page.AbsoluteUri, row.Id, WebEncoders.Base64UrlEncode(secret))
+            Subject = subject,
+            Body = string.Format(System.Globalization.CultureInfo.InvariantCulture, Instructions, page.AbsoluteUri, id, proof)
         };
         using var smtp = new SmtpClient(host, port) { EnableSsl = tls, UseDefaultCredentials = false, Credentials = credentials };
         await smtp.SendMailAsync(message, token);

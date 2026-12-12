@@ -1,8 +1,8 @@
 # Delivery roadmap and task register
 
-## Proposed — optional public registration, 12 December 2026
+## In progress — optional public registration, 12 December 2026
 
-M05-B next covers public registration at the issuer, disabled by default. The proposal lets the recipient choose credentials after receiving a single-use email code. The open decision is whether an address already on any account should block public registration. The recommendation reserves public registration for unused addresses and preserves administrator-managed shared mailboxes. [Proposed policy and acceptance scenarios](../specs/041-optional-public-registration/spec.md) · [Delivery register](../specs/041-optional-public-registration/tasks.md)
+M05-B next covers public registration at the issuer, disabled by default. The approved policy requires an unused email address. The recipient chooses credentials after receiving a single-use email code. Administrators can continue managing shared mailboxes. [Approved policy and acceptance scenarios](../specs/041-optional-public-registration/spec.md) · [Delivery register](../specs/041-optional-public-registration/tasks.md)
 
 ## Completed — ordinary issuer sign-in and sign-out, 11 December 2026
 

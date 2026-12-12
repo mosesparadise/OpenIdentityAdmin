@@ -1,6 +1,4 @@
 using IdentityPlatform.Core.Features.Users;
-using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
-using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -27,7 +25,7 @@ internal sealed class OrdinarySessionService(IServiceScopeFactory factory, TimeP
             {
                 return null;
             }
-            result = await request.RunAsync(factory, (scope, current) => LockedAsync(scope,
+            result = await request.RunAsync(factory, (scope, current) => AccountTransaction.LockedAsync(scope,
                 (db, ct) => OrdinarySessionAdmission.StartAsync(scope, db, username, password, previousHandle, ct), current));
         }
         finally { await request.DrainAsync(); }
@@ -81,26 +79,9 @@ internal sealed class OrdinarySessionService(IServiceScopeFactory factory, TimeP
         var request = new ProtocolStorageRequest(clock, token);
         try
         {
-            return await request.RunAsync(factory, (scope, current) => LockedAsync(scope, (db, ct) => work(scope, db, ct), current));
+            return await request.RunAsync(factory, (scope, current) => AccountTransaction.LockedAsync(scope, (db, ct) => work(scope, db, ct), current));
         }
         finally { await request.DrainAsync(); }
-    }
-
-    /// <summary>Serializes account and credential decisions with governance, profile changes, revocation and native issuance.</summary>
-    private static async ValueTask<T> LockedAsync<T>(ProtocolStorageScope scope, Func<PlatformDbContext, CancellationToken, Task<T>> work,
-        CancellationToken token)
-    {
-        scope.Services.GetRequiredService<ProtocolStorageSelection>().Select(ProtocolStorageMode.Owned);
-        await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
-        var db = (PlatformDbContext)scope.Owner.Database;
-        var value = await scope.Owner.RunAsync(async current =>
-        {
-            await new CeremonyLocks(db).AcquireAsync(new CeremonyLockPlan(true, false, [], [], profile: true), current);
-            await PilotProtocolGate.AcquireAsync(db, current);
-            return await work(db, current);
-        }, token, write: true);
-        await transaction.CommitAsync(token);
-        return value;
     }
 }
 

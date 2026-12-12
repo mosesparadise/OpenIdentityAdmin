@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using IdentityPlatform.Infrastructure.Features.AccountRecovery;
+using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.Worker.Features.Recovery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,55 @@ public sealed class RecoveryMailConfigurationTests
     private const string TestRelay = "relay.example.test", RelayUser = "synthetic-worker", RelayPassword = "synthetic-relay-credential", RelayPort = "587";
     private const int KeyBytes = 32;
 
+    private const string RegistrationSwitch = "PublicRegistration:Enabled", RegistrationKey = "PublicRegistration:Key";
+
+    /// <summary>Requires a separate key and a fully configured mail transport before enabling registration.</summary>
+    [Fact]
+    public async Task Given_RegistrationOptions_When_ComposingMail_Then_OnlyCompleteOptInEnablesDelivery()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration[RegistrationSwitch] = bool.TrueString;
+        Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        builder.Configuration[Prefix + Enabled] = bool.TrueString;
+        Configure(builder);
+        Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        builder.Configuration[RegistrationKey] = builder.Configuration[Prefix + Key];
+        var reused = Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        const string Base64Whitespace = " ";
+        builder.Configuration[RegistrationKey] += Base64Whitespace;
+        var equivalent = Assert.Throws<InvalidOperationException>(() => builder.AddRecoveryMail());
+        Assert.Equal(reused.Message, equivalent.Message);
+        builder.Configuration[RegistrationKey] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes));
+        builder.AddRecoveryMail();
+        await using var app = builder.Build();
+        Assert.Single(app.Services.GetServices<IHostedService>().OfType<RegistrationMailWorker>());
+    }
+
+    /// <summary>Requires stable delivery after restart and authenticated issuer, recipient and deadline metadata.</summary>
+    [Fact]
+    public void Given_ASealedRegistration_When_TheIssuerOrDeadlineChanges_Then_DeliveryCannotOpenTheProof()
+    {
+        const string Other = "https://other.example.test/";
+        var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes));
+        var first = new RegistrationProtection(new Uri(Origin), key);
+        var peer = new RegistrationProtection(new Uri(Origin), key);
+        var other = new RegistrationProtection(new Uri(Other), key);
+        var request = first.Create(Sender, first.Fingerprint(Sender), 0);
+        var original = first.Open(request);
+        Assert.True(original == peer.Open(request) && original.Address == Sender);
+        Assert.ThrowsAny<CryptographicException>(() => other.Open(request));
+        var changed = new RegistrationRequest
+        {
+            Id = request.Id,
+            Envelope = request.Envelope,
+            Recipient = request.Recipient,
+            ExpiresAt = request.ExpiresAt + 1
+        };
+        Assert.ThrowsAny<CryptographicException>(() => peer.Open(changed));
+        Assert.Throws<InvalidOperationException>(() => new RegistrationProtection(null, key));
+        Assert.Throws<InvalidOperationException>(() => new RegistrationProtection(new Uri(Origin), Convert.ToBase64String(new byte[KeyBytes])));
+    }
+
     /// <summary>Explicitly enabled mail registers one supervised consumer and supplies the system clock.</summary>
     [Theory]
     [InlineData(true)]
@@ -33,6 +83,7 @@ public sealed class RecoveryMailConfigurationTests
         }
         Assert.Same(builder, builder.AddRecoveryMail());
         await using var app = builder.Build();
+        Assert.Empty(app.Services.GetServices<IHostedService>().OfType<RegistrationMailWorker>());
         Assert.Equal(enabled, app.Services.GetServices<IHostedService>().OfType<RecoveryMailWorker>().Any());
         Assert.Equal(enabled, app.Services.GetService<RecoveryMail>() is not null);
         if (enabled)
