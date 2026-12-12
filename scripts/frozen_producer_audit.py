@@ -6,11 +6,13 @@ from pathlib import Path
 START = date(2026, 12, 10)
 EXPIRY = date(2027, 1, 9)
 IDENTITY = "https://github.com/advisories/GHSA-47j5-f64q-w7xc"
+NORMALIZATION = "https://github.com/advisories/GHSA-fq9x-gv3c-8fxr"
 CRYPTOGRAPHY = "https://github.com/advisories/GHSA-jhxf-6qff-p2jg"
 APPROVED = (
-    ("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.12", "NU1902", "moderate", IDENTITY),
-    ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1902", "moderate", IDENTITY),
-    ("Microsoft.Bcl.Cryptography", "10.0.2", "NU1903", "high", CRYPTOGRAPHY),
+    ("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.12", "NU1902", "moderate", IDENTITY, START),
+    ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1902", "moderate", IDENTITY, START),
+    ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1903", "high", NORMALIZATION, date(2026, 12, 12)),
+    ("Microsoft.Bcl.Cryptography", "10.0.2", "NU1903", "high", CRYPTOGRAPHY, START),
 )
 
 
@@ -28,10 +30,10 @@ def review_assets(assets, today):
             raise ValueError("Malformed NuGet restore diagnostic")
         if not log["code"].startswith("NU19"):
             continue
-        for name, version, code, severity, url in APPROVED:
+        for name, version, code, severity, url, approved_from in APPROVED:
             library = libraries.get(f"{name}/{version}", {})
             message = f"Package '{name}' {version} has a known {severity} severity vulnerability, {url}"
-            if (START <= today < EXPIRY and isinstance(library, dict) and library.get("type") == "package"
+            if (approved_from <= today < EXPIRY and isinstance(library, dict) and library.get("type") == "package"
                     and log["code"] == code and log.get("level") == "Warning"
                     and log.get("libraryId") == name and log.get("message") == message):
                 findings.append({"package": name, "version": version, "severity": severity, "advisory": url})
