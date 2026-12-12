@@ -1,3 +1,4 @@
+using IdentityPlatform.AuthServer.Features.Accounts.Authenticator;
 using IdentityPlatform.Core.Features.Users;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -41,10 +42,19 @@ public sealed class SignInModel : PageModel
         }
         var browser = HttpContext.RequestServices.GetRequiredService<SessionBrowser>();
         var sessions = HttpContext.RequestServices.GetRequiredService<OrdinarySessionService>();
-        var handle = await sessions.SignInAsync(name, password, browser.Handle(Request), token);
-        if (handle is null)
+        var result = await sessions.BeginAsync(name, password, browser.Handle(Request), token);
+        if (result?.Challenge is { } challenge)
+        {
+            FactorTickets.Issue(Response, challenge);
+            return Redirect(FactorTickets.Verify);
+        }
+        if (result?.Session?.Id is not { } handle)
         {
             return Page();
+        }
+        if (Request.Cookies.ContainsKey(FactorTickets.Cookie))
+        {
+            FactorTickets.Clear(Response);
         }
         browser.Issue(Response, handle);
         return Redirect(SessionBrowser.Home);

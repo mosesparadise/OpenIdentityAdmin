@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Registration;
 using IdentityPlatform.Infrastructure.Features.Users;
@@ -71,7 +72,7 @@ internal sealed class SelfServiceResetPolicy
     {
         if (!user.LockoutEnabled || user.TwoFactorEnabled || string.IsNullOrEmpty(user.UserName) ||
             string.IsNullOrEmpty(user.NormalizedEmail) || RecoveryRequest.Bind(user, confirmAddress: false) is null ||
-            await ClosedAccountSubject.ExistsAsync(db, user.Id, token) ||
+            await ClosedAccountSubject.ExistsAsync(db, user.Id, token) || await OrdinaryVault.ExistsAsync(db, user.Id, token) ||
             await db.Users.AnyAsync(row => row.Id != user.Id && row.NormalizedEmail == user.NormalizedEmail, token))
         {
             return false;

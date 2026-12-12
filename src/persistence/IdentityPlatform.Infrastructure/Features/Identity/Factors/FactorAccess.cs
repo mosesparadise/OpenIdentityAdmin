@@ -23,6 +23,30 @@ internal sealed class FactorAccess(PlatformDbContext database)
     {
         get; private set;
     }
+    private OrdinaryMaterial? ordinary;
+
+    /// <summary>Opens only a scope-local selection for a single ordinary owner and one native operation.</summary>
+    internal IDisposable SelectOrdinary(OrdinaryMaterial material, CancellationToken token)
+    {
+        var lease = Enter(token);
+        ordinary = material;
+        return lease;
+    }
+
+    /// <summary>Refuses substitution of a different user or operation while the native manager is using ordinary material.</summary>
+    internal OrdinaryMaterial? Ordinary(PlatformUser user, CancellationToken token)
+    {
+        if (ordinary is not null)
+        {
+            RequireCurrent();
+            if (ordinary.Owner != user.Id || Token != token)
+            {
+                throw new FactorUnavailableException();
+            }
+        }
+        return ordinary;
+    }
+
     private Guid? transaction;
     private string? selectionBinding;
 
@@ -118,6 +142,7 @@ internal sealed class FactorAccess(PlatformDbContext database)
                 return;
             }
             disposed = true;
+            owner.ordinary = null;
             owner.Staged = null;
             owner.Installation = null;
             owner.Recovery = null;

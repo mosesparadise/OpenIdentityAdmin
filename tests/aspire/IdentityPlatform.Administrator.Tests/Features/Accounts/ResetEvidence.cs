@@ -152,4 +152,15 @@ internal static class ResetEvidence
         await RequestAsync(browser);
         Assert.False(await db.Set<RecoveryRequest>().AnyAsync(row => !row.Consumed, Token));
     }
+
+    /// <summary>Completes the higher-priority reset through the independent administrator-assisted form.</summary>
+    internal static async Task RequireAdministratorAsync(OrdinarySessionBrowser browser, string replacement)
+    {
+        const string AdminCode = "code", AdminPassword = "password", Success = "Your password was changed.";
+        var form = await browser.FormAsync(AdminPath);
+        form[AdminCode] = replacement;
+        form[AdminPassword] = New;
+        using var result = await browser.PostAsync(AdminPath, form);
+        Assert.True(await OrdinarySessionBrowser.ContainsAsync(result, Success));
+    }
 }

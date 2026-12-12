@@ -24,6 +24,7 @@ public static class Setup
         }
         services.AddSingleton(new FactorProtectionOptions(issuer));
         services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<OrdinaryVault>();
         services.AddScoped<FactorProtection>();
         services.AddScoped<FactorAccess>();
         services.AddScoped<NativeOperation>();

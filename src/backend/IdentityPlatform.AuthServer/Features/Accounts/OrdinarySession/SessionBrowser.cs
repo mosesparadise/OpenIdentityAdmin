@@ -46,7 +46,7 @@ internal sealed class SessionBrowser(IDataProtectionProvider keys)
     }
 
     /// <summary>Uses host-only HTTPS transport without a persistent browser expiry or cross-site delivery.</summary>
-    private static CookieOptions Options() => new()
+    internal static CookieOptions Options() => new()
     {
         Secure = true,
         HttpOnly = true,

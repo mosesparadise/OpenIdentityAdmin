@@ -1,3 +1,4 @@
+using IdentityPlatform.AuthServer.Features.Accounts.Authenticator;
 using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
@@ -75,6 +76,32 @@ public sealed class OrdinarySessionPageTests
         });
         Assert.IsType<PageResult>(await login.OnPostAsync(token));
         Assert.True(login.Attempted);
+    }
+
+    /// <summary>Rejects untrusted HTTP, query strings and non-form submissions on every second-factor route.</summary>
+    [Fact]
+    public async Task Given_UnsafeAuthenticatorRequests_When_ProofIsSubmitted_Then_TransportFailsBeforeCredentialLookup()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var verify = Attach(new VerifyModel());
+        Assert.IsType<BadRequestResult>(await verify.OnPostAsync(token));
+        verify.Request.QueryString = new(RedirectQuery);
+        Assert.IsType<BadRequestResult>(verify.OnGet());
+        Assert.IsType<BadRequestResult>(await verify.OnPostAsync(token));
+        verify.Request.Scheme = Uri.UriSchemeHttp;
+        Assert.IsType<BadRequestResult>(verify.OnGet());
+        Assert.IsType<BadRequestResult>(await verify.OnPostAsync(token));
+        foreach (var form in new FactorPage[] { new ManageModel(), new CodesModel(), new RecoverModel() })
+        {
+            Attach(form);
+            Assert.IsType<BadRequestResult>(await form.OnPostAsync(token));
+            form.Request.QueryString = new(RedirectQuery);
+            Assert.IsType<BadRequestResult>(await form.OnGetAsync(token));
+            Assert.IsType<BadRequestResult>(await form.OnPostAsync(token));
+            form.Request.Scheme = Uri.UriSchemeHttp;
+            Assert.IsType<BadRequestResult>(await form.OnGetAsync(token));
+            Assert.IsType<BadRequestResult>(await form.OnPostAsync(token));
+        }
     }
 
     /// <summary>Provides a separate in-memory HTTPS request to each page handler.</summary>

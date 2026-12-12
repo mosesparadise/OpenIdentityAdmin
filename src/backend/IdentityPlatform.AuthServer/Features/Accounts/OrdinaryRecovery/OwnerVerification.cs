@@ -101,7 +101,7 @@ internal sealed class OwnerVerification(IServiceScopeFactory factory, ILookupNor
         var signIn = scope.Services.GetRequiredService<SignInManager<PlatformUser>>();
         var user = await signIn.UserManager.FindByIdAsync(candidate.Id);
         if (user is null || user.Id != candidate.Id || user.NormalizedUserName != candidate.Name || user.SecurityStamp != candidate.Stamp ||
-            !user.IsEnabled || !user.LockoutEnabled || user.TwoFactorEnabled || string.IsNullOrEmpty(user.PasswordHash))
+            !user.IsEnabled || !user.LockoutEnabled || user.TwoFactorEnabled || await OrdinaryVault.ExistsAsync(db, user.Id, token) || string.IsNullOrEmpty(user.PasswordHash))
         {
             return SignInResult.NotAllowed;
         }
