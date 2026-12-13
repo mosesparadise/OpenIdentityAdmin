@@ -13,7 +13,7 @@ One administrator account can have one registered passkey. A credential provider
 
 Adding, replacing or removing the key ends existing administrator issuer sessions and invalidates pending sign-ins. The app and recovery codes remain usable. An open application may still display an old page until it checks the session. Protected API access and refresh require a current source session. A passkey grants no additional permissions and does not replace separate action confirmations.
 
-If you lose a passkey, use your password and app to replace or remove it. **Recovering or replacing the administrator authenticator app also retires the administrator passkey.** Register a new passkey after signing in with the new app. Regenerating recovery codes invalidates pending proof and keeps the key. A recovery code alone cannot register a key. There is no override for loss of all credentials. [Ordinary accounts](../044-ordinary-passkeys/verification.md) have a separate recovery policy.
+If you lose a passkey, use your password and app to replace or remove it. **Recovering or replacing the administrator authenticator app also retires the administrator passkey.** Register a new passkey after signing in with the new app. Regenerating recovery codes invalidates pending proof and keeps the key. A recovery code alone cannot register a key. There is no override for [loss of all credentials](../../docs/operations/credential-loss.md#administrators). [Ordinary accounts](../044-ordinary-passkeys/verification.md) have a separate recovery policy.
 
 ## Operating the issuer
 
