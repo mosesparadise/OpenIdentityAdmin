@@ -1,3 +1,5 @@
+using IdentityPlatform.Core.Features.Identity.Authentication;
+
 namespace IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 
 /// <summary>Persists bounded administrator session state; this row alone grants no authentication authority.</summary>
@@ -11,6 +13,10 @@ public sealed class AdministratorSession
     public string SecurityStamp { get; set; } = string.Empty;
     public long Generation { get; set; } = 1;
     public long FactorGeneration { get; set; } = 1;
+    /// <summary>Uses the device verification instant when no password was presented.</summary>
+    internal long AuthenticatedAt => AuthenticationMethods == AdministratorPolicy.Passkey ? FactorVerifiedAt : PasswordVerifiedAt;
+
+    /// <summary>Records the password proof time, or zero for a passkey session.</summary>
     public long PasswordVerifiedAt
     {
         get; set;

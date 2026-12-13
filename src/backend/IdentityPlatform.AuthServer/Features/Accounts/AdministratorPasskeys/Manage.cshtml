@@ -1,0 +1,26 @@
+@page "/account/administrator/security/passkeys"
+@using IdentityPlatform.AuthServer.Features.Accounts.Passkeys
+@using IdentityPlatform.AuthServer.Features.Accounts.Shared
+@model IdentityPlatform.AuthServer.Features.Accounts.AdministratorPasskeys.ManageAdministratorPasskey
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PasskeyLoginModel> Text
+@{ ViewData["Title"] = Text["Title"]; }
+<section class="card administrator-passkey" data-account-secret aria-labelledby="heading">
+  <p class="eyebrow">@Text["Administrator"]</p>
+  <h1 id="heading">@Text["Title"]</h1>
+  @if (Model.Setup is { } setup)
+  {
+    <p>@Text["AdministratorApp"]</p>
+    <partial name="/Features/Accounts/Passkeys/_ManageForm.cshtml" model="setup" />
+    <p><a href="@AdministratorBrowser.SecurityPath">@Text["Cancel"]</a></p>
+  }
+  else if (Model.Changed)
+  {
+    <p>@Text["Changed"]</p>
+    <a class="primary" href="@AdministratorBrowser.LoginPath">@Text["SignIn"]</a>
+  }
+  else
+  {
+    <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["Failed"]</p></div>
+    <a href="/account/administrator/security/passkeys">@Text["Retry"]</a>
+  }
+</section>

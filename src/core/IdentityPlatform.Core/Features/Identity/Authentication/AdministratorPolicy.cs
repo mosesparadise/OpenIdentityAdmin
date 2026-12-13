@@ -30,5 +30,8 @@ public static class AdministratorPolicy
     public const string Recovery = "Recovery";
     public const string Replacement = "Replacement";
     public const string Regeneration = "Regeneration";
+    public const string Passkey = "passkey";
+    public const string PossessionMethod = "pop";
+    public const string MultipleFactors = "mfa";
     public const string Methods = "pwd otp";
 }

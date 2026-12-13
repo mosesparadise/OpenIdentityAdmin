@@ -52,7 +52,8 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
             await PressAsync(fallback, AriaRole.Link, Passkey);
             await fallback.Locator(Unsupported).WaitForAsync();
             await PressAsync(fallback, AriaRole.Link, PasswordLink);
-            await SubmitPasswordAsync(fallback);
+            await fallback.WaitForURLAsync(login);
+            await RequireRedirectAsync(fallback, login, () => SubmitPasswordAsync(fallback));
             var accepted = used.ToHashSet(StringComparer.Ordinal);
             await FactorOracle.PrepareUnusedCodeAsync(seed, accepted, TestContext.Current.CancellationToken, validAfterRollover: true);
             var proof = FactorOracle.AvailableCode(seed, accepted, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), validAfterRollover: true);
@@ -63,6 +64,23 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
 
     /// <summary>Uses a disposable CTAP2 authenticator with resident credentials, presence and user verification.</summary>
     private static async Task VerifyAsync(IPage page, string next)
+    {
+        await InstallDeviceAsync(page);
+        await page.GetByLabel(Password).FillAsync(AuthenticatorEvidence.Credential);
+        await page.GetByLabel(Current).FillAsync(next);
+        await PressAsync(page, AriaRole.Button, Add);
+        await page.GetByText(PasskeyJourney.Changed).WaitForAsync();
+        await PressAsync(page, AriaRole.Link, SignIn);
+        await PressAsync(page, AriaRole.Link, Passkey);
+        await RequireCancelledAsync(page);
+        await PressAsync(page, AriaRole.Button, Continue);
+        await PressAsync(page, AriaRole.Link, Manage);
+        await page.GetByText(Replace).WaitForAsync();
+        await InspectAsync(page, Light);
+    }
+
+    /// <summary>Enables a user-verified resident credential in this disposable Chromium tab.</summary>
+    internal static async Task InstallDeviceAsync(IPage page)
     {
         const string EnableDevice = "WebAuthn.enable", AddDevice = "WebAuthn.addVirtualAuthenticator", Options = "options";
         const string Protocol = "ctap2", Transport = "internal";
@@ -80,21 +98,10 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
                 automaticPresenceSimulation = true
             }
         });
-        await page.GetByLabel(Password).FillAsync(AuthenticatorEvidence.Credential);
-        await page.GetByLabel(Current).FillAsync(next);
-        await PressAsync(page, AriaRole.Button, Add);
-        await page.GetByText(PasskeyJourney.Changed).WaitForAsync();
-        await PressAsync(page, AriaRole.Link, SignIn);
-        await PressAsync(page, AriaRole.Link, Passkey);
-        await RequireCancelledAsync(page);
-        await PressAsync(page, AriaRole.Button, Continue);
-        await PressAsync(page, AriaRole.Link, Manage);
-        await page.GetByText(Replace).WaitForAsync();
-        await InspectAsync(page, Light);
     }
 
     /// <summary>Simulates a cancelled device prompt once, then restores the real browser before passwordless sign-in.</summary>
-    private static async Task RequireCancelledAsync(IPage page)
+    internal static async Task RequireCancelledAsync(IPage page)
     {
         const string CancelOnce = """
             () => {
@@ -135,8 +142,16 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
     private static Task SubmitPasswordAsync(IPage page) =>
         OrdinarySessionJourney.SubmitAsync(page, AuthenticatorEvidence.Owner, AuthenticatorEvidence.Credential);
 
+    /// <summary>Observes the protected POST and its redirect without recording form values, headers or navigation secrets.</summary>
+    internal static async Task RequireRedirectAsync(IPage page, string target, Func<Task> submit)
+    {
+        const string Post = "POST";
+        var response = await page.RunAndWaitForResponseAsync(submit, item => item.Request.Method == Post && item.Url == target);
+        Assert.Equal((int)System.Net.HttpStatusCode.Redirect, response.Status);
+    }
+
     /// <summary>Uses exact accessible names for keyboard-only navigation.</summary>
-    private static Task PressAsync(IPage page, AriaRole role, string name) =>
+    internal static Task PressAsync(IPage page, AriaRole role, string name) =>
         page.GetByRole(role, new()
         {
             Name = name,
@@ -144,7 +159,7 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
         }).PressAsync(Enter);
 
     /// <summary>Validates accessibility without capturing enrollment options or credentials.</summary>
-    private static async Task InspectAsync(IPage page, string theme)
+    internal static async Task InspectAsync(IPage page, string theme)
     {
         await page.GetByRole(AriaRole.Combobox, new()
         {

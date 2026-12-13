@@ -209,6 +209,30 @@ internal sealed class CeremonyTransaction : IAsyncDisposable
         completed = true;
     }
 
+    /// <summary>Rechecks the short-lived passkey request and original session after the final audited write.</summary>
+    internal async Task CommitPasskeyAsync(CeremonyEvent action, CeremonyAccount account, PasskeyTicket ticket,
+        TimeProvider time, CeremonyClock clock, JourneySessionProof? source = null)
+    {
+        account.RequireCurrent(this);
+        if (mode != CeremonyMode.Authentication || !Plan.Admission || (action == CeremonyEvent.PasskeyLogin
+            ? source is not null : !Plan.Governance || source is null ||
+                action is not (CeremonyEvent.PasskeyAdded or CeremonyEvent.PasskeyReplaced or CeremonyEvent.PasskeyRemoved)))
+        {
+            throw new FactorUnavailableException();
+        }
+        CeremonyAudit.Add(database, action, true, account.User.Id, clock.Now);
+        await database.SaveChangesAsync(Token);
+        RequireCurrent();
+        RequireContinuationTime(clock);
+        if (!ticket.Current(time) || !clock.TryRead(account.Authentication, out var now))
+        {
+            throw new FactorUnavailableException();
+        }
+        source?.RequireTime(now);
+        await transaction.CommitAsync(Token);
+        completed = true;
+    }
+
     /// <summary>Rechecks the original source lifetime after persistence and immediately before committing exact-session logout.</summary>
     internal async Task CommitLogoutAsync(string userId, long now, JourneySessionProof authority, CeremonyClock clock,
         JourneyLogoutDeadline? confirmation = null, Guid? relatedCorrelation = null)

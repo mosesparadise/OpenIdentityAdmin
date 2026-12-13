@@ -112,19 +112,7 @@ internal sealed class JourneyCompletion(PlatformDbContext database, NativeOperat
         {
             throw new FactorUnavailableException();
         }
-        var selector = IssuerContinuationPolicy.CreateSelector();
-        row.CompletionDigest = IssuerContinuationPolicy.Digest(selector)!;
-        row.SessionId = session.PublicId;
-        row.SessionExpiresAt = session.ExpiresAt;
-        row.State = IssuerContinuationPolicy.Completed;
-        row.Revision = checked(row.Revision + 1);
-        row.RetainUntil = Math.Max(row.RetainUntil, checked(session.ExpiresAt + IssuerContinuationPolicy.ClockToleranceSeconds));
-        if (!IssuerContinuationPolicy.Observe(row, clock.Now))
-        {
-            throw new FactorUnavailableException();
-        }
-        IssuerContinuationAudit.Complete(database, row, session.UserId);
-        return selector;
+        return continuations.Publish(transaction, row, session);
     }
 
     /// <summary>Rotates verifier generation and all previous local authority while preserving the current factor and its replay ledger.</summary>
@@ -213,6 +201,14 @@ internal sealed class JourneyCompletion(PlatformDbContext database, NativeOperat
         {
             var result = await owner.CompleteCoreAsync(publicId, correlation, purpose, code, session, boundary, token);
             return result is null ? null : new Grant(result.SessionId, result.UserId, result.ExpiresAt, result.RecoveryCodes, result.BrowserCompletion);
+        }
+
+        /// <summary>Releases authority only after a native passkey assertion, audited commit and transaction disposal.</summary>
+        internal static async Task<Grant?> PasskeyAsync(AdministratorPasskeyLogin owner, Microsoft.AspNetCore.Http.HttpContext context,
+            PasskeyTicket ticket, string credential, IssuerContinuationRequest? request)
+        {
+            var result = await owner.CompleteAsync(context, ticket, credential, request);
+            return result is null ? null : new Grant(result.SessionId, result.UserId, result.ExpiresAt, [], result.Completion);
         }
 
         /// <summary>Allows the postcommit result to authorize only one signing attempt.</summary>

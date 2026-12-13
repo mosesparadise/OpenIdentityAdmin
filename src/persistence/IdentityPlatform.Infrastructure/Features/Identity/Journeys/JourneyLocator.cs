@@ -22,6 +22,17 @@ internal sealed class JourneyLocator(PlatformDbContext database, ILookupNormaliz
             return (enrolled ? user : null, browser);
         }, token);
 
+    /// <summary>Resolves only an administrator candidate. Native verification and ownership checks follow under lock.</summary>
+    internal Task<string?> PasskeyAsync(byte[] id, CancellationToken token) =>
+        ReadAsync(async cancellation =>
+        {
+            // The native and administrator columns can have different SQL Server collations.
+            var subject = await database.Set<IdentityUserPasskey<string>>().AsNoTracking()
+                .Where(key => key.CredentialId == id).Select(key => key.UserId).SingleOrDefaultAsync(cancellation);
+            return subject is not null && await database.Set<AdministratorPasskey>().AnyAsync(row => row.UserId == subject, cancellation)
+                ? subject : null;
+        }, token);
+
     /// <summary>Finds only immutable locking candidates; a locator alone never proves browser ownership or eligibility.</summary>
     internal Task<(string User, string Browser)?> InteractionAsync(string publicId, CancellationToken token) =>
         ReadAsync<(string, string)?>(async cancellation =>

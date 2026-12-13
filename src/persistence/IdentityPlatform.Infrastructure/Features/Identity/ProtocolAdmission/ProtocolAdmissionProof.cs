@@ -1,3 +1,4 @@
+using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
@@ -67,7 +68,8 @@ internal sealed class ProtocolAdmissionProof
     internal ValueTask<ProtocolAdmissionClaims?> DescribeAsync(CeremonyClock clock, CancellationToken token) =>
         ownership.RunAsync(database, async cancellation => await ReadCurrentAsync(clock, cancellation) is { } now
             ? new ProtocolAdmissionClaims(user.Id, session.PublicId, session.PasswordVerifiedAt, session.FactorVerifiedAt, session.ExpiresAt,
-                ProtocolAdmissionTime.CodeExpiry(session, now, maximumAge), ProtocolAdmissionTime.TokenExpiry(session, now)) : null, token);
+                ProtocolAdmissionTime.CodeExpiry(session, now, maximumAge), ProtocolAdmissionTime.TokenExpiry(session, now),
+                session.AuthenticationMethods == AdministratorPolicy.Passkey) : null, token);
 
     /// <summary>Refreshes persisted source, native factor and current grants without renewing the original proof or its clock fence.</summary>
     private async ValueTask<long?> ReadCurrentAsync(CeremonyClock clock, CancellationToken token)

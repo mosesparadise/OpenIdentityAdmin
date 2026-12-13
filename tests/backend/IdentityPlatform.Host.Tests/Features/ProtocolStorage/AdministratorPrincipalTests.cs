@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using IdentityPlatform.AuthServer.Features.Protocol.Administrator;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Identity.ProtocolAdmission;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenIddict.Abstractions;
@@ -27,6 +28,39 @@ public sealed class AdministratorPrincipalTests
     private const string JsonArray = "JSON_ARRAY";
     private const string MaximumAgeAlias = "OI_ADMIN_MAXIMUM_AGE";
     private static readonly ProtocolAdmissionClaims Current = new(User, Session, 100, 101, 1000, 160, 400);
+
+    /// <summary>Uses actual device verification for max_age and auth_time, and rejects a method change even with identical timestamps.</summary>
+    [Fact]
+    public void Given_AVerifiedPasskey_When_ProjectingAndExchanging_Then_OriginalDeviceProofBoundsIssuance()
+    {
+        const string Passkey = "passkey", Possession = "pop", Multiple = "mfa";
+        const long MaximumAge = 30;
+        var source = new AdministratorSession
+        {
+            AuthenticationMethods = Passkey,
+            FactorVerifiedAt = Current.FactorVerifiedAt,
+            ExpiresAt = Current.SourceExpiresAt
+        };
+        var limit = source.FactorVerifiedAt + MaximumAge;
+        Assert.True(ProtocolAdmissionTime.Allows(source, limit - 1, MaximumAge));
+        Assert.False(ProtocolAdmissionTime.Allows(source, limit, MaximumAge));
+        Assert.False(ProtocolAdmissionTime.Allows(source, source.FactorVerifiedAt - 1, MaximumAge));
+        Assert.Equal(limit, ProtocolAdmissionTime.CodeExpiry(source, limit - 1, MaximumAge));
+        var device = Current with
+        {
+            PasswordVerifiedAt = 0,
+            Passkey = true
+        };
+        var principal = AdministratorPrincipal.Project(new ClaimsPrincipal(new ClaimsIdentity()), device, Revision, MaximumAge);
+        Assert.Equal(Current.FactorVerifiedAt.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            principal.GetClaim(OpenIddictConstants.Claims.AuthenticationTime));
+        Assert.True(principal.GetClaims(OpenIddictConstants.Claims.AuthenticationMethodReference).ToHashSet().SetEquals([Possession, Multiple]));
+        Assert.True(AdministratorPrincipal.Matches(principal, device, Revision));
+        Assert.False(AdministratorPrincipal.Matches(principal, Current with
+        {
+            PasswordVerifiedAt = Current.FactorVerifiedAt
+        }, Revision));
+    }
 
     /// <summary>Only sub/sid reach both public token types; authentication evidence is identity-token only and private material stays private.</summary>
     [Fact]

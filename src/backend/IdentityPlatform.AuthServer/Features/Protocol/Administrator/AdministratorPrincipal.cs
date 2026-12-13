@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.ProtocolAdmission;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using OpenIddict.Abstractions;
@@ -25,8 +26,8 @@ internal static class AdministratorPrincipal
         var principal = native.Clone(claim => claim.Type.StartsWith(OpenIddictConstants.Claims.Prefixes.Private, StringComparison.Ordinal));
         principal.SetClaim(OpenIddictConstants.Claims.Subject, current.UserId);
         principal.SetClaim(SessionId, current.SessionId);
-        principal.SetClaim(OpenIddictConstants.Claims.AuthenticationTime, current.PasswordVerifiedAt);
-        principal.SetClaims(OpenIddictConstants.Claims.AuthenticationMethodReference, [PasswordMethod, FactorMethod]);
+        principal.SetClaim(OpenIddictConstants.Claims.AuthenticationTime, current.AuthenticatedAt);
+        principal.SetClaims(OpenIddictConstants.Claims.AuthenticationMethodReference, Methods(current));
         principal.SetClaim(FactorTime, current.FactorVerifiedAt);
         principal.SetClaim(SourceExpiry, current.SourceExpiresAt);
         principal.SetClaim(ProfileRevision, revision);
@@ -49,10 +50,10 @@ internal static class AdministratorPrincipal
     internal static bool Matches(ClaimsPrincipal code, ProtocolAdmissionClaims current, long revision) =>
         Single(code, OpenIddictConstants.Claims.Subject) == current.UserId &&
         Single(code, SessionId) == current.SessionId &&
-        ReadInteger(code, OpenIddictConstants.Claims.AuthenticationTime) == current.PasswordVerifiedAt &&
+        ReadInteger(code, OpenIddictConstants.Claims.AuthenticationTime) == current.AuthenticatedAt &&
         ReadInteger(code, FactorTime) == current.FactorVerifiedAt && ReadInteger(code, SourceExpiry) == current.SourceExpiresAt &&
         ReadInteger(code, ProfileRevision) == revision &&
-        MethodsMatch(code);
+        MethodsMatch(code, current);
 
     /// <summary>Reads a single original protected age; an omitted age preserves the fixed ceiling and ambiguity fails closed.</summary>
     internal static bool TryReadMaximumAge(ClaimsPrincipal code, out long? age)
@@ -71,11 +72,15 @@ internal static class AdministratorPrincipal
         principal.Claims.Where(claim => string.Equals(claim.Type, type, StringComparison.OrdinalIgnoreCase)).Take(MultiplicityProbeCount).ToArray() is [var value] &&
         value.Type == type ? value.Value : null;
 
+    /// <summary>Reports possession and device verification only for a verified administrator passkey session.</summary>
+    private static System.Collections.Immutable.ImmutableArray<string> Methods(ProtocolAdmissionClaims current) => current.Passkey
+        ? [AdministratorPolicy.PossessionMethod, AdministratorPolicy.MultipleFactors] : [PasswordMethod, FactorMethod];
+
     /// <summary>Accepts exactly the two scalar full-authentication method values, without array expansion or deduplication.</summary>
-    private static bool MethodsMatch(ClaimsPrincipal principal)
+    private static bool MethodsMatch(ClaimsPrincipal principal, ProtocolAdmissionClaims current)
     {
         var methods = principal.Claims.Where(claim => string.Equals(claim.Type, OpenIddictConstants.Claims.AuthenticationMethodReference, StringComparison.OrdinalIgnoreCase)).ToArray();
         return methods.Length == FullAuthenticationMethodCount && methods.All(claim => claim.Type == OpenIddictConstants.Claims.AuthenticationMethodReference &&
-            claim.ValueType == ClaimValueTypes.String) && methods.Select(claim => claim.Value).ToHashSet(StringComparer.Ordinal).SetEquals([PasswordMethod, FactorMethod]);
+            claim.ValueType == ClaimValueTypes.String) && methods.Select(claim => claim.Value).ToHashSet(StringComparer.Ordinal).SetEquals(Methods(current));
     }
 }

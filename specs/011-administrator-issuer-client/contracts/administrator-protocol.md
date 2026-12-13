@@ -37,7 +37,7 @@ The native client creates a fresh assertion for each intentional PAR or token re
 
 | State/proof | Maximum and boundary |
 | --- | --- |
-| Password and factor admission freshness | Both ages strictly less than 300 seconds; equality denied; any shorter max_age applies to both. Future/rollback state follows existing account policy, never renewed by a protocol call. |
+| Administrator admission freshness | Each proof must be younger than 300 seconds and any shorter requested max_age. A user-verified passkey supplies one verification time. Future/rollback state follows existing account policy, never renewed by a protocol call. |
 | PAR request | 60 seconds; reject at expiry even if native validation tolerates skew |
 | Authorization code | 60 seconds, further bounded by original session expiry and admission freshness/requested-age deadline; explicit post-native equality check before exchange |
 | Access / identity token | Five minutes each, shortened by original source-session expiry and applicable fixed registration policy; issuance does not renew password/factor proof |
@@ -46,7 +46,7 @@ The native client creates a fresh assertion for each intentional PAR or token re
 
 Parse max_age as one nonnegative bounded integer; values above 300 cannot widen the ceiling, negative/duplicate/malformed values are invalid_request, and zero with prompt=none requires fresh interaction and returns login_required.
 
-The current locked admission observation covers account enabled/lockout, enrollment active/not suspended, usable factor, exact security stamp/authentication and factor generations, full `pwd otp` session, idle/absolute expiry and at least one approved persisted administrator permission. Restricted recovery never qualifies. Do not trust browser-supplied authentication timestamps or permission claims. A session validation side effect may update ordinary activity only under existing account policy; it cannot reset proof time or source absolute expiry.
+The current locked admission observation covers account enabled/lockout, enrollment active/not suspended, usable factor, exact security stamp/authentication and factor generations, full `pwd otp` or [user-verified passkey](../../045-administrator-passkeys/spec.md) session, idle/absolute expiry and at least one approved persisted administrator permission. Restricted recovery never qualifies. Do not trust browser-supplied authentication timestamps or permission claims. A session validation side effect may update ordinary activity only under existing account policy; it cannot reset proof time or source absolute expiry.
 
 At authorization and exchange, validate native manager IDs and the entire fixed registration (enabled, exact redirect/permissions/requirements/key metadata/scope-resource binding). Disable live entity-cache shortcuts for these decisions; prove cross-instance committed changes are observed. Any implementation adjustment to shared manager caching must preserve existing pilot tests. A fresh admission result is internal to one issuance operation, not a signed reusable authority capability. The successful native code/token persistence commit is the issuance linearization point. Serialize the current session/account/grant/profile observation and final time check with that native persistence: a supported invalidation committing first denies issuance; issuance committing first may complete, while later API use still needs M02-D current-authority validation. Hold the required local ownership through native manager persistence/commit and commit before accepting the protocol response; never hold it over remote network calls. T005 must prove the exact native scoped-context/event/lock implementation of this rule, not select a weaker rule. An infeasible transaction boundary blocks that implementation path pending a reviewed design correction. Network delivery is not atomic with commit; response loss gives no automatic retry. Race tests report the actual commit order.
 
@@ -56,8 +56,8 @@ At authorization and exchange, validate native manager IDs and the entire fixed 
 | --- | --- |
 | `sub` | Exact persisted user identifier; native code, access and identity tokens |
 | `sid` | Exact persisted administrator source-session public identifier; code, access and identity tokens, for later live validation/session binding |
-| `auth_time` | Original password verification time, conservatively constrained by both password/factor freshness; code and identity token |
-| `amr` | Validated full authentication methods (`pwd`, `otp`); code and identity token |
+| `auth_time` | The code and identity token carry the original password verification time for a two-step login or the original device verification time for a passkey. |
+| `amr` | The code and identity token retain exactly `pwd` and `otp` for two-step login or `pop` and `mfa` for a user-verified passkey. Exchange requires the pair for the current source session. |
 | Internal factor time / original source expiry / profile binding | Protected native code/private client-state properties as needed; never raw security stamps/factor secrets or public authorization claims |
 | Native nonce, presenter, authorization/token IDs | Native processing/bindings retained; do not reconstruct from callback input or copy to unintended public destinations |
 

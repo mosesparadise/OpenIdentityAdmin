@@ -44,3 +44,7 @@ A cleanup retry is a distinct idempotent attempt with new client proof and the s
 ## Internal interfaces
 
 Use a feature-local coordinator (`Acquire`, `MarkDispatched`, `Install`, `Terminate`, `ReadCommitted`) with opaque receipts rather than caller-supplied state flags. Inputs are validated local binding/expected revisions and an original immutable deadline. Results expose finite outcomes; secret-bearing native results/envelopes must not acquire generated log-friendly `ToString` output. A separate `ReconcileRevocation` operation reads the protected cleanup target and cannot access Platform directly. Names are design vocabulary, not a requirement to introduce one interface per operation.
+
+## Passkey source sessions
+
+A [user-verified administrator passkey](../../045-administrator-passkeys/spec.md) supplies fresh administrator MFA for an explicit sign-in. The original verification time, authentication method, source identity and absolute expiry remain fixed through renewal. Changing the registered key ends previous source sessions. Existing current-authority and refresh-family rules apply.

@@ -10,6 +10,8 @@ internal static class Setup
     internal static IServiceCollection AddAdministratorJourneys(this IServiceCollection services) => services
         .AddScoped<IssuerContinuationService>()
         .AddScoped<IssuerContinuationCeremony>()
+        .AddScoped<AdministratorPasskeyLogin>()
+        .AddScoped<AdministratorPasskeyManagement>()
         .AddScoped<JourneyLocator>()
         .AddScoped<JourneyEligibility>()
         .AddScoped<JourneyDenial>();

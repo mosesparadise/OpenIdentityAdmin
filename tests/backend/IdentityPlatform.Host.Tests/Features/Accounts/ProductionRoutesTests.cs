@@ -12,7 +12,8 @@ public sealed class ProductionRoutesTests
     [
         "/account/administrator/login", "/account/administrator/enrollment", "/account/administrator/mfa",
         "/account/administrator/security", "/account/administrator/recovery", "/account/administrator/recovery/verify",
-        "/account/administrator/logout", "/account/administrator/security/replacement",
+        "/account/administrator/logout", "/account/administrator/passkey", "/account/administrator/security/passkeys",
+        "/account/administrator/security/replacement",
         "/account/administrator/security/replacement/verify", "/account/administrator/security/replacement/confirm",
         "/account/administrator/security/recovery-codes", "/account/administrator/security/recovery-codes/verify"
     ];

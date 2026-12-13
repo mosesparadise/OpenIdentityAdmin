@@ -1,5 +1,8 @@
 # Feature Specification: Administrator session refresh
 
+**M05-C extension, 13 December 2026.** [Administrator passkeys](../045-administrator-passkeys/spec.md) add a fresh user-verified passkey as an alternative to the original password and app proof described below. Each explicit application sign-in still requires a new ceremony bound to its own request. Renewal preserves the original source method, verification time and absolute deadline.
+
+
 **Feature Branch**: `112-bff-refresh-plan`
 **Created**: 2026-10-28
 **Status**: Reviewed planning packet; no refresh implementation or runtime acceptance evidence

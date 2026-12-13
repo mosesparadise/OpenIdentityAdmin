@@ -61,6 +61,47 @@ internal sealed class IssuerContinuationCeremony(PlatformDbContext database, Cer
         return row;
     }
 
+    /// <summary>Requires the original unclaimed browser entry under admission and account serialization.</summary>
+    internal async Task<IssuerContinuation?> PendingAsync(CeremonyTransaction transaction, IssuerContinuationRequest request)
+    {
+        transaction.RequireContext(database);
+        transaction.RequireCeremony();
+        if (!transaction.Plan.Admission)
+        {
+            throw new FactorUnavailableException();
+        }
+        var row = await database.Set<IssuerContinuation>().SingleOrDefaultAsync(item => item.IntentDigest == request.IntentDigest, transaction.Token);
+        return row is not null && row.IntentDigest == request.IntentDigest && row.BrowserDigest == request.BrowserDigest &&
+            IssuerContinuationPolicy.IsStart(row) && IssuerContinuationPolicy.Observe(row, clock.Now) ? row : null;
+    }
+
+    /// <summary>Stages completion from the new session without exposing the selector until the owner commits.</summary>
+    internal string Publish(CeremonyTransaction transaction, IssuerContinuation row, AdministratorSession session)
+    {
+        transaction.RequireContext(database);
+        transaction.RequireCeremony();
+        if (!transaction.Plan.Admission || !transaction.Plan.Users.Contains(session.UserId, StringComparer.Ordinal) ||
+            database.Entry(row).State == EntityState.Detached || database.Entry(session).State != EntityState.Added || row.State != IssuerContinuationPolicy.Pending ||
+            row.UserId != session.UserId || row.CompletionDigest is not null || session.CreatedAt < row.CreatedAt ||
+            session.ExpiresAt <= clock.Now)
+        {
+            throw new FactorUnavailableException();
+        }
+        var selector = IssuerContinuationPolicy.CreateSelector();
+        row.CompletionDigest = IssuerContinuationPolicy.Digest(selector)!;
+        row.SessionId = session.PublicId;
+        row.SessionExpiresAt = session.ExpiresAt;
+        row.State = IssuerContinuationPolicy.Completed;
+        row.Revision = checked(row.Revision + 1);
+        row.RetainUntil = Math.Max(row.RetainUntil, checked(session.ExpiresAt + IssuerContinuationPolicy.ClockToleranceSeconds));
+        if (!IssuerContinuationPolicy.Observe(row, clock.Now))
+        {
+            throw new FactorUnavailableException();
+        }
+        IssuerContinuationAudit.Complete(database, row, session.UserId);
+        return selector;
+    }
+
     /// <summary>Requires real login ownership with admission and account serialization; unsupported ceremonies never become browser completion.</summary>
     private void Require(CeremonyTransaction transaction, AdministratorInteraction interaction)
     {

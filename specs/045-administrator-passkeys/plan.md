@@ -1,0 +1,7 @@
+# Administrator passkey plan
+
+Use the issuer's native Identity handler, canonical HTTPS origin, discoverable credentials and required user verification. Share native credential persistence, protected challenge handling and browser controls with ordinary accounts. Separate administrator purposes, cookies, enrollment ownership, app generation and audit. Serialize changes under the administrator account lock. Keep one encrypted key fingerprint and replay cutoff per owner alongside the native Identity public key. A new binding cannot authorize an old assertion.
+
+Extend the two provider session constraints with an explicit passkey method. Store zero in the unused password field and derive the authentication time from device verification. Issue the exact proof-of-possession and MFA method pair for a verified passkey. Keep the password and OTP pair for existing sessions. Recheck the method and times at exchange. Bind the application journey to the original browser proof and intent, complete under admission serialization, then publish only after disposal. Leave management API contracts, generated clients, permissions, explicit action confirmations and the React token boundary unchanged.
+
+Run both provider upgrades and exercise failure, current-state denial, replay and browser paths. Record manual limits and the rollout order in [verification](verification.md). The [requirements checklist](checklists/requirements.md) covers the approved journeys.

@@ -32,6 +32,13 @@ internal sealed class OrdinarySessionBrowser : IDisposable
         client.DefaultRequestHeaders.Host = origin.Authority;
     }
 
+    /// <summary>Validates the status of an account page without disclosing any private response details.</summary>
+    internal async Task RequireStatusAsync(string path, HttpStatusCode status)
+    {
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+        Assert.Equal(status, response.StatusCode);
+    }
+
     /// <summary>Reads the authenticated page without disclosing its private body if an assertion fails.</summary>
     internal async Task RequireHomeAsync(string username)
     {

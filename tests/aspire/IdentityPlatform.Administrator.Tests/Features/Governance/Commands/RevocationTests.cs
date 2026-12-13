@@ -2,6 +2,10 @@ using System.Net;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
 using IdentityPlatform.Core.Features.Identity.Governance;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Governance.Commands;
 
@@ -29,12 +33,14 @@ public sealed class RevocationTests(BootstrapFixture fixture)
         using var pendingBrowser = environment.Browser(new CookieContainer());
         var pending = await AdministratorJourney.BeginAsync(environment, pendingBrowser, enrollment: false);
         await GovernanceHttpAuthority.SeedLocalAsync(bridge);
+        await SeedUnreadableAsync(bridge);
         var before = await ReactivationState.ReadAsync(bridge);
         Assert.Equal(1, before.LiveSessions);
         Assert.Equal(1, before.LiveLocalSessions);
         Assert.Equal(1, before.PendingInteractions);
         var saved = GovernanceHttpAuthority.PreserveCookie(environment, cookies);
         var disabled = await TransitionAsync(bridge, witness, condition, restoring: false);
+        await RequireInvalidatedAsync(bridge);
         ReactivationState.Require(before, disabled, condition == Disable, restoring: false);
         using (var stale = environment.Browser(GovernanceHttpAuthority.PreserveCookie(environment, saved), secondary: true))
         {
@@ -46,6 +52,25 @@ public sealed class RevocationTests(BootstrapFixture fixture)
         await GovernanceHttpAuthority.RequireAsync(old, authorized: false);
         await GovernanceHttpAuthority.RequireConsumedContinuationAsync(pendingBrowser, pending, bridge);
         await GovernanceHttpAuthority.LoginAsync(environment, bridge);
+    }
+
+    /// <summary>Simulates loss of protected optional material without changing the live administrator password or app.</summary>
+    private static async Task SeedUnreadableAsync(GovernanceHttpBridge bridge)
+    {
+        const string Unreadable = "unreadable-optional-binding";
+        await using var scope = bridge.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        db.Add(new AdministratorPasskey { UserId = bridge.Original.UserId, Binding = Unreadable });
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Requires the revocation watermark to advance even when a decryption attempt would fail.</summary>
+    private static async Task RequireInvalidatedAsync(GovernanceHttpBridge bridge)
+    {
+        await using var scope = bridge.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var key = await db.Set<AdministratorPasskey>().AsNoTracking().SingleAsync(TestContext.Current.CancellationToken);
+        Assert.True(key.InvalidatedThrough > 0);
     }
 
     /// <summary>Runs the real governed command with a separate current administrator and rereads target state after its commit.</summary>

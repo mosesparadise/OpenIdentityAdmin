@@ -26,6 +26,7 @@ public static class Setup
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<OrdinaryVault>();
         services.AddScoped<FactorProtection>();
+        services.AddScoped<AdministratorKeys>();
         services.AddScoped<FactorAccess>();
         services.AddScoped<NativeOperation>();
         services.AddScoped<ProtectedRecoveryStore>();

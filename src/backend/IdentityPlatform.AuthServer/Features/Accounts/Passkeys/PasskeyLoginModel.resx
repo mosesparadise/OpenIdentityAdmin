@@ -20,6 +20,15 @@
   <data name="Retry"><value>Start again</value></data>
   <data name="Denied"><value>We couldn’t verify this passkey. Try again or use your password and authenticator app.</value></data>
   <data name="Cancelled"><value>The device didn’t complete the request. Try again or choose another option.</value></data>
+  <data name="Expired"><value>This sign-in is unavailable. Return to your application and start again.</value></data>
+  <data name="Verified"><value>Passkey verified</value></data>
+  <data name="AppVerified"><value>Authenticator verified</value></data>
+  <data name="SignedIn"><value>You signed in with a passkey.</value></data>
+  <data name="Manual"><value>You are signed in with your password and authenticator.</value></data>
+  <data name="Retired"><value>Confirming a new authenticator removes your administrator passkey. You can add one again in Account security.</value></data>
+  <data name="Administrator"><value>Administrator access</value></data>
+  <data name="AdministratorActive"><value>A passkey is active. Replacing it stops the previous passkey from signing in.</value></data>
+  <data name="AdministratorApp"><value>Replacing or recovering your authenticator app also removes your administrator passkey.</value></data>
   <data name="Active"><value>A passkey is active. Replacing it stops the previous passkey from signing in. If your device was lost, replace or remove its passkey even if you already changed your authenticator app.</value></data>
   <data name="Empty"><value>You have no passkey. Add one to sign in without entering a password.</value></data>
   <data name="Help"><value>Confirm your password and a fresh app code. Complete the request within five minutes. Saving a change signs you out on all devices. You can still use your password and authenticator app.</value></data>

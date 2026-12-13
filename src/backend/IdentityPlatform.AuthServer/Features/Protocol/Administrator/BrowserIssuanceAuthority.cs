@@ -105,10 +105,16 @@ internal sealed class BrowserIssuanceAuthority(ProtocolStorageScope scope, OpenI
         row.State == IssuerContinuationPolicy.Attached && row.RequestId == origin && row.ClientId == AdministratorProtocolIdentity.ClientId &&
         row.CompletionDigest == IssuerContinuationPolicy.Digest(binding!.Completion) && row.UserId == current.UserId &&
         row.SessionId == current.SessionId && row.SessionExpiresAt == current.SourceExpiresAt &&
-        row.InteractionId is { Length: > 0 } && row.InteractionBrowserDigest is { Length: IssuerContinuationPolicy.DigestLength } &&
-        row.BrowserBudgetId is { Length: > 0 } && row.CorrelationId != Guid.Empty &&
+        ProvenanceMatches(row, current) && row.CorrelationId != Guid.Empty &&
         row.RetainUntil >= current.SourceExpiresAt + IssuerContinuationPolicy.ClockToleranceSeconds &&
         IssuerContinuationPolicy.IsCurrent(row, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds());
+
+    /// <summary>Distinguishes a browser-bound assertion from the separately budgeted password and OTP interaction.</summary>
+    private static bool ProvenanceMatches(IssuerContinuation row, ProtocolAdmissionClaims current) =>
+        row.InteractionBrowserDigest is { Length: IssuerContinuationPolicy.DigestLength } &&
+        (current.Passkey ? row.InteractionId is { Length: IssuerContinuationPolicy.DigestLength } &&
+            row.InteractionBrowserDigest == row.BrowserDigest && row.BrowserBudgetId is null :
+            row.InteractionId is { Length: > 0 } && row.BrowserBudgetId is { Length: > 0 });
 
     /// <summary>Rechecks protected input and restored request independently of mutable sign-in projections.</summary>
     private bool OriginalMatches() => binding!.Matches(decision.Original) && BrowserIssuanceClaims.PublicAbsent(decision.Original) &&

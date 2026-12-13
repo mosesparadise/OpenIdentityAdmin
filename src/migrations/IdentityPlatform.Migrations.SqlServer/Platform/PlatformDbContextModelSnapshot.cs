@@ -1518,6 +1518,27 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         });
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorPasskey", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Binding")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("InvalidatedThrough")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("AdministratorPasskey", "platform");
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorRecoveryCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1659,7 +1680,7 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         {
                             t.HasCheckConstraint("CK_AdministratorSession_MethodLength", "DATALENGTH([AuthenticationMethods]) = 14");
 
-                            t.HasCheckConstraint("CK_AdministratorSession_State", "[Generation] > 0 AND [FactorGeneration] > 0 AND [Revision] >= 0 AND [CreatedAt] >= 0 AND [LastActivityAt] >= [CreatedAt] AND [ExpiresAt] > [LastActivityAt] AND [AuthenticationMethods] = 'pwd otp' AND [PasswordVerifiedAt] >= 0 AND [FactorVerifiedAt] >= 0 AND [PasswordVerifiedAt] <= [FactorVerifiedAt] AND [FactorVerifiedAt] <= [CreatedAt]");
+                            t.HasCheckConstraint("CK_AdministratorSession_State", "[Generation] > 0 AND [FactorGeneration] > 0 AND [Revision] >= 0 AND [CreatedAt] >= 0 AND [LastActivityAt] >= [CreatedAt] AND [ExpiresAt] > [LastActivityAt] AND (([AuthenticationMethods] = 'pwd otp' AND [PasswordVerifiedAt] >= 0) OR ([AuthenticationMethods] = 'passkey' AND [PasswordVerifiedAt] = 0)) AND [FactorVerifiedAt] >= 0 AND [PasswordVerifiedAt] <= [FactorVerifiedAt] AND [FactorVerifiedAt] <= [CreatedAt]");
                         });
                 });
 
@@ -2811,6 +2832,15 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasOne("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorAuthentication", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorPasskey", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorAuthentication", null)
+                        .WithOne()
+                        .HasForeignKey("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorPasskey", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

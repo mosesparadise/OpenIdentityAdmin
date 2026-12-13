@@ -39,7 +39,7 @@ internal sealed class JourneySessions(PlatformDbContext database, NativeOperatio
             }
             session.LastActivityAt = Math.Max(session.LastActivityAt, now);
             session.Revision = checked(session.Revision + 1);
-            result = new JourneySession(session.PublicId, userId, session.PasswordVerifiedAt, session.FactorVerifiedAt, session.ExpiresAt);
+            result = new JourneySession(session.PublicId, userId, session.PasswordVerifiedAt, session.FactorVerifiedAt, session.ExpiresAt, session.AuthenticationMethods == AdministratorPolicy.Passkey);
             await transaction.CommitAsync(session, authentication, startedAt, now);
         }
         return result;
@@ -102,4 +102,4 @@ internal sealed class JourneySessions(PlatformDbContext database, NativeOperatio
 }
 
 /// <summary>Exposes verified account status without leaking factor material, security stamps or permission catalogues.</summary>
-internal sealed record JourneySession(string SessionId, string UserId, long PasswordVerifiedAt, long FactorVerifiedAt, long ExpiresAt);
+internal sealed record JourneySession(string SessionId, string UserId, long PasswordVerifiedAt, long FactorVerifiedAt, long ExpiresAt, bool Passkey = false);

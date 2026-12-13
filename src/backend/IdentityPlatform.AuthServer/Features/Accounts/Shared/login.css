@@ -36,4 +36,4 @@ footer { padding: 0 1rem 2rem; text-align: center; font-size: .75rem; color: var
 .card dt { font-weight: 600; margin-block-start: 1rem; }
 .card dd { margin-inline-start: 0; overflow-wrap: anywhere; }
 
-.passkey-link a, [data-ordinary-account] a:not(.primary) { color: var(--text); text-underline-offset: .16em; }
+.passkey-link a, .administrator-passkey a:not(.primary), [data-ordinary-account] a:not(.primary) { color: var(--text); text-underline-offset: .16em; }

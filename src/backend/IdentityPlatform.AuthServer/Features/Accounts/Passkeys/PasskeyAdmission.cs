@@ -49,7 +49,7 @@ internal sealed class PasskeyAdmission(IServiceScopeFactory factory, TimeProvide
         UserPasskeyInfo key, PasskeyTicket ticket, string? previous, CancellationToken token)
     {
         var active = await vault.ReadAsync(db, user.Id, token);
-        if (active?.Passkey is not { } registered || registered.Fingerprint != OrdinaryPasskey.Identify(key) ||
+        if (active?.Passkey is not { } registered || registered.Fingerprint != PasskeyBinding.Identify(key) ||
             ticket.Issued <= registered.After || !tickets.Current(ticket))
         {
             return null;

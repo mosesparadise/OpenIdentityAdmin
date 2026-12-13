@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — administrator passkeys
+
+[Enrollment, sign-in and secure replacement](../specs/045-administrator-passkeys/spec.md) continue M05-C. [Tasks](../specs/045-administrator-passkeys/tasks.md)
+
 ## Completed — ordinary passkeys, 13 December 2026
 
 Ordinary account holders with an authenticator app can add a passkey, sign in with device verification, and replace or remove their passkey. Password plus app sign-in remains available. [PR #212](https://github.com/mosesparadise/OpenIdentityAdmin/pull/212) · [Operator guide and hosted results](../specs/044-ordinary-passkeys/verification.md#hosted-acceptance) · [Tasks](../specs/044-ordinary-passkeys/tasks.md)

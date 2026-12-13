@@ -10,6 +10,7 @@ internal static class FactorModelConfiguration
     internal static void Configure(ModelBuilder builder, IDatabaseModelDialect dialect)
     {
         ConfigureAuthentication(builder, dialect);
+        ConfigurePasskey(builder, dialect);
         ConfigureAdmission(builder, dialect);
         ConfigureBrowserBudget(builder, dialect);
         ConfigureInteraction(builder, dialect);
@@ -19,6 +20,16 @@ internal static class FactorModelConfiguration
         ConfigureRecoveryCode(builder, dialect);
         ConfigureSession(builder, dialect);
         ConfigureEnrollment(builder, dialect);
+    }
+
+    /// <summary>Enforces one protected credential binding for an existing administrator without cascading deletions.</summary>
+    private static void ConfigurePasskey(ModelBuilder builder, IDatabaseModelDialect dialect)
+    {
+        var entity = builder.Entity<AdministratorPasskey>();
+        entity.HasKey(value => value.UserId);
+        FactorSchema.Text(entity, nameof(AdministratorPasskey.UserId), FactorSchema.UserLength, dialect);
+        FactorSchema.Text(entity, nameof(AdministratorPasskey.Binding), FactorSchema.CiphertextLength, dialect);
+        entity.HasOne<AdministratorAuthentication>().WithOne().HasForeignKey<AdministratorPasskey>(value => value.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 
     /// <summary>Configures bounded authentication records without granting runtime authority.</summary>
@@ -139,7 +150,7 @@ internal static class FactorModelConfiguration
         entity.HasIndex(value => value.PublicId).IsUnique();
         entity.HasIndex(value => new { value.UserId, value.Generation });
         entity.HasIndex(value => value.ExpiresAt);
-        const string Valid = "\"Generation\" > 0 AND \"FactorGeneration\" > 0 AND \"Revision\" >= 0 AND \"CreatedAt\" >= 0 AND \"LastActivityAt\" >= \"CreatedAt\" AND \"ExpiresAt\" > \"LastActivityAt\" AND \"AuthenticationMethods\" = 'pwd otp' AND \"PasswordVerifiedAt\" >= 0 AND \"FactorVerifiedAt\" >= 0 AND \"PasswordVerifiedAt\" <= \"FactorVerifiedAt\" AND \"FactorVerifiedAt\" <= \"CreatedAt\"";
+        const string Valid = "\"Generation\" > 0 AND \"FactorGeneration\" > 0 AND \"Revision\" >= 0 AND \"CreatedAt\" >= 0 AND \"LastActivityAt\" >= \"CreatedAt\" AND \"ExpiresAt\" > \"LastActivityAt\" AND ((\"AuthenticationMethods\" = 'pwd otp' AND \"PasswordVerifiedAt\" >= 0) OR (\"AuthenticationMethods\" = 'passkey' AND \"PasswordVerifiedAt\" = 0)) AND \"FactorVerifiedAt\" >= 0 AND \"PasswordVerifiedAt\" <= \"FactorVerifiedAt\" AND \"FactorVerifiedAt\" <= \"CreatedAt\"";
         const string Rule = "State";
         FactorSchema.Check(entity, Rule, Valid, dialect);
         const string MethodLengthRule = "MethodLength";

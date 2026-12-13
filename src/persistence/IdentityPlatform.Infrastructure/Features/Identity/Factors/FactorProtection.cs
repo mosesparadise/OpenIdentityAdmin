@@ -9,6 +9,7 @@ internal sealed class FactorProtection(IDataProtectionProvider provider, FactorP
 {
     internal const string Active = "active";
     internal const string Staged = "staged";
+    internal const string Passkey = "passkey";
     internal const string Replay = "replay";
     private const string Product = "IdentityPlatform.AdministratorFactors";
     private const string Version = "v1";
@@ -33,7 +34,7 @@ internal sealed class FactorProtection(IDataProtectionProvider provider, FactorP
     /// <summary>Creates explicit purpose segments so owner and generation boundaries cannot be concatenation-ambiguous.</summary>
     private IDataProtector Protector(string userId, long generation, string kind, string? interaction)
     {
-        if (string.IsNullOrEmpty(userId) || generation <= 0 || kind is not (Active or Staged or Replay) ||
+        if (string.IsNullOrEmpty(userId) || generation <= 0 || kind is not (Active or Staged or Replay or Passkey) ||
             (kind == Staged ? string.IsNullOrEmpty(interaction) : interaction is not null))
         {
             throw new FactorUnavailableException();

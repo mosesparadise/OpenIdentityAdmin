@@ -22,7 +22,7 @@ internal sealed class OrdinaryMaterial
         get; init;
     }
     public Guid Generation { get; init; } = Guid.NewGuid();
-    public OrdinaryPasskey? Passkey
+    public PasskeyBinding? Passkey
     {
         get; set;
     }

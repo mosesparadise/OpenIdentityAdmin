@@ -10,7 +10,6 @@ internal static class Setup
     /// <summary>Keeps the browser credential outside all existing authentication defaults and protocol schemes.</summary>
     internal static void AddOrdinarySessions(this IServiceCollection services)
     {
-        services.AddLocalization();
         services.AddSingleton<SessionBrowser>();
         services.AddSingleton<FactorTickets>();
         services.AddScoped<FactorService>();
