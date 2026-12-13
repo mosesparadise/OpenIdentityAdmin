@@ -1,6 +1,6 @@
 # Administrator accounts: operation and recovery
 
-This runbook covers the implemented local administrator enrollment, password/TOTP login, restricted recovery, security actions and logout. It is a controlled evaluation handoff, not production deployment approval or certification. Administrator API/BFF/React access, current-permission/last-administrator enforcement and the wider authorization server remain separate work. See the [roadmap](../roadmap.md), [feature tasks](../../specs/008-administrator-foundation/tasks.md) and [automated MFA evidence](../../specs/008-administrator-foundation/mfa-evidence.md).
+This runbook covers local administrator enrollment, password and authenticator login, restricted recovery, security actions and logout for controlled evaluation. For other sign-in options and incident handling, see [administrator passkeys](../../specs/045-administrator-passkeys/verification.md) and [credential loss](credential-loss.md). Production deployment and certification require separate approval. See the [roadmap](../roadmap.md), [feature tasks](../../specs/008-administrator-foundation/tasks.md) and [automated MFA evidence](../../specs/008-administrator-foundation/mfa-evidence.md).
 
 ## Start a controlled Windows/WSL2 evaluation
 
@@ -33,7 +33,7 @@ An administrator session grants local account-status/security access. It does no
 | --- | --- |
 | Enrollment | Submit bootstrap username/password at `/account/administrator/enrollment`. Add the displayed setup key manually to a TOTP authenticator; no QR workflow is implemented. Confirm a current six-digit code, preserving leading zeroes. Save all ten single-use recovery codes from the successful response, then use **I have saved my codes**. |
 | Ordinary login | Start at `/account/administrator/login`; submit password, then TOTP through its bound `/account/administrator/mfa` continuation. Never construct or share an interaction URL as a substitute for the browser binding. |
-| Restricted recovery | Choose **Use a recovery code**, submit password and one unused recovery code. Redemption revokes old sessions and permits only replacement setup. Confirm the new authenticator to obtain a session and new codes. The old factor cannot restore full authority while recovery is required. |
+| Restricted recovery | Have the replacement app ready. Choose **Use a recovery code**, submit the password and one unused recovery code. Finish within five minutes of password verification. Redemption revokes old sessions and permits only replacement setup. Confirm the new authenticator to obtain a session and new codes. The old factor cannot restore full authority while recovery is required. |
 | Voluntary replacement | From account status, choose **Replace authenticator**, supply fresh password and unused current TOTP, then prove the new key. Until completion the old factor remains usable. Completion revokes old sessions and replaces recovery codes. |
 | Code regeneration | From account status, provide fresh password and unused current TOTP. Save the ten new codes immediately. Old codes and local sessions are invalidated; the completing browser receives a replacement session. |
 | Local logout | Choose **Sign out**, then POST its confirmation. GET does not revoke anything. Only the current stored account session is revoked; this is not OIDC or global logout. |
@@ -53,7 +53,8 @@ Do not automatically retry ambiguous security mutations. Keep the authenticator'
 | Regeneration response lost | Old codes/sessions may already be invalidated. The installed factor remains the supported way to authenticate afresh and explicitly regenerate. |
 | Voluntary replacement abandoned | Use the existing factor; staging alone does not replace it. |
 | Restricted recovery stage expired | Use fresh password and another unused recovery code. Remaining codes work until successful replacement invalidates the old set. |
-| Every factor/recovery code lost, or pending bootstrap password lost | No implemented operator bypass, reset endpoint or bootstrap reopening exists. Record the gap; do not edit production state, suppress MFA or claim recovery support. Recreating an entirely disposable evaluation environment does not demonstrate account recovery. |
+| App and codes lost | An active administrator may still have a working passkey. Restricted recovery blocks passkey sign-in. Check for a valid bound continuation. See [administrator credential loss](credential-loss.md#administrators). |
+| No remaining proof, or pending bootstrap password lost | Follow [incident and containment guidance](credential-loss.md#contain-risk-and-close-the-case), including for the last administrator. There is no manual reset or bootstrap reopening. |
 
 Recovery codes appear only in the successful completion response. Refresh/back navigation must not be used as a recovery-code archive. Never capture setup keys, passwords, codes, cookies, antiforgery values or protected payloads in screenshots, HAR files, HTML dumps, traces or issue reports.
 
