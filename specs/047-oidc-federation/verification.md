@@ -66,3 +66,5 @@ For a focused integration run, use the repository's trusted development certific
 ```sh
 dotnet run --project tests/aspire/IdentityPlatform.Administrator.Tests --no-build --no-restore -- --filter-class '*FederationHttpTests' --filter-class '*FederationBrowserTests'
 ```
+
+The local focused run passed all six cases without skips on PostgreSQL and SQL Server, including Chromium on both. Each profile exercised two HTTP scenarios and one browser journey. These checks included competing link ownership, matching email with a case-distinct subject, rejection of transferred reviews, audit rollback, rejected provider proofs and persisted removal. The hosted workflow separately checks the complete browser and database matrix.

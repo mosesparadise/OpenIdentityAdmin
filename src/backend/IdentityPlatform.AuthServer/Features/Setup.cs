@@ -1,7 +1,7 @@
-using IdentityPlatform.AuthServer.Features.Accounts.Federation;
 using IdentityPlatform.AuthServer.Composition;
 using IdentityPlatform.AuthServer.Features.Accounts;
 using IdentityPlatform.AuthServer.Features.Accounts.Browser;
+using IdentityPlatform.AuthServer.Features.Accounts.Federation;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
 using IdentityPlatform.AuthServer.Features.Issuer;
 using IdentityPlatform.AuthServer.Features.LocalDemo;

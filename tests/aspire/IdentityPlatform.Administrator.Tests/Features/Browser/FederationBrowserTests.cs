@@ -1,8 +1,8 @@
 using IdentityPlatform.Administrator.Tests.Features.Accounts;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
-using IdentityPlatform.Issuer.Tests.Features.Browser;
 using IdentityPlatform.Infrastructure.Persistence;
+using IdentityPlatform.Issuer.Tests.Features.Browser;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
