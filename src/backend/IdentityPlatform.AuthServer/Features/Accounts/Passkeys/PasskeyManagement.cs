@@ -8,7 +8,6 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.Passkeys;
 /// <summary>Registers, replaces or removes the signed-in ordinary owner's single native passkey.</summary>
 internal sealed class PasskeyManagement(FactorService factors, PasskeyTickets tickets, OrdinaryVault vault)
 {
-    private const int MaxCredentialBytes = 900;
     private const string Added = "OrdinaryPasskeyAdded", Replaced = "OrdinaryPasskeyReplaced", Removed = "OrdinaryPasskeyRemoved";
 
     /// <summary>Uses only the verified subject and the native manager's existing credential exclusion list.</summary>
@@ -40,14 +39,15 @@ internal sealed class PasskeyManagement(FactorService factors, PasskeyTickets ti
                 await owner.FailAsync();
                 return null;
             }
-            var key = change.Remove ? null : await AttestAsync(owner, context, ticket, change.Credential);
+            var key = change.Remove ? null : await PasskeyPersistence.AttestAsync(
+                owner.Scope.Services.GetRequiredService<IPasskeyHandler<PlatformUser>>(), owner.Manager, owner.User, context, ticket.State, change.Credential);
             if (change.Remove ? active.Passkey is null : key is null)
             {
                 await vault.SaveAsync(owner.Db, active, owner.Token);
                 return null;
             }
             var action = change.Remove ? Removed : active.Passkey is null ? Added : Replaced;
-            await StoreAsync(owner, active, key);
+            active.Passkey = await PasskeyPersistence.StoreAsync(owner.Db, owner.Manager, owner.User, active.Passkey, key, owner.Token);
             await owner.RotateAsync(active, action, vault);
             if (!tickets.Current(ticket))
             {
@@ -55,60 +55,7 @@ internal sealed class PasskeyManagement(FactorService factors, PasskeyTickets ti
             }
             return action;
         }, token);
-
-    /// <summary>Verifies the complete ceremony before any native key is removed and rejects duplicate identifiers across owners.</summary>
-    private static async Task<UserPasskeyInfo?> AttestAsync(FactorOwner owner, HttpContext context, PasskeyTicket ticket, string credential)
-    {
-        var handler = owner.Scope.Services.GetRequiredService<IPasskeyHandler<PlatformUser>>();
-        var result = await handler.PerformAttestationAsync(new()
-        {
-            HttpContext = context,
-            AttestationState = ticket.State,
-            CredentialJson = credential
-        });
-        if (!result.Succeeded || result.Passkey.CredentialId.Length is 0 or > MaxCredentialBytes || !result.Passkey.IsUserVerified || result.UserEntity.Id != owner.User.Id ||
-            await owner.Manager.FindByPasskeyIdAsync(result.Passkey.CredentialId) is not null)
-        {
-            return null;
-        }
-        return result.Passkey;
-    }
-
-    /// <summary>Applies manager operations in the audited transaction and verifies the exact persisted successor.</summary>
-    private static async Task StoreAsync(FactorOwner owner, OrdinaryMaterial active, UserPasskeyInfo? next)
-    {
-        var existing = await owner.Manager.GetPasskeysAsync(owner.User);
-        if (active.Passkey is { } bound)
-        {
-            if (existing.Count != 1 || OrdinaryPasskey.Identify(existing[0]) != bound.Fingerprint ||
-                !(await owner.Manager.RemovePasskeyAsync(owner.User, existing[0].CredentialId)).Succeeded)
-            {
-                throw new FactorUnavailableException();
-            }
-        }
-        else if (existing.Count != 0)
-        {
-            throw new FactorUnavailableException();
-        }
-        var fingerprint = next is null ? null : OrdinaryPasskey.Identify(next);
-        var count = next?.SignCount;
-        if (next is not null && !(await owner.Manager.AddOrUpdatePasskeyAsync(owner.User, next)).Succeeded)
-        {
-            throw new FactorUnavailableException();
-        }
-        await PasskeyPersistence.RequireAsync(owner.Db, owner.User.Id, fingerprint, count, owner.Token);
-        active.Passkey = fingerprint is null ? null : new(fingerprint, active.Passkey?.After ?? 0);
-    }
 }
 
 /// <summary>Holds creation options and a session-bound protected ticket for one page render.</summary>
-internal sealed record PasskeyForm(string Options, string Ticket, bool Registered);
-
-/// <summary>Holds sensitive input only for the lifetime of the single POST.</summary>
-internal sealed class PasskeyChange(string password, string code, string credential, bool remove)
-{
-    internal string Password => password;
-    internal string AppCode => code;
-    internal string Credential => credential;
-    internal bool Remove => remove;
-}
+internal sealed record PasskeyForm(string Options, string Ticket, bool Registered, bool Administrator = false);

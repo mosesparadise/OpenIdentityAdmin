@@ -1,16 +1,21 @@
 @page "/account/administrator/security"
 @model IdentityPlatform.AuthServer.Features.Accounts.Security.IndexModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
 @{ ViewData["Title"] = "Account security"; }
 <section class="card" aria-labelledby="heading">
   <p class="eyebrow">Your account</p>
   <h1 id="heading">Account security</h1>
-  <p>You are signed in with your password and authenticator.</p>
+  <p>@PasskeyText[Model.Passkey ? "SignedIn" : "Manual"]</p>
   <dl>
-    <dt>Password verified</dt><dd><time datetime="@Model.PasswordVerifiedAt.ToString("O")">@Model.PasswordVerifiedAt.ToString("u")</time></dd>
-    <dt>Authenticator verified</dt><dd><time datetime="@Model.FactorVerifiedAt.ToString("O")">@Model.FactorVerifiedAt.ToString("u")</time></dd>
+    @if (!Model.Passkey)
+    {
+      <dt>Password verified</dt><dd><time datetime="@Model.PasswordVerifiedAt.ToString("O")">@Model.PasswordVerifiedAt.ToString("u")</time></dd>
+    }
+    <dt>@PasskeyText[Model.Passkey ? "Verified" : "AppVerified"]</dt><dd><time datetime="@Model.FactorVerifiedAt.ToString("O")">@Model.FactorVerifiedAt.ToString("u")</time></dd>
     <dt>Session expires</dt><dd><time datetime="@Model.ExpiresAt.ToString("O")">@Model.ExpiresAt.ToString("u")</time></dd>
   </dl>
   <nav aria-label="Account security actions">
+    <p class="passkey-link"><a href="/account/administrator/security/passkeys">@PasskeyText["Title"]</a></p>
     <p><a href="/account/administrator/security/replacement">Replace your authenticator</a></p>
     <p><a href="/account/administrator/security/recovery-codes">Create new recovery codes</a></p>
     <p><a href="/account/administrator/logout">Sign out</a></p>

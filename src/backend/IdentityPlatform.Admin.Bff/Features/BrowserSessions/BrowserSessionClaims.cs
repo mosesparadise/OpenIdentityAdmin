@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -75,9 +76,17 @@ internal static class BrowserSessionClaims
         value.GetString() is { Length: > 0 and <= SessionTicketLimits.BindingLength } text ? text : null;
 
     /// <summary>Requires exactly the two native full-authentication methods; duplicate and nested representations deny.</summary>
-    internal static bool FullMethods(JsonElement value) => value.ValueKind == JsonValueKind.Array && value.GetArrayLength() == MethodCount &&
-        value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.String) &&
-        value.EnumerateArray().Select(item => item.GetString()).ToHashSet(StringComparer.Ordinal).SetEquals([PasswordMethod, FactorMethod]);
+    internal static bool FullMethods(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() != MethodCount ||
+            !value.EnumerateArray().All(item => item.ValueKind == JsonValueKind.String))
+        {
+            return false;
+        }
+        var methods = value.EnumerateArray().Select(item => item.GetString()).ToHashSet(StringComparer.Ordinal);
+        return methods.SetEquals([PasswordMethod, FactorMethod]) ||
+            methods.SetEquals([AdministratorPolicy.PossessionMethod, AdministratorPolicy.MultipleFactors]);
+    }
 
     /// <summary>Accepts only the canonical uppercase SHA-256 digest supplied by protected server-side intent state.</summary>
     internal static bool CanonicalIntent(string? value) => value is { Length: SessionTicketLimits.DigestLength } &&

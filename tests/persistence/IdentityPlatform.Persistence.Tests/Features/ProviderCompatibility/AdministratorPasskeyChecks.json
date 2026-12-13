@@ -1,0 +1,46 @@
+{
+  "PostgreSql": {
+    "Old": [
+      [
+        "platform",
+        "AdministratorSession",
+        "$catalog",
+        "platform",
+        "CK_AdministratorSession_State",
+        "((\"Generation\" > 0) AND (\"FactorGeneration\" > 0) AND (\"Revision\" >= 0) AND (\"CreatedAt\" >= 0) AND (\"LastActivityAt\" >= \"CreatedAt\") AND (\"ExpiresAt\" > \"LastActivityAt\") AND ((\"AuthenticationMethods\")::text = 'pwd otp'::text) AND (\"PasswordVerifiedAt\" >= 0) AND (\"FactorVerifiedAt\" >= 0) AND (\"PasswordVerifiedAt\" <= \"FactorVerifiedAt\") AND (\"FactorVerifiedAt\" <= \"CreatedAt\"))"
+      ]
+    ],
+    "New": [
+      [
+        "platform",
+        "AdministratorSession",
+        "$catalog",
+        "platform",
+        "CK_AdministratorSession_State",
+        "((\"Generation\" > 0) AND (\"FactorGeneration\" > 0) AND (\"Revision\" >= 0) AND (\"CreatedAt\" >= 0) AND (\"LastActivityAt\" >= \"CreatedAt\") AND (\"ExpiresAt\" > \"LastActivityAt\") AND ((((\"AuthenticationMethods\")::text = 'pwd otp'::text) AND (\"PasswordVerifiedAt\" >= 0)) OR (((\"AuthenticationMethods\")::text = 'passkey'::text) AND (\"PasswordVerifiedAt\" = 0))) AND (\"FactorVerifiedAt\" >= 0) AND (\"PasswordVerifiedAt\" <= \"FactorVerifiedAt\") AND (\"FactorVerifiedAt\" <= \"CreatedAt\"))"
+      ]
+    ]
+  },
+  "SqlServer": {
+    "Old": [
+      [
+        "platform",
+        "AdministratorSession",
+        "$catalog",
+        "platform",
+        "CK_AdministratorSession_State",
+        "([Generation]>(0) AND [FactorGeneration]>(0) AND [Revision]>=(0) AND [CreatedAt]>=(0) AND [LastActivityAt]>=[CreatedAt] AND [ExpiresAt]>[LastActivityAt] AND [AuthenticationMethods]='pwd otp' AND [PasswordVerifiedAt]>=(0) AND [FactorVerifiedAt]>=(0) AND [PasswordVerifiedAt]<=[FactorVerifiedAt] AND [FactorVerifiedAt]<=[CreatedAt])"
+      ]
+    ],
+    "New": [
+      [
+        "platform",
+        "AdministratorSession",
+        "$catalog",
+        "platform",
+        "CK_AdministratorSession_State",
+        "([Generation]>(0) AND [FactorGeneration]>(0) AND [Revision]>=(0) AND [CreatedAt]>=(0) AND [LastActivityAt]>=[CreatedAt] AND [ExpiresAt]>[LastActivityAt] AND ([AuthenticationMethods]='pwd otp' AND [PasswordVerifiedAt]>=(0) OR [AuthenticationMethods]='passkey' AND [PasswordVerifiedAt]=(0)) AND [FactorVerifiedAt]>=(0) AND [PasswordVerifiedAt]<=[FactorVerifiedAt] AND [FactorVerifiedAt]<=[CreatedAt])"
+      ]
+    ]
+  }
+}

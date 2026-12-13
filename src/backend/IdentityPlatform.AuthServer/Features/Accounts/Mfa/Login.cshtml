@@ -1,5 +1,6 @@
 @page "/account/administrator/login"
 @model IdentityPlatform.AuthServer.Features.Accounts.Mfa.LoginModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
 @{ ViewData["Title"] = "Administrator sign in"; }
 <section class="card" aria-labelledby="heading">
   <p class="eyebrow">Administrator access</p>
@@ -10,5 +11,6 @@
     <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
   }
   <form asp-antiforgery="true" method="post" action="/account/administrator/login"><partial name="/Features/Accounts/Shared/_AdministratorPassword.cshtml" /></form>
+  <p class="passkey-link"><a href="/account/administrator/passkey">@PasskeyText["Login"]</a></p>
   <p class="footnote">Lost your authenticator? <a href="/account/administrator/recovery">Use a recovery code</a></p>
 </section>

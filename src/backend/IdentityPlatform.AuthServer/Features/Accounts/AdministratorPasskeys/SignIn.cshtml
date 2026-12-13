@@ -1,0 +1,34 @@
+@page "/account/administrator/passkey"
+@using IdentityPlatform.AuthServer.Features.Accounts.Passkeys
+@model IdentityPlatform.AuthServer.Features.Accounts.AdministratorPasskeys.AdministratorPasskeyPage
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PasskeyLoginModel> Text
+@{ ViewData["Title"] = Text["Login"]; }
+<section class="card administrator-passkey" aria-labelledby="heading">
+  <p class="eyebrow">@Text["Administrator"]</p>
+  <h1 id="heading">@Text["Login"]</h1>
+  @if (Model.Failed)
+  {
+    <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text[Model.Expired ? "Expired" : "Denied"]</p></div>
+    @if (!Model.Expired)
+    {
+      <p><a href="@Model.Retry">@Text["Retry"]</a></p>
+    }
+  }
+  else
+  {
+    <p>@Text["LoginHelp"]</p>
+    <form asp-antiforgery="true" method="post" action="/account/administrator/passkey" data-passkey="get" data-options="@Model.Options">
+      @if (Model.Intent is not null)
+      {
+        <input type="hidden" name="Intent" value="@Model.Intent" />
+      }
+      <button class="primary" type="submit" hidden>@Text["Continue"]</button>
+      <p data-unsupported>@Text["Unsupported"]</p>
+      <p class="error-summary" tabindex="-1" role="alert" hidden>@Text["Cancelled"]</p>
+    </form>
+  }
+  @if (!Model.Expired)
+  {
+    <p><a href="@Model.Fallback">@Text["PasswordLink"]</a></p>
+  }
+</section>

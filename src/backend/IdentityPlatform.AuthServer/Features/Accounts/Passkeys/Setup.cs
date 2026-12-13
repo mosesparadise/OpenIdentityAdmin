@@ -3,17 +3,23 @@ using Microsoft.AspNetCore.Identity;
 
 namespace IdentityPlatform.AuthServer.Features.Accounts.Passkeys;
 
-/// <summary>Uses the validated issuer as the sole authority for discoverable ordinary passkeys.</summary>
+/// <summary>Uses the validated issuer as the sole authority for discoverable issuer passkeys.</summary>
 internal static class Setup
 {
     private const string Required = "required";
 
-    /// <summary>Requires device verification on both ceremonies and forbids related origins and embedded callers.</summary>
+    /// <summary>Registers ordinary account handlers only when their feature is enabled.</summary>
     internal static void AddOrdinaryPasskeys(this IServiceCollection services)
     {
-        services.AddSingleton<PasskeyTickets>();
         services.AddScoped<PasskeyManagement>();
         services.AddScoped<PasskeyAdmission>();
+    }
+
+    /// <summary>Requires device verification on both ceremonies and forbids related origins and embedded callers.</summary>
+    internal static void AddIssuerPasskeys(this IServiceCollection services)
+    {
+        services.AddLocalization();
+        services.AddSingleton<PasskeyTickets>();
         services.AddOptions<IdentityPasskeyOptions>().Configure<FactorProtectionOptions>((settings, profile) =>
         {
             var origin = profile.Issuer.GetLeftPart(UriPartial.Authority);

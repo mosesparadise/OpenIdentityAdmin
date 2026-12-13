@@ -13,7 +13,8 @@ internal static class JourneySessionState
         user.IsEnabled && user.TwoFactorEnabled && user.LockoutEnabled && !string.IsNullOrEmpty(user.SecurityStamp) &&
         !enrollment.Suspended && enrollment.State == AdministratorPolicy.Active && enrollment.FactorGeneration > 0 &&
         CeremonyBudget.IsAvailable(user, authentication, now) &&
-        !session.Revoked && session.AuthenticationMethods == AdministratorPolicy.Methods &&
+        !session.Revoked && (session.AuthenticationMethods == AdministratorPolicy.Methods ||
+            (session.AuthenticationMethods == AdministratorPolicy.Passkey && session.PasswordVerifiedAt == 0)) &&
         session.Generation == authentication.Generation && session.FactorGeneration == enrollment.FactorGeneration &&
         session.SecurityStamp == user.SecurityStamp && session.PasswordVerifiedAt >= 0 &&
         session.FactorVerifiedAt >= session.PasswordVerifiedAt && session.CreatedAt >= session.FactorVerifiedAt &&

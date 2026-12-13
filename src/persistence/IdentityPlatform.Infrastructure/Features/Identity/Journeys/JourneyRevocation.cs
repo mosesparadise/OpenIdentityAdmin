@@ -10,12 +10,23 @@ namespace IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 /// <summary>Invalidates all earlier local authority within the owning credential mutation transaction.</summary>
 internal sealed class JourneyRevocation(PlatformDbContext database, TimeProvider? clock = null)
 {
+    /// <summary>Invalidates pre-change assertions independently of optional key availability or app state.</summary>
+    internal async Task InvalidatePasskeysAsync(CeremonyTransaction transaction, CeremonyAccount account)
+    {
+        transaction.RequireContext(database);
+        account.RequireCurrent(transaction);
+        var through = (clock ?? TimeProvider.System).GetUtcNow().UtcTicks;
+        await database.Set<AdministratorPasskey>().Where(row => row.UserId == account.User.Id && row.InvalidatedThrough < through)
+            .ExecuteUpdateAsync(update => update.SetProperty(row => row.InvalidatedThrough, through), transaction.Token);
+    }
+
     /// <summary>Preserves replay evidence and permanent bootstrap ownership while ending old sessions and interactions.</summary>
     internal async Task RevokeAsync(CeremonyTransaction transaction, CeremonyAccount account, Guid? preservedInteraction = null)
     {
         transaction.RequireContext(database);
         account.RequireCurrent(transaction);
         var userId = account.User.Id;
+        await InvalidatePasskeysAsync(transaction, account);
         await database.Set<AdministratorSession>().Where(row => row.UserId == userId && !row.Revoked)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true)
                 .SetProperty(row => row.Revision, row => row.Revision + 1), transaction.Token);

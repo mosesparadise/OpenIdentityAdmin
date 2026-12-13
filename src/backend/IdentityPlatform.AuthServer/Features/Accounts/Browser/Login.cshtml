@@ -1,5 +1,6 @@
 @page "/account/administrator/browser/login"
 @model IdentityPlatform.AuthServer.Features.Accounts.Browser.LoginModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
 @{ ViewData["Title"] = "Administrator application sign in"; }
 <section class="card" aria-labelledby="heading">
   <p class="eyebrow">Administrator application</p>
@@ -15,6 +16,7 @@
       <input type="hidden" name="Intent" value="@Model.Intent" />
       <partial name="/Features/Accounts/Shared/_AdministratorPassword.cshtml" />
     </form>
+    <p class="passkey-link"><a href="/account/administrator/passkey?Intent=@Model.Intent">@PasskeyText["Login"]</a></p>
   }
   <p class="footnote">If this sign-in has expired, return to your application and start again.</p>
 </section>

@@ -10,4 +10,7 @@ internal sealed record ProtocolAdmissionResult(ProtocolAdmissionOutcome Outcome,
 
 /// <summary>Supplies finite native claim inputs only; issuance must still hold and finally check the original live proof.</summary>
 internal sealed record ProtocolAdmissionClaims(string UserId, string SessionId, long PasswordVerifiedAt, long FactorVerifiedAt,
-    long SourceExpiresAt, long CodeExpiresAt, long TokenExpiresAt);
+    long SourceExpiresAt, long CodeExpiresAt, long TokenExpiresAt, bool Passkey = false)
+{
+    internal long AuthenticatedAt => Passkey ? FactorVerifiedAt : PasswordVerifiedAt;
+}

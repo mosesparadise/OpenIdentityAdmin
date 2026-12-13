@@ -1,10 +1,12 @@
 @page "/account/administrator/security/replacement"
 @model IdentityPlatform.AuthServer.Features.Accounts.Security.ReplacementModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
 @{ ViewData["Title"] = "Replace your authenticator"; }
 <section class="card" aria-labelledby="heading">
   <p class="eyebrow">Account security</p>
   <h1 id="heading">Replace your authenticator</h1>
   <p>Verify your password and current authenticator first. Your existing authenticator stays active until you confirm the new one.</p>
+  <p>@PasskeyText["Retired"]</p>
   @if (Model.Error is not null)
   {
     <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>

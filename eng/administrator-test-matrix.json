@@ -1570,7 +1570,11 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3247,7 +3251,11 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -69861,6 +69869,174 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
         "typeName": "OrdinaryPasskeyBrowserTests",
         "methodName": "Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AdministratorPasskeyHttpTests",
+        "methodName": "Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AdministratorPasskeyHttpTests",
+        "methodName": "Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AdministratorPasskeyHttpTests",
+        "methodName": "Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AdministratorPasskeyHttpTests",
+        "methodName": "Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AdministratorPasskeyHttpTests",
+        "methodName": "Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "AdministratorPasskeyHttpTests",
+        "methodName": "Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "AdministratorPasskeyBrowserTests",
+        "methodName": "Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "AdministratorPasskeyBrowserTests",
+        "methodName": "Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

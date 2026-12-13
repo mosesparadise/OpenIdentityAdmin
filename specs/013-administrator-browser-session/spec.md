@@ -1,5 +1,8 @@
 # Feature Specification: Administrator browser sessions (B3)
 
+**M05-C extension, 13 December 2026.** [Administrator passkeys](../045-administrator-passkeys/spec.md) add a fresh user-verified passkey as an alternative to the original password and app proof described below. Each explicit application sign-in still requires a new ceremony bound to its own request. Renewal preserves the original source method, verification time and absolute deadline.
+
+
 **22 October implementation amendment:** [A-009](../../docs/amendments/A-009-roadmap-browser-deferral.md) supersedes the older Firefox-before-B3 sequencing statements in this planning record. T028 stays deferred/open; it does not block code. T003 native identity/state feasibility and T007 pure validation/projection may proceed independently of the remaining native transaction/end-session work. Concrete security prerequisites for dependent routes and external acceptance remain required.
 
 **Feature Branch**: `068-administrator-browser-plan` (feature directory `013-administrator-browser-session`)

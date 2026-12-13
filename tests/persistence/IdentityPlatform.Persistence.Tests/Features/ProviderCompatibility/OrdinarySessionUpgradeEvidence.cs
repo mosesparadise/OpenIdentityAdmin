@@ -39,9 +39,42 @@ internal static class OrdinarySessionUpgradeEvidence
             (legacy.Id, legacy.UserId, legacy.SecurityStamp, legacy.AuthenticatedAt, legacy.ExpiresAt, legacy.Revoked, legacy.EndedAt));
         var window = await database.Set<OrdinarySignInWindow>().AsNoTracking().SingleAsync(token);
         Assert.Equal((1, 0L, 0), (window.Id, window.StartedAt, window.Attempts));
+        await RequirePasskeyGuardAsync(fixture, database, provider);
         await RequireRegistrationAsync(fixture, database, provider);
         await RequireRetentionAsync(database, token);
         await RequireDowngradeAsync(fixture, database, prior);
+    }
+
+    /// <summary>Refuses rollback while the administrator key or its session history would be lost.</summary>
+    private static async Task RequirePasskeyGuardAsync(ManagedSchemaFixture fixture, PlatformDbContext database, string provider)
+    {
+        var prior = provider == PostgreSql ? DeviceKeyUpgradeTests.PgSelfService : DeviceKeyUpgradeTests.SqlSelfService;
+        var token = fixture.Token;
+        var user = new PlatformUser { Id = Subject };
+        var enrollment = new AdministratorEnrollment { UserId = Subject };
+        var authentication = new AdministratorAuthentication { UserId = Subject };
+        var key = new AdministratorPasskey { UserId = Subject, Binding = Stamp };
+        database.AddRange(user, enrollment, authentication, key);
+        await database.SaveChangesAsync(token);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
+        Assert.Equal(Stamp, await database.Set<AdministratorPasskey>().Select(row => row.Binding).SingleAsync(token));
+        database.Remove(key);
+        const string Method = "passkey";
+        var session = new AdministratorSession
+        {
+            UserId = Subject,
+            SecurityStamp = Stamp,
+            PublicId = Stamp,
+            AuthenticationMethods = Method,
+            ExpiresAt = End,
+            Revoked = true
+        };
+        database.Add(session);
+        await database.SaveChangesAsync(token);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
+        Assert.Equal(Method, await database.Set<AdministratorSession>().Select(row => row.AuthenticationMethods).SingleAsync(token));
+        database.RemoveRange(session, authentication, enrollment, user);
+        await database.SaveChangesAsync(token);
     }
 
     /// <summary>Requires a clean pending queue and prevents downgrade from silently removing pending mail.</summary>

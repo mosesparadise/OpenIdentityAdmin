@@ -11,6 +11,10 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.Security;
 [Authorize(AuthenticationSchemes = AccountSchemes.Administrator)]
 public sealed class IndexModel : PageModel
 {
+    internal bool Passkey
+    {
+        get; private set;
+    }
     public DateTimeOffset PasswordVerifiedAt
     {
         get; private set;
@@ -32,6 +36,7 @@ public sealed class IndexModel : PageModel
         {
             return Unauthorized();
         }
+        Passkey = status.Passkey;
         PasswordVerifiedAt = DateTimeOffset.FromUnixTimeSeconds(status.PasswordVerifiedAt);
         FactorVerifiedAt = DateTimeOffset.FromUnixTimeSeconds(status.FactorVerifiedAt);
         ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(status.ExpiresAt);

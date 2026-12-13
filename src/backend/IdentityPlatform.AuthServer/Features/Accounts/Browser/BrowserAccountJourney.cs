@@ -66,6 +66,12 @@ internal sealed class BrowserAccountJourney(BrowserAccountProfile profile, Brows
         }
         var grant = await completion.CompleteBrowserAsync(interaction, AdministratorBrowser.Correlation(context, interaction), code,
             entry.Request!, context.RequestAborted);
+        return await PublishAsync(context, entry, grant);
+    }
+
+    /// <summary>Requires the committed completion for the original entry before releasing the sole configured return.</summary>
+    internal async Task<string?> PublishAsync(HttpContext context, BrowserEntry entry, JourneyCompletion.Grant? grant)
+    {
         if (grant?.BrowserCompletion is not { } selector || IssuerContinuationPolicy.Digest(selector) is null)
         {
             return null;

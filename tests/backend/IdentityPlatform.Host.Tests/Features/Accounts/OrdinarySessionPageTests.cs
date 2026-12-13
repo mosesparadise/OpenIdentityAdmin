@@ -149,7 +149,7 @@ public sealed class OrdinarySessionPageTests
     {
         var now = TimeProvider.System.GetUtcNow();
         var future = now.AddDays(1).UtcTicks;
-        var bound = new OrdinaryPasskey(Handle, now.UtcTicks);
+        var bound = new PasskeyBinding(Handle, now.UtcTicks);
         var accepted = bound.Invalidate(TimeProvider.System, future);
         Assert.Equal(future, accepted.After);
         Assert.Equal(accepted, accepted.Invalidate(TimeProvider.System));

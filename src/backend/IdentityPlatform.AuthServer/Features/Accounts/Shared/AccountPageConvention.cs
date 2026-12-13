@@ -37,6 +37,8 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     private static readonly Dictionary<string, string> AdministratorPages = new(StringComparer.Ordinal)
     {
         ["/Enrollment/Index"] = "account/administrator/enrollment",
+        ["/AdministratorPasskeys/Manage"] = "account/administrator/security/passkeys",
+        ["/AdministratorPasskeys/SignIn"] = "account/administrator/passkey",
         ["/Mfa/Login"] = "account/administrator/login",
         ["/Mfa/Index"] = "account/administrator/mfa",
         ["/Recovery/Index"] = "account/administrator/recovery",

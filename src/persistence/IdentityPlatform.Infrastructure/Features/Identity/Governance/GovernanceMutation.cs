@@ -79,6 +79,10 @@ internal sealed class GovernanceMutation(PlatformDbContext database, UserManager
             account.Authentication.Generation = checked(account.Authentication.Generation + 1);
             await revocation.RevokeAsync(transaction, account);
         }
+        else
+        {
+            await revocation.InvalidatePasskeysAsync(transaction, account);
+        }
     }
 
     /// <summary>Propagates native validation/concurrency failures as fixed unavailable state, never an accepted command.</summary>

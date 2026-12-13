@@ -5,6 +5,7 @@ using IdentityPlatform.AuthServer.Features.Accounts.Maintenance;
 using IdentityPlatform.AuthServer.Features.Accounts.Mfa;
 using IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery;
 using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession;
+using IdentityPlatform.AuthServer.Features.Accounts.Passkeys;
 using IdentityPlatform.AuthServer.Features.Accounts.Recovery;
 using IdentityPlatform.AuthServer.Features.Accounts.Security;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
@@ -36,6 +37,10 @@ internal static class Setup
             options.RootDirectory = AccountPolicy.PageRoot;
             options.Conventions.Add(new AccountPageConvention(pilot, administrator, browser is not null, managed, recovery, registration is not null, reset is not null));
         });
+        if (administrator || recovery)
+        {
+            services.AddIssuerPasskeys();
+        }
         if (recovery)
         {
             services.AddOrdinaryRecovery();

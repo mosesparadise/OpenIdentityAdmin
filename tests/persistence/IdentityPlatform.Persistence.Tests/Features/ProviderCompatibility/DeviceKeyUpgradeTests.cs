@@ -36,8 +36,10 @@ public sealed class DeviceKeyUpgradeTests
     internal const string SqlMigration = "20261128003647_ManagedDevicePollingAndClientKeys";
     internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
     internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
+    internal const string PgPasskeys = "20261213010708_AdministratorPasskeys";
     internal const string PgSelfService = "20261212183221_SelfServiceReset";
     internal const string PgRegistration = "20261212032248_OptionalPublicRegistration";
+    internal const string SqlPasskeys = "20261213010713_AdministratorPasskeys";
     internal const string SqlSelfService = "20261212183226_SelfServiceReset";
     internal const string SqlRegistration = "20261212032251_OptionalPublicRegistration";
     internal const string PgDeletion = "20261210114329_ControlledAccountDeletion";
@@ -229,6 +231,20 @@ public sealed class DeviceKeyUpgradeTests
         return RemoveMigration(RemoveRecovery(provider, source), provider == Postgres ? PostgresKeyAudit : SqlKeyAudit, [KeyAuditTable]);
     }
 
+    /// <summary>Requires the exact physical session constraint change and the empty protected-key table on upgrade.</summary>
+    private static Dictionary<string, string[]> RemovePasskeys(string provider, Dictionary<string, string[]> source, string table)
+    {
+        const string Resource = "AdministratorPasskeyChecks", Constraint = "CK_AdministratorSession_State";
+        const int Catalog = 2;
+        var result = RemoveMigration(source, provider == Postgres ? PgPasskeys : SqlPasskeys, [table]);
+        var checks = provider == Postgres ? MigrationCompatibilityTests.PostgresChecks : MigrationCompatibilityTests.SqlChecks;
+        var column = Assert.Single(source[checks], row => Parts(row).Contains(Constraint));
+        using var resource = typeof(DeviceKeyUpgradeTests).Assembly.GetManifestResourceStream(Resource)!;
+        var delta = JsonSerializer.Deserialize<Dictionary<string, ProfileStorageWitness.Change>>(resource)![provider];
+        result[checks] = ProfileStorageWitness.Restore(result[checks], delta, Parts(column)[Catalog]!);
+        return result;
+    }
+
     /// <summary>Projects the predecessor only after checking the new recovery table is empty and its history is exact.</summary>
     private static Dictionary<string, string[]> RemoveRecovery(string provider, Dictionary<string, string[]> source)
     {
@@ -237,6 +253,11 @@ public sealed class DeviceKeyUpgradeTests
         const int WindowCount = 2;
         const string First = "1", Second = "2", Empty = "0";
         const string Requests = "RegistrationRequest", Windows = "RegistrationWindow";
+        const string Passkey = "AdministratorPasskey";
+        if (source.ContainsKey(TablePrefix + Passkey + '"'))
+        {
+            source = RemovePasskeys(provider, source, Passkey);
+        }
         var windowRows = TablePrefix + Windows + '"';
         if (source.TryGetValue(windowRows, out var budgets))
         {

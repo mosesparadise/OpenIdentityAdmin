@@ -17,6 +17,7 @@ public sealed class CompositionTests
     private const string Login = "/account/login";
     private const string AdministratorLogin = "/account/administrator/login";
     private static readonly string[] AdministratorSecurityRoutes = ["/account/administrator/recovery", "/account/administrator/recovery/verify",
+        "/account/administrator/passkey", "/account/administrator/security/passkeys",
         "/account/administrator/security/replacement", "/account/administrator/security/replacement/verify",
         "/account/administrator/security/replacement/confirm", "/account/administrator/security/recovery-codes",
         "/account/administrator/security/recovery-codes/verify", "/account/administrator/logout"];

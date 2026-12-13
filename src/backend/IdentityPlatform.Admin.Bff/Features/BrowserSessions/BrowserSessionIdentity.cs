@@ -76,7 +76,7 @@ internal sealed class BrowserSessionIdentity
             if (name == BrowserSessionClaims.Methods)
             {
                 if (claims.Length != BrowserSessionClaims.MethodCount || claims.Any(claim => claim.Type != name || claim.ValueType != ClaimValueTypes.String) ||
-                    !claims.Select(claim => claim.Value).ToHashSet(StringComparer.Ordinal).SetEquals([BrowserSessionClaims.PasswordMethod, BrowserSessionClaims.FactorMethod]))
+                    !claims.Select(claim => claim.Value).ToHashSet(StringComparer.Ordinal).SetEquals(value.EnumerateArray().Select(item => item.GetString()!)))
                 {
                     return false;
                 }

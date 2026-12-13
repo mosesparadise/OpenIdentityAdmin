@@ -37,6 +37,18 @@ public sealed class BrowserSessionIdentityTests(NativeClientCredentialFixture fi
         RequireProtectedTicket(binding, ticket, token.Now);
     }
 
+    /// <summary>A valid signed passkey pair cannot be replaced with a different valid method pair in the principal.</summary>
+    [Fact]
+    public async Task Given_APasskeyIdentity_When_ThePrincipalReportsPasswordAndOtp_Then_TheMethodMismatchDenies()
+    {
+        const string Methods = "[\"pop\",\"mfa\"]", Password = "pwd", Code = "otp";
+        var token = await BrowserSessionToken.CreateAsync(fixture,
+            payload => InvalidShape(payload, BrowserSessionToken.MethodsClaim, Methods));
+        Assert.NotNull(Validate(token));
+        token.Principal.SetClaims(BrowserSessionToken.MethodsClaim, [Password, Code]);
+        Assert.Null(Validate(token));
+    }
+
     /// <summary>Signed malformed claims must deny even when native cryptography accepts and principal materialization normalizes their JSON.</summary>
     [Theory]
     [InlineData(BrowserSessionToken.SourceExpiryClaim, "\"$value\"")]
@@ -60,6 +72,8 @@ public sealed class BrowserSessionIdentityTests(NativeClientCredentialFixture fi
     [InlineData(BrowserSessionToken.MethodsClaim, "\"pwd otp\"")]
     [InlineData(BrowserSessionToken.MethodsClaim, "[\"pwd\",\"pwd\"]")]
     [InlineData(BrowserSessionToken.MethodsClaim, "[\"pwd\",\"otp\",\"otp\"]")]
+    [InlineData(BrowserSessionToken.MethodsClaim, "[\"pwd\",\"mfa\"]")]
+    [InlineData(BrowserSessionToken.MethodsClaim, "[\"pop\",\"otp\"]")]
     public async Task Given_SignedInvalidShape_When_Validated_Then_NoLocalIdentityIsProduced(string name, string? raw)
     {
         var token = await BrowserSessionToken.CreateAsync(fixture, payload => InvalidShape(payload, name, raw));

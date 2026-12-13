@@ -10,7 +10,7 @@ namespace IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 
 /// <summary>Installs exactly the native verified staged key and atomically replaces obsolete local authority.</summary>
 internal sealed class JourneyActivation(PlatformDbContext database, UserManager<PlatformUser> users,
-    FactorAccess access, JourneyRevocation revocation)
+    FactorAccess access, JourneyRevocation revocation, AdministratorKeys keys)
 {
     /// <summary>Runs only after the original proof budget is completed; no cookie or plaintext recovery result escapes this transaction.</summary>
     internal async Task<string[]> ActivateAsync(CeremonyTransaction transaction, CeremonyAccount account, CeremonyProof proof, Guid? preserved = null)
@@ -22,6 +22,10 @@ internal sealed class JourneyActivation(PlatformDbContext database, UserManager<
         if (!transaction.Plan.Governance || !string.Equals(staged.UserId, account.User.Id, StringComparison.Ordinal))
         {
             throw new FactorUnavailableException();
+        }
+        if (account.Enrollment.FactorGeneration > 0)
+        {
+            await keys.RetireAsync(transaction, account);
         }
         await ((AdministratorUserManager)users).InstallAsync(staged, transaction.Token);
         account.User.IsEnabled = true;

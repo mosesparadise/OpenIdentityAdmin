@@ -6,11 +6,19 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 
-/// <summary>Records anonymous password rejection without accepting caller-controlled actor, target or outcome data.</summary>
+/// <summary>Records anonymous sign-in rejection without accepting caller-controlled actor, target or outcome data.</summary>
 internal sealed class JourneyDenial(IServiceScopeFactory scopes, TimeProvider clock)
 {
+    private const string Password = "administrator-password", Passkey = "administrator-passkey-login";
+
+    /// <summary>Records a password denial without a claimant.</summary>
+    internal Task WriteAsync(CancellationToken token) => RecordAsync(Password, token);
+
+    /// <summary>Never attributes a rejected credential locator to an authenticated administrator.</summary>
+    internal Task PasskeyAsync(CancellationToken token) => RecordAsync(Passkey, token);
+
     /// <summary>Uses a separate clean bounded context; audit failure propagates and cannot produce authentication authority.</summary>
-    internal async Task WriteAsync(CancellationToken token)
+    private async Task RecordAsync(string action, CancellationToken token)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(AdministratorPolicy.OperationSeconds));
@@ -19,13 +27,12 @@ internal sealed class JourneyDenial(IServiceScopeFactory scopes, TimeProvider cl
         await using var connection = new CeremonyConnection(database);
         await connection.OpenAsync(deadline.Token);
         await using var transaction = await database.Database.BeginTransactionAsync(deadline.Token);
-        const string Event = "administrator-password";
         const string Anonymous = "anonymous";
         const string Target = "administrator-account";
         const string Denied = "denied";
         database.Add(new SecurityAuditIntent
         {
-            Event = Event,
+            Event = action,
             ActorType = Anonymous,
             TargetType = Target,
             Outcome = Denied,

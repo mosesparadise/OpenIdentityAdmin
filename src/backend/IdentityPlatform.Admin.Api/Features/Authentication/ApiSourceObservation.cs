@@ -33,7 +33,7 @@ internal static class ApiSourceObservation
             .Take(FactorMultiplicity).ToArrayAsync(token);
         return factors is [var factor] && factor.UserId == identity.Subject && factor.Generation == session.FactorGeneration && factor.Present
             ? new(Math.Min(session.ExpiresAt, session.LastActivityAt + AdministratorPolicy.IdleSeconds), session.FactorVerifiedAt,
-                new(session.Generation, session.FactorGeneration, enrollment.Revision, session.SecurityStamp, session.PasswordVerifiedAt, session.CreatedAt)) : null;
+                new(session.Generation, session.FactorGeneration, enrollment.Revision, session.SecurityStamp, session.PasswordVerifiedAt, session.CreatedAt, session.AuthenticationMethods)) : null;
     }
 }
 
@@ -41,4 +41,4 @@ internal static class ApiSourceObservation
 internal sealed record ApiSourceState(long ExpiresAt, long FactorVerifiedAt, ApiSourceBinding Binding);
 
 /// <summary>Freezes security-relevant source bindings while excluding technical lock revisions and renewable activity timestamps.</summary>
-internal sealed record ApiSourceBinding(long Generation, long FactorGeneration, long EnrollmentRevision, string Stamp, long PasswordVerifiedAt, long CreatedAt);
+internal sealed record ApiSourceBinding(long Generation, long FactorGeneration, long EnrollmentRevision, string Stamp, long PasswordVerifiedAt, long CreatedAt, string AuthenticationMethods);
