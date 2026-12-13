@@ -112,6 +112,15 @@ internal sealed class RecoveryRedemption(IServiceScopeFactory factory, TimeProvi
         }
         if (password is not null)
         {
+            if (user.TwoFactorEnabled)
+            {
+                var vault = scope.Services.GetRequiredService<OrdinaryVault>();
+                if (await vault.ReadAsync(db, user.Id, token) is { Passkey: { } key } material)
+                {
+                    material.Passkey = key.Invalidate(scope.Owner.Clock);
+                    await vault.SaveAsync(db, material, token);
+                }
+            }
             await AccountSessionRevocation.RevokeAsync(db, user.Id, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);
         }
         await IdentityChangeAudit.SaveAsync(db, user.Id, user.Id, User, password is null ? Confirmed : Reset, row.Id,

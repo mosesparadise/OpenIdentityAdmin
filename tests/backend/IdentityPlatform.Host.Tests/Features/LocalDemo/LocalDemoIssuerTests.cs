@@ -79,6 +79,13 @@ public sealed class LocalDemoIssuerTests(LocalDemoFixture fixture) : IClassFixtu
         await app.StartAsync(token);
         using var client = app.GetTestClient();
         client.BaseAddress = new Uri(LocalDemoProfile.Issuer);
+        const string SignIn = "/account/passkey", Keys = "/account/passkeys", Account = "/account";
+        using var signIn = await client.GetAsync(SignIn, token);
+        Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
+        Assert.True(signIn.Headers.CacheControl?.NoStore);
+        using var settings = await client.GetAsync(Keys, token);
+        Assert.Equal(HttpStatusCode.Redirect, settings.StatusCode);
+        Assert.Equal(Account, settings.Headers.Location?.OriginalString);
         foreach (var path in new[] { Verify, Manage, Codes, Recover })
         {
             using var anonymous = await client.GetAsync(path, token);

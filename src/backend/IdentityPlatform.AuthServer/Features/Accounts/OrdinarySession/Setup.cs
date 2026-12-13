@@ -1,4 +1,5 @@
 using IdentityPlatform.AuthServer.Features.Accounts.Authenticator;
+using IdentityPlatform.AuthServer.Features.Accounts.Passkeys;
 using IdentityPlatform.Infrastructure.Features.Users;
 
 namespace IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession;
@@ -13,6 +14,7 @@ internal static class Setup
         services.AddSingleton<SessionBrowser>();
         services.AddSingleton<FactorTickets>();
         services.AddScoped<FactorService>();
+        services.AddOrdinaryPasskeys();
         services.AddOrdinarySessionPolicy();
         services.AddScoped<OrdinarySessionService>();
     }

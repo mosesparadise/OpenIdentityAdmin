@@ -30,3 +30,45 @@
   const continuation = document.getElementById("continue-link");
   if (continuation && continuation.origin === location.origin) location.replace(continuation.href);
 })();
+
+(() => {
+  "use strict";
+  const form = document.querySelector("form[data-passkey]");
+  if (!form) return;
+  const create = form.dataset.passkey === "create";
+  const api = window.PublicKeyCredential;
+  const parse = create ? api?.parseCreationOptionsFromJSON : api?.parseRequestOptionsFromJSON;
+  const button = form.querySelector(".primary");
+  const error = form.querySelector("[role=alert]");
+  let busy = false;
+  form.addEventListener("submit", async event => {
+    if (busy) {
+      event.preventDefault();
+      return;
+    }
+    if (event.submitter?.name === "Remove") return;
+    event.preventDefault();
+    busy = true;
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      const publicKey = parse.call(api, JSON.parse(form.dataset.options));
+      const result = create ? await navigator.credentials.create({ publicKey }) : await navigator.credentials.get({ publicKey });
+      const response = document.createElement("input");
+      response.type = "hidden";
+      response.name = "Credential";
+      response.value = JSON.stringify(result.toJSON());
+      form.append(response);
+      form.submit();
+    } catch {
+      busy = false;
+      button.disabled = false;
+      error.hidden = false;
+      error.focus();
+    }
+  });
+  if (navigator.credentials && parse && api.prototype.toJSON) {
+    form.querySelector("[data-unsupported]").hidden = true;
+    button.hidden = false;
+  }
+})();

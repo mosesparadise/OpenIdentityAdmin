@@ -22,6 +22,10 @@ internal sealed class OrdinaryMaterial
         get; init;
     }
     public Guid Generation { get; init; } = Guid.NewGuid();
+    public OrdinaryPasskey? Passkey
+    {
+        get; set;
+    }
     public Guid? Pending
     {
         get; set;
@@ -89,6 +93,7 @@ internal sealed class OrdinaryMaterial
 /// <summary>Uses a private provider excluded from generic token access. Native user deletion cascades to this one encrypted row.</summary>
 internal sealed class OrdinaryVault(IDataProtectionProvider ring, FactorProtectionOptions options)
 {
+    private const string WithPasskey = "passkey.v1.";
     private const string Provider = "[IdentityPlatform.Ordinary]", Name = "Authenticator", Purpose = "IdentityPlatform.OrdinaryFactor.v1";
 
     /// <summary>Detects mismatched native flags even in flows which must not have access to factor secrets.</summary>
@@ -113,8 +118,10 @@ internal sealed class OrdinaryVault(IDataProtectionProvider ring, FactorProtecti
         }
         try
         {
-            var state = JsonSerializer.Deserialize<OrdinaryMaterial>(Protector(subject).Unprotect(row.Value));
-            return state?.Owner == subject && state.Generation != Guid.Empty && !string.IsNullOrEmpty(state.Seed)
+            var extended = row.Value.StartsWith(WithPasskey, StringComparison.Ordinal);
+            var payload = extended ? row.Value[WithPasskey.Length..] : row.Value;
+            var state = JsonSerializer.Deserialize<OrdinaryMaterial>(Protector(subject).Unprotect(payload));
+            return state?.Owner == subject && extended == (state.Passkey is not null) && state.Generation != Guid.Empty && !string.IsNullOrEmpty(state.Seed)
                 ? state : throw new FactorUnavailableException();
         }
         catch (Exception error) when (error is CryptographicException or JsonException)
@@ -142,6 +149,11 @@ internal sealed class OrdinaryVault(IDataProtectionProvider ring, FactorProtecti
             throw new FactorUnavailableException();
         }
         var value = Protector(state.Owner).Protect(JsonSerializer.Serialize(state));
+        // Older issuers must fail closed instead of dropping the passkey binding on an ordinary TOTP save.
+        if (state.Passkey is not null)
+        {
+            value = WithPasskey + value;
+        }
         row.Value = value;
         await db.SaveChangesAsync(token);
         if (await rows.AsNoTracking().Select(saved => saved.Value).SingleAsync(token) != value)

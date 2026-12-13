@@ -1,10 +1,13 @@
+using System.Globalization;
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Playwright;
 using OpenIddict.Abstractions;
+using Location = IdentityPlatform.Administrator.Tests.Features.Browser.ManagedBrowserDiagnostic.Location;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 
@@ -59,12 +62,7 @@ internal static class PublicBrowserSignIn
         var account = environment.Issuer.Account;
         await ManagedBrowserJourney.CredentialsAsync(page, issuer, account.Journey.Lease.Username, account.Journey.Lease.Password,
             () => IssuerContinuationProviderFixture.UnusedCodeAsync(account.Journey));
-        await page.GetByRole(AriaRole.Button, new()
-        {
-            Name = Allow,
-            Exact = true
-        }).ClickAsync();
-        await page.WaitForURLAsync(url => Uri.TryCreate(url, UriKind.Absolute, out var actual) && actual.GetLeftPart(UriPartial.Path) == registration.Callback);
+        await new ConsentNavigation(issuer, origin, registration.Callback).ApproveAsync(page);
         using var result = JsonDocument.Parse(await page.EvaluateAsync<string>(PublicBrowserProtocol.Redeem));
         var tokens = result.RootElement.GetProperty(Tokens).Clone();
         Assert.True(page.Url == registration.Callback);
@@ -74,5 +72,64 @@ internal static class PublicBrowserSignIn
         Assert.Equal(account.ActorId, result.RootElement.GetProperty(Subject).GetString());
         await BrowserSecretOracle.StorageAsync(page, [access, tokens.GetProperty(OpenIddictConstants.Parameters.IdToken).GetString()!]);
         return (nonce, tokens);
+    }
+
+    /// <summary>Observes the main document before the only consent submission, without retaining query values or response bodies.</summary>
+    private sealed class ConsentNavigation(Uri issuer, Uri origin, string callback)
+    {
+        private static readonly CompositeFormat Summary = CompositeFormat.Parse(
+            "public-client consent={0} authorize={1} callback={2} failed={3} location={4}");
+        private readonly int[] statuses = new int[Enum.GetValues<Location>().Length];
+        private Location? failed;
+
+        /// <summary>Requires the original exact callback URL and successful document response before running the in-page exchange.</summary>
+        internal async Task ApproveAsync(IPage page)
+        {
+            var approve = page.GetByRole(AriaRole.Button, new()
+            {
+                Name = Allow,
+                Exact = true
+            });
+            page.Response += Response;
+            page.RequestFailed += Failed;
+            try
+            {
+                var arrived = page.WaitForURLAsync(url => Uri.TryCreate(url, UriKind.Absolute, out var actual) &&
+                    actual.GetLeftPart(UriPartial.Path) == callback);
+                await Task.WhenAll(arrived, approve.ClickAsync());
+                Assert.Equal((int)HttpStatusCode.OK, statuses[(int)Location.RpCallback]);
+            }
+            catch
+            {
+                ApplicationEditorResponse.Report(() => string.Format(CultureInfo.InvariantCulture, Summary,
+                    statuses[(int)Location.IssuerAccount], statuses[(int)Location.IssuerAuthorize], statuses[(int)Location.RpCallback],
+                    failed, ManagedBrowserDiagnostic.Locate(page.IsClosed ? null : page.Url, issuer, origin)),
+                    value => TestContext.Current.TestOutputHelper?.WriteLine(value));
+                throw;
+            }
+            finally
+            {
+                page.Response -= Response;
+                page.RequestFailed -= Failed;
+            }
+        }
+
+        /// <summary>Projects top-level document traffic to closed route labels and HTTP status only.</summary>
+        private void Response(object? sender, IResponse response)
+        {
+            if (response.Request.IsNavigationRequest && response.Frame.ParentFrame is null)
+            {
+                statuses[(int)ManagedBrowserDiagnostic.Locate(response.Url, issuer, origin)] = response.Status;
+            }
+        }
+
+        /// <summary>Reports a failed document route without recording any browser message or URL.</summary>
+        private void Failed(object? sender, IRequest request)
+        {
+            if (request.IsNavigationRequest)
+            {
+                failed = ManagedBrowserDiagnostic.Locate(request.Url, issuer, origin);
+            }
+        }
     }
 }

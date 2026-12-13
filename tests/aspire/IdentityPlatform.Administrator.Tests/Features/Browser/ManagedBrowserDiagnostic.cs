@@ -55,7 +55,7 @@ internal sealed class ManagedBrowserDiagnostic
     private static CountState Count(int count) => count == 0 ? CountState.None : count == 1 ? CountState.Once : CountState.Other;
 
     /// <summary>Discards queries and fragments; only exact known authorities and paths produce named locations.</summary>
-    private static Location Locate(string? raw, Uri issuer, Uri relyingParty)
+    internal static Location Locate(string? raw, Uri issuer, Uri relyingParty)
     {
         if (raw is null)
         {
@@ -93,7 +93,7 @@ internal sealed class ManagedBrowserDiagnostic
     {
         None, Canceled, Timeout, Browser, Assertion, Unexpected
     }
-    private enum Location
+    internal enum Location
     {
         Other, Closed, RpStart, RpCallback, RpComplete, IssuerAccount, IssuerAuthorize
     }

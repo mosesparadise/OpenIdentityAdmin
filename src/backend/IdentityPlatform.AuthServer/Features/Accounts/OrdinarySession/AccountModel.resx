@@ -54,4 +54,6 @@
   <data name="Codes"><value>Replace recovery codes</value></data>
   <data name="Connect"><value>Set up an authenticator app</value></data>
   <data name="Help"><value>Contact your administrator if you need to reset your password.</value></data>
+  <data name="Passkey"><value>Sign in with a passkey</value></data>
+  <data name="ManagePasskey"><value>Manage passkey</value></data>
 </root>

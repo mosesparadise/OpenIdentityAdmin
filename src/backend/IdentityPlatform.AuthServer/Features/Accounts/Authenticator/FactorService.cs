@@ -68,14 +68,20 @@ internal sealed class FactorService(IServiceScopeFactory factory, TimeProvider c
         }, token);
     }
 
+    /// <summary>Requires the exact live session and a verified authenticator before exposing passkey management.</summary>
+    internal Task<T?> EnrolledAsync<T>(string? handle, bool password, Func<FactorOwner, Task<T?>> work, CancellationToken token)
+        where T : class => OrdinarySessionPolicy.IsHandle(handle)
+            ? RunAsync(handle, null, owner => owner.Active is null ? Task.FromResult<T?>(null) : work(owner), token, password)
+            : Task.FromResult<T?>(null);
+
     /// <summary>Charges the shared password window before any new password check, then drains all transaction-owned scopes.</summary>
     private async Task<T?> RunAsync<T>(string? handle, PasswordChallenge? challenge, Func<FactorOwner, Task<T?>> work,
-        CancellationToken token) where T : class
+        CancellationToken token, bool password = true) where T : class
     {
         var request = new ProtocolStorageRequest(clock, token);
         try
         {
-            if (challenge is null && !await request.RunAsync(factory, OrdinaryPasswordBudget.ChargeAsync))
+            if (password && challenge is null && !await request.RunAsync(factory, OrdinaryPasswordBudget.ChargeAsync))
             {
                 return null;
             }

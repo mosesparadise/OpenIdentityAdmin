@@ -1,5 +1,9 @@
 # Delivery roadmap and task register
 
+## In progress — ordinary passkeys
+
+[Enrollment, passwordless sign-in and replacement or removal](../specs/044-ordinary-passkeys/spec.md) continue M05-C. [Tasks](../specs/044-ordinary-passkeys/tasks.md)
+
 ## Completed — ordinary authenticator apps and recovery codes, 12 December 2026
 
 Ordinary account holders can set up an authenticator, sign in with a password and a fresh app code, and manage recovery codes or replace a device. Using a recovery code requires proof from a replacement app and a separate sign-in. [PR #210](https://github.com/mosesparadise/OpenIdentityAdmin/pull/210) · [Operator guide and hosted acceptance](../specs/043-ordinary-authenticators/verification.md#hosted-acceptance) · [Delivery register](../specs/043-ordinary-authenticators/tasks.md)

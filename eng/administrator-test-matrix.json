@@ -1565,7 +1565,12 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryAuthenticatorHttpTests.Given_ALostDevice_When_RecoveryCommits_Then_OnlyTheNewAppAndCodesSurvive(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryAuthenticatorHttpTests.Given_AnEnrolledOwner_When_PasswordProofIsRepeated_Then_TheChallengeExpiresAndFailuresStillLock(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryAuthenticatorHttpTests.Given_AnOrdinaryAccount_When_EnrollingAndSigningIn_Then_OnlyOneReplicaAcceptsTheProof(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryAuthenticatorBrowserTests.Given_AnOrdinaryOwner_When_AnAppIsLost_Then_TheVerifiedReplacementCanSignIn(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryAuthenticatorBrowserTests.Given_AnOrdinaryOwner_When_AnAppIsLost_Then_TheVerifiedReplacementCanSignIn(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_ARegisteredPasskey_When_TwoReplicasReceiveTheAssertion_Then_OnlyOneSessionStarts(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3237,7 +3242,12 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryAuthenticatorHttpTests.Given_ALostDevice_When_RecoveryCommits_Then_OnlyTheNewAppAndCodesSurvive(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryAuthenticatorHttpTests.Given_AnEnrolledOwner_When_PasswordProofIsRepeated_Then_TheChallengeExpiresAndFailuresStillLock(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryAuthenticatorHttpTests.Given_AnOrdinaryAccount_When_EnrollingAndSigningIn_Then_OnlyOneReplicaAcceptsTheProof(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryAuthenticatorBrowserTests.Given_AnOrdinaryOwner_When_AnAppIsLost_Then_TheVerifiedReplacementCanSignIn(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryAuthenticatorBrowserTests.Given_AnOrdinaryOwner_When_AnAppIsLost_Then_TheVerifiedReplacementCanSignIn(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_ARegisteredPasskey_When_TwoReplicasReceiveTheAssertion_Then_OnlyOneSessionStarts(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -69645,6 +69655,212 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
         "typeName": "OrdinaryAuthenticatorBrowserTests",
         "methodName": "Given_AnOrdinaryOwner_When_AnAppIsLost_Then_TheVerifiedReplacementCanSignIn",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_ARegisteredPasskey_When_TwoReplicasReceiveTheAssertion_Then_OnlyOneSessionStarts(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_ARegisteredPasskey_When_TwoReplicasReceiveTheAssertion_Then_OnlyOneSessionStarts",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_ARegisteredPasskey_When_TwoReplicasReceiveTheAssertion_Then_OnlyOneSessionStarts(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_ARegisteredPasskey_When_TwoReplicasReceiveTheAssertion_Then_OnlyOneSessionStarts",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_AWorkingPasskey_When_ReplacementIsInterrupted_Then_TheOriginalSurvivesUntilACompleteChange",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_AnEnrolledPasskey_When_TheOwnerRemovesIt_Then_SessionsAndTheNativeCredentialAreRevoked",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.OrdinaryPasskeyHttpTests.Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "OrdinaryPasskeyHttpTests",
+        "methodName": "Given_PendingAssertions_When_TheAppOrPasswordChanges_Then_OnlyNewChallengesCanSignIn",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "OrdinaryPasskeyBrowserTests",
+        "methodName": "Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.OrdinaryPasskeyBrowserTests.Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "OrdinaryPasskeyBrowserTests",
+        "methodName": "Given_AnOrdinaryOwner_When_ChoosingAPasskey_Then_DeviceVerificationAndManualFallbackAreAvailable",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

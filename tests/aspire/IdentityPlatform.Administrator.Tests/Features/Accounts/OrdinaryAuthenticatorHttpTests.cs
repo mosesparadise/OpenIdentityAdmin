@@ -180,7 +180,7 @@ public sealed class OrdinaryAuthenticatorHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>An administrator-assisted password change revokes both complete and partial sessions without removing the app.</summary>
-    private static async Task RequireResetAsync(ApplicationHttpFixture test, OrdinarySessionBrowser signedIn, string id, string seed, params string[] used)
+    internal static async Task RequireResetAsync(ApplicationHttpFixture test, OrdinarySessionBrowser signedIn, string id, string seed, params string[] used)
     {
         const string Suffix = "/recovery-requests", Separator = "/", Confirm = """{"confirmed":true}""";
         var origin = test.Environment.Profile.Issuer;
@@ -334,7 +334,7 @@ public sealed class OrdinaryAuthenticatorHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>Requires a single committed sanitized change for the original subject.</summary>
-    private static async Task RequireAuditAsync(BrowserHttpsFixture host, string id, string action)
+    internal static async Task RequireAuditAsync(BrowserHttpsFixture host, string id, string action)
     {
         await using var scope = host.IssuerServices.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();

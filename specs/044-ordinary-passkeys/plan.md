@@ -1,0 +1,5 @@
+# Implementation plan
+
+Use the existing HTTPS issuer, ASP.NET Core Identity passkey handler and manager, native passkey table and protected ordinary authenticator record. Require a discoverable passkey and user verification. Derive RP ID and permitted origin from the configured issuer. Protect the creation state for the current session, keep anonymous assertion state in a short-lived protected browser cookie and serialize consumption with the existing account transaction. Bind the ordinary credential to its registered key and reject challenge timestamps no newer than the last accepted assertion, installation or credential change. Keep one active passkey per owner so replacement revokes the previous key in the same transaction.
+
+Keep login and maintenance outside management APIs. Test real WebAuthn through Chromium's virtual authenticator and manual fallback in WebKit. Use independent signed synthetic credentials for provider checks. Check disabled routes, failure, replay, recovery interactions, accessibility, selection, contracts and per-module coverage. No migration or new dependency is planned.
