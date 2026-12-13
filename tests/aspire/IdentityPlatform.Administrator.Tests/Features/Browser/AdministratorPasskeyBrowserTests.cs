@@ -35,7 +35,7 @@ public sealed class AdministratorPasskeyBrowserTests(BootstrapFixture fixture)
             await InspectAsync(page, Light);
             await PressAsync(page, AriaRole.Link, Fallback);
             var password = new Uri(host.Profile.Issuer, BrowserIssuerHttp.Login).AbsoluteUri;
-            await RequireRedirectAsync(page, password, () => BrowserHttpsJourney.PasswordAsync(host, page));
+            await AdministratorBrowserEvidence.RequireRedirectAsync(page, password, () => BrowserHttpsJourney.PasswordAsync(host, page));
             await FactorAsync(host, page, BrowserIssuerHttp.Mfa);
             await BrowserHttpsJourney.FinishAsync(host, page);
             await page.GotoAsync(new Uri(host.Profile.Issuer, AdministratorJourney.Security).AbsoluteUri);
@@ -54,7 +54,7 @@ public sealed class AdministratorPasskeyBrowserTests(BootstrapFixture fixture)
             await fallback.Locator(Unsupported).WaitForAsync();
             await PressAsync(fallback, AriaRole.Link, Fallback);
             await fallback.WaitForURLAsync(login);
-            await RequireRedirectAsync(fallback, login, () => BrowserHttpsJourney.PasswordAsync(host, fallback));
+            await AdministratorBrowserEvidence.RequireRedirectAsync(fallback, login, () => BrowserHttpsJourney.PasswordAsync(host, fallback));
             await FactorAsync(host, fallback, AdministratorJourney.Mfa);
             await fallback.GetByText(Manage).WaitForAsync();
         });
@@ -67,7 +67,7 @@ public sealed class AdministratorPasskeyBrowserTests(BootstrapFixture fixture)
         var control = page.GetByLabel(Code);
         await control.WaitForAsync();
         await control.FillAsync(await IssuerContinuationProviderFixture.PrepareStableCodeAsync(host.Issuer.Account.Journey));
-        await RequireRedirectAsync(page, target, () => PressAsync(page, AriaRole.Button, Verify));
+        await AdministratorBrowserEvidence.RequireRedirectAsync(page, target, () => PressAsync(page, AriaRole.Button, Verify));
     }
 
     /// <summary>Registers on the standalone issuer and follows a new application intent through PAR, callback and ID token validation.</summary>
@@ -86,7 +86,7 @@ public sealed class AdministratorPasskeyBrowserTests(BootstrapFixture fixture)
         await RequireCancelledAsync(page);
         Assert.Equal(1, host.TokenRequests);
         var assertion = new Uri(host.Profile.Issuer, AdministratorPasskeyJourney.Entry).AbsoluteUri;
-        await RequireRedirectAsync(page, assertion, () => PressAsync(page, AriaRole.Button, Continue));
+        await AdministratorBrowserEvidence.RequireRedirectAsync(page, assertion, () => PressAsync(page, AriaRole.Button, Continue));
         await BrowserHttpsJourney.FinishAsync(host, page);
         Assert.Equal(Exchanges, host.ParRequests);
         Assert.Equal(Exchanges, host.TokenRequests);

@@ -154,8 +154,21 @@ public sealed class EnrollmentBrowserTests(BootstrapFixture fixture)
         await page.Locator(Password).FillAsync(environment.Database.Password);
         await page.Locator(Submit).PressAsync(EnterKey);
         await page.Locator(Code).WaitForAsync();
-        await page.Locator(Code).FillAsync(FactorOracle.UnusedCode(seed, acceptedCode));
-        await page.Locator(Submit).PressAsync(EnterKey);
+        await CompleteLoginAsync(environment, page, seed, acceptedCode);
+    }
+
+    /// <summary>Distinguishes a rejected app code from a navigation timeout and verifies its validity across the request.</summary>
+    private static async Task CompleteLoginAsync(AdministratorEnvironment environment, IPage page, string seed, string acceptedCode)
+    {
+        await page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+        var target = new Uri(environment.Issuer, AdministratorJourney.Mfa).AbsoluteUri;
+        var reserved = new HashSet<string>(StringComparer.Ordinal) { acceptedCode };
+        var started = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var proof = FactorOracle.AvailableCode(seed, reserved, started, validAfterRollover: true);
+        Assert.NotNull(proof);
+        await page.Locator(Code).FillAsync(proof);
+        await AdministratorBrowserEvidence.RequireRedirectAsync(page, target, () => page.Locator(Submit).PressAsync(EnterKey));
+        FactorOracle.RequireWindow(seed, proof, started, valid: true);
         await page.WaitForURLAsync(new Uri(environment.Issuer, AdministratorJourney.Security).AbsoluteUri);
         await RequirePageAsync(page);
     }

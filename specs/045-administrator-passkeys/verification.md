@@ -53,3 +53,11 @@ The local run used .NET SDK 10.0.405 with locked dependencies, Playwright 1.63.0
 | `python3 -m unittest discover -s scripts -p 'test*selection.py'`, `python3 scripts/test_administrator_browser_stories.py` and `python3 scripts/test_ci_scope.py` | 96 selection, 16 browser story and 8 scope checks passed |
 
 Earlier SQL Server runs exposed a collation mismatch between native and administrator identifiers. Lookup now resolves the native owner before checking the administrator binding. The account lock and credential verification still govern sign-in. Local parallel runs also encountered fixture startup failures and Chromium timeouts. The browser tests now check protected form redirects directly and use an unused app code valid through a counter rollover. The final browser runs were serial, with all cases required and no authentication retries. No test in the listed final runs was skipped.
+
+## Earlier hosted attempt
+
+The [first SQL Server WebKit job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49051916386/job/150882859892) on `80b5095d00b7` passed 14 of 15 account cases, including administrator passkeys. The keyboard enrollment test timed out awaiting the security page after app verification in the 1280-pixel light theme. A database health check took 13 seconds and was cancelled. The cause of the browser timeout remains unconfirmed.
+
+The same 15 cases and a separate selection of all five enrollment cases passed locally on SQL Server with WebKit. The [hosted repeat](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49051916386/job/150893506839) passed all 15. The [coverage check](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49051916386/job/150896132712) correctly rejected input from different workflow attempts. These results are diagnostic only.
+
+The enrollment check now waits for the app form to load, uses an unused code valid across a counter rollover, checks that the issuer redirected the verification POST and confirms the code remained valid throughout the request. It still requires the exact security page and automated accessibility checks. The test submits once. The original timeouts, evidence requirements and coverage policy remain in force.

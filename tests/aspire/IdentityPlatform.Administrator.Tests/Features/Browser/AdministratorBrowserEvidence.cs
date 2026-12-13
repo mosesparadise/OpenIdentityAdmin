@@ -22,6 +22,14 @@ internal static class AdministratorBrowserEvidence
     private static readonly string[] Categories = ["ERR_CACHE_MISS", "NS_ERROR_DOCUMENT_NOT_CACHED",
         "Execution context was destroyed", "page is navigating", Timeout, "NS_BINDING_ABORTED", "ERR_ABORTED"];
 
+    /// <summary>Observes the protected POST and its redirect without recording form values, headers or navigation secrets.</summary>
+    internal static async Task RequireRedirectAsync(IPage page, string target, Func<Task> submit)
+    {
+        const string Post = "POST";
+        var response = await page.RunAndWaitForResponseAsync(submit, item => item.Request.Method == Post && item.Url == target);
+        Assert.Equal((int)System.Net.HttpStatusCode.Redirect, response.Status);
+    }
+
     /// <summary>Runs a secret-bearing journey and limits failures to fixed classifications and repository source line numbers.</summary>
     internal static async Task RunAsync(Func<Task> action)
     {

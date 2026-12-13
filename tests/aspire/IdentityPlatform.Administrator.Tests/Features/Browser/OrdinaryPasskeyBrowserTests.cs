@@ -53,7 +53,7 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
             await fallback.Locator(Unsupported).WaitForAsync();
             await PressAsync(fallback, AriaRole.Link, PasswordLink);
             await fallback.WaitForURLAsync(login);
-            await RequireRedirectAsync(fallback, login, () => SubmitPasswordAsync(fallback));
+            await AdministratorBrowserEvidence.RequireRedirectAsync(fallback, login, () => SubmitPasswordAsync(fallback));
             var accepted = used.ToHashSet(StringComparer.Ordinal);
             await FactorOracle.PrepareUnusedCodeAsync(seed, accepted, TestContext.Current.CancellationToken, validAfterRollover: true);
             var proof = FactorOracle.AvailableCode(seed, accepted, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), validAfterRollover: true);
@@ -141,14 +141,6 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
     /// <summary>Submits the real password form without tracing input values.</summary>
     private static Task SubmitPasswordAsync(IPage page) =>
         OrdinarySessionJourney.SubmitAsync(page, AuthenticatorEvidence.Owner, AuthenticatorEvidence.Credential);
-
-    /// <summary>Observes the protected POST and its redirect without recording form values, headers or navigation secrets.</summary>
-    internal static async Task RequireRedirectAsync(IPage page, string target, Func<Task> submit)
-    {
-        const string Post = "POST";
-        var response = await page.RunAndWaitForResponseAsync(submit, item => item.Request.Method == Post && item.Url == target);
-        Assert.Equal((int)System.Net.HttpStatusCode.Redirect, response.Status);
-    }
 
     /// <summary>Uses exact accessible names for keyboard-only navigation.</summary>
     internal static Task PressAsync(IPage page, AriaRole role, string name) =>
