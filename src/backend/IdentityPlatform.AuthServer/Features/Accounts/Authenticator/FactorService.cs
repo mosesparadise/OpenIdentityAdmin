@@ -19,8 +19,19 @@ internal sealed class FactorService(IServiceScopeFactory factory, TimeProvider c
         {
             return null;
         }
+        return await CompleteAsync(challenge, code, previous, token);
+    }
+
+    /// <summary>Shares only the app verification step. External proof never becomes a password or recovery ticket.</summary>
+    internal async Task<string?> CompleteAsync(AppChallenge challenge, string code, string? previous, CancellationToken token,
+        Func<FactorOwner, Task<bool>>? current = null, long deadline = long.MaxValue)
+    {
         var receipt = await RunAsync(null, challenge, async owner =>
         {
+            if (clock.GetUtcNow().ToUnixTimeSeconds() >= deadline || current is not null && !await current(owner))
+            {
+                return null;
+            }
             var active = owner.Active!;
             if (!await active.VerifyAsync(owner.Manager, owner.User, owner.Access, code, owner.Token))
             {
@@ -31,13 +42,13 @@ internal sealed class FactorService(IServiceScopeFactory factory, TimeProvider c
             await owner.ResetAsync();
             await vault.SaveAsync(owner.Db, active, owner.Token);
             var session = await OrdinarySessionLedger.StartAsync(owner.Db, owner.User, previous, clock, owner.Token, active);
-            if (session is null || session != await OrdinarySessionAdmission.ReadAsync(owner.Scope, owner.Db, session.Id, owner.Token))
+            if (session is null || clock.GetUtcNow().ToUnixTimeSeconds() >= deadline || session != await OrdinarySessionAdmission.ReadAsync(owner.Scope, owner.Db, session.Id, owner.Token))
             {
                 throw new FactorUnavailableException();
             }
             return session;
         }, token);
-        return receipt?.Current(clock) == true ? receipt.Id : null;
+        return receipt?.Current(clock) == true && clock.GetUtcNow().ToUnixTimeSeconds() < deadline ? receipt.Id : null;
     }
 
     /// <summary>Requires an authenticated account session for maintenance or an isolated password challenge for lost-device recovery.</summary>
@@ -75,7 +86,7 @@ internal sealed class FactorService(IServiceScopeFactory factory, TimeProvider c
             : Task.FromResult<T?>(null);
 
     /// <summary>Charges the shared password window before any new password check, then drains all transaction-owned scopes.</summary>
-    private async Task<T?> RunAsync<T>(string? handle, PasswordChallenge? challenge, Func<FactorOwner, Task<T?>> work,
+    private async Task<T?> RunAsync<T>(string? handle, AppChallenge? challenge, Func<FactorOwner, Task<T?>> work,
         CancellationToken token, bool password = true) where T : class
     {
         var request = new ProtocolStorageRequest(clock, token);
@@ -106,7 +117,7 @@ internal sealed class FactorService(IServiceScopeFactory factory, TimeProvider c
 
     /// <summary>Checks the native stamp, assurance and current factor generation again before using private material.</summary>
     private async Task<FactorOwner?> ResolveAsync(ProtocolStorageScope scope, PlatformDbContext db, string? handle,
-        PasswordChallenge? challenge, CancellationToken token)
+        AppChallenge? challenge, CancellationToken token)
     {
         var session = challenge is null ? await OrdinarySessionLedger.FindAsync(db, handle!, clock, token) : null;
         var id = challenge?.Subject ?? session?.UserId;

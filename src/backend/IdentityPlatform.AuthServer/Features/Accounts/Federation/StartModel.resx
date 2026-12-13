@@ -1,0 +1,30 @@
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Title"><value>External sign-in</value></data>
+  <data name="LoginInfo"><value>Use the identity you linked at {0}. You will also need your authenticator app. To link an identity for the first time, sign in with your password and open your account settings.</value></data>
+  <data name="LinkInfo"><value>Sign in at {0} with an identity you control. You will return here to approve the link with your local password and authenticator app.</value></data>
+  <data name="Continue"><value>Continue to {0}</value></data>
+  <data name="Confirm"><value>Link the identity you just used at {0}? Only continue if you signed in there yourself. Confirm with your local credentials. This change ends your account sessions.</value></data>
+  <data name="Verify"><value>To finish signing in with {0}, enter a fresh code from your local authenticator app.</value></data>
+  <data name="RemoveInfo"><value>Removing the link ends your account sessions. You can still use your local credentials. Your external account stays unchanged.</value></data>
+  <data name="Password"><value>Current password</value></data>
+  <data name="Code"><value>Current app code</value></data>
+  <data name="Remove"><value>Remove link</value></data>
+  <data name="Link"><value>Link identity</value></data>
+  <data name="SignIn"><value>Verify and sign in</value></data>
+  <data name="Local"><value>Return to sign-in</value></data>
+  <data name="Account"><value>Return to account</value></data>
+  <data name="Changed"><value>External sign-in settings updated. Sign in again to continue.</value></data>
+  <data name="Failed"><value>We could not complete this request. Start again with your local sign-in.</value></data>
+</root>

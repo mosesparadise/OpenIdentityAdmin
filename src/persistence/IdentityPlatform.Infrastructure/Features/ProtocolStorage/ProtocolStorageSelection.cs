@@ -15,7 +15,7 @@ internal sealed class ProtocolStorageSelection(ProtocolStorageOwner owner)
     /// <summary>Allows one declared mode only; an absent, repeated or late selection cannot recover a failed scope.</summary>
     internal void Select(ProtocolStorageMode value)
     {
-        if (value is not (ProtocolStorageMode.Owned or ProtocolStorageMode.LegacyPilot))
+        if (value is not (ProtocolStorageMode.Owned or ProtocolStorageMode.LegacyPilot or ProtocolStorageMode.Federation))
         {
             Fail();
         }
@@ -94,5 +94,5 @@ internal sealed class ProtocolStorageSelection(ProtocolStorageOwner owner)
 
 internal enum ProtocolStorageMode
 {
-    Unselected, Owned, LegacyPilot, ApiRead
+    Unselected, Owned, LegacyPilot, ApiRead, Federation
 }

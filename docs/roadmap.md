@@ -1,10 +1,12 @@
 # Delivery roadmap and task register
 
+## M05-D — external sign-in for ordinary accounts, 13 December 2026
+
+Operators can configure one fixed HTTPS OpenID Connect provider. Ordinary account holders with an authenticator app can link an external identity with fresh local proof, sign in with the provider and local app, and remove the link without contacting the provider. Federation defaults to off. No account is created or joined by email. [Operator guide and verification](../specs/047-oidc-federation/verification.md) · [Tasks](../specs/047-oidc-federation/tasks.md)
+
 ## Completed — M05-C credential loss policy, 13 December 2026
 
 The [credential loss runbook](operations/credential-loss.md) covers partial access, interrupted recovery, complete loss and suspected compromise. Without supported proof, the original account can remain inaccessible permanently. This closes the policy question without adding an override. Second-administrator onboarding remains an open M05 dependency tracked in M02-A. [Tasks](../specs/046-credential-loss/tasks.md) · [Policy walkthrough](../specs/046-credential-loss/verification.md)
-
-Next is M05-D, starting with operator-configured OIDC federation and proof of ownership before linking an existing account.
 
 ## Completed — administrator passkeys, 13 December 2026
 
@@ -924,7 +926,7 @@ Prerequisites: milestone 001 and secure administration from 002; administrator p
 | M05-A | Completed. The directory supports search with `users.read`. The editor supports ordinary account creation and profile edits with `users.write` and recent MFA. Role discovery, custom role creation, assignment and removal for ordinary users are accepted on both providers. [Removal acceptance](../specs/033-custom-role-removal/verification.md#hosted-acceptance) [Assignment acceptance](../specs/032-custom-role-assignment/verification.md#hosted-acceptance) [Role directory acceptance](../specs/030-role-directory/verification.md#hosted-acceptance-on-main) [Ordinary account disablement](../specs/034-ordinary-account-disablement/verification.md#hosted-acceptance) is accepted on both providers. [Ordinary account unlock](../specs/035-ordinary-account-unlock/verification.md#hosted-acceptance) is accepted on both providers. [Ordinary account recovery](../specs/036-ordinary-account-recovery/verification.md#hosted-acceptance) is accepted on both providers, including address confirmation, protected mail delivery and owner-completed password reset. [Ordinary user claim assignment](../specs/037-ordinary-user-claims/verification.md#hosted-acceptance) is accepted on both providers. [Issuer-confirmed specialist role permission changes](../specs/038-role-permission-administration/verification.md#hosted-acceptance) are accepted on both providers. [Controlled account deletion](../specs/039-controlled-account-deletion/verification.md#hosted-acceptance) is accepted on both providers and retained browsers. [Directory acceptance](../specs/027-user-directory/verification.md#hosted-acceptance-on-main) · [Editor acceptance](../specs/028-user-account-editor/verification.md#hosted-acceptance-on-main) |
 | M05-B | Issuer recovery settings, address confirmation, protected mail delivery and password reset for existing ordinary password holders are accepted on both providers. [Ordinary issuer sign-in and sign-out](../specs/040-ordinary-issuer-session/verification.md#hosted-acceptance) is accepted on PostgreSQL and SQL Server in Chromium and WebKit. [Optional registration](../specs/041-optional-public-registration/verification.md#hosted-acceptance) is accepted on the same database and browser matrix. The [shared password limit](../specs/040-ordinary-issuer-session/verification.md#os-02-recovery-password-regression) covers recovery settings. [Optional self-service reset](../specs/042-self-service-password-reset/verification.md#hosted-acceptance) and its request limits are accepted on both databases and browsers. [Recovery acceptance](../specs/036-ordinary-account-recovery/verification.md#hosted-acceptance) |
 | M05-C | [Ordinary TOTP enrollment, two-step sign-in, app replacement, recovery codes and replay protection](../specs/043-ordinary-authenticators/verification.md#hosted-acceptance) are accepted on both providers in Chromium and WebKit. [Ordinary passkey enrollment, passwordless sign-in, replacement and removal](../specs/044-ordinary-passkeys/verification.md#hosted-acceptance) are accepted with native origin, RP ID and device verification checks. An owner who loses a passkey can still sign in with a password and authenticator app. [Administrator passkey enrollment, sign-in, replacement and removal](../specs/045-administrator-passkeys/verification.md#hosted-acceptance) are accepted on both providers. The [credential loss policy](operations/credential-loss.md) requires containment review and leaves the original account inaccessible when every supported proof is lost. |
-| M05-D | Fixed operator-configured OIDC federation, issuer/subject binding, proof before linking existing accounts, collision/SSRF defenses and controlled Aspire mail/provider fixtures. |
+| M05-D | [Fixed OIDC federation](../specs/047-oidc-federation/verification.md) binds exact issuer and subject, requires local proof before linking and uses a controlled HTTPS provider in the Aspire test harness. [Mail delivery](../specs/042-self-service-password-reset/verification.md) has separate verification. |
 
 ## Milestone 006 — Consent and access lifecycle (planned)
 
@@ -993,7 +995,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
 | FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; operational search/export/retention and broader audit delivery remain open |
 | FR-13 rules/dashboard | M08-B | Planned |
-| FR-14 federation | M05-D | Planned |
+| FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
 | FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Partial: credential/protection adapter |
 | FR-16 API/docs/contracts | M01-F, M04-D | Partial. PR136 delivered the Aspire client/API example. PR147 delivered protected, permission-filtered documentation for the current management resources. T007 records its hosted acceptance. Further resources follow their respective milestones. |
 | FR-17 provider equivalence | M01-A, every affected feature, M09-B/F | Partial: implemented scope tested |
@@ -1003,7 +1005,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-21 comprehensive tests | Every task, M09-F | Partial: current bounded feature024 CI603 evidence covers 6,398 ordinary native executions, 132 UI cases, 46 Node cases and 143 mutations; full product/manual matrix remains open |
 | FR-22 engineering | Every task, M01-G | Ongoing |
 | FR-23 AI instructions | M01-A; evaluation per feature | Initial install/evaluation done; ongoing use |
-| FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; actual Windows walkthrough, mail and federation remain open |
+| FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; controlled mail and federation fixtures exercise account journeys. The actual Windows walkthrough remains open |
 | FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified; no assessed controls or certification |
 | NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist; independent assessment pending |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |

@@ -3,7 +3,7 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.Shared;
 /// <summary>Suppresses framework categories that may serialize account or protocol secrets, including reload overrides.</summary>
 internal static class AccountDiagnostics
 {
-    private static readonly string[] Categories = ["OpenIddict", "Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore"];
+    private static readonly string[] Categories = ["OpenIddict", "System.Net.Http.HttpClient", "Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore"];
 
     /// <summary>Applies provider-aware suppression on every options reload while retaining safe product diagnostics.</summary>
     internal static void SuppressSecrets(IServiceCollection services)

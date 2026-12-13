@@ -1,4 +1,5 @@
 @page "/account/sign-in"
+@using IdentityPlatform.AuthServer.Features.Accounts.Federation
 @using IdentityPlatform.Core.Features.Users
 @using IdentityPlatform.Infrastructure.Features.AccountRecovery
 @using IdentityPlatform.AuthServer.Features.Accounts.OrdinarySession
@@ -12,6 +13,10 @@
     <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["Failure"]</p></div>
   }
   <p class="passkey-link"><a href="/account/passkey">@Text["Passkey"]</a></p>
+  @if (HttpContext.RequestServices.GetService<FederationProfile>() is not null)
+  {
+    <p><a href="@FederationProfile.Start">@Text["External"]</a></p>
+  }
   <form asp-antiforgery="true" method="post" action="@SessionBrowser.Login">
     <div class="field">
       <label for="username">@Text["Username"]</label>

@@ -6,8 +6,10 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 namespace IdentityPlatform.AuthServer.Features.Accounts.Shared;
 
 /// <summary>Fails closed for disabled or unknown compiled pages instead of exposing every Razor page through MapRazorPages.</summary>
-internal sealed class AccountPageConvention(bool pilot, bool administrator, bool browser = false, bool managed = false, bool recovery = false, bool registration = false, bool reset = false) : IPageRouteModelConvention
+internal sealed class AccountPageConvention(bool pilot, bool administrator, bool browser = false, bool managed = false, bool recovery = false, bool registration = false, bool reset = false, bool federation = false) : IPageRouteModelConvention
 {
+    private const string ExternalStart = "/Federation/Start";
+    private const string ExternalCallback = "/Federation/Callback";
     private const string Forgot = "/SelfService/Forgot", Change = "/SelfService/Change";
     private const string Start = "/Registration/Start", Complete = "/Registration/Complete";
     private const string ManagedPage = "/ManagedApplications/Index";
@@ -84,6 +86,10 @@ internal sealed class AccountPageConvention(bool pilot, bool administrator, bool
     /// <summary>Resolves an explicitly supported page only when its feature was enabled at composition.</summary>
     private string? AllowedRoute(string page)
     {
+        if (recovery && federation && page is ExternalStart or ExternalCallback)
+        {
+            return (page == ExternalStart ? Federation.FederationProfile.Start : Federation.FederationProfile.Callback).TrimStart('/');
+        }
         if (recovery && reset && page is Forgot or Change)
         {
             return (page == Forgot ? SelfServiceResetPolicy.Start : SelfServiceResetPolicy.Finish).TrimStart('/');

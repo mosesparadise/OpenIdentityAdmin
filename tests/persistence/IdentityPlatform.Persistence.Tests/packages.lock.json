@@ -1040,6 +1040,8 @@
           "IdentityPlatform.Database.SqlServer": "[1.0.0, )",
           "IdentityPlatform.Infrastructure": "[1.0.0, )",
           "IdentityPlatform.ServiceDefaults": "[1.0.0, )",
+          "OpenIddict.Client.AspNetCore": "[7.7.2, )",
+          "OpenIddict.Client.SystemNetHttp": "[7.7.2, )",
           "OpenIddict.Server.AspNetCore": "[7.7.2, )",
           "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
