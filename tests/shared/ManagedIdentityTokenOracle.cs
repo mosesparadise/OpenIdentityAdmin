@@ -9,6 +9,7 @@ namespace IdentityPlatform.Testing;
 /// <summary>Checks actual managed ID tokens using only the issuer's public discovery and signing keys.</summary>
 internal static class ManagedIdentityTokenOracle
 {
+    private const string AuthenticationTime = "auth_time";
     private const string Email = "email";
     private const string EmailVerified = "email_verified";
     private const string True = "true";
@@ -32,7 +33,15 @@ internal static class ManagedIdentityTokenOracle
         var keys = await ReadKeysAsync(transport, issuer);
         var parameters = ManagedTokenValidation.Parameters(issuer, keys, IdentityType);
         parameters.ValidAudience = clientId;
-        var principal = await ManagedTokenValidation.ValidateAsync(body.GetProperty(IdentityField).GetString()!, parameters, projection?.Email is null ? IdentityClaims : [.. IdentityClaims, Email, EmailVerified]);
+        string[] claims = projection?.Email is null ? IdentityClaims : [.. IdentityClaims, Email, EmailVerified];
+        var principal = await ManagedTokenValidation.ValidateAsync(body.GetProperty(IdentityField).GetString()!, parameters,
+            projection?.AuthenticatedAt is null ? claims : [.. claims, AuthenticationTime]);
+        if (projection?.AuthenticatedAt is { } expected)
+        {
+            var proof = principal.FindFirst(AuthenticationTime);
+            Assert.True(proof is { ValueType: System.Security.Claims.ClaimValueTypes.Integer64 or System.Security.Claims.ClaimValueTypes.Integer32 } &&
+                proof.Value == expected.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
         var access = body.GetProperty(AccessField).GetString()!;
         var expectedHash = Base64UrlEncoder.Encode(SHA256.HashData(Encoding.ASCII.GetBytes(access)).AsSpan(0, HalfDigestBytes).ToArray());
         Assert.True(principal.GetClaim(Subject) == subject && principal.GetClaim(Nonce) == nonce && principal.GetClaim(AccessHash) == expectedHash);

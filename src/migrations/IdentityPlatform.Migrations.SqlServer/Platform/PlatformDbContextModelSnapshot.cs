@@ -1030,6 +1030,11 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         .HasColumnType("nvarchar(400)")
                         .UseCollation("Latin1_General_100_BIN2");
 
+                    b.Property<string>("ConsentAuthorizationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<long?>("ConsentVerifiedAt")
                         .HasColumnType("bigint");
 

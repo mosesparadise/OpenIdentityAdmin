@@ -8,6 +8,8 @@ internal static class ManagedHumanAudit
 {
     private const string Password = "managed-password";
     private const string Mfa = "managed-mfa";
+    private const string Remember = "managed-consent-remembered";
+    private const string Reuse = "managed-consent-reused";
     private const string Consent = "managed-consent";
     private const string Account = "account";
     private const string Anonymous = "anonymous";
@@ -24,12 +26,20 @@ internal static class ManagedHumanAudit
         }
         var audit = new SecurityAuditIntent
         {
-            Event = action switch { ManagedHumanAction.Password => Password, ManagedHumanAction.Mfa => Mfa, _ => Consent },
+            Event = action switch
+            {
+                ManagedHumanAction.Password => Password,
+                ManagedHumanAction.Mfa when row.ConsentAuthorizationId is not null => Reuse,
+                ManagedHumanAction.Mfa => Mfa,
+                ManagedHumanAction.Remember => Remember,
+                _ => Consent
+            },
             ActorType = user is null ? Anonymous : Account,
             ActorId = user,
             TargetType = Application,
             TargetId = row.ApplicationId,
-            Outcome = accepted ? Accepted : Denied,
+            Outcome = accepted && action != ManagedHumanAction.Deny &&
+                (action != ManagedHumanAction.Remember || row.ConsentAuthorizationId is not null) ? Accepted : Denied,
             CorrelationId = row.CorrelationId,
             OccurredAt = row.ObservedAt
         };

@@ -20,7 +20,12 @@
   {
     <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
   }
-  @if (Model.Flow is not null && Model.Phase is >= 1 and <= 3)
+  @if (Model.ContinueUri is not null)
+  {
+    <p>You previously approved this access. Continuing to the application.</p>
+    <a class="primary" id="continue-link" href="@Model.ContinueUri">Continue to application</a>
+  }
+  else if (Model.Flow is not null && Model.Phase is >= 1 and <= 3)
   {
     <form asp-antiforgery="true" method="post" action="/account/application/sign-in">
       <input type="hidden" name="Flow" value="@Model.Flow" />
@@ -58,6 +63,11 @@
           <p>Allowing sign-in also approves every scope listed above. Cancel to share none.</p>
         }
         <button id="consent-approve" class="primary" type="submit" name="Decision" value="approve">Allow sign-in</button>
+        @if (Model.DeviceCode is null)
+        {
+          <p id="remember-details">Allow sign-in approves this request only. If you remember this approval, the application can request the same access again on any device without asking for approval. You will still need to sign in.</p>
+          <button id="consent-remember" class="secondary" type="submit" name="Decision" value="remember" aria-describedby="remember-details">Allow and remember</button>
+        }
         <button id="consent-deny" class="secondary" type="submit" name="Decision" value="deny">Cancel</button>
       }
     </form>

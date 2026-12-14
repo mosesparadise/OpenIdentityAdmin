@@ -37,6 +37,7 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
     private const int WorkerSeconds = 45;
     private const int WorkerPollMilliseconds = 50;
     private const int Pace = 10;
+    private const int AccessLifetime = 300;
     private const int AfterBrowserDeadline = 310;
 
     /// <summary>Submits two genuine native codes on the issuer, explicitly approves or refuses each display and observes the public token endpoint.</summary>
@@ -58,12 +59,22 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
             await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.AuthorizationPending, Client);
             await DecideAsync(test, pair.User, approve, scopes == FullScope);
             Advance(test, approve ? AfterBrowserDeadline : Pace);
+            var interaction = (await test.SnapshotAsync()).Interactions.MaxBy(row => row.CreatedAt)!;
+            if (approve)
+            {
+                await ManagedProofCleanup.RequireAsync(test, interaction.CeremonyId);
+            }
             var tokens = await PublicDeviceProtocol.PollAsync(device, pair.Device, approve ? null : OpenIddictConstants.Errors.AccessDenied, Client);
             if (approve)
             {
                 await PublicDeviceProtocol.RequireTokensAsync(test.Http.Environment.Issuer.Account.Journey.Clock, device, tokens!.Value, Client, subject, scopes == FullScope);
                 Advance(test);
                 await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant, Client);
+                var clock = test.Http.Environment.Issuer.Account.Journey.Clock;
+                clock.Now = DateTimeOffset.FromUnixTimeSeconds(interaction.NativeDependencyExpiresAt!.Value + AccessLifetime - 1);
+                await ManagedProofCleanup.RequireAsync(test, interaction.CeremonyId);
+                Advance(test, 1);
+                await ManagedProofCleanup.RequireAsync(test, interaction.CeremonyId, retained: false);
             }
         }
         var expired = await PublicDeviceProtocol.IssueAsync(device, Scope, Client);

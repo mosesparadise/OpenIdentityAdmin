@@ -111,6 +111,10 @@ internal sealed class ManagedLoginInteraction
     {
         get; set;
     }
+    public string? ConsentAuthorizationId
+    {
+        get; set;
+    }
     public string? AuthorizationId
     {
         get; set;

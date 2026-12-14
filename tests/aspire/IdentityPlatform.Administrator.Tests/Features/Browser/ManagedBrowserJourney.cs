@@ -15,6 +15,7 @@ internal static class ManagedBrowserJourney
     private const string Password = "#password";
     private const string Code = "#code";
     private const string Submit = "#submit";
+    private const string Remember = "Allow and remember";
     private const string Approve = "Allow sign-in";
     private const string Deny = "Cancel";
     private const string Enter = "Enter";
@@ -30,15 +31,16 @@ internal static class ManagedBrowserJourney
     /// <summary>Requires fresh proof despite existing issuer authority, explicit consent and unchanged administrator cookies.</summary>
     internal static async Task<ManagedBrowserFlow> RunAsync(IPage page, ManagedBrowserRelyingParty relyingParty,
         ApplicationEditorRegistration registration, string username, string password, Func<Task<string>> factor,
-        string subject, bool approve = true, Func<IPage, Task>? presentation = null, ManagedTokenProjection? projection = null)
+        string subject, bool approve = true, Func<IPage, Task>? presentation = null, ManagedTokenProjection? projection = null,
+        BrowserConsent choice = BrowserConsent.Once)
     {
         var authority = await AuthorityAsync(page);
         var flow = relyingParty.Prepare(registration, subject, projection);
         try
         {
             await page.GotoAsync(relyingParty.Start.AbsoluteUri);
-            await CredentialsAsync(page, relyingParty.Issuer, username, password, factor, presentation);
-            await DecisionAsync(page, flow, relyingParty, approve, presentation);
+            await CredentialsAsync(page, relyingParty.Issuer, username, password, factor, presentation, choice);
+            await DecisionAsync(page, flow, relyingParty, approve, presentation, choice);
         }
         finally
         {
@@ -55,7 +57,7 @@ internal static class ManagedBrowserJourney
 
     /// <summary>Traverses the actual native password/MFA forms using keyboard submission; an existing issuer cookie cannot skip either form.</summary>
     internal static async Task CredentialsAsync(IPage page, Uri issuer, string username, string password,
-        Func<Task<string>> factor, Func<IPage, Task>? presentation = null)
+        Func<Task<string>> factor, Func<IPage, Task>? presentation = null, BrowserConsent choice = BrowserConsent.Once)
     {
         await HeadingAsync(page, PasswordHeading);
         var location = new Uri(page.Url);
@@ -73,6 +75,10 @@ internal static class ManagedBrowserJourney
         await PresentAsync(page, presentation);
         await page.Locator(Code).FillAsync(await factor());
         await SubmitAsync(page, page.Locator(Submit));
+        if (choice == BrowserConsent.Reuse)
+        {
+            return;
+        }
         await HeadingAsync(page, ConsentHeading);
         Assert.True(await page.Locator(Code).CountAsync() == 0 && await page.Locator(Password).CountAsync() == 0);
         await PresentAsync(page, presentation);
@@ -80,13 +86,16 @@ internal static class ManagedBrowserJourney
 
     /// <summary>Checks explicit terminal denial or one correlated callback and one independently verified native exchange.</summary>
     private static async Task DecisionAsync(IPage page, ManagedBrowserFlow flow, ManagedBrowserRelyingParty relyingParty,
-        bool approve, Func<IPage, Task>? presentation)
+        bool approve, Func<IPage, Task>? presentation, BrowserConsent choice)
     {
-        await SubmitAsync(page, page.GetByRole(AriaRole.Button, new()
+        if (choice != BrowserConsent.Reuse)
         {
-            Name = approve ? Approve : Deny,
-            Exact = true
-        }));
+            await SubmitAsync(page, page.GetByRole(AriaRole.Button, new()
+            {
+                Name = choice == BrowserConsent.Remember ? Remember : approve ? Approve : Deny,
+                Exact = true
+            }));
+        }
         if (approve)
         {
             await page.WaitForURLAsync(relyingParty.Complete.AbsoluteUri);
@@ -129,4 +138,10 @@ internal static class ManagedBrowserJourney
 
     /// <summary>Waits for one finite visible product outcome without including any protocol URL or private form in an assertion.</summary>
     private static Task HeadingAsync(IPage page, string heading) => page.GetByRole(AriaRole.Heading, new() { Name = heading, Exact = true }).WaitForAsync();
+}
+
+/// <summary>Chooses a real approval button or requires fresh MFA to continue without another consent form.</summary>
+internal enum BrowserConsent
+{
+    Once, Remember, Reuse
 }

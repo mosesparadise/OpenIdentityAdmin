@@ -18,8 +18,9 @@ public sealed class ManagedCacheBindingTests(BootstrapFixture fixture)
     private const string ForeignScope = "foreign.scope";
     private const string ForeignChallenge = "foreign-challenge";
     private const string InvalidToken = "invalid_token";
+    private const string CookieHeader = "Set-Cookie";
 
-    /// <summary>The actual native restore protects original intent; a browser without the separate cookie never reaches interaction observation.</summary>
+    /// <summary>Only the original browser and unmodified cache reference can advance the interaction observation.</summary>
     [Theory]
     [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
@@ -36,10 +37,17 @@ public sealed class ManagedCacheBindingTests(BootstrapFixture fixture)
             await ManagedCacheTestContext.UnavailableAsync(denied);
         }
         Assert.Equal(before.ObservedAt, Assert.Single((await test.SnapshotAsync()).Interactions).ObservedAt);
-        resume[OpenIddictConstants.Parameters.RedirectUri] = ForeignCallback;
-        resume[OpenIddictConstants.Parameters.State] = ForeignState;
-        resume[OpenIddictConstants.Parameters.Scope] = ForeignScope;
-        resume[OpenIddictConstants.Parameters.CodeChallenge] = ForeignChallenge;
+        using var changed = await test.SendAsync(new(resume)
+        {
+            [OpenIddictConstants.Parameters.RedirectUri] = ForeignCallback,
+            [OpenIddictConstants.Parameters.State] = ForeignState,
+            [OpenIddictConstants.Parameters.Scope] = ForeignScope,
+            [OpenIddictConstants.Parameters.CodeChallenge] = ForeignChallenge
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, changed.StatusCode);
+        Assert.Null(changed.Headers.Location);
+        Assert.False(changed.Headers.Contains(CookieHeader));
+        Assert.Equal(before.ObservedAt, Assert.Single((await test.SnapshotAsync()).Interactions).ObservedAt);
         using var pending = await test.SendAsync(resume);
         await ManagedHumanHttp.EntryAsync(pending);
         var restored = Assert.Single((await test.SnapshotAsync()).Interactions);

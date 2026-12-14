@@ -9,12 +9,13 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 /// <summary>Constructs exactly consent-bound managed principals and admits only the native private code metadata required for exchange.</summary>
 internal static class ManagedPrincipal
 {
+    private const string ConsentId = "oi_managed_consent";
     private const string AuthenticationType = "managed-web";
     private const int Multiplicity = 1;
     private const int SubjectDestinations = 2;
     private static readonly HashSet<string> NativeClaims = new(StringComparer.Ordinal)
     {
-        OpenIddictConstants.Claims.Subject, ManagedDemand.SelectorClaim, ManagedDemand.RevisionClaim, ManagedDemand.PolicyClaim,
+        OpenIddictConstants.Claims.Subject, ConsentId, ManagedDemand.SelectorClaim, ManagedDemand.RevisionClaim, ManagedDemand.PolicyClaim,
         OpenIddictConstants.Claims.Private.Resource,
         OpenIddictConstants.Claims.Private.AuthorizationId, OpenIddictConstants.Claims.Private.CodeChallenge,
         OpenIddictConstants.Claims.Private.CodeChallengeMethod, OpenIddictConstants.Claims.Private.CreationDate,
@@ -30,7 +31,7 @@ internal static class ManagedPrincipal
     {
         var decision = ManagedScopeBinding.Read(row);
         return Create(row.UserId, client, selector, row.ApplicationRevision.ToString(CultureInfo.InvariantCulture), row.PolicyDigest,
-            decision.Granted, decision.Resources);
+            decision.Granted, decision.Resources).SetClaim(ConsentId, row.ConsentAuthorizationId);
     }
 
     /// <summary>Copies narrow authenticated code provenance provisionally; locked issuance must independently match the current interaction.</summary>
@@ -56,11 +57,18 @@ internal static class ManagedPrincipal
     }
 
     /// <summary>Rejects extra public/private provenance after native internal-claim restoration and binds every permitted managed value.</summary>
-    internal static bool Matches(ClaimsPrincipal principal, ManagedLoginInteraction row, string client, string selector, bool protectedCode = false, ManagedEmailProjection? email = null) =>
+    internal static bool Matches(ClaimsPrincipal principal, ManagedLoginInteraction row, string client, string selector, bool protectedCode = false, ManagedEmailProjection? email = null,
+        bool requestedAge = false, long? authenticatedAt = null) =>
         principal.Identities.Count() == Multiplicity && principal.Identity is ClaimsIdentity { IsAuthenticated: true, Actor: null } &&
-        principal.Claims.All(claim => NativeClaims.Contains(claim.Type) || ManagedEmailClaims.Allows(claim, email) || Destinations(claim) || protectedCode && Metadata(claim)) &&
+        principal.Claims.All(claim => NativeClaims.Contains(claim.Type) || claim.Type is OpenIddictConstants.Claims.AuthenticationTime or ManagedAuthenticationTime.Marker ||
+            ManagedEmailClaims.Allows(claim, email) || Destinations(claim) || protectedCode && Metadata(claim)) &&
         MultiplicityValid(principal) &&
+        (principal.HasClaim(claim => claim.Type == ManagedAuthenticationTime.Marker)
+            ? (protectedCode || requestedAge) && ManagedAuthenticationTime.Requested(principal, row) : !requestedAge) &&
+        ManagedAuthenticationTime.Matches(principal, authenticatedAt, prepared: false) &&
         principal.GetClaim(OpenIddictConstants.Claims.Subject) == row.UserId && principal.GetClaim(ManagedDemand.SelectorClaim) == selector &&
+        (row.ConsentAuthorizationId is null ? principal.FindFirst(ConsentId) is null :
+            principal.FindFirst(ConsentId) is { Type: ConsentId, ValueType: ClaimValueTypes.String, Value.Length: > 0 } consent && consent.Value == row.ConsentAuthorizationId) &&
         principal.GetClaim(ManagedDemand.RevisionClaim) == row.ApplicationRevision.ToString(CultureInfo.InvariantCulture) &&
         ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) &&
         principal.GetScopes().SequenceEqual(ManagedScopeBinding.Read(row).Granted, StringComparer.Ordinal) &&

@@ -23,53 +23,8 @@ internal static class ManagedDecision
     internal static async Task<IResult> AuthorizeAsync(HttpContext http, ManagedAdmission admission)
     {
         var principal = RequireNative(http, admission, out var outer, out var browser);
-        var result = await ProtocolResponseChild.RunAsync(http, http.RequestServices.GetRequiredService<IServiceScopeFactory>(), async (scope, response, token) =>
-        {
-            await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
-            await ManagedRegistration.LockAsync(scope, token);
-            var registration = await ManagedRegistration.ReadAsync(scope, admission.Demand.ClientId, token);
-            if (!admission.Allows(outer.Transaction, registration) ||
-                principal.GetClaim(ManagedDemand.RevisionClaim) != registration!.Revision.ToString(CultureInfo.InvariantCulture))
-            {
-                throw ProtocolStorageOwner.Unavailable();
-            }
-            registration = await registration!.ObserveAsync(scope, token);
-            var row = await RequireInteractionAsync(scope, admission, registration, principal.GetClaim(ManagedDemand.SelectorClaim)!, browser,
-                principal.GetTokenId()!, principal.GetExpirationDate()?.ToUnixTimeSeconds(), token);
-            if (!ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) ||
-                !ManagedScopeBinding.Read(row).Requested.SequenceEqual(admission.Demand.Scopes, StringComparer.Ordinal))
-            {
-                throw ProtocolStorageOwner.Unavailable();
-            }
-            ProtocolStorageAmbient.Current!.Request.RestrictPublication(DateTimeOffset.FromUnixTimeSeconds(Math.Min(row.ExpiresAt, registration.ExpiresAt)));
-            if (row.State == ManagedLoginState.Approved)
-            {
-                var identity = ManagedPrincipal.Create(row, registration.ClientId, principal.GetClaim(ManagedDemand.SelectorClaim)!);
-                await response.SealAsync();
-                await transaction.CommitAsync(token);
-                return new AuthorizationChoice(row.ExpiresAt, identity);
-            }
-            var form = CreateForm(admission, outer, principal, row);
-            var location = QueryHelpers.AddQueryString(ManagedFormProof.Path, ManagedFormProof.Field, ManagedFormProof.Protect(http, form));
-            await Results.LocalRedirect(location).ExecuteAsync(http);
-            var expected = FactorBinding.Digest(row);
-            await response.SealAsync();
-            var persisted = await ManagedHumanBinding.RowAsync(scope, form, token);
-            if (expected != FactorBinding.Digest(persisted) || !registration.Matches(await ManagedHumanBinding.NativeAsync(scope, form, persisted, token)))
-            {
-                throw ProtocolStorageOwner.Unavailable();
-            }
-            if (http.Response.StatusCode != StatusCodes.Status302Found || http.Response.Headers.Location != location || http.Response.Headers.ContainsKey(SetCookie))
-            {
-                throw ProtocolStorageOwner.Unavailable();
-            }
-            if (ManagedLoginRules.Observe(scope.Owner.Clock, Math.Max(row.ObservedAt, registration.ObservedAt)) >= Math.Min(row.ExpiresAt, registration.ExpiresAt))
-            {
-                throw ProtocolStorageOwner.Unavailable();
-            }
-            await transaction.CommitAsync(token);
-            return new AuthorizationChoice(row.ExpiresAt, null);
-        });
+        var result = await ProtocolResponseChild.RunAsync(http, http.RequestServices.GetRequiredService<IServiceScopeFactory>(), (scope, response, token) =>
+            DecideAsync(http, admission, outer, principal, browser, scope, response, token));
         if (result.Result.Principal is { } identity)
         {
             return ManagedEndpointDecision.Attach(http, identity);
@@ -78,10 +33,67 @@ internal static class ManagedDecision
         return Results.Empty;
     }
 
+    /// <summary>Revalidates current registration and scope disclosure before choosing a protected form or an approved principal.</summary>
+    private static async ValueTask<AuthorizationChoice> DecideAsync(HttpContext http, ManagedAdmission admission, OpenIddictServerEvents.ProcessRequestContext outer,
+        System.Security.Claims.ClaimsPrincipal principal, string browser, ProtocolStorageScope scope, ProtocolResponseChild response, CancellationToken token)
+    {
+        await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
+        await ManagedRegistration.LockAsync(scope, token);
+        var registration = await ManagedRegistration.ReadAsync(scope, admission.Demand.ClientId, token);
+        if (!admission.Allows(outer.Transaction, registration) ||
+            principal.GetClaim(ManagedDemand.RevisionClaim) != registration!.Revision.ToString(CultureInfo.InvariantCulture))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        registration = await registration!.ObserveAsync(scope, token);
+        var row = await RequireInteractionAsync(scope, admission, registration, principal.GetClaim(ManagedDemand.SelectorClaim)!, browser,
+            principal.GetTokenId()!, principal.GetExpirationDate()?.ToUnixTimeSeconds(), token);
+        if (!await ManagedConsentGrant.CurrentAsync(scope, row, token) || !ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) ||
+            !ManagedScopeBinding.Read(row).Requested.SequenceEqual(admission.Demand.Scopes, StringComparer.Ordinal))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        ProtocolStorageAmbient.Current!.Request.RestrictPublication(DateTimeOffset.FromUnixTimeSeconds(Math.Min(row.ExpiresAt, registration.ExpiresAt)));
+        if (row.State == ManagedLoginState.Approved)
+        {
+            ManagedFreshness.Restrict(admission.Demand, row);
+            var identity = ManagedPrincipal.Create(row, registration.ClientId, principal.GetClaim(ManagedDemand.SelectorClaim)!);
+            if (admission.Demand.MaximumAge.HasValue)
+            {
+                identity.SetClaim(ManagedAuthenticationTime.Marker, row.DemandDigest);
+            }
+            await response.SealAsync();
+            await transaction.CommitAsync(token);
+            return new AuthorizationChoice(row.ExpiresAt, identity);
+        }
+        var form = CreateForm(admission, outer, principal, row);
+        var location = QueryHelpers.AddQueryString(ManagedFormProof.Path, ManagedFormProof.Field, ManagedFormProof.Protect(http, form));
+        await Results.LocalRedirect(location).ExecuteAsync(http);
+        var expected = FactorBinding.Digest(row);
+        await response.SealAsync();
+        var persisted = await ManagedHumanBinding.RowAsync(scope, form, token);
+        if (expected != FactorBinding.Digest(persisted) || !registration.Matches(await ManagedHumanBinding.NativeAsync(scope, form, persisted, token)))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        if (http.Response.StatusCode != StatusCodes.Status302Found || http.Response.Headers.Location != location || http.Response.Headers.ContainsKey(SetCookie))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        if (ManagedLoginRules.Observe(scope.Owner.Clock, Math.Max(row.ObservedAt, registration.ObservedAt)) >= Math.Min(row.ExpiresAt, registration.ExpiresAt))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        await transaction.CommitAsync(token);
+        return new AuthorizationChoice(row.ExpiresAt, null);
+    }
+
     /// <summary>Captures only the server-restored native intent and immutable managed-row authority for the new protected form.</summary>
     private static ManagedHumanRequest CreateForm(ManagedAdmission admission, OpenIddictServerEvents.ProcessRequestContext outer,
         System.Security.Claims.ClaimsPrincipal principal, ManagedLoginInteraction row) => new()
         {
+            MaximumAge = admission.Demand.MaximumAge,
+            ForceConsent = admission.Demand.ForceConsent,
             Selector = principal.GetClaim(ManagedDemand.SelectorClaim)!,
             BrowserDigest = row.BrowserDigest,
             ClientId = admission.Demand.ClientId,

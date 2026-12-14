@@ -14,7 +14,7 @@ internal static class ProtocolOptions
     internal const string KeysPath = "/connect/jwks";
     internal const string ParPath = "/connect/par";
 
-    /// <summary>Preserves the fixed S256/query/code profile and enables interactive prompts and Basic only for the pilot.</summary>
+    /// <summary>Preserves the fixed S256/query/code profile and restricts explicit consent prompts to managed deployments.</summary>
     internal static void Configure(OpenIddictServerOptions options, ProtocolProfiles profiles)
     {
         options.RequestTokenLifetime = TimeSpan.FromSeconds(profiles.Pilot || profiles.Managed
@@ -30,6 +30,7 @@ internal static class ProtocolOptions
         options.Scopes.Add(OpenIddictConstants.Scopes.OpenId);
         if (profiles.Managed)
         {
+            options.PromptValues.Add(OpenIddictConstants.PromptValues.Consent);
             options.ClientAuthenticationMethods.Add(OpenIddictConstants.ClientAuthenticationMethods.None);
         }
         if (profiles.Pilot || profiles.Managed)

@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
+using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using Microsoft.Playwright;
 
@@ -17,6 +18,7 @@ internal static class ApplicationScopeConsentEvidence
     private const string Description = "Read your order history";
     private const string AccessField = "access_token";
     private const string Bearer = "Bearer";
+    private const int RememberedInteractions = 2;
     private const int BackchannelSeconds = 12;
 
     /// <summary>Approves one real extended flow and cancels another, preserving native cryptographic and durable no-extra-issuance controls.</summary>
@@ -42,15 +44,29 @@ internal static class ApplicationScopeConsentEvidence
         Assert.Equal(snapshot.Tokens.Length + 1, after.Tokens.Length);
         Assert.Equal(snapshot.Authorizations, after.Authorizations);
         Assert.Single(after.Interactions, value => value.State == ManagedLoginState.Denied);
-        await BrowserSecretOracle.StorageAsync(page, [.. flow.Secrets, .. cancelled.Secrets]);
+        relyingParty.EndDenied(cancelled);
+        var remembered = await JourneyAsync(environment, page, relyingParty, registration, projection, true, BrowserConsent.Remember);
+        var reused = await JourneyAsync(environment, page, relyingParty, registration, projection, true, BrowserConsent.Reuse);
+        var decisions = (await evidence.SnapshotAsync(applicationOnly: true)).Interactions.Where(value => value.ConsentAuthorizationId is not null).ToArray();
+        Assert.Equal(RememberedInteractions, decisions.Length);
+        Assert.Single(decisions.Select(value => value.ConsentAuthorizationId).Distinct());
+        await BrowserSecretOracle.StorageAsync(page, [.. flow.Secrets, .. cancelled.Secrets, .. remembered.Secrets, .. reused.Secrets]);
     }
 
     /// <summary>Uses the current UI registration and shared real account ceremony without replacing issuer forms or relying-party checks.</summary>
-    private static Task<ManagedBrowserFlow> JourneyAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
-        ApplicationEditorRegistration registration, ManagedTokenProjection projection, bool approve) =>
-        ManagedBrowserJourney.RunAsync(page, relyingParty, registration, environment.Issuer.Account.Journey.Lease.Username,
-            environment.Issuer.Account.Journey.Lease.Password, () => IssuerContinuationProviderFixture.UnusedCodeAsync(environment.Issuer.Account.Journey),
-            environment.Issuer.Account.ActorId, approve, PresentationAsync, projection);
+    private static async Task<ManagedBrowserFlow> JourneyAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
+        ApplicationEditorRegistration registration, ManagedTokenProjection projection, bool approve, BrowserConsent choice = BrowserConsent.Once)
+    {
+        var journey = environment.Issuer.Account.Journey;
+        if (choice != BrowserConsent.Once)
+        {
+            var accepted = await IssuerContinuationProviderFixture.AcceptedCodesAsync(journey);
+            await FactorOracle.PrepareUnusedCodeAsync(journey.Seed, accepted.ToHashSet(StringComparer.Ordinal), TestContext.Current.CancellationToken);
+        }
+        return await ManagedBrowserJourney.RunAsync(page, relyingParty, registration, journey.Lease.Username, journey.Lease.Password,
+            () => IssuerContinuationProviderFixture.UnusedCodeAsync(journey), environment.Issuer.Account.ActorId, approve,
+            choice == BrowserConsent.Once ? PresentationAsync : null, projection, choice);
+    }
 
     /// <summary>Checks visible scope/resource/disclosure and both themes with existing keyboard/reflow and sanitized axe assertions.</summary>
     private static async Task PresentationAsync(IPage page)

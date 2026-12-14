@@ -1,10 +1,14 @@
 # Delivery roadmap and task register
 
+## Awaiting full verification — M06-A managed consent, 14 December 2026
+
+Managed application sign-in has separate one-time and remembered approval choices. Each sign-in still requires a password and a new authenticator code. Changed scope policy or an explicit consent prompt requires another review. A valid silent request receives a login error without any account page. [Plan and scenarios](../specs/048-consent-policies/spec.md) · [Rollout and verification](../specs/048-consent-policies/verification.md) · [Tasks](../specs/048-consent-policies/tasks.md)
+
 ## Completed — M05-D external sign-in for ordinary accounts, 14 December 2026
 
 Operators can configure one fixed HTTPS OpenID Connect provider. Ordinary account holders with an authenticator app can link an external identity with fresh local proof, sign in with the provider and local app, and remove the link without contacting the provider. Federation defaults to off. No account is created or joined by email. [PR #217](https://github.com/mosesparadise/OpenIdentityAdmin/pull/217) · [Operator guide and hosted results](../specs/047-oidc-federation/verification.md#hosted-acceptance) · [Tasks](../specs/047-oidc-federation/tasks.md)
 
-M06-A covers consent and remembered grants. Second-administrator onboarding remains an open continuity dependency tracked in M02-A.
+Second-administrator onboarding remains an open continuity dependency tracked in M02-A.
 
 ## Completed — M05-C credential loss policy, 13 December 2026
 
@@ -930,13 +934,13 @@ Prerequisites: milestone 001 and secure administration from 002; administrator p
 | M05-C | [Ordinary TOTP enrollment, two-step sign-in, app replacement, recovery codes and replay protection](../specs/043-ordinary-authenticators/verification.md#hosted-acceptance) are accepted on both providers in Chromium and WebKit. [Ordinary passkey enrollment, passwordless sign-in, replacement and removal](../specs/044-ordinary-passkeys/verification.md#hosted-acceptance) are accepted with native origin, RP ID and device verification checks. An owner who loses a passkey can still sign in with a password and authenticator app. [Administrator passkey enrollment, sign-in, replacement and removal](../specs/045-administrator-passkeys/verification.md#hosted-acceptance) are accepted on both providers. The [credential loss policy](operations/credential-loss.md) requires containment review and leaves the original account inaccessible when every supported proof is lost. |
 | M05-D | [Fixed OIDC federation](../specs/047-oidc-federation/verification.md) binds exact issuer and subject, requires local proof before linking and uses a controlled HTTPS provider in the Aspire test harness. [Hosted acceptance](../specs/047-oidc-federation/verification.md#hosted-acceptance) passed on both providers in Chromium and WebKit. [Mail delivery](../specs/042-self-service-password-reset/verification.md) has separate verification. |
 
-## Milestone 006 — Consent and access lifecycle (planned)
+## Milestone 006 — Consent and access lifecycle (in progress)
 
 Prerequisites: milestones 003–005. Distinguish cookie, refresh, token-entry, authorization and offline access-token effects explicitly.
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M06-A | Consent policies/UI, remembered grants, scope changes, prompt/max_age/fresh authentication and correct noninteractive errors. |
+| M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). Trusted first-party designation and external preapproval remain open. |
 | M06-B | Ordinary-client refresh eligibility, current claims/permissions, absolute lifetimes, scope narrowing, rotation/replay and concurrency; extend BFF-specific refresh behavior from 002. |
 | M06-C | User-owned grants and administrator authorization/token-metadata/local-session visibility; grant/subject revocation and cross-instance five-second enforcement with measured limits. |
 
@@ -991,7 +995,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation, username/email edits, custom role assignment and removal, ordinary account disablement, sign-in unlock, recovery and configured claim assignment are accepted. [Controlled deletion](../specs/039-controlled-account-deletion/verification.md#hosted-acceptance) is accepted, including access cutoff, authority-loss recovery, retention and username reuse. |
 | FR-06 roles/permissions | M02-A/D, M05-A | Role discovery, creation, assignment and removal for ordinary users are accepted. Ordinary account claim assignment is accepted under FR-05. Issuer-confirmed permission removal and restoration are accepted for the three specialist roles. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Pilot login and lockout, administrator TOTP enrollment and restricted recovery, ordinary account address confirmation, administrator-assisted and optional self-service password reset, and optional public registration are accepted. Ordinary TOTP, recovery codes and passkey management are accepted. Administrator passkeys are accepted. [Complete loss of proof](operations/credential-loss.md) has no support override. |
-| FR-08 consent/grants | M06-A/C | Partial: explicit requested-scope managed consent in PR134 and application-wide grant revocation in PR124; broader consent/grant lifecycle remains open |
+| FR-08 consent/grants | M06-A/C | Managed consent in [048](../specs/048-consent-policies/verification.md) extends PR134. PR124 covers application-wide grant revocation. Other policies and personal grant management remain open. |
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. Refresh and broader protocol work remain open |
 | FR-10 access visibility/revocation | M06-C | Partial: application-wide durable grant revocation and progress in PR124; user-owned grants, broader token/session visibility and subject revocation remain open |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |

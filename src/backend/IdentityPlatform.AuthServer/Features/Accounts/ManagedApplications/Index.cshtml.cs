@@ -19,6 +19,10 @@ public sealed class IndexModel : PageModel
     {
         get; private set;
     }
+    public string? ContinueUri
+    {
+        get; private set;
+    }
     public string? Flow
     {
         get; private set;
@@ -93,11 +97,7 @@ public sealed class IndexModel : PageModel
         }
         if (result.Accepted && result.State == ManagedLoginState.Approved)
         {
-            return LocalRedirect(QueryHelpers.AddQueryString(ProtocolOptions.AuthorizePath, new Dictionary<string, string?>
-            {
-                [OpenIddictConstants.Parameters.ClientId] = request.ClientId,
-                [OpenIddictConstants.Parameters.RequestUri] = request.RequestUri
-            }));
+            return Resume(request, result, action.Value);
         }
         Flow = ManagedFormProof.Protect(HttpContext, ManagedFormProof.Advance(request, result));
         if (result.Accepted)
@@ -115,13 +115,33 @@ public sealed class IndexModel : PageModel
         return Page();
     }
 
-    /// <summary>Rejects invalid scalar bounds and accepts only literal approve/deny decisions; no posted subject, scope or callback is trusted.</summary>
+    /// <summary>Continues from a local page after MFA so the credential form can stay restricted to the issuer origin.</summary>
+    private IActionResult Resume(ManagedHumanRequest request, ManagedHumanResult result, ManagedHumanAction action)
+    {
+        var resume = QueryHelpers.AddQueryString(ProtocolOptions.AuthorizePath, new Dictionary<string, string?>
+        {
+            [OpenIddictConstants.Parameters.ClientId] = request.ClientId,
+            [OpenIddictConstants.Parameters.RequestUri] = request.RequestUri
+        });
+        if (action == ManagedHumanAction.Mfa)
+        {
+            ContinueUri = resume;
+            ClientId = result.ClientId;
+            Phase = (int)result.State;
+            ManagedFormPolicy.Apply(HttpContext, request, result);
+            return Page();
+        }
+        return LocalRedirect(resume);
+    }
+
+    /// <summary>Rejects invalid scalar bounds and accepts only explicit consent decisions; no posted subject, scope or callback is trusted.</summary>
     private static ManagedHumanAction? Action(ManagedHumanRequest request, IFormCollection form) => request.State switch
     {
         ManagedLoginState.PendingPassword when form[AdministratorBrowser.Username][0]!.Length <= AdministratorBrowser.UsernameLength &&
             form[AdministratorBrowser.Password][0]!.Length <= AdministratorBrowser.PasswordLength => ManagedHumanAction.Password,
         ManagedLoginState.PendingMfa when form[AdministratorBrowser.Code][0] is { Length: AdministratorPolicy.CodeDigits } code &&
             code.All(character => character is >= '0' and <= '9') => ManagedHumanAction.Mfa,
+        ManagedLoginState.PendingConsent when request.DeviceUserCode is null && form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Remember => ManagedHumanAction.Remember,
         ManagedLoginState.PendingConsent when form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Approve => ManagedHumanAction.Approve,
         ManagedLoginState.PendingConsent when form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Deny => ManagedHumanAction.Deny,
         _ => null

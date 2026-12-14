@@ -39,6 +39,8 @@ internal static class ManagedFormProof
     /// <summary>Advances only server-proven phase/revision while preserving original selector, browser, native intent and absolute deadline.</summary>
     internal static ManagedHumanRequest Advance(ManagedHumanRequest prior, ManagedHumanResult result) => new()
     {
+        MaximumAge = prior.MaximumAge,
+        ForceConsent = prior.ForceConsent,
         Selector = prior.Selector,
         BrowserDigest = prior.BrowserDigest,
         ClientId = prior.ClientId,

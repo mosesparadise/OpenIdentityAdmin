@@ -50,7 +50,7 @@ class NativeImagePreparationTests(unittest.TestCase):
                 prepare(provider, SETUPS[provider].read_text())
                 self.assertEqual(2, execute.call_count)
                 self.assertEqual(['docker', 'pull', image_reference(provider, SETUPS[provider].read_text())], execute.call_args_list[0].args[0])
-                self.assertEqual({'check': True, 'timeout': 300}, execute.call_args_list[0].kwargs)
+                self.assertEqual({'check': True, 'timeout': 720 if provider == 'SqlServer' else 300}, execute.call_args_list[0].kwargs)
                 self.assertEqual(15, execute.call_args_list[1].kwargs['timeout'])
                 self.assertTrue(execute.call_args_list[1].kwargs['check'])
 
@@ -61,6 +61,44 @@ class NativeImagePreparationTests(unittest.TestCase):
                 with self.assertRaises(type(error)):
                     prepare('PostgreSql', SETUPS['PostgreSql'].read_text())
                 self.assertEqual(1, execute.call_count)
+
+    def test_Given_slow_sql_pull_When_preparing_Then_timeout_stops_without_restarting(self):
+        """Leave the complete acquisition window to a single pull of the pinned image."""
+        source = SETUPS['SqlServer'].read_text()
+        command = ['docker', 'pull', image_reference('SqlServer', source)]
+        for error in [subprocess.TimeoutExpired(command, 720), subprocess.CalledProcessError(1, command), FileNotFoundError()]:
+            with self.subTest(error=type(error)), patch('prepare_native_image.subprocess.run', side_effect=error) as execute:
+                with self.assertRaises(type(error)):
+                    prepare('SqlServer', source)
+                execute.assert_called_once_with(command, check=True, timeout=720)
+
+    def test_Given_successful_sql_pull_When_inspecting_Then_only_pinned_repository_digest_is_accepted(self):
+        """An identical digest reported for a different repository is insufficient."""
+        source = SETUPS['SqlServer'].read_text()
+        reference = image_reference('SqlServer', source)
+        for digest in ['other@sha256:' + SQL, 'mcr.microsoft.com/mssql/server@sha256:' + PG]:
+            with self.subTest(digest=digest), patch('prepare_native_image.subprocess.run') as execute:
+                execute.return_value.stdout = json.dumps([digest])
+                with self.assertRaises(ValueError):
+                    prepare('SqlServer', source)
+                self.assertEqual(2, execute.call_count)
+                execute.assert_called_with(['docker', 'image', 'inspect', reference, '--format', '{{json .RepoDigests}}'],
+                                           check=True, timeout=15, capture_output=True, text=True)
+
+    def test_Given_demo_jobs_When_preparing_Then_shared_build_precedes_runtime_verification(self):
+        """Only the real demo and sample groups warm the same Dockerfile used by Aspire."""
+        workflow = (ROOT / '.github/workflows/verify.yml').read_text()
+        job = workflow.split('\n  verify:\n', 1)[1].split('\n  browser:', 1)[0]
+        command = 'docker build --quiet --file scripts/local-demo/Dockerfile --target sample-client .'
+        self.assertEqual(1, workflow.count(command))
+        block = job.split('      - name: Build the shared demo layers before starting Aspire\n')[1]
+        setup = block.split('      - name:', 1)[0]
+        self.assertIn("if: matrix.partition == 'apphost' && (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample'))", setup)
+        self.assertIn('timeout-minutes: 9', setup)
+        self.assertNotIn('continue-on-error', setup)
+        self.assertEqual('run: ' + command, setup.strip().splitlines()[-1].strip())
+        self.assertIn('scripts/coverage_identity.py before', block)
+        self.assertIn('scripts/verify.py', block)
 
     def test_Given_inspection_failure_or_mismatched_digest_When_preparing_Then_preparation_fails(self):
         """Tag-only, wrong repository/digest, malformed and unavailable receipts fail closed."""
@@ -82,6 +120,8 @@ class NativeImagePreparationTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/verify.yml').read_text()
         jobs = dict(re.findall(r'(?ms)^  ([a-z][a-z-]*):\n(.*?)(?=^  [a-z][a-z-]*:\n|\Z)', workflow))
         expected = {'verify': 20, 'browser': 20, 'mutations': 30, 'administrator-mutations': 30, 'governance-mutations': 30, 'administrator-protocol-mutations': 30, 'pilot-replay-mutations': 30, 'browser-session-mutations': 30, 'application-mutations': "${{ matrix.provider == 'SqlServer' && 55 || 45 }}", 'application-retirement-mutations': 45, 'managed-application-mutations': 30}
+        for job, limit in [('verify', 16), ('browser', 12)]:
+            self.assertIn(f'      max-parallel: {limit}\n      fail-fast: false\n', jobs[job])
         selected = {name for name, body in jobs.items() if 'scripts/prepare_native_image.py' in body}
         self.assertEqual(set(expected), selected)
         for job, minutes in expected.items():
@@ -97,4 +137,4 @@ class NativeImagePreparationTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(7)
+    run(10)

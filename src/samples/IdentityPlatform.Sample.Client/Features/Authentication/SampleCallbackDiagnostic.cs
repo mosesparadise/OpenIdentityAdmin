@@ -21,6 +21,18 @@ internal static class SampleCallbackDiagnostic
     private const string MissingClaim = ErrorReference + "ID2126";
     private const string InvalidAudience = ErrorReference + "ID2127";
     private const string MismatchedClaim = ErrorReference + "ID2128";
+    private const string MissingSigningKey = ErrorReference + "ID2090";
+    private const string InvalidSignature = ErrorReference + "ID2091";
+    private const string MalformedClaim = ErrorReference + "ID2125";
+    private const string InvalidStateContext = ErrorReference + "ID2130";
+    private const string CommunicationFailure = ErrorReference + "ID2136";
+    private const string InvalidJson = ErrorReference + "ID2137";
+    private const string UnsupportedEncoding = ErrorReference + "ID2143";
+    private const string UnsupportedResponse = ErrorReference + "ID2162";
+    private const string CallbackMismatch = ErrorReference + "ID2138";
+    private const string TokenRejected = ErrorReference + "ID2147";
+    private const string RemoteHttpError = ErrorReference + "ID2161";
+    private const string InvalidConfiguration = ErrorReference + "ID2170";
     private static readonly Action<ILogger, Rejection, Exception?> Write = LoggerMessage.Define<Rejection>(
         LogLevel.Warning, new EventId(RejectionEvent), RejectionTemplate);
 
@@ -48,13 +60,22 @@ internal static class SampleCallbackDiagnostic
         ForgeryMismatch => Rejection.ForgeryBindingMismatch,
         RedeemedState => Rejection.StateAlreadyRedeemed,
         MissingIssuer or InvalidIssuer or UnexpectedIssuer => Rejection.IssuerParameter,
-        MissingClaim or InvalidAudience or MismatchedClaim => Rejection.IdentityToken,
+        MalformedClaim or MissingClaim or InvalidAudience or MismatchedClaim => Rejection.IdentityToken,
         _ when error == OpenIddictConstants.Errors.InvalidGrant => Rejection.InvalidGrant,
+        MissingSigningKey or InvalidSignature => Rejection.TokenSignature,
+        InvalidStateContext => Rejection.StateContext,
+        CommunicationFailure => Rejection.RemoteTransport,
+        InvalidJson or UnsupportedEncoding or UnsupportedResponse => Rejection.RemotePayload,
+        CallbackMismatch => Rejection.CallbackMismatch,
+        TokenRejected => Rejection.TokenRejected,
+        RemoteHttpError => Rejection.RemoteHttpError,
+        InvalidConfiguration => Rejection.Configuration,
         _ => Rejection.Other
     };
 
     private enum Rejection
     {
-        Other, CorrelationMissing, CorrelationMalformed, ForgeryBindingMismatch, StateAlreadyRedeemed, IssuerParameter, IdentityToken, InvalidGrant
+        Other, CorrelationMissing, CorrelationMalformed, ForgeryBindingMismatch, StateAlreadyRedeemed, IssuerParameter, IdentityToken, InvalidGrant,
+        TokenSignature, StateContext, RemoteTransport, RemotePayload, CallbackMismatch, TokenRejected, RemoteHttpError, Configuration
     }
 }

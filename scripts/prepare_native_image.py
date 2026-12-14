@@ -13,7 +13,8 @@ PROVIDERS = {
     'PostgreSql': ('Postgres', 'docker.io/library/postgres'),
     'SqlServer': ('SqlServer', 'mcr.microsoft.com/mssql/server'),
 }
-PULL_SECONDS = 300
+# Allow the 502 MB SQL Server layer to finish without restarting a slow transfer.
+PULL_SECONDS = {'PostgreSql': 300, 'SqlServer': 720}
 INSPECT_SECONDS = 15
 
 
@@ -38,9 +39,9 @@ def image_reference(provider, source):
 
 
 def prepare(provider, source):
-    """Pull once, verify local immutable identity, and propagate every failure before tests."""
+    """Require a successful pull and independent immutable identity check before tests."""
     reference = image_reference(provider, source)
-    subprocess.run(['docker', 'pull', reference], check=True, timeout=PULL_SECONDS)
+    subprocess.run(['docker', 'pull', reference], check=True, timeout=PULL_SECONDS[provider])
     result = subprocess.run(['docker', 'image', 'inspect', reference, '--format', '{{json .RepoDigests}}'],
                             check=True, timeout=INSPECT_SECONDS, capture_output=True, text=True)
     digests = json.loads(result.stdout)
