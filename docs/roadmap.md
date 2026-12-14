@@ -1,6 +1,6 @@
 # Delivery roadmap and task register
 
-## In progress — M06-A managed consent, 14 December 2026
+## Awaiting full verification — M06-A managed consent, 14 December 2026
 
 Managed application sign-in has separate one-time and remembered approval choices. Each sign-in still requires a password and a new authenticator code. Changed scope policy or an explicit consent prompt requires another review. A valid silent request receives a login error without any account page. [Plan and scenarios](../specs/048-consent-policies/spec.md) · [Rollout and verification](../specs/048-consent-policies/verification.md) · [Tasks](../specs/048-consent-policies/tasks.md)
 
