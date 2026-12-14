@@ -1,4 +1,5 @@
 using System.Text.Json;
+using IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
@@ -49,11 +50,14 @@ internal static class NativeErrorPolicy
                     String(response, OpenIddictConstants.Parameters.State, context.Transaction.Request.State)));
     }
 
-    /// <summary>Allows query redirects only from the actual successful native validation result and the immutable fixed policy callback.</summary>
+    /// <summary>Allows query redirects only from the actual successful native validation result and the exact profile callback.</summary>
     private static bool Redirect(OpenIddictServerEvents.ApplyAuthorizationResponseContext context, AdministratorRegistrationPolicy policy)
     {
-        return context.RedirectUri == policy.RedirectUri && context.ResponseMode == OpenIddictConstants.ResponseModes.Query &&
-            NativeErrorOrigin.Find(context.Transaction)?.AllowsRedirect(context, policy.RedirectUri) == true;
+        var managed = ManagedAdmission.Find(context.Transaction);
+        var callback = managed?.Demand.Callback ?? policy.RedirectUri;
+        return (managed is null ? context.Request?.ClientId == AdministratorProtocolIdentity.ClientId : managed.AllowsDenial(context)) &&
+            context.ResponseMode == OpenIddictConstants.ResponseModes.Query &&
+            NativeErrorOrigin.Find(context.Transaction)?.AllowsRedirect(context, callback) == true;
     }
 
     /// <summary>Rejects arrays/objects and convenience conversions that would hide a different wire value.</summary>

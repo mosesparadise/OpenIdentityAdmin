@@ -79,7 +79,12 @@ internal sealed class OwnedServerDispatcher(OpenIddictServerDispatcher native, P
         {
             if (context is OpenIddictServerEvents.ValidateAuthorizationRequestContext managedValidation)
             {
-                return ManagedAdmission.ValidateAsync(managedValidation, () => native.DispatchAsync(managedValidation));
+                return ManagedAdmission.ObserveAsync(managedValidation, () => native.DispatchAsync(managedValidation));
+            }
+            if (context is OpenIddictServerEvents.HandleAuthorizationRequestContext authorization &&
+                ManagedAdmission.Find(context.Transaction) is { } admission)
+            {
+                return admission.HandleAsync(authorization, () => native.DispatchAsync(authorization));
             }
             if (context is OpenIddictServerEvents.ValidateTokenRequestContext managedToken)
             {

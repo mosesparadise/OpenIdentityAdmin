@@ -36,9 +36,11 @@ public sealed class DeviceKeyUpgradeTests
     internal const string SqlMigration = "20261128003647_ManagedDevicePollingAndClientKeys";
     internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
     internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
+    internal const string PgConsent = "20261214131734_RememberedConsent";
     internal const string PgPasskeys = "20261213010708_AdministratorPasskeys";
     internal const string PgSelfService = "20261212183221_SelfServiceReset";
     internal const string PgRegistration = "20261212032248_OptionalPublicRegistration";
+    internal const string SqlConsent = "20261214131759_RememberedConsent";
     internal const string SqlPasskeys = "20261213010713_AdministratorPasskeys";
     internal const string SqlSelfService = "20261212183226_SelfServiceReset";
     internal const string SqlRegistration = "20261212032251_OptionalPublicRegistration";
@@ -231,6 +233,35 @@ public sealed class DeviceKeyUpgradeTests
         return RemoveMigration(RemoveRecovery(provider, source), provider == Postgres ? PostgresKeyAudit : SqlKeyAudit, [KeyAuditTable]);
     }
 
+    /// <summary>Checks the added nullable column and every retained one-time interaction before projecting the previous schema.</summary>
+    private static Dictionary<string, string[]> ConsentPredecessor(string provider, Dictionary<string, string[]> source)
+    {
+        const string Human = "ManagedLoginInteraction", Consent = "ConsentAuthorizationId";
+        const string PgType = "character varying", SqlType = "nvarchar";
+        const int Name = 5, Nullable = 8, Type = 9, Length = 10;
+        var migration = provider == Postgres ? PgConsent : SqlConsent;
+        if (!source[AdministratorUpgradeWitness.PlatformHistory].Any(row => Parts(row)[0] == migration))
+        {
+            return source;
+        }
+        var result = RemoveMigration(source, migration, []);
+        var columns = source[DatabaseSnapshot.Columns];
+        var added = Assert.Single(columns, row => Parts(row) is [Schema, Human, ..] cells && cells[Name] == Consent);
+        var fields = Parts(added);
+        Assert.Equal("YES", fields[Nullable]);
+        Assert.Equal(provider == Postgres ? PgType : SqlType, fields[Type]);
+        Assert.Equal("400", fields[Length]);
+        result[DatabaseSnapshot.Columns] = columns.Except([added]).ToArray();
+        var query = TablePrefix + Human + '"';
+        result[query] = source[query].Select(row =>
+        {
+            var values = Parts(row);
+            Assert.Null(values[^1]);
+            return JsonSerializer.Serialize(values[..^1]);
+        }).Order(StringComparer.Ordinal).ToArray();
+        return result;
+    }
+
     /// <summary>Requires the exact physical session constraint change and the empty protected-key table on upgrade.</summary>
     private static Dictionary<string, string[]> RemovePasskeys(string provider, Dictionary<string, string[]> source, string table)
     {
@@ -254,6 +285,7 @@ public sealed class DeviceKeyUpgradeTests
         const string First = "1", Second = "2", Empty = "0";
         const string Requests = "RegistrationRequest", Windows = "RegistrationWindow";
         const string Passkey = "AdministratorPasskey";
+        source = ConsentPredecessor(provider, source);
         if (source.ContainsKey(TablePrefix + Passkey + '"'))
         {
             source = RemovePasskeys(provider, source, Passkey);

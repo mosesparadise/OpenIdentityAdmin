@@ -39,7 +39,7 @@ public sealed class ManagedProfileTests(AdministratorRegistrationFixture fixture
         ProtocolOptions.Configure(options, new(false, AdministratorRegistrationPolicy.Create(Callback, fixture.Key), managed));
         Assert.Equal(managed ? ["client_secret_basic", "none", "private_key_jwt"] : ["private_key_jwt"], options.ClientAuthenticationMethods.Order());
         Assert.Equal(["identity.admin", "openid"], options.Scopes.Order());
-        Assert.Equal(managed ? ["login", "none"] : ["none"], options.PromptValues.Order());
+        Assert.Equal(managed ? ["consent", "login", "none"] : ["none"], options.PromptValues.Order());
         Assert.Equal(TimeSpan.FromSeconds(managed ? ManagedLifetimeSeconds : AdministratorLifetimeSeconds), options.RequestTokenLifetime);
     }
 

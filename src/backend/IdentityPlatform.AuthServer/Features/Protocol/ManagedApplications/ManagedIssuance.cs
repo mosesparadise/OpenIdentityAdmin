@@ -30,6 +30,7 @@ internal sealed class ManagedIssuance(ProtocolStorageScope scope, OpenIddictServ
     private string? selector;
     private ClaimsPrincipal? principal;
     private ManagedEmailProjection? email;
+    private long? authenticatedAt;
     private const string CodeEvent = "managed-code-issued";
     private const string TokenEvent = "managed-token-issued";
     private const string Account = "account";
@@ -77,6 +78,7 @@ internal sealed class ManagedIssuance(ProtocolStorageScope scope, OpenIddictServ
             }
             email = source.Email(row);
             ManagedEmailClaims.Attach(principal!, email);
+            authenticatedAt = ManagedAuthenticationTime.Attach(principal!, row);
             RequirePrincipal();
         }
         initial = source.Snapshot(row);
@@ -201,7 +203,7 @@ internal sealed class ManagedIssuance(ProtocolStorageScope scope, OpenIddictServ
         await scope.Owner.RunAsync(current => new ValueTask(snapshot.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current)), token);
         await ManagedScopeBinding.RequireAsync(scope, row!, registration!.ClientId, token);
         var actual = await ManagedNativeBudget.ReadAsync(scope, cutoff, token);
-        if (actual.Tokens != budget.Tokens + (Authorization ? 1 : ExchangeTokens) || actual.Authorizations != budget.Authorizations + (Authorization ? 1 : 0) ||
+        if (!await ManagedConsentGrant.CurrentAsync(scope, row!, token) || actual.Tokens != budget.Tokens + (Authorization ? 1 : ExchangeTokens) || actual.Authorizations != budget.Authorizations + (Authorization ? 1 : 0) ||
             actual.Requests != budget.Requests || actual.LiveRequests != budget.LiveRequests || !await proof!.VerifyAsync(registration!.ApplicationId, token) ||
             !registration.Matches(await ManagedRegistration.ReadAsync(scope, registration.ClientId, token)) ||
             ManagedLoginRules.Observe(scope.Owner.Clock, Math.Max(row!.ObservedAt, registration.ObservedAt)) >= Math.Min(row.ExpiresAt, registration.ExpiresAt) ||
@@ -222,7 +224,10 @@ internal sealed class ManagedIssuance(ProtocolStorageScope scope, OpenIddictServ
     private void RequirePrincipal()
     {
         if (row is null || principal is null || !ReferenceEquals(principal, context.Principal) ||
-            !ManagedPrincipal.Matches(principal, row, context.ClientId!, selector!, email: email) ||
+            !ManagedPrincipal.Matches(principal, row, context.ClientId!, selector!, email: email,
+                requestedAge: Authorization ? context.Request.HasParameter(OpenIddictConstants.Parameters.MaxAge) :
+                    ManagedConsumption.Original(context)?.HasClaim(claim => claim.Type == ManagedAuthenticationTime.Marker) == true,
+                authenticatedAt: authenticatedAt) ||
             !Authorization && (ManagedConsumption.Original(context) is not { } original || !ManagedPrincipal.Restored(principal, original)))
         {
             throw ProtocolStorageOwner.Unavailable();
@@ -236,7 +241,7 @@ internal sealed class ManagedIssuance(ProtocolStorageScope scope, OpenIddictServ
     {
         RequirePrincipal();
         var maximum = Math.Min(Math.Min(row!.ExpiresAt, registration!.ExpiresAt), binding!.Expiration.ToUnixTimeSeconds());
-        if (!ManagedPreparedPrincipal.Matches(context, value, type, row, selector!, maximum, email))
+        if (!ManagedPreparedPrincipal.Matches(context, value, type, row, selector!, maximum, email, authenticatedAt))
         {
             throw ProtocolStorageOwner.Unavailable();
         }

@@ -1,3 +1,4 @@
+using IdentityPlatform.AuthServer.Features.Protocol.Denials;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using Microsoft.AspNetCore;
@@ -31,6 +32,40 @@ internal sealed class ManagedAdmission
     /// <summary>Finds only a private receipt minted around the actual native dispatcher.</summary>
     internal static ManagedAdmission? Find(OpenIddictServerTransaction transaction) =>
         transaction.GetProperty<ManagedAdmission>(typeof(ManagedAdmission).FullName!);
+
+    private OpenIddictServerEvents.HandleAuthorizationRequestContext? denial;
+
+    /// <summary>Preserves the native callback validation proof for the exact managed request.</summary>
+    internal static ValueTask ObserveAsync(OpenIddictServerEvents.ValidateAuthorizationRequestContext context, Func<ValueTask> native) =>
+        (NativeErrorOrigin.Find(context.Transaction) ?? throw ProtocolStorageOwner.Unavailable())
+            .ObserveValidationAsync(context, () => ValidateAsync(context, native));
+
+    /// <summary>Resolves silent login and stale proof before anonymous caching or endpoint passthrough.</summary>
+    internal async ValueTask HandleAsync(OpenIddictServerEvents.HandleAuthorizationRequestContext context, Func<ValueTask> native)
+    {
+        if (denial is not null || handoff is not null || context.IsRequestSkipped || context.IsRequestHandled || context.IsRejected ||
+            !ReferenceEquals(context.Transaction, validation.Transaction) || !Demand.Matches(context.Request))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        if (Demand.Silent)
+        {
+            await ManagedFreshness.RequireClientAsync(context.Transaction, this);
+        }
+        else if (!ManagedFreshness.Expired(context.Transaction, this))
+        {
+            await native();
+            return;
+        }
+        denial = context;
+        context.Reject(OpenIddictConstants.Errors.LoginRequired);
+    }
+
+    /// <summary>Accepts only the original login denial, with no intervening handoff or mutation of the request.</summary>
+    internal bool AllowsDenial(OpenIddictServerEvents.ApplyAuthorizationResponseContext context) =>
+        denial is { IsRejected: true, IsRequestHandled: false, IsRequestSkipped: false, Error: OpenIddictConstants.Errors.LoginRequired } &&
+        ReferenceEquals(context.Transaction, denial.Transaction) && handoff is null && context.Response.Error == denial.Error &&
+        Demand.Matches(denial.Request);
 
     /// <summary>Rejects unsupported native-valid requests before the cache pipeline can create any artifacts.</summary>
     internal static async ValueTask ValidateAsync(OpenIddictServerEvents.ValidateAuthorizationRequestContext context, Func<ValueTask> native)

@@ -28,6 +28,7 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
     private Dictionary<string, string>? initial;
     internal Dictionary<string, string> Resume { get; private set; } = [];
     internal string RequestId { get; private set; } = string.Empty;
+    internal string OriginalState => initial![State];
     internal string Nonce => initial![NonceField];
 
     /// <summary>Creates actual native caching and completes a fresh password/MFA/consent ceremony using native CSRF and replay state.</summary>
@@ -38,10 +39,18 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
     }
 
     /// <summary>Creates a real native cached request for this API-created client's exact callback and independent PKCE/state/nonce.</summary>
-    internal async Task CacheAsync()
+    internal async Task CacheAsync(string? prompt = null, string? maximumAge = null)
     {
         initial = NativeCacheFlow.Initial(verifier, test.ClientIdentifier, test.CallbackUri);
         initial[OpenIddictConstants.Parameters.Scope] = requestedScopes;
+        if (prompt is not null)
+        {
+            initial[OpenIddictConstants.Parameters.Prompt] = prompt;
+        }
+        if (maximumAge is not null)
+        {
+            initial[OpenIddictConstants.Parameters.MaxAge] = maximumAge;
+        }
         using var cached = await test.SendAsync(initial);
         Resume = await test.ResumeAsync(cached);
         await using var scope = test.Http.Scope();
@@ -73,15 +82,21 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
     /// <summary>Retains the actually rendered consent form after fresh password/MFA so tests can independently invalidate displayed policy before Allow.</summary>
     internal async Task<Dictionary<string, string>> ConsentAsync(Action<string>? inspectConsent = null)
     {
+        using var factor = await CompleteFactorsAsync();
+        await ManagedHumanHttp.EntryAsync(factor);
+        return await ManagedHumanHttp.FormAsync(test.Http.IssuerClient, factor.Headers.Location!, test.CallbackUri, inspectConsent);
+    }
+
+    /// <summary>Stops at the app proof response so tests can distinguish explicit review from remembered consent.</summary>
+    internal async Task<HttpResponseMessage> CompleteFactorsAsync()
+    {
         using var entry = await test.SendAsync(Resume);
         await ManagedHumanHttp.EntryAsync(entry);
         var form = await ManagedHumanHttp.FormAsync(test.Http.IssuerClient, entry.Headers.Location!);
         using var password = await ManagedHumanHttp.PasswordAsync(test, form);
         await ManagedHumanHttp.EntryAsync(password);
         var mfa = await ManagedHumanHttp.FormAsync(test.Http.IssuerClient, password.Headers.Location!);
-        using var factor = await ManagedHumanHttp.MfaAsync(test, mfa, preparedFactor);
-        await ManagedHumanHttp.EntryAsync(factor);
-        return await ManagedHumanHttp.FormAsync(test.Http.IssuerClient, factor.Headers.Location!, test.CallbackUri, inspectConsent);
+        return await ManagedHumanHttp.MfaAsync(test, mfa, preparedFactor);
     }
 
     /// <summary>Requires the exact original issuer-local native request redirect with no body or new authority cookie.</summary>

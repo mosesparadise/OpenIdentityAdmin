@@ -39,6 +39,10 @@ internal sealed class ManagedTokenBinding(ManagedRegistration registration, Mana
         {
             return null;
         }
+        if (!await ManagedConsentGrant.CurrentAsync(scope, row, token))
+        {
+            return null;
+        }
         await ManagedScopeBinding.RequireAsync(scope, row, client, token);
         var expiration = await AdministratorNativeToken.ExpirationAsync(scope, principal, principal.GetTokenType()!, registration.ApplicationId, token);
         return expiration is { } expires ? new(registration, row, expires) : null;

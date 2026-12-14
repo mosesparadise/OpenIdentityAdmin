@@ -19,7 +19,7 @@ internal sealed class ManagedCacheCoordinator(IServiceScopeFactory factory)
         var admission = ManagedAdmission.Find(context.Transaction) ?? throw ProtocolStorageOwner.Unavailable();
         var http = context.Transaction.GetHttpRequest()!.HttpContext;
         var original = ProtocolStorageAmbient.Current?.Request ?? throw ProtocolStorageOwner.Unavailable();
-        if (admission.Demand.Cached || context.ClientId != admission.Demand.ClientId || context.Principal?.Identity?.IsAuthenticated != false ||
+        if (admission.Demand.Silent || admission.Demand.Cached || context.ClientId != admission.Demand.ClientId || context.Principal?.Identity?.IsAuthenticated != false ||
             context.Principal.GetClaim(OpenIddictConstants.Claims.Subject) is not null || context.Principal.GetAuthorizationId() is not null)
         {
             throw ProtocolStorageOwner.Unavailable();

@@ -51,7 +51,7 @@ internal static class ManagedLoginModel
             FactorSchema.Text(row, name, FactorSchema.DigestLength, dialect);
         }
         foreach (var name in new[] { nameof(ManagedLoginInteraction.ApplicationId), nameof(ManagedLoginInteraction.RequestId), nameof(ManagedLoginInteraction.DeviceEntryId),
-            nameof(ManagedLoginInteraction.AuthorizationId), nameof(ManagedLoginInteraction.CodeId) })
+            nameof(ManagedLoginInteraction.AuthorizationId), nameof(ManagedLoginInteraction.ConsentAuthorizationId), nameof(ManagedLoginInteraction.CodeId) })
         {
             FactorSchema.Text(row, name, ApplicationProjection.IdentifierLength, dialect);
         }

@@ -49,6 +49,10 @@ internal static class ManagedDurableToken
         {
             validation.Reject(OpenIddictConstants.Errors.InvalidToken);
         }
+        if (!validation.IsRejected && signIn is null && validation.EndpointType == OpenIddictServerEndpointType.Authorization)
+        {
+            ManagedFreshness.Record(validation.Transaction, result!);
+        }
         return validation.IsRejected ? null : result;
     }
 }

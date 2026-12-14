@@ -21,7 +21,7 @@ internal static class ManagedPreparedPrincipal
 
     /// <summary>Requires exact original subject, native authorization, issuer and bounded lifetime on every prepared credential.</summary>
     internal static bool Matches(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, string type,
-        ManagedLoginInteraction row, string selector, long maximum, ManagedEmailProjection? email = null)
+        ManagedLoginInteraction row, string selector, long maximum, ManagedEmailProjection? email = null, long? authenticatedAt = null)
     {
         if (principal.Identities.Count() != 1 || principal.Identity is not ClaimsIdentity { IsAuthenticated: true, Actor: null } ||
             !ManagedPrincipal.MultiplicityValid(principal) ||
@@ -36,14 +36,14 @@ internal static class ManagedPreparedPrincipal
         {
             TokenTypeIdentifiers.Private.AuthorizationCode => Code(context, principal, row, selector),
             TokenTypeIdentifiers.AccessToken => Access(context, principal, ManagedScopeBinding.Read(row)),
-            TokenTypeIdentifiers.IdentityToken => Identity(context, principal, email),
+            TokenTypeIdentifiers.IdentityToken => Identity(context, principal, email, authenticatedAt),
             _ => false
         };
     }
 
     /// <summary>Requires the exact protected callback, nonce and S256 binding of the authenticated authorization request.</summary>
     private static bool Code(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, ManagedLoginInteraction row, string selector) =>
-        ManagedPrincipal.Matches(principal, row, context.ClientId!, selector) && principal.GetAudiences().IsEmpty &&
+        ManagedPrincipal.Matches(principal, row, context.ClientId!, selector, requestedAge: context.Request.HasParameter(Parameters.MaxAge)) && principal.GetAudiences().IsEmpty &&
         principal.GetClaim(Claims.Private.RedirectUri) == context.Request.RedirectUri &&
         principal.GetClaim(Claims.Private.CodeChallenge) == context.Request.CodeChallenge &&
         principal.GetClaim(Claims.Private.CodeChallengeMethod) == CodeChallengeMethods.Sha256 &&
@@ -58,9 +58,10 @@ internal static class ManagedPreparedPrincipal
         principal.GetPresenters().SequenceEqual([context.ClientId!], StringComparer.Ordinal) && principal.GetClaim(Claims.ClientId) == context.ClientId;
 
     /// <summary>Binds the sole ID-token recipient, original nonce and native access-token hash without admitting extra profile claims.</summary>
-    private static bool Identity(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, ManagedEmailProjection? email) =>
-        principal.Claims.All(claim => Common.Contains(claim.Type) || ManagedEmailClaims.Allows(claim, email) || claim.Type is Claims.Private.Audience or Claims.AuthorizedParty or Claims.Nonce or Claims.AccessTokenHash) &&
+    private static bool Identity(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, ManagedEmailProjection? email, long? authenticatedAt) =>
+        principal.Claims.All(claim => Common.Contains(claim.Type) || ManagedEmailClaims.Allows(claim, email) || claim.Type is Claims.AuthenticationTime or Claims.Private.Audience or Claims.AuthorizedParty or Claims.Nonce or Claims.AccessTokenHash) &&
         principal.Claims.All(claim => claim.GetDestinations().IsEmpty) && principal.GetScopes().IsEmpty && principal.GetPresenters().IsEmpty && principal.GetResources().IsEmpty &&
+        ManagedAuthenticationTime.Matches(principal, authenticatedAt, prepared: true) &&
         ManagedEmailClaims.Matches(principal, email, destinations: false) &&
         principal.GetAudiences().SequenceEqual([context.ClientId!], StringComparer.Ordinal) && principal.GetClaim(Claims.AuthorizedParty) == context.ClientId &&
         principal.GetClaim(Claims.Nonce) == ManagedConsumption.Original(context)!.GetClaim(Claims.Private.Nonce) && !string.IsNullOrEmpty(context.AccessToken) &&

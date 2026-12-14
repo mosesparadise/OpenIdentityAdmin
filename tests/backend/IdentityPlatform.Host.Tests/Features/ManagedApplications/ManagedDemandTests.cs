@@ -21,7 +21,7 @@ public sealed class ManagedDemandTests
     [InlineData(ManagedIntent.Boundary, true)]
     [InlineData(ManagedIntent.AdministratorScope, false)]
     [InlineData(ManagedIntent.MixedScope, false)]
-    [InlineData(ManagedIntent.Silent, false)]
+    [InlineData(ManagedIntent.Silent, true)]
     [InlineData(ManagedIntent.MissingState, false)]
     [InlineData(ManagedIntent.MissingNonce, false)]
     [InlineData(ManagedIntent.LongState, false)]

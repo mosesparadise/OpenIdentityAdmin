@@ -976,6 +976,10 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
 
+                    b.Property<string>("ConsentAuthorizationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
                     b.Property<long?>("ConsentVerifiedAt")
                         .HasColumnType("bigint");
 

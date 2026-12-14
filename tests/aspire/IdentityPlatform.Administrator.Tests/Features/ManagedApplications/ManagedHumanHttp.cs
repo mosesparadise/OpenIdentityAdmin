@@ -11,6 +11,7 @@ internal static class ManagedHumanHttp
     internal const string Path = "/account/application/sign-in";
     internal const string Flow = "Flow";
     internal const string Decision = "Decision";
+    private const string Remember = "remember";
     internal const string Approve = "approve";
     internal const string Deny = "deny";
     internal const string Username = "Username";
@@ -92,8 +93,8 @@ internal static class ManagedHumanHttp
         });
 
     /// <summary>Submits explicit consent through the same actual protected form path.</summary>
-    internal static Task<HttpResponseMessage> DecideAsync(ManagedCacheTestContext test, Dictionary<string, string> form, bool approve = true) =>
-        BrowserIssuerHttp.PostAsync(test.Http.IssuerClient, Path, new Dictionary<string, string>(form, StringComparer.Ordinal) { [Decision] = approve ? Approve : Deny });
+    internal static Task<HttpResponseMessage> DecideAsync(ManagedCacheTestContext test, Dictionary<string, string> form, bool approve = true, bool remember = false) =>
+        BrowserIssuerHttp.PostAsync(test.Http.IssuerClient, Path, new Dictionary<string, string>(form, StringComparer.Ordinal) { [Decision] = remember ? Remember : approve ? Approve : Deny });
 
     /// <summary>Allows only native antiforgery-cookie establishment; managed proof creation never returns administrator/BFF authority cookies.</summary>
     internal static void NoAuthorityCookie(HttpResponseMessage response)

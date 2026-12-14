@@ -180,7 +180,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"deleted\")",
@@ -1577,7 +1577,12 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.FederationBrowserTests.Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_NoManagedSession_When_ClientRequestsSilence_Then_OnlyValidatedLoginDenialIsReturned(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -1759,7 +1764,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"deleted\")",
@@ -3261,7 +3266,12 @@
     "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Browser.FederationBrowserTests.Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_NoManagedSession_When_ClientRequestsSilence_Then_OnlyValidatedLoginDenialIsReturned(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -10302,7 +10312,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -10422,7 +10432,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -70181,6 +70191,196 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
         "typeName": "FederationHttpTests",
         "methodName": "Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_NoManagedSession_When_ClientRequestsSilence_Then_OnlyValidatedLoginDenialIsReturned(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedFreshnessTests",
+        "methodName": "Given_NoManagedSession_When_ClientRequestsSilence_Then_OnlyValidatedLoginDenialIsReturned",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_NoManagedSession_When_ClientRequestsSilence_Then_OnlyValidatedLoginDenialIsReturned(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedFreshnessTests",
+        "methodName": "Given_NoManagedSession_When_ClientRequestsSilence_Then_OnlyValidatedLoginDenialIsReturned",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedFreshnessTests",
+        "methodName": "Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedFreshnessTests",
+        "methodName": "Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedFreshnessTests",
+        "methodName": "Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedFreshnessTests",
+        "methodName": "Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedRememberedTests",
+        "methodName": "Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedRememberedTests",
+        "methodName": "Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedRememberedTests",
+        "methodName": "Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedRememberedTests",
+        "methodName": "Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

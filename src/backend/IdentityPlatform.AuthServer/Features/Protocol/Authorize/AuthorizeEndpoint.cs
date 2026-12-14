@@ -23,7 +23,7 @@ public static class AuthorizeEndpoint
         PilotEligibility eligibility, TimeProvider time)
     {
         var request = context.GetOpenIddictServerRequest() ?? throw new InvalidOperationException(ValidatedRequest);
-        if (!ProofKeyPolicy.IsChallenge(request.CodeChallenge) ||
+        if (request.HasPromptValue(OpenIddictConstants.PromptValues.Consent) || !ProofKeyPolicy.IsChallenge(request.CodeChallenge) ||
             !AuthenticationFreshness.TryGetMaximumAge(request, out var maximumAge))
         {
             return ProtocolError.Create(OpenIddictConstants.Errors.InvalidRequest);

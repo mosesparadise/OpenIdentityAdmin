@@ -34,7 +34,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
         var device = row?.DeviceEntryId is not null;
         var registration = device ? (await DeviceClientRegistration.ReadLockedAsync(scope, client, token))?.State.Registration :
             await ManagedRegistration.ReadAsync(scope, client, token);
-        if (registration is null || row is null || !Bound(principal, registration, row) ||
+        if (registration is null || row is null || !Bound(principal, registration, row) || !await ManagedConsentGrant.CurrentAsync(scope, row, token) ||
             !await ManagedScopePolicy.TryVerifyAsync(scope, client, ManagedScopeBinding.Read(row), token, device))
         {
             return null;
@@ -97,7 +97,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
             await ManagedRegistration.ReadAsync(scope, registration.ClientId, token);
         await scope.Owner.RunAsync(current => new ValueTask(source.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current, completedDevice: device)), token);
         return Expires > scope.Owner.Clock.GetUtcNow() && Candidate(principal) && Bound(principal, registration, row) &&
-            registration.Matches(currentRegistration) &&
+            registration.Matches(currentRegistration) && await ManagedConsentGrant.CurrentAsync(scope, row, token) &&
             await ManagedScopePolicy.TryVerifyAsync(scope, registration.ClientId, ManagedScopeBinding.Read(row), token, device) &&
             await NativeAsync(scope, principal, registration, token) is { } current && current >= Expires;
     }

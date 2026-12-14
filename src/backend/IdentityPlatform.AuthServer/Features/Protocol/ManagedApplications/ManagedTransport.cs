@@ -10,6 +10,7 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 /// <summary>Admits a separate closed raw authorization shape without relaxing fixed administrator transport rules.</summary>
 internal static class ManagedTransport
 {
+    private const int ResumeFields = 2;
     private const int MaximumQueryLength = 16384;
     private const int MaximumFieldLength = 4096;
 
@@ -26,6 +27,7 @@ internal static class ManagedTransport
             request.QueryString.Value is not { Length: <= MaximumQueryLength } || request.Headers.Authorization.Count != 0 ||
             request.HttpContext.Features.Get<IHttpRequestFeature>()?.RawTarget != request.Path + request.QueryString ||
             request.ContentLength is not (null or 0) || request.Headers.TransferEncoding.Count != 0 || request.Headers.ContentEncoding.Count != 0 ||
+            request.Query.ContainsKey(OpenIddictConstants.Parameters.RequestUri) && request.Query.Count != ResumeFields ||
             request.Query.Any(pair => !Field(pair)) || request.HttpContext.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true ||
             await request.Body.ReadAsync(new byte[1], context.CancellationToken) != 0)
         {
@@ -41,5 +43,6 @@ internal static class ManagedTransport
     internal static bool Allowed(string name) => name is OpenIddictConstants.Parameters.ClientId or OpenIddictConstants.Parameters.RedirectUri or
         OpenIddictConstants.Parameters.ResponseType or OpenIddictConstants.Parameters.ResponseMode or OpenIddictConstants.Parameters.Scope or
         OpenIddictConstants.Parameters.CodeChallenge or OpenIddictConstants.Parameters.CodeChallengeMethod or OpenIddictConstants.Parameters.State or
-        OpenIddictConstants.Parameters.Nonce or OpenIddictConstants.Parameters.Prompt or OpenIddictConstants.Parameters.RequestUri;
+        OpenIddictConstants.Parameters.Nonce or OpenIddictConstants.Parameters.Prompt or
+        OpenIddictConstants.Parameters.MaxAge or OpenIddictConstants.Parameters.RequestUri;
 }
