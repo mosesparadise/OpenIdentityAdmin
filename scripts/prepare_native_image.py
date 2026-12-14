@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SETUPS = {provider: ROOT / f'src/aspire/IdentityPlatform.Database.{provider}.Hosting/Features/Database/{provider}DatabaseHostingProvider.cs'
@@ -14,8 +13,8 @@ PROVIDERS = {
     'PostgreSql': ('Postgres', 'docker.io/library/postgres'),
     'SqlServer': ('SqlServer', 'mcr.microsoft.com/mssql/server'),
 }
-PULL_SECONDS = 300
-SQL_PULL_SECONDS = PULL_SECONDS // 2
+# Allow the 502 MB SQL Server layer to finish without restarting a slow transfer.
+PULL_SECONDS = {'PostgreSql': 300, 'SqlServer': 720}
 INSPECT_SECONDS = 15
 
 
@@ -39,27 +38,10 @@ def image_reference(provider, source):
     return f'{repository}:{tag}@sha256:{digest}'
 
 
-def pull(provider, reference):
-    """Allow one more SQL Server download after a stalled CLI, within the original pull budget."""
-    command = ['docker', 'pull', reference]
-    if provider != 'SqlServer':
-        subprocess.run(command, check=True, timeout=PULL_SECONDS)
-        return
-    deadline = time.monotonic() + PULL_SECONDS
-    try:
-        subprocess.run(command, check=True, timeout=SQL_PULL_SECONDS)
-    except subprocess.TimeoutExpired:
-        print('SQL Server image pull timed out. Only the same digest may be retried within the remaining budget.', flush=True)
-        remaining = min(SQL_PULL_SECONDS, deadline - time.monotonic())
-        if remaining <= 0:
-            raise
-        subprocess.run(command, check=True, timeout=remaining)
-
-
 def prepare(provider, source):
     """Require a successful pull and independent immutable identity check before tests."""
     reference = image_reference(provider, source)
-    pull(provider, reference)
+    subprocess.run(['docker', 'pull', reference], check=True, timeout=PULL_SECONDS[provider])
     result = subprocess.run(['docker', 'image', 'inspect', reference, '--format', '{{json .RepoDigests}}'],
                             check=True, timeout=INSPECT_SECONDS, capture_output=True, text=True)
     digests = json.loads(result.stdout)

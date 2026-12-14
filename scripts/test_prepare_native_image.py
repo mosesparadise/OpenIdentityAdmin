@@ -3,7 +3,7 @@ import json
 import re
 import subprocess
 import unittest
-from unittest.mock import call, patch
+from unittest.mock import patch
 from control_runner import run
 from prepare_native_image import ROOT, SETUPS, image_reference, prepare
 
@@ -50,7 +50,7 @@ class NativeImagePreparationTests(unittest.TestCase):
                 prepare(provider, SETUPS[provider].read_text())
                 self.assertEqual(2, execute.call_count)
                 self.assertEqual(['docker', 'pull', image_reference(provider, SETUPS[provider].read_text())], execute.call_args_list[0].args[0])
-                self.assertEqual({'check': True, 'timeout': 150 if provider == 'SqlServer' else 300}, execute.call_args_list[0].kwargs)
+                self.assertEqual({'check': True, 'timeout': 720 if provider == 'SqlServer' else 300}, execute.call_args_list[0].kwargs)
                 self.assertEqual(15, execute.call_args_list[1].kwargs['timeout'])
                 self.assertTrue(execute.call_args_list[1].kwargs['check'])
 
@@ -62,36 +62,28 @@ class NativeImagePreparationTests(unittest.TestCase):
                     prepare('PostgreSql', SETUPS['PostgreSql'].read_text())
                 self.assertEqual(1, execute.call_count)
 
-    def test_Given_stalled_sql_pull_When_time_remains_Then_same_digest_must_pass_both_checks(self):
-        """Include process teardown in the budget and never accept a successful exit without the digest."""
+    def test_Given_slow_sql_pull_When_preparing_Then_timeout_stops_without_restarting(self):
+        """Leave the complete acquisition window to a single pull of the pinned image."""
         source = SETUPS['SqlServer'].read_text()
         command = ['docker', 'pull', image_reference('SqlServer', source)]
-        receipt = subprocess.CompletedProcess([], 0, json.dumps(['mcr.microsoft.com/mssql/server@sha256:' + SQL]))
-        with patch('prepare_native_image.time.monotonic', side_effect=[100, 256]), \
-                patch('prepare_native_image.subprocess.run', side_effect=[subprocess.TimeoutExpired(command, 150), None, receipt]) as execute:
-            prepare('SqlServer', source)
-            self.assertEqual([call(command, check=True, timeout=150), call(command, check=True, timeout=144)],
-                             execute.call_args_list[:2])
-            self.assertEqual(['docker', 'image', 'inspect', command[-1]], execute.call_args_list[2].args[0][:4])
-            self.assertEqual(15, execute.call_args_list[2].kwargs['timeout'])
-        receipt.stdout = '[]'
-        with patch('prepare_native_image.subprocess.run', side_effect=[subprocess.TimeoutExpired(command, 150), None, receipt]):
-            with self.assertRaises(ValueError):
-                prepare('SqlServer', source)
+        for error in [subprocess.TimeoutExpired(command, 720), subprocess.CalledProcessError(1, command), FileNotFoundError()]:
+            with self.subTest(error=type(error)), patch('prepare_native_image.subprocess.run', side_effect=error) as execute:
+                with self.assertRaises(type(error)):
+                    prepare('SqlServer', source)
+                execute.assert_called_once_with(command, check=True, timeout=720)
 
-    def test_Given_failed_sql_pull_When_preparing_Then_terminal_errors_never_reach_inspection(self):
-        """Immediate failures, exhaustion and a second stall all stop before any native test."""
-        timeout = subprocess.TimeoutExpired('docker', 150)
-        failure = subprocess.CalledProcessError(1, 'docker')
-        for events, elapsed in [([failure], 1), ([FileNotFoundError()], 1), ([timeout], 300),
-                                ([timeout, timeout], 150), ([timeout, failure], 150)]:
-            with self.subTest(events=events), patch('prepare_native_image.time.monotonic', side_effect=[0, elapsed]), \
-                    patch('prepare_native_image.subprocess.run', side_effect=events) as execute:
-                with self.assertRaises(type(events[-1])):
-                    prepare('SqlServer', SETUPS['SqlServer'].read_text())
-                self.assertEqual(len(events), execute.call_count)
-                for invocation in execute.call_args_list:
-                    self.assertEqual(['docker', 'pull'], invocation.args[0][:2])
+    def test_Given_successful_sql_pull_When_inspecting_Then_only_pinned_repository_digest_is_accepted(self):
+        """An identical digest reported for a different repository is insufficient."""
+        source = SETUPS['SqlServer'].read_text()
+        reference = image_reference('SqlServer', source)
+        for digest in ['other@sha256:' + SQL, 'mcr.microsoft.com/mssql/server@sha256:' + PG]:
+            with self.subTest(digest=digest), patch('prepare_native_image.subprocess.run') as execute:
+                execute.return_value.stdout = json.dumps([digest])
+                with self.assertRaises(ValueError):
+                    prepare('SqlServer', source)
+                self.assertEqual(2, execute.call_count)
+                execute.assert_called_with(['docker', 'image', 'inspect', reference, '--format', '{{json .RepoDigests}}'],
+                                           check=True, timeout=15, capture_output=True, text=True)
 
     def test_Given_demo_jobs_When_preparing_Then_shared_build_precedes_runtime_verification(self):
         """Only the real demo and sample groups warm the same Dockerfile used by Aspire."""

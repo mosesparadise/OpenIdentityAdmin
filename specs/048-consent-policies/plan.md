@@ -6,6 +6,6 @@ Keep administrator, device and pilot eligibility separate. Each approved code re
 
 The managed editor currently creates explicit clients. Offer the existing one-time decision and a separate Remember action. Keep the pilot’s fixed implicit policy. Designating additional first-party or externally preapproved registrations requires a trusted policy source independent of client input. That registration work and the M06-C grant-management UI remain open. No management API or additional session authority changes.
 
-For C07, stage the demo Docker build on the same runner before starting the test. Split the existing SQL Server image acquisition budget only when the Docker CLI stalls. Keep the digest inspection, coverage checks and all application deadlines. Use the native client against a synthetic unavailable token endpoint to verify rejection and the diagnostic boundary.
+For C07, stage the demo Docker build on the same runner before starting the test. Give the pinned SQL Server image one uninterrupted setup window of up to 720 seconds inside the existing job limit. Keep the digest inspection, coverage checks and all application deadlines. Use the native client against a synthetic unavailable token endpoint to verify rejection and the diagnostic boundary.
 
 [Requirements checklist](checklists/requirements.md)
