@@ -104,6 +104,24 @@ public sealed class SampleNativeSignInTests
         Assert.DoesNotContain("Signed in as", await home.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
+    /// <summary>A service failure during code exchange must be distinguishable without publishing a session or repeating the exchange.</summary>
+    [Fact]
+    public async Task Given_UnavailableTokenEndpoint_When_CallbackArrives_Then_OneExchangeReportsOnlyTheFailureCategory()
+    {
+        const string Expected = "RemoteHttpError";
+        using var issuer = new SampleNativeIssuer { Fault = SampleNativeIssuer.UnavailableToken };
+        using var log = new SampleCallbackLog();
+        await using var browser = new SampleNativeClient(issuer, services => services.AddSingleton<ILoggerProvider>(log));
+        await browser.App.StartAsync(TestContext.Current.CancellationToken);
+        await browser.ConfigureAsync();
+        var callback = await ChallengeAsync(browser, issuer);
+        using var response = await browser.SendAsync(HttpMethod.Get, callback);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(1, issuer.TokenCalls);
+        NoSessionCookie(response);
+        log.Require(Expected);
+    }
+
     /// <summary>Native transport must reject encoded discovery, JWKS and token bodies before decompression or authentication.</summary>
     [Theory]
     [InlineData("/.well-known/openid-configuration")]

@@ -251,6 +251,10 @@ jobs:
           dotnet dev-certs https --export-path "$RUNNER_TEMP/identity-https-trust/localhost.pem" --format PEM
           openssl rehash "$RUNNER_TEMP/identity-https-trust"
           echo "SSL_CERT_DIR=$RUNNER_TEMP/identity-https-trust:/usr/lib/ssl/certs" >> "$GITHUB_ENV"
+      - name: Build the shared demo layers before starting Aspire
+        if: matrix.partition == 'apphost' && (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample'))
+        timeout-minutes: 9
+        run: docker build --quiet --file scripts/local-demo/Dockerfile --target sample-client .
       - name: Prepare real local demo browser
         if: matrix.partition == 'apphost' && (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample'))
         shell: bash

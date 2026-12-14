@@ -57,6 +57,7 @@ internal sealed class SampleNativeIssuer : IDisposable
     private const string SyntheticExampleInvalidText = "synthetic@example.invalid";
     private const string JsonMediaType = "application/json";
 
+    internal const string UnavailableToken = "unavailable-token";
     internal const string Issuer = "https://issuer.dev.localhost:17443/";
     internal const string Client = "https://sample.dev.localhost:17446/";
     private readonly RSA rsa = RSA.Create(2048);
@@ -160,6 +161,10 @@ internal sealed class SampleNativeIssuer : IDisposable
         Assert.Equal(SyntheticCodeText, form[CodeParameter].ToString());
         Assert.Equal(Client + CallbackText, form[RedirectParameter].ToString());
         Assert.Equal(Challenge, WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(form[VerifierParameter].ToString()))));
+        if (Fault == UnavailableToken)
+        {
+            return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+        }
         var key = new RsaSecurityKey(rsa) { KeyId = SampleTestText };
         var identity = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {

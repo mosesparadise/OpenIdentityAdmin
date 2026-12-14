@@ -3,7 +3,7 @@ import json
 import re
 import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 from control_runner import run
 from prepare_native_image import ROOT, SETUPS, image_reference, prepare
 
@@ -50,7 +50,7 @@ class NativeImagePreparationTests(unittest.TestCase):
                 prepare(provider, SETUPS[provider].read_text())
                 self.assertEqual(2, execute.call_count)
                 self.assertEqual(['docker', 'pull', image_reference(provider, SETUPS[provider].read_text())], execute.call_args_list[0].args[0])
-                self.assertEqual({'check': True, 'timeout': 300}, execute.call_args_list[0].kwargs)
+                self.assertEqual({'check': True, 'timeout': 150 if provider == 'SqlServer' else 300}, execute.call_args_list[0].kwargs)
                 self.assertEqual(15, execute.call_args_list[1].kwargs['timeout'])
                 self.assertTrue(execute.call_args_list[1].kwargs['check'])
 
@@ -61,6 +61,52 @@ class NativeImagePreparationTests(unittest.TestCase):
                 with self.assertRaises(type(error)):
                     prepare('PostgreSql', SETUPS['PostgreSql'].read_text())
                 self.assertEqual(1, execute.call_count)
+
+    def test_Given_stalled_sql_pull_When_time_remains_Then_same_digest_must_pass_both_checks(self):
+        """Include process teardown in the budget and never accept a successful exit without the digest."""
+        source = SETUPS['SqlServer'].read_text()
+        command = ['docker', 'pull', image_reference('SqlServer', source)]
+        receipt = subprocess.CompletedProcess([], 0, json.dumps(['mcr.microsoft.com/mssql/server@sha256:' + SQL]))
+        with patch('prepare_native_image.time.monotonic', side_effect=[100, 256]), \
+                patch('prepare_native_image.subprocess.run', side_effect=[subprocess.TimeoutExpired(command, 150), None, receipt]) as execute:
+            prepare('SqlServer', source)
+            self.assertEqual([call(command, check=True, timeout=150), call(command, check=True, timeout=144)],
+                             execute.call_args_list[:2])
+            self.assertEqual(['docker', 'image', 'inspect', command[-1]], execute.call_args_list[2].args[0][:4])
+            self.assertEqual(15, execute.call_args_list[2].kwargs['timeout'])
+        receipt.stdout = '[]'
+        with patch('prepare_native_image.subprocess.run', side_effect=[subprocess.TimeoutExpired(command, 150), None, receipt]):
+            with self.assertRaises(ValueError):
+                prepare('SqlServer', source)
+
+    def test_Given_failed_sql_pull_When_preparing_Then_terminal_errors_never_reach_inspection(self):
+        """Immediate failures, exhaustion and a second stall all stop before any native test."""
+        timeout = subprocess.TimeoutExpired('docker', 150)
+        failure = subprocess.CalledProcessError(1, 'docker')
+        for events, elapsed in [([failure], 1), ([FileNotFoundError()], 1), ([timeout], 300),
+                                ([timeout, timeout], 150), ([timeout, failure], 150)]:
+            with self.subTest(events=events), patch('prepare_native_image.time.monotonic', side_effect=[0, elapsed]), \
+                    patch('prepare_native_image.subprocess.run', side_effect=events) as execute:
+                with self.assertRaises(type(events[-1])):
+                    prepare('SqlServer', SETUPS['SqlServer'].read_text())
+                self.assertEqual(len(events), execute.call_count)
+                for invocation in execute.call_args_list:
+                    self.assertEqual(['docker', 'pull'], invocation.args[0][:2])
+
+    def test_Given_demo_jobs_When_preparing_Then_shared_build_precedes_runtime_verification(self):
+        """Only the real demo and sample groups warm the same Dockerfile used by Aspire."""
+        workflow = (ROOT / '.github/workflows/verify.yml').read_text()
+        job = workflow.split('\n  verify:\n', 1)[1].split('\n  browser:', 1)[0]
+        command = 'docker build --quiet --file scripts/local-demo/Dockerfile --target sample-client .'
+        self.assertEqual(1, workflow.count(command))
+        block = job.split('      - name: Build the shared demo layers before starting Aspire\n')[1]
+        setup = block.split('      - name:', 1)[0]
+        self.assertIn("if: matrix.partition == 'apphost' && (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample'))", setup)
+        self.assertIn('timeout-minutes: 9', setup)
+        self.assertNotIn('continue-on-error', setup)
+        self.assertEqual('run: ' + command, setup.strip().splitlines()[-1].strip())
+        self.assertIn('scripts/coverage_identity.py before', block)
+        self.assertIn('scripts/verify.py', block)
 
     def test_Given_inspection_failure_or_mismatched_digest_When_preparing_Then_preparation_fails(self):
         """Tag-only, wrong repository/digest, malformed and unavailable receipts fail closed."""
@@ -97,4 +143,4 @@ class NativeImagePreparationTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(7)
+    run(10)
