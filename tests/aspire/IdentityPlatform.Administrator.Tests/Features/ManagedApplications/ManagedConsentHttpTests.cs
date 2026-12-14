@@ -63,7 +63,7 @@ public sealed class ManagedConsentHttpTests(BootstrapFixture fixture)
         Assert.DoesNotContain(ManagedConsentTest.Address, html, StringComparison.Ordinal);
     }
 
-    /// <summary>Consent to email cannot fabricate either identity field when the current Identity account has no email at actual issuance.</summary>
+    /// <summary>Maintenance between approval, issuance and disclosure preserves proof without fabricating missing email fields.</summary>
     [Theory]
     [InlineData("PostgreSql", Traits = ["Provider", "PostgreSql"])]
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
@@ -73,14 +73,29 @@ public sealed class ManagedConsentHttpTests(BootstrapFixture fixture)
         await ManagedConsentTest.SeedAsync(test);
         await ManagedConsentTest.EmailAsync(test, null, false);
         var flow = new ManagedTokenFlow(test, EmailRequest);
-        await flow.ApproveAsync();
-        using var exchange = await flow.ExchangeAsync(await flow.CodeAsync());
+        await flow.CacheAsync();
+        var consent = await flow.ConsentAsync();
+        var pending = Assert.Single((await test.SnapshotAsync()).Interactions);
+        await ManagedProofCleanup.RequireAsync(test, pending.CeremonyId);
+        using var decision = await ManagedHumanHttp.DecideAsync(test, consent);
+        await ManagedTokenFlow.ResumeRedirectAsync(test, decision, flow.Resume);
+        var approved = Assert.Single((await test.SnapshotAsync()).Interactions);
+        await ManagedProofCleanup.RequireAsync(test, approved.CeremonyId);
+        var code = await flow.CodeAsync();
+        await ManagedProofCleanup.RequireAsync(test, approved.CeremonyId);
+        using var exchange = await flow.ExchangeAsync(code);
         Assert.Equal(HttpStatusCode.OK, exchange.StatusCode);
         using var body = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         var row = Assert.Single((await test.SnapshotAsync()).Interactions);
         await ManagedTokenOracle.ValidateAsync(test, flow, body.RootElement, row.UserId!, projection: new(EmailRequest));
+        await ManagedProofCleanup.RequireAsync(test, approved.CeremonyId);
         using var response = await ManagedConsentTest.ReadAsync(test, body.RootElement.GetProperty(AccessField).GetString()!);
         await ManagedConsentTest.RequireAsync(response, row.UserId!, null, false);
+        var clock = test.Http.Environment.Issuer.Account.Journey.Clock;
+        clock.Now = DateTimeOffset.FromUnixTimeSeconds(approved.ExpiresAt - 1);
+        await ManagedProofCleanup.RequireAsync(test, approved.CeremonyId);
+        clock.Now = clock.Now.AddSeconds(1);
+        await ManagedProofCleanup.RequireAsync(test, approved.CeremonyId, retained: false);
     }
 
     /// <summary>Exercises GET and both POST bearer transports, then checks current missing email without rewriting the immutable native token.</summary>

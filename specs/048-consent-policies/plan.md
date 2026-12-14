@@ -8,4 +8,6 @@ The managed editor currently creates explicit clients. Offer the existing one-ti
 
 For C07, stage the demo Docker build on the same runner before starting the test. Give the pinned SQL Server image one uninterrupted setup window of up to 720 seconds inside the existing job limit. Keep the digest inspection, coverage checks and all application deadlines. Use the native client against a synthetic unavailable token endpoint to verify rejection and the diagnostic boundary.
 
+For C08, share one cleanup predicate across telemetry, batch selection and the locked delete. Verify live proof survival and expiry reclamation between real protocol operations on both database providers. Keep the existing admission caps, lock order and cleanup budgets.
+
 [Requirements checklist](checklists/requirements.md)

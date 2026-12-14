@@ -1,7 +1,9 @@
 using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
+using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,8 +34,7 @@ internal sealed class CeremonyCleanup(PlatformDbContext database, NativeOperatio
         var now = clock.Now;
         var idle = now - AdministratorPolicy.IdleSeconds;
         var before = now - AdministratorPolicy.ReplaySeconds;
-        CeremonyMetrics.RecordBacklog(CeremonyMetrics.Interactions, await database.Set<AdministratorInteraction>()
-            .CountAsync(row => row.State == AdministratorPolicy.Consumed || row.ExpiresAt <= now, token));
+        CeremonyMetrics.RecordBacklog(CeremonyMetrics.Interactions, await EligibleInteractions(now).CountAsync(token));
         CeremonyMetrics.RecordBacklog(CeremonyMetrics.Sessions, await database.Set<AdministratorSession>()
             .CountAsync(row => row.Revoked || row.ExpiresAt <= now || row.LastActivityAt <= idle, token));
         CeremonyMetrics.RecordBacklog(CeremonyMetrics.Browsers, await database.Set<AdministratorBrowserBudget>()
@@ -42,12 +43,21 @@ internal sealed class CeremonyCleanup(PlatformDbContext database, NativeOperatio
             .CountAsync(row => row.AcceptedAt < before && row.ExpiresAt < now, token));
     }
 
+    /// <summary>Managed MFA consumes the challenge before consent. A device may redeem just before its native deadline and still need proof for UserInfo.</summary>
+    private IQueryable<AdministratorInteraction> EligibleInteractions(long now)
+    {
+        var deviceCutoff = now - AdministratorRegistrationPolicy.TokenLifetimeSeconds;
+        return database.Set<AdministratorInteraction>().Where(row =>
+            (row.State == AdministratorPolicy.Consumed && row.Purpose != ManagedAuthentication.Purpose) ||
+            (row.ExpiresAt <= now && !database.Set<ManagedLoginInteraction>().Any(login =>
+                login.CeremonyId == row.Id && login.DeviceEntryId != null && login.State == ManagedLoginState.DeviceApproved &&
+                login.NativeDependencyExpiresAt > deviceCutoff)));
+    }
+
     /// <summary>Discovers a bounded candidate set, acquires all dependencies in order and rechecks terminal state before deletion.</summary>
     private async Task<int> InteractionsAsync(CancellationToken token)
     {
-        var now = clock.Now;
-        var candidates = await database.Set<AdministratorInteraction>().AsNoTracking()
-            .Where(row => row.State == AdministratorPolicy.Consumed || row.ExpiresAt <= now)
+        var candidates = await EligibleInteractions(clock.Now).AsNoTracking()
             .OrderBy(row => row.Id).Take(AdministratorPolicy.CleanupRows).ToArrayAsync(token);
         if (candidates.Length == 0)
         {
@@ -56,9 +66,7 @@ internal sealed class CeremonyCleanup(PlatformDbContext database, NativeOperatio
         var plan = new CeremonyLockPlan(false, true, candidates.Select(row => row.BrowserBudgetId).ToArray(), candidates.Select(row => row.UserId).ToArray());
         await using var transaction = await CeremonyTransaction.OpenMaintenanceAsync(database, operation, plan, token);
         var ids = candidates.Select(row => row.Id).ToArray();
-        now = clock.Now;
-        var removed = await database.Set<AdministratorInteraction>().Where(row => ids.Contains(row.Id) &&
-            (row.State == AdministratorPolicy.Consumed || row.ExpiresAt <= now)).ExecuteDeleteAsync(transaction.Token);
+        var removed = await EligibleInteractions(clock.Now).Where(row => ids.Contains(row.Id)).ExecuteDeleteAsync(transaction.Token);
         await transaction.CommitMaintenanceAsync();
         return removed;
     }

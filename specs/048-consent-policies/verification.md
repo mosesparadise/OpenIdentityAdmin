@@ -60,3 +60,21 @@ All 2,500 local Host tests passed with `--parallel none`. The earlier parallel r
 The digest-verified SQL Server manifest contains a 502,095,731-byte compressed layer. One uninterrupted 720-second pull allows roughly ten minutes for that layer at 0.84 MB/s plus time for extraction and other layers. This replaces the split window. PostgreSQL retains its single 300-second pull. Both providers require a separate 15-second digest inspection. Pull failures stop the job. All setup time counts against the existing job limit, so a slow download can still exhaust the time available for tests.
 
 Independent review confirmed the unchanged digest checks and highlighted the remaining job limit. In run 976, 18 of 27 successful SQL Server jobs with 20-minute limits spent more than 465 seconds outside preparation. A pull using all 720 seconds plus 15 seconds for inspection would leave only 465 seconds. Local Docker checks passed against cached images on both providers. The ten preparation controls and the supply chain, browser archive, CI scope, AppHost selection, evidence, browser matrix and code quality checks also passed. Hosted cold downloads remain the decisive check.
+
+In [run 978](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49372195127), SQL Server acquisition succeeded after 426 seconds for standard Chromium and 254 seconds for the Chromium retirement group. Both exceeded the previous per-attempt limit.
+
+## Scheduled cleanup · C08
+
+The [SQL Server WebKit sample](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49372195127/job/151948250271) received a redirect after consent and HTTP 503 from authorization in the independent browser. There was no callback. The hosted diagnostic cannot identify the database state at that moment.
+
+The old cleanup predicate treated every consumed MFA challenge as immediately disposable. A regression that ran issuer maintenance after approval and before code issuance failed on PostgreSQL and SQL Server. A fresh database query found the exact proof missing in both cases. Issuance and UserInfo still require that record. An older issuer running cleanup can reproduce the loss even if the request goes to a new replica.
+
+Cleanup now uses the same eligibility query for backlog telemetry, candidate selection and locked deletion. Independent review identified the separate device deadline and the need to observe pending consent and exact expiry. The [operations guide](../../docs/operations/administrator-accounts.md) describes the retained rows and unchanged capacity. Existing authority checks still reject absent, expired or revoked proof.
+
+With SDK 10.0.405 the single-worker build succeeded with zero warnings after a parallel MSBuild worker exited early. All six focused cases passed locally with zero skips. Each of these ran on PostgreSQL and SQL Server.
+
+- `ManagedConsentHttpTests.Given_EmailConsentWithoutCurrentEmail` runs maintenance during review, after approval, after code issuance and before the real UserInfo request. The proof survives until one second before expiry and is removed at equality.
+- `PublicDeviceJourneyTests` runs maintenance after browser expiry and requires successful polling, UserInfo and replay rejection. It checks the stored proof just before the latest possible access-token expiry and its deletion at equality. The final check concerns retained metadata only.
+- `CleanupTests` checks ordinary reclamation, bounded batches and unrelated live evidence.
+
+Independent review found no blocking issue in the final eligibility query or provider cases. Managed application selection, administrator selection, mutation controls and code quality passed locally.

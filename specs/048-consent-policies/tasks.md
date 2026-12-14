@@ -7,5 +7,6 @@
 - [x] C05 · Add permanent remembered approval, private linkage, exact scope and current grant checks.
 - [x] C06 · Verify migrations, provider compatibility, revocation, keyboard access and reuse across engines.
 - [x] C07 · Check image acquisition, prepare shared demo layers and verify safe callback diagnostics.
+- [x] C08 · Protect managed MFA proof across scheduled maintenance and verify bounded reclamation on both providers.
 - [ ] Record one complete hosted run including coverage and the final acceptance gate.
 - [ ] M06-A follow-up · Establish trusted managed first-party and external preapproval policies. Keep these disabled until governance can designate clients and bound scopes.
