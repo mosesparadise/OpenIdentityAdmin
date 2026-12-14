@@ -68,3 +68,14 @@ dotnet run --project tests/aspire/IdentityPlatform.Administrator.Tests --no-buil
 ```
 
 The local focused run passed all six cases without skips on PostgreSQL and SQL Server, including Chromium on both. Each profile exercised two HTTP scenarios and one browser journey. These checks included competing link ownership, matching email with a case-distinct subject, rejection of transferred reviews, audit rollback, rejected provider proofs and persisted removal. The hosted workflow separately checks the complete browser and database matrix.
+
+## Hosted acceptance
+
+[PR #217](https://github.com/mosesparadise/OpenIdentityAdmin/pull/217) merged as `232d9d3` on 14 December 2026. [Verify foundation](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085) passed all 149 jobs on the first attempt for final head `703c9fd49a76f86aea5274b046ae5ff0c55caaec`. Earlier revisions required import cleanup. Git confirmed the merge tree matched the tested revision.
+
+| Account suites | HTTP | Chromium | WebKit |
+| --- | --- | --- | --- |
+| PostgreSQL | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151294429217) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151294481446) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151294481535) |
+| SQL Server | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151294429171) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151294481455) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151294481574) |
+
+The [unit checks](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151294428981), [per-module coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151308461249) and [final acceptance gate](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49181191085/job/151309689721) passed. The controlled provider verifies the fixed registration contract. Interoperability with any particular operator's provider must still be checked before enabling it.
