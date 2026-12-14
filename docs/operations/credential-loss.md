@@ -27,6 +27,8 @@ Choose the route for the action the holder needs. Being able to sign in does not
 | Forgotten password with access to an established, confirmed mailbox | Check the password reset options below. For an enrolled account the holder still needs the app or the recovery-code route above to complete password-based sign-in. |
 | Password alone after losing the app and all codes | No second-factor reset. Check for a working passkey for sign-in. If none remains, follow [total loss](#contain-risk-and-close-the-case). |
 
+If you previously [linked an external identity](../../specs/047-oidc-federation/verification.md#account-holder-journey), you can sign in with that provider and your current local app while federation is enabled. This cannot replace the password for managing factors or recovering a lost app. A password reset preserves the link. If the provider account might be compromised, remove the link using local proof and refer the incident for containment.
+
 **A lost ordinary passkey can remain usable after app recovery.** App replacement invalidates the old codes and issuer sessions, preserves passkeys and leaves application grants unchanged. Replace or remove a missing key explicitly with the password and fresh app proof. This withdraws all synced copies from issuer use.
 
 ### Forgotten ordinary password

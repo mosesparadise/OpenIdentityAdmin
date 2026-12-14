@@ -121,7 +121,7 @@ public sealed class OrdinaryPasskeyBrowserTests(BootstrapFixture fixture)
     }
 
     /// <summary>Completes the prerequisite without bypassing password or app authentication.</summary>
-    private static async Task<(string, string[])> EnrollAsync(IPage page)
+    internal static async Task<(string, string[])> EnrollAsync(IPage page)
     {
         await SubmitPasswordAsync(page);
         await PressAsync(page, AriaRole.Link, Connect);

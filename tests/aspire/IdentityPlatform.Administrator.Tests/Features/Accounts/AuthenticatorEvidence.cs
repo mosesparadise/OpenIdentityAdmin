@@ -69,10 +69,10 @@ internal static class AuthenticatorEvidence
     }
 
     /// <summary>Requires a partial authentication cookie and no account access after the password step.</summary>
-    internal static async Task<Dictionary<string, string>> BeginAsync(OrdinarySessionBrowser browser, string password = Credential)
+    internal static async Task<Dictionary<string, string>> BeginAsync(OrdinarySessionBrowser browser, string password = Credential, string name = Owner)
     {
         var form = await browser.FormAsync(OrdinarySessionBrowser.Login);
-        form[Username] = Owner;
+        form[Username] = name;
         form[Password] = password;
         using var result = await browser.PostAsync(OrdinarySessionBrowser.Login, form);
         Assert.Equal(HttpStatusCode.Redirect, result.StatusCode);

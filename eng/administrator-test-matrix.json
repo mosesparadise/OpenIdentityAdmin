@@ -180,7 +180,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"PostgreSql\", change: \"deleted\")",
@@ -1574,7 +1574,10 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.FederationBrowserTests.Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -1756,7 +1759,7 @@
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[AspNetUserStore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"[aspnetuserstore]\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"unsafe provider\")",
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")",
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_SelectedMaterial_When_TrackedBindingsMutate_Then_NativeAccessIsDeniedAndLeaseClears(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"browser\")",
     "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_VerifiedStaging_When_BindingChanges_Then_InstallationIsDenied(provider: \"SqlServer\", change: \"deleted\")",
@@ -3255,7 +3258,10 @@
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AWaitingAssertion_When_RecoveryCodesOrTheAppChange_Then_StaleProofCannotRestoreAccess(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AZeroCounterDevice_When_AdministratorsSubmitTheSameAssertion_Then_OneVerifiedSessionCommits(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AdministratorPasskeyHttpTests.Given_AnAdministratorKey_When_ReplacementAuditFails_Then_OnlyACommittedReplacementInvalidatesIt(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Browser.AdministratorPasskeyBrowserTests.Given_AnAdministrator_When_ChoosingAPasskey_Then_OnlyVerifiedProofFinishesTheApplicationLogin(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Browser.FederationBrowserTests.Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -10296,7 +10302,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"［AspNetUserStore］\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"PostgreSql\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -10416,7 +10422,7 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"［AspNetUserStore］\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Factors.DenialTests.Given_ReservedProviderAlias_When_GenericTokenApisRun_Then_PlaintextFallbackIsDenied(provider: \"SqlServer\", alias: \"\uff3bAspNetUserStore\uff3d\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Factors",
@@ -70052,6 +70058,136 @@
           "key": "Category",
           "value": "Browser"
         },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.FederationBrowserTests.Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "FederationBrowserTests",
+        "methodName": "Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Browser.FederationBrowserTests.Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Browser",
+        "typeName": "FederationBrowserTests",
+        "methodName": "Given_AnEnrolledOwner_When_CrossingSites_Then_TheyCanConfirmUseAndRemoveTheirLink",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "BrowserStory",
+          "value": "Accounts"
+        },
+        {
+          "key": "Category",
+          "value": "Browser"
+        },
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "FederationHttpTests",
+        "methodName": "Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "FederationHttpTests",
+        "methodName": "Given_AnEnrolledOwner_When_LinkingThenSigningIn_Then_OnlyTheExactSubjectAndFreshAppAreAccepted",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "FederationHttpTests",
+        "methodName": "Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Accounts.FederationHttpTests.Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Accounts",
+        "typeName": "FederationHttpTests",
+        "methodName": "Given_AnExternalChallenge_When_IdentityValidationFails_Then_NoLocalProofIsIssued",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
         {
           "key": "Provider",
           "value": "SqlServer"

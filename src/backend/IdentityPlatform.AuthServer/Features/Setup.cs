@@ -1,6 +1,7 @@
 using IdentityPlatform.AuthServer.Composition;
 using IdentityPlatform.AuthServer.Features.Accounts;
 using IdentityPlatform.AuthServer.Features.Accounts.Browser;
+using IdentityPlatform.AuthServer.Features.Accounts.Federation;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
 using IdentityPlatform.AuthServer.Features.Issuer;
 using IdentityPlatform.AuthServer.Features.LocalDemo;
@@ -55,6 +56,10 @@ internal static class Setup
         }
         var recovery = startup.AdministratorProtocol is not null &&
             builder.Configuration.GetValue<bool>(IdentityPlatform.Core.Features.Users.RequestUserRecovery.EnabledSetting);
+        if (FederationProfile.Read(builder.Configuration, recovery ? startup.Credentials?.Issuer : null) is { } federation)
+        {
+            builder.Services.AddFederation(federation);
+        }
         var reset = SelfServiceResetPolicy.Read(builder.Configuration, recovery ? startup.Credentials?.Issuer : null);
         var registration = RegistrationProtection.Read(builder.Configuration, recovery ? startup.Credentials?.Issuer : null);
         if (startup.PilotEnabled || startup.AdministratorEnabled)

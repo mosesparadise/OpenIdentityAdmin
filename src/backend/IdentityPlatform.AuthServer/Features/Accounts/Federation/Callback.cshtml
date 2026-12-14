@@ -1,0 +1,18 @@
+@page "/account/external/callback"
+@using IdentityPlatform.AuthServer.Features.Accounts.Federation
+@model CallbackModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<StartModel> Text
+@{ ViewData["Title"] = Text["Title"]; }
+<section class="card" data-ordinary-account aria-labelledby="heading">
+  <h1 id="heading">@Text["Title"]</h1>
+  @if (Model.Ticket is { } ticket)
+  {
+    <p>@Text[Model.Linking ? "Confirm" : "Verify", Model.Provider]</p>
+    <partial name="_Review" model='(ticket, Model.Linking, Model.Linking ? "Link" : "SignIn")' />
+  }
+  else
+  {
+    <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["Failed"]</p></div>
+  }
+  <p><a href="/account/sign-in">@Text["Local"]</a></p>
+</section>

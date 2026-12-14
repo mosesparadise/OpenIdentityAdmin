@@ -24,6 +24,10 @@ internal static class ProtocolHosting
         }
         else if (endpoint == OpenIddictServerEndpointType.Unknown)
         {
+            if (!Accounts.Federation.FederationBoundary.Admit(http))
+            {
+                return;
+            }
             var account = profiles.Pilot && http.GetEndpoint()?.Metadata.GetMetadata<PilotAccountEndpoint>() is not null;
             request.Bind(http, endpoint, account ? ProtocolHostMode.PilotAccount : ProtocolHostMode.Unknown);
             if (account)

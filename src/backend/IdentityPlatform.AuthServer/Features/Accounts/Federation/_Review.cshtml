@@ -1,0 +1,18 @@
+@using IdentityPlatform.AuthServer.Features.Accounts.Federation
+@model (string Ticket, bool Password, string Action)
+@inject Microsoft.Extensions.Localization.IStringLocalizer<StartModel> Text
+<form method="post" asp-antiforgery="true" action="@FederationProfile.Start">
+  <input type="hidden" name="@Review.Field" value="@Model.Ticket" />
+  @if (Model.Password)
+  {
+    <div class="field">
+      <label for="password">@Text["Password"]</label>
+      <input id="password" name="Password" type="password" autocomplete="current-password" required maxlength="256" />
+    </div>
+  }
+  <div class="field">
+    <label for="code">@Text["Code"]</label>
+    <input id="code" name="@Review.Code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required />
+  </div>
+  <button type="submit" class="@(Model.Action == "Remove" ? "secondary" : "primary")">@Text[Model.Action]</button>
+</form>

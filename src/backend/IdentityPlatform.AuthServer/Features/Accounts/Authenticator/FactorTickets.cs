@@ -69,7 +69,10 @@ internal sealed class FactorTickets(IDataProtectionProvider keys, FactorProtecti
 }
 
 /// <summary>Holds no password, session handle or authority beyond finishing the pending factor check.</summary>
-internal sealed record PasswordChallenge(string Subject, string Stamp, Guid Id, long Issued);
+internal record AppChallenge(string Subject, string Stamp, Guid Id, long Issued);
+
+/// <summary>Only a password-proven challenge also authorizes lost-device recovery.</summary>
+internal sealed record PasswordChallenge(string Subject, string Stamp, Guid Id, long Issued) : AppChallenge(Subject, Stamp, Id, Issued);
 
 /// <summary>Protects a server-generated enrollment key until the original setup form expires.</summary>
 internal sealed record SetupKey(string Seed, long Issued, string Binding);

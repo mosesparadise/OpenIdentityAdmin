@@ -32,10 +32,11 @@ internal static class Setup
         services.AddSingleton<DummyPassword>();
         services.AddAntiforgery(AccountOptions.Antiforgery);
         services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(AccountOptions.Form);
-        services.AddRazorPages(options =>
+        services.AddRazorPages();
+        services.AddOptions<Microsoft.AspNetCore.Mvc.RazorPages.RazorPagesOptions>().Configure<IServiceProvider>((options, provider) =>
         {
             options.RootDirectory = AccountPolicy.PageRoot;
-            options.Conventions.Add(new AccountPageConvention(pilot, administrator, browser is not null, managed, recovery, registration is not null, reset is not null));
+            options.Conventions.Add(new AccountPageConvention(pilot, administrator, browser is not null, managed, recovery, registration is not null, reset is not null, provider.GetService<Federation.FederationProfile>() is not null));
         });
         if (administrator || recovery)
         {
