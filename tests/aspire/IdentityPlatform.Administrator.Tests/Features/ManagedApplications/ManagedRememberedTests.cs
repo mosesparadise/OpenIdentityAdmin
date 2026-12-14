@@ -25,7 +25,7 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies(string provider)
     {
-        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
+        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, clock: new FactorClock(TimeProvider.System));
         var first = await RememberAsync(test);
         var second = new ManagedTokenFlow(test);
         await second.CacheAsync();
@@ -53,7 +53,7 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(string provider)
     {
-        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
+        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, clock: new FactorClock(TimeProvider.System));
         await ManagedConsentTest.SeedAsync(test);
         await RememberAsync(test);
         var expanded = new ManagedTokenFlow(test, Extra);

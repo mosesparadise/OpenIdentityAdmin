@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
+using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using Microsoft.Playwright;
 
@@ -52,11 +53,19 @@ internal static class ApplicationScopeConsentEvidence
     }
 
     /// <summary>Uses the current UI registration and shared real account ceremony without replacing issuer forms or relying-party checks.</summary>
-    private static Task<ManagedBrowserFlow> JourneyAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
-        ApplicationEditorRegistration registration, ManagedTokenProjection projection, bool approve, BrowserConsent choice = BrowserConsent.Once) =>
-        ManagedBrowserJourney.RunAsync(page, relyingParty, registration, environment.Issuer.Account.Journey.Lease.Username,
-            environment.Issuer.Account.Journey.Lease.Password, () => IssuerContinuationProviderFixture.UnusedCodeAsync(environment.Issuer.Account.Journey),
-            environment.Issuer.Account.ActorId, approve, choice == BrowserConsent.Once ? PresentationAsync : null, projection, choice);
+    private static async Task<ManagedBrowserFlow> JourneyAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
+        ApplicationEditorRegistration registration, ManagedTokenProjection projection, bool approve, BrowserConsent choice = BrowserConsent.Once)
+    {
+        var journey = environment.Issuer.Account.Journey;
+        if (choice != BrowserConsent.Once)
+        {
+            var accepted = await IssuerContinuationProviderFixture.AcceptedCodesAsync(journey);
+            await FactorOracle.PrepareUnusedCodeAsync(journey.Seed, accepted.ToHashSet(StringComparer.Ordinal), TestContext.Current.CancellationToken);
+        }
+        return await ManagedBrowserJourney.RunAsync(page, relyingParty, registration, journey.Lease.Username, journey.Lease.Password,
+            () => IssuerContinuationProviderFixture.UnusedCodeAsync(journey), environment.Issuer.Account.ActorId, approve,
+            choice == BrowserConsent.Once ? PresentationAsync : null, projection, choice);
+    }
 
     /// <summary>Checks visible scope/resource/disclosure and both themes with existing keyboard/reflow and sanitized axe assertions.</summary>
     private static async Task PresentationAsync(IPage page)

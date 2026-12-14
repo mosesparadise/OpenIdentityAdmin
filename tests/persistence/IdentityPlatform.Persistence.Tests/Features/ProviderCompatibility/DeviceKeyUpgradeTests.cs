@@ -81,8 +81,13 @@ public sealed class DeviceKeyUpgradeTests
         await fixture.MigrateAsync(human);
         await RequirePollingAsync(fixture);
         await RequireKeysAsync(fixture);
+        // Exercise today's native cleanup on its matching schema, then verify every retained device row on the historical schema.
+        await fixture.MigrateAsync(null);
         await NativeDevicePollEvidence.RequireAsync(fixture);
+        var current = RemoveKeyAudit(provider, await fixture.SnapshotAsync(provider));
+        await fixture.MigrateAsync(human);
         var bound = await fixture.SnapshotAsync(provider);
+        RequireEqual(current, bound);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(provider == Postgres ? PgMigration : SqlMigration));
         RequireEqual(bound, await fixture.SnapshotAsync(provider));
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(previous));
@@ -238,6 +243,7 @@ public sealed class DeviceKeyUpgradeTests
     {
         const string Human = "ManagedLoginInteraction", Consent = "ConsentAuthorizationId";
         const string PgType = "character varying", SqlType = "nvarchar";
+        const string Optional = "YES", IdentifierLength = "400";
         const int Name = 5, Nullable = 8, Type = 9, Length = 10;
         var migration = provider == Postgres ? PgConsent : SqlConsent;
         if (!source[AdministratorUpgradeWitness.PlatformHistory].Any(row => Parts(row)[0] == migration))
@@ -248,9 +254,9 @@ public sealed class DeviceKeyUpgradeTests
         var columns = source[DatabaseSnapshot.Columns];
         var added = Assert.Single(columns, row => Parts(row) is [Schema, Human, ..] cells && cells[Name] == Consent);
         var fields = Parts(added);
-        Assert.Equal("YES", fields[Nullable]);
+        Assert.Equal(Optional, fields[Nullable]);
         Assert.Equal(provider == Postgres ? PgType : SqlType, fields[Type]);
-        Assert.Equal("400", fields[Length]);
+        Assert.Equal(IdentifierLength, fields[Length]);
         result[DatabaseSnapshot.Columns] = columns.Except([added]).ToArray();
         var query = TablePrefix + Human + '"';
         result[query] = source[query].Select(row =>
