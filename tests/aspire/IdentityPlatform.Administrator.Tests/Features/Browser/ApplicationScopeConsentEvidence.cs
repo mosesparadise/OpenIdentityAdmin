@@ -44,6 +44,7 @@ internal static class ApplicationScopeConsentEvidence
         Assert.Equal(snapshot.Tokens.Length + 1, after.Tokens.Length);
         Assert.Equal(snapshot.Authorizations, after.Authorizations);
         Assert.Single(after.Interactions, value => value.State == ManagedLoginState.Denied);
+        relyingParty.EndDenied(cancelled);
         var remembered = await JourneyAsync(environment, page, relyingParty, registration, projection, true, BrowserConsent.Remember);
         var reused = await JourneyAsync(environment, page, relyingParty, registration, projection, true, BrowserConsent.Reuse);
         var decisions = (await evidence.SnapshotAsync(applicationOnly: true)).Interactions.Where(value => value.ConsentAuthorizationId is not null).ToArray();

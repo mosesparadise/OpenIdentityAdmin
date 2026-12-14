@@ -101,6 +101,17 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
         return flow;
     }
 
+    /// <summary>Releases the exact denied attempt after the issuer confirms cancellation without calling the relying party.</summary>
+    internal void EndDenied(ManagedBrowserFlow denied)
+    {
+        Assert.Same(denied, flow);
+        Assert.True(denied.Started);
+        Assert.False(denied.Completion.Task.IsCompleted);
+        Assert.Equal(0, denied.Callbacks);
+        Assert.Equal(0, denied.Exchanges);
+        flow = null;
+    }
+
     /// <summary>Establishes real secure browser correlation before redirecting to genuine native authorization caching.</summary>
     private IResult Begin(HttpContext context)
     {
