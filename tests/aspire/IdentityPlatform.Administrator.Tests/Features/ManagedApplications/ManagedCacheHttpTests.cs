@@ -1,6 +1,10 @@
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 
@@ -15,6 +19,7 @@ public sealed class ManagedCacheHttpTests(BootstrapFixture fixture)
     public async Task Given_RealManagedRegistration_When_NativeCacheAndResumeRun_Then_OnlyBoundAnonymousRequestCommits(string provider)
     {
         await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
+        await RequireExplicitRegistrationAsync(test);
         var before = await test.SnapshotAsync();
         var initial = ManagedCacheTestContext.Initial();
         using var response = await test.SendAsync(initial);
@@ -44,5 +49,31 @@ public sealed class ManagedCacheHttpTests(BootstrapFixture fixture)
         Assert.Equal(OpenIddictConstants.Statuses.Valid, Assert.Single(after.Tokens).Status);
         Assert.Equal(before.Sessions, after.Sessions);
         Assert.Equal(0, after.Authorizations);
+    }
+
+    /// <summary>Native consent metadata alone must never authorize a managed login or create a request token.</summary>
+    private static async Task RequireExplicitRegistrationAsync(ManagedCacheTestContext test)
+    {
+        foreach (var unsupported in new[] { OpenIddictConstants.ConsentTypes.Implicit, OpenIddictConstants.ConsentTypes.External })
+        {
+            await ChangeConsentAsync(test, OpenIddictConstants.ConsentTypes.Explicit, unsupported);
+            var before = await ManagedJourneyEvidence.DigestAsync(test);
+            using var denied = await test.SendAsync(ManagedCacheTestContext.Initial());
+            await ManagedCacheTestContext.UnavailableAsync(denied);
+            Assert.Equal(before, await ManagedJourneyEvidence.DigestAsync(test));
+            await ChangeConsentAsync(test, unsupported, OpenIddictConstants.ConsentTypes.Explicit);
+        }
+    }
+
+    /// <summary>Simulates isolated registration drift on the disposable provider independently of the issuer's profile checks.</summary>
+    private static async Task ChangeConsentAsync(ManagedCacheTestContext test, string expected, string next)
+    {
+        await using var scope = test.Http.Scope();
+        var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var token = TestContext.Current.CancellationToken;
+        var registration = await database.Set<OpenIddictEntityFrameworkCoreApplication>().SingleAsync(row => row.Id == test.Id, token);
+        Assert.Equal(expected, registration.ConsentType);
+        registration.ConsentType = next;
+        Assert.Equal(1, await database.SaveChangesAsync(token));
     }
 }

@@ -73,6 +73,7 @@ public sealed class ManagedHumanHttpTests(BootstrapFixture fixture)
         var final = await test.SnapshotAsync();
         var row = Assert.Single(final.Interactions);
         Assert.Equal(approve ? ManagedLoginState.Approved : ManagedLoginState.Denied, row.State);
+        Assert.Null(row.ConsentAuthorizationId);
         Assert.Equal(original.ExpiresAt, row.ExpiresAt);
         Assert.Equal(test.Http.Now.ToUnixTimeSeconds(), row.ConsentVerifiedAt);
         Assert.Equal(original.RequestId, row.RequestId);
