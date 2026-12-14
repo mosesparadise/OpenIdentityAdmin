@@ -78,3 +78,14 @@ With SDK 10.0.405 the single-worker build succeeded with zero warnings after a p
 - `CleanupTests` checks ordinary reclamation, bounded batches and unrelated live evidence.
 
 Independent review found no blocking issue in the final eligibility query or provider cases. Managed application selection, administrator selection, mutation controls and code quality passed locally.
+
+## Hosted acceptance
+
+[PR #219](https://github.com/mosesparadise/OpenIdentityAdmin/pull/219) merged as `1063fb2` on 14 December 2026. [Verify foundation](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/attempts/1) passed all 149 jobs on the first attempt for final head `d0b389b01afb4ed5d3fd95b569dcb8dbfc96024e`. Git confirmed that the merged tree matched the tested revision. All 134 database image preparations passed.
+
+| Provider | Ceremony cleanup | Admission | Issuance | Disclosure | Consent in Chromium | Consent in WebKit |
+| --- | --- | --- | --- | --- | --- | --- |
+| PostgreSQL | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969104821) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969108366) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969108063) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969121335) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969246781) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969254358) |
+| SQL Server | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969105400) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969108564) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969108464) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969108389) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969250622) | [Passed](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969258081) |
+
+All four sample suites passed, including the [SQL Server WebKit sample](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969101216). The [unit suite](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/151969101280), [per-module coverage](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/152014370589) and [final acceptance gate](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49378022752/job/152016329777) passed on this same attempt. Trusted first-party and external preapproval policy remain outside this delivery, as does personal grant management.
