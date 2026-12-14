@@ -67,7 +67,8 @@ internal static class ManagedPrincipal
             ? (protectedCode || requestedAge) && ManagedAuthenticationTime.Requested(principal, row) : !requestedAge) &&
         ManagedAuthenticationTime.Matches(principal, authenticatedAt, prepared: false) &&
         principal.GetClaim(OpenIddictConstants.Claims.Subject) == row.UserId && principal.GetClaim(ManagedDemand.SelectorClaim) == selector &&
-        principal.GetClaim(ConsentId) == row.ConsentAuthorizationId &&
+        (row.ConsentAuthorizationId is null ? principal.FindFirst(ConsentId) is null :
+            principal.FindFirst(ConsentId) is { Type: ConsentId, ValueType: ClaimValueTypes.String, Value.Length: > 0 } consent && consent.Value == row.ConsentAuthorizationId) &&
         principal.GetClaim(ManagedDemand.RevisionClaim) == row.ApplicationRevision.ToString(CultureInfo.InvariantCulture) &&
         ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) &&
         principal.GetScopes().SequenceEqual(ManagedScopeBinding.Read(row).Granted, StringComparer.Ordinal) &&

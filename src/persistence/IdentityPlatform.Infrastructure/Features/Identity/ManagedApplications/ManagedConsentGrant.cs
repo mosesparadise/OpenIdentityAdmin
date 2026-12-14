@@ -91,7 +91,10 @@ internal static class ManagedConsentGrant
         descriptor.Properties.Add(Policy, JsonSerializer.SerializeToElement(Binding(row)));
         var grant = await manager.CreateAsync(descriptor, token);
         var after = await ManagedNativeBudget.ReadAsync(scope, row.ObservedAt, token);
-        if (after != (before with { Authorizations = before.Authorizations + 1 }) || !await MatchesAsync(scope, manager, grant, row, token))
+        if (after != (before with
+        {
+            Authorizations = before.Authorizations + 1
+        }) || !await MatchesAsync(scope, manager, grant, row, token))
         {
             throw ProtocolStorageOwner.Unavailable();
         }

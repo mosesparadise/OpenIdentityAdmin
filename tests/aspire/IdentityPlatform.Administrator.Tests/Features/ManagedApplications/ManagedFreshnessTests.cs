@@ -50,7 +50,10 @@ public sealed class ManagedFreshnessTests(BootstrapFixture fixture)
         await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
         var flow = new ManagedTokenFlow(test);
         await flow.CacheAsync(Both, Zero);
-        using var changed = await test.SendAsync(new(flow.Resume) { [OpenIddictConstants.Parameters.MaxAge] = One });
+        using var changed = await test.SendAsync(new(flow.Resume)
+        {
+            [OpenIddictConstants.Parameters.MaxAge] = One
+        });
         Assert.Null(changed.Headers.Location);
         await flow.DecideAsync();
         var row = Assert.Single((await test.SnapshotAsync()).Interactions);
