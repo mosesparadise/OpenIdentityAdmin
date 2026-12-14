@@ -128,6 +128,8 @@ class NativeImagePreparationTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/verify.yml').read_text()
         jobs = dict(re.findall(r'(?ms)^  ([a-z][a-z-]*):\n(.*?)(?=^  [a-z][a-z-]*:\n|\Z)', workflow))
         expected = {'verify': 20, 'browser': 20, 'mutations': 30, 'administrator-mutations': 30, 'governance-mutations': 30, 'administrator-protocol-mutations': 30, 'pilot-replay-mutations': 30, 'browser-session-mutations': 30, 'application-mutations': "${{ matrix.provider == 'SqlServer' && 55 || 45 }}", 'application-retirement-mutations': 45, 'managed-application-mutations': 30}
+        for job, limit in [('verify', 16), ('browser', 12)]:
+            self.assertIn(f'      max-parallel: {limit}\n      fail-fast: false\n', jobs[job])
         selected = {name for name, body in jobs.items() if 'scripts/prepare_native_image.py' in body}
         self.assertEqual(set(expected), selected)
         for job, minutes in expected.items():

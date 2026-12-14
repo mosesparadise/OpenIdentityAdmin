@@ -133,6 +133,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ (matrix.apphost_group == 'LocalDemo' || startsWith(matrix.apphost_group, 'Sample')) && 40 || (matrix.partition == 'administrator' && matrix.story == 'Accounts') && 30 || 20 }}
     strategy:
+      # Limit simultaneous registry and package downloads on cold hosted runners.
+      max-parallel: 16
       fail-fast: false
       matrix:
         include:
@@ -293,6 +295,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
+      # Limit simultaneous registry and package downloads on cold hosted runners.
+      max-parallel: 12
       fail-fast: false
       matrix: ${{ fromJSON(needs.browser-plan.outputs.matrix) }}
     env:
