@@ -1,8 +1,10 @@
 # Delivery roadmap and task register
 
-## Awaiting full verification — M06-A managed consent, 14 December 2026
+## Completed — M06-A managed explicit consent, 14 December 2026
 
-Managed application sign-in has separate one-time and remembered approval choices. Each sign-in still requires a password and a new authenticator code. Changed scope policy or an explicit consent prompt requires another review. A valid silent request receives a login error without any account page. [Plan and scenarios](../specs/048-consent-policies/spec.md) · [Rollout and verification](../specs/048-consent-policies/verification.md) · [Tasks](../specs/048-consent-policies/tasks.md)
+Managed application sign-in has separate one-time and remembered approval choices. Each sign-in still requires a password and a new authenticator code. Changed scope policy or an explicit consent prompt requires another review. A valid silent request receives a login error without any account page. [PR #219](https://github.com/mosesparadise/OpenIdentityAdmin/pull/219) · [Plan and scenarios](../specs/048-consent-policies/spec.md) · [Hosted acceptance](../specs/048-consent-policies/verification.md#hosted-acceptance) · [Tasks](../specs/048-consent-policies/tasks.md)
+
+Trusted first-party designation and external preapproval remain open under M06-A. Personal grant management remains open under M06-C.
 
 ## Completed — M05-D external sign-in for ordinary accounts, 14 December 2026
 
