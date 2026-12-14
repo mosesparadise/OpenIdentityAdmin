@@ -32,6 +32,28 @@ internal static class SecurityBrowserJourney
     private const string Tab = "Tab";
     private const string Focus = "selector => document.activeElement === document.querySelector(selector)";
     private const string Overflow = "document.documentElement.scrollWidth <= window.innerWidth";
+    private const string ThemeIsolation = """
+        () => {
+            const label = document.getElementById('theme-control'), select = document.getElementById('theme');
+            const root = getComputedStyle(document.documentElement), body = getComputedStyle(document.body);
+            const tokens = ['--page', '--text', '--muted', '--surface', '--font'];
+            const colors = style => [style.color, style.backgroundColor].join('/');
+            return [label, select].every(element => {
+                const parent = element.parentElement, original = parent.getAttribute('style');
+                const before = colors(getComputedStyle(element));
+                try {
+                    for (const property of [...tokens, 'color-scheme', 'font-family']) parent.style.setProperty(property, 'initial');
+                    const style = getComputedStyle(element);
+                    return !getComputedStyle(parent).getPropertyValue('--text').trim() &&
+                        colors(style) === before && style.colorScheme === root.colorScheme && style.fontFamily === body.fontFamily &&
+                        tokens.every(name => style.getPropertyValue(name).trim() === root.getPropertyValue(name).trim());
+                } finally {
+                    if (original === null) parent.removeAttribute('style');
+                    else parent.setAttribute('style', original);
+                }
+            });
+        }
+        """;
     private const string Storage = "JSON.stringify({local: {...localStorage}, session: {...sessionStorage}})";
     private const string Saved = "I have saved my codes";
     private const string Error = "#error-summary";
@@ -112,6 +134,11 @@ internal static class SecurityBrowserJourney
     {
         await page.Locator(Setup).WaitForAsync();
         await PageAsync(page, scripted);
+        if (scripted)
+        {
+            // After the unmodified axe scan, simulate lost inheritance before any factor is read.
+            Assert.True(await page.EvaluateAsync<bool>(ThemeIsolation));
+        }
         var seed = await page.Locator(Setup).InputValueAsync();
         var code = FactorOracle.Code(seed, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         if (scripted)
