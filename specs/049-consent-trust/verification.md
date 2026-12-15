@@ -75,7 +75,7 @@ dotnet test --project tests/aspire/IdentityPlatform.Administrator.Tests --no-bui
  "$prefix.Bootstrap.BootstrapProcessTests.Given_BootstrapProcess*" --parallel none
 ```
 
-The 146 local application, browser session, lifecycle, protocol admission, administrator, managed application and persistence selection, mutation and CI scope checks passed. The repository quality gate, whitespace and IDE0005 checks passed. Hosted checks on this revision remain required for both browser engines and coverage. No browser or API contract changed.
+The 146 local application, browser session, lifecycle, protocol admission, administrator, managed application and persistence selection, mutation and CI scope checks passed. The first hosted run exposed stale issuer and AppHost assertions for the persistence partition. Both now require all 45 cases per provider. The additional 58 issuer, AppHost, browser and report controls passed locally. The repository quality gate, whitespace and IDE0005 checks passed. Hosted checks on this revision remain required for both browser engines and coverage. No browser or API contract changed.
 
 ## Remaining evidence for A-011
 
