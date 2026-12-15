@@ -85,7 +85,7 @@ def registration_runs(matrix, provider, inventory, original, discover):
     classes = set(matrix['application_groups']['Registration']['classes'])
     mutations = {name for name in classes if name.startswith(('ApplicationLifecycle', 'ApplicationScope', 'ApplicationMutation'))}
     return verified_class_runs(provider, 'Applications', inventory, original, discover, (
-        ('EditorAndCloning', classes - mutations, 68), ('LifecycleScopesAndMutations', mutations, 73)))
+        ('EditorAndCloning', classes - mutations, 70), ('LifecycleScopesAndMutations', mutations, 73)))
 
 
 def browser_application_runs(matrix, provider, inventory, original, discover):

@@ -24,7 +24,7 @@ internal static class HistoricalBootstrap
     private const string Password = "Password", Initialized = "administrator-initialization", Operator = "deployment-operator", Target = "user";
     private const string Pending = "enrollment-pending", OperatorReference = "synthetic-operator";
     private const int OriginalVersion = 1, DeletionBundleVersion = 2, PreapprovalVersion = 3;
-    private const string ConsentSuffix = "_RememberedConsent", DeleteUsers = "users.delete";
+    private const string PermissionSuffix = "_ConsentPreapprovalPermission", ConsentSuffix = "_RememberedConsent", DeleteUsers = "users.delete";
     private const string PreapprovalDowngrade = "A newer bootstrap receipt prevents preapproval downgrade";
     private const string DowngradeRejected = "Account deletion evidence or a newer bootstrap receipt prevents downgrade";
     private const string ControlledDeletion = "_ControlledAccountDeletion", OrdinarySession = "_OrdinaryIssuerSession";
@@ -127,6 +127,8 @@ internal static class HistoricalBootstrap
         await using var scope = lease.Administrator.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         Assert.Equal(PreapprovalVersion, await db.Set<AdministratorBootstrapReceipt>().Select(value => value.BundleVersion).SingleAsync(token));
+        var permission = db.Database.GetMigrations().Single(name => name.EndsWith(PermissionSuffix, StringComparison.Ordinal));
+        await db.GetService<IMigrator>().MigrateAsync(permission, token);
         var before = await BootstrapSnapshot.SnapshotAsync(lease);
         var history = await db.Database.GetAppliedMigrationsAsync(token);
         var error = await Assert.ThrowsAnyAsync<DbException>(() => db.GetService<IMigrator>().MigrateAsync(BeforePreapproval(db), token));

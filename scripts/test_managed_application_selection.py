@@ -34,8 +34,8 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
         require_group_selections(self.catalogue, self.groups[provider], provider, STORY, self.matrix, self.inventory)
 
     def test_Given_DefaultOrExplicitStory_When_Grouped_Then_EveryPriorIdentityRunsExactlyOnce(self):
-        self.assertEqual(3269, len(self.catalogue))
-        for provider, total in (('PostgreSql', 1489), ('SqlServer', 1594)):
+        self.assertEqual(3273, len(self.catalogue))
+        for provider, total in (('PostgreSql', 1491), ('SqlServer', 1596)):
             self.verify(provider)
             expected = [(STORY, 'Admission', 63), (STORY, 'Issuance', 50), (STORY, 'Disclosure', 48)]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))

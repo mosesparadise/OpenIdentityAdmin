@@ -1,5 +1,6 @@
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Catalogue;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using OpenIddict.EntityFrameworkCore.Models;
@@ -39,6 +40,13 @@ internal sealed class ApplicationCloneSaveFault(ApplicationCloneDefect defect) :
                 affected = await database.Set<ApplicationCloneAuditDetail>().Where(row => row.AuditId == detail.AuditId)
                     .ExecuteUpdateAsync(update => update.SetProperty(row => row.SourceApplicationId, Substitution), cancellationToken);
                 break;
+            case ApplicationCloneDefect.SourceConsent:
+            case ApplicationCloneDefect.DestinationConsent:
+                var target = defect == ApplicationCloneDefect.SourceConsent ? detail.SourceApplicationId :
+                    await database.Set<SecurityAuditIntent>().Where(row => row.Id == detail.AuditId).Select(row => row.TargetId).SingleAsync(cancellationToken);
+                affected = await database.Set<ApplicationConsentPolicy>()
+                    .Where(row => row.ApplicationId == target).ExecuteDeleteAsync(cancellationToken);
+                break;
             case ApplicationCloneDefect.SourcePolicy:
                 affected = await database.Set<ApplicationPolicy>().Where(row => row.ApplicationId == detail.SourceApplicationId)
                     .ExecuteUpdateAsync(update => update.SetProperty(row => row.Enabled, false), cancellationToken);
@@ -61,5 +69,5 @@ internal sealed class ApplicationCloneSaveFault(ApplicationCloneDefect defect) :
 /// <summary>Names independent corruption boundaries without using an exception as the expected fault itself.</summary>
 public enum ApplicationCloneDefect
 {
-    Provenance, SourcePolicy, SourceNative, Catalogue
+    Provenance, SourcePolicy, SourceNative, Catalogue, SourceConsent, DestinationConsent
 }

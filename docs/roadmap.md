@@ -2,7 +2,7 @@
 
 ## In progress — M06-A managed consent trust, 15 December 2026
 
-The owner approved [A-011](amendments/A-011-managed-consent-trust.md). The [permission upgrade](operations/administrator-accounts.md#consent-preapproval-permission-upgrade) reserves `applications.preapprove` for PlatformAdministrator. All managed applications still require explicit consent. [Policy storage, designation, external approvals and issuer enforcement](../specs/049-consent-trust/tasks.md) remain open. [Verification](../specs/049-consent-trust/verification.md) · [Explicit consent regressions](https://github.com/mosesparadise/OpenIdentityAdmin/pull/221). Personal grant management remains open under M06-C.
+The owner approved [A-011](amendments/A-011-managed-consent-trust.md). [PR #222](https://github.com/mosesparadise/OpenIdentityAdmin/pull/222) reserved `applications.preapprove` for PlatformAdministrator. The [policy upgrade](operations/administrator-accounts.md#explicit-consent-policy-upgrade) gives existing, new and cloned confidential web clients independent explicit decisions. Missing policy blocks issuance. [Privileged designation, external approvals and issuer exceptions](../specs/049-consent-trust/tasks.md) remain open. [Verification](../specs/049-consent-trust/verification.md) · [Explicit consent regressions](https://github.com/mosesparadise/OpenIdentityAdmin/pull/221). Personal grant management remains open under M06-C.
 
 ## Completed — M06-A managed explicit consent, 14 December 2026
 

@@ -64,6 +64,12 @@ public sealed class ApplicationRetirementReferenceTests(BootstrapFixture fixture
     public async Task Given_PersistedRetirement_When_EnabledStateOrReceiptParentIsMutated_Then_DatabaseRejectsAndCompleteStateRemains(string provider)
     {
         await using var test = await ApplicationRetirementTestContext.CreateAsync(fixture, provider);
+        // Isolate the retirement foreign key and prove emergency retirement survives a missing decision.
+        await using (var scope = test.Fixture.Scope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            Assert.Equal(1, await database.Set<ApplicationConsentPolicy>().Where(row => row.ApplicationId == test.Id).ExecuteDeleteAsync(test.Token));
+        }
         await test.RetireAsync(test.Intent());
         var before = await test.SnapshotAsync();
         await using (var scope = test.Fixture.Scope())

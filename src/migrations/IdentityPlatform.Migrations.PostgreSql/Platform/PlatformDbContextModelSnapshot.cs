@@ -354,6 +354,29 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.ToTable("ApplicationCloneAuditDetail", "platform");
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationConsentPolicy", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("ApplicationConsentPolicy", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_ApplicationConsentPolicy_Explicit", " \"Mode\" = 'explicit' AND RIGHT(\"Mode\", 1) = 't' AND \"Revision\" = 1 ");
+                        });
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationKeyApproval", b =>
                 {
                     b.Property<string>("ApplicationId")
@@ -2567,6 +2590,15 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         .WithOne()
                         .HasForeignKey("IdentityPlatform.Infrastructure.Features.Applications.ApplicationCloneAuditDetail", "AuditId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationConsentPolicy", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Applications.ApplicationPolicy", null)
+                        .WithOne()
+                        .HasForeignKey("IdentityPlatform.Infrastructure.Features.Applications.ApplicationConsentPolicy", "ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

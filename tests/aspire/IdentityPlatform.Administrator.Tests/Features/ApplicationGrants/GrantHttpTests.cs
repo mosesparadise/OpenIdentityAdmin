@@ -69,7 +69,7 @@ public sealed class GrantHttpTests(BootstrapFixture fixture)
     public async Task Given_GenuineSession_When_GrantInputOrProofIsInvalid_Then_NoJobIsAdmitted(string provider)
     {
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider);
-        var (id, version) = await DisabledAsync(test);
+        var (id, version) = await DisabledAsync(test, withoutConsent: true);
         var key = Guid.NewGuid().ToString(GuidFormat);
         foreach (var direct in new[] { false, true })
         {
@@ -124,12 +124,28 @@ public sealed class GrantHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>Creates and disables a managed registration using the genuine BFF write journey before grant testing begins.</summary>
-    internal static async Task<(string Id, string Version)> DisabledAsync(ApplicationHttpFixture test)
+    internal static async Task<(string Id, string Version)> DisabledAsync(ApplicationHttpFixture test, bool withoutConsent = false)
     {
         using var response = await test.CreateAsync(ApplicationHttpTests.Input(test.Now));
         var created = await ApplicationHttpTests.CreatedAsync(response);
-        using var disabled = await test.UpdateAsync(created.Application.Id, Body, response.Headers.ETag!.Tag, enabled: false);
+        var id = created.Application.Id;
+        var version = response.Headers.ETag!.Tag;
+        if (withoutConsent)
+        {
+            await ConsentPolicyEvidence.WithoutAsync(test, id, async () => { version = await DisableAsync(test, id, version); });
+        }
+        else
+        {
+            version = await DisableAsync(test, id, version);
+        }
+        return (id, version);
+    }
+
+    /// <summary>Require the same successful emergency disable response with and without a consent decision.</summary>
+    private static async Task<string> DisableAsync(ApplicationHttpFixture test, string id, string version)
+    {
+        using var disabled = await test.UpdateAsync(id, Body, version, enabled: false);
         Assert.Equal(HttpStatusCode.OK, disabled.StatusCode);
-        return (created.Application.Id, disabled.Headers.ETag!.Tag);
+        return disabled.Headers.ETag!.Tag;
     }
 }

@@ -160,6 +160,8 @@ public sealed class ApplicationCloneTests(BootstrapFixture fixture)
         Assert.Equal(InitialScopeRevision, original.Revision);
         Assert.True(original.Enabled);
         var destination = await database.Set<ApplicationPolicy>().AsNoTracking().SingleAsync(row => row.ApplicationId == clone.Application!.Id, test.Token);
+        await ConsentPolicyEvidence.RequireAsync(database, original.ApplicationId, test.Token);
+        await ConsentPolicyEvidence.RequireAsync(database, destination.ApplicationId, test.Token);
         Assert.False(destination.Enabled, DisabledWitness);
         Assert.Equal(1, destination.CredentialRevision);
         Assert.Equal(test.Clock.Now.ToUnixTimeSeconds(), destination.CredentialIssuedAt);

@@ -1680,6 +1680,44 @@
           "value": "SqlServer"
         }
       ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConsentPolicyUpgradeTests.Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "ConsentPolicyUpgradeTests",
+        "methodName": "Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConsentPolicyUpgradeTests.Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "ConsentPolicyUpgradeTests",
+        "methodName": "Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
     }
   },
   "PostgreSql": [
@@ -1726,6 +1764,7 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.CloneUpgradeTests.Given_PopulatedManagedScopePredecessor_When_CloneMigrationRunsTwice_Then_AllHistoryAndNativeStateRemainExact(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.RetirementUpgradeTests.Given_PopulatedClonePredecessor_When_RetirementMigratesTwice_Then_ExistingPoliciesNativeCredentialsAndAllHistoryRemainExact(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.BrowserOriginUpgradeTests.Given_ExplicitBrowserOrigins_When_UpgradingAndRollingBack_Then_BindingsAreUniqueBoundedAndRetained(provider: \"PostgreSql\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConsentPolicyUpgradeTests.Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DeviceKeyUpgradeTests.Given_DeviceAndKeyState_When_UpgradingAndRotating_Then_TheCadenceAndUsedAssertionSurvive(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
@@ -1772,6 +1811,7 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.CloneUpgradeTests.Given_PopulatedManagedScopePredecessor_When_CloneMigrationRunsTwice_Then_AllHistoryAndNativeStateRemainExact(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.RetirementUpgradeTests.Given_PopulatedClonePredecessor_When_RetirementMigratesTwice_Then_ExistingPoliciesNativeCredentialsAndAllHistoryRemainExact(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.BrowserOriginUpgradeTests.Given_ExplicitBrowserOrigins_When_UpgradingAndRollingBack_Then_BindingsAreUniqueBoundedAndRetained(provider: \"SqlServer\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConsentPolicyUpgradeTests.Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DeviceKeyUpgradeTests.Given_DeviceAndKeyState_When_UpgradingAndRotating_Then_TheCadenceAndUsedAssertionSurvive(provider: \"SqlServer\")"
   ]
 }

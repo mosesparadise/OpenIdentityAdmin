@@ -22,6 +22,7 @@ internal static class ManagedJourneyEvidence
         {
             Human = await ManagedHumanEvidence.DigestAsync(test),
             Authority = await ManagedHumanEvidence.AuthorityAsync(test),
+            Consent = await database.Set<ApplicationConsentPolicy>().AsNoTracking().OrderBy(row => row.ApplicationId).ToArrayAsync(TestContext.Current.CancellationToken),
             Policies = await database.Set<ApplicationPolicy>().AsNoTracking().OrderBy(row => row.ApplicationId).ToArrayAsync(TestContext.Current.CancellationToken),
             Native = await NativeAsync(database)
         });

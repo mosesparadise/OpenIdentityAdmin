@@ -25,10 +25,14 @@ public sealed class ApplicationCloneAtomicityTests(BootstrapFixture fixture)
     [Theory]
     [InlineData("PostgreSql", ApplicationCloneDefect.Provenance, Traits = ["Provider", "PostgreSql"])]
     [InlineData("PostgreSql", ApplicationCloneDefect.SourcePolicy, Traits = ["Provider", "PostgreSql"])]
+    [InlineData("PostgreSql", ApplicationCloneDefect.SourceConsent, Traits = ["Provider", "PostgreSql"])]
+    [InlineData("PostgreSql", ApplicationCloneDefect.DestinationConsent, Traits = ["Provider", "PostgreSql"])]
     [InlineData("PostgreSql", ApplicationCloneDefect.SourceNative, Traits = ["Provider", "PostgreSql"])]
     [InlineData("PostgreSql", ApplicationCloneDefect.Catalogue, Traits = ["Provider", "PostgreSql"])]
     [InlineData("SqlServer", ApplicationCloneDefect.Provenance, Traits = ["Provider", "SqlServer"])]
     [InlineData("SqlServer", ApplicationCloneDefect.SourcePolicy, Traits = ["Provider", "SqlServer"])]
+    [InlineData("SqlServer", ApplicationCloneDefect.SourceConsent, Traits = ["Provider", "SqlServer"])]
+    [InlineData("SqlServer", ApplicationCloneDefect.DestinationConsent, Traits = ["Provider", "SqlServer"])]
     [InlineData("SqlServer", ApplicationCloneDefect.SourceNative, Traits = ["Provider", "SqlServer"])]
     [InlineData("SqlServer", ApplicationCloneDefect.Catalogue, Traits = ["Provider", "SqlServer"])]
     public async Task Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(string provider, ApplicationCloneDefect defect)
@@ -49,6 +53,12 @@ public sealed class ApplicationCloneAtomicityTests(BootstrapFixture fixture)
         Assert.Equal(before.Digest, (await ApplicationUpdateSnapshot.ReadAsync(test, source.Application.Id)).Digest);
         Assert.Equal(catalogue, await CatalogueMutationEvidence.SnapshotAsync(test));
         await RequireAbsentAsync(test);
+        await using (var scope = test.Scope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            await ConsentPolicyEvidence.RequireAsync(database, source.Application.Id, test.Token);
+            Assert.Single(await database.Set<ApplicationConsentPolicy>().AsNoTracking().ToArrayAsync(test.Token));
+        }
         fault.Armed = false;
         Assert.Equal(201, (await test.ExecuteAsync(command)).Status);
     }

@@ -293,6 +293,7 @@ public sealed class DeviceKeyUpgradeTests
         const string First = "1", Second = "2", Empty = "0";
         const string Requests = "RegistrationRequest", Windows = "RegistrationWindow";
         const string Passkey = "AdministratorPasskey";
+        source = ConsentPolicyUpgradeTests.Predecessor(provider, source);
         var permission = provider == Postgres ? PgPreapproval : SqlPreapproval;
         if (source[AdministratorUpgradeWitness.PlatformHistory].Any(row => Parts(row)[0] == permission))
         {
@@ -333,7 +334,7 @@ public sealed class DeviceKeyUpgradeTests
     }
 
     /// <summary>Checks exact history growth and requires every removed table to be empty before comparing earlier rows.</summary>
-    private static Dictionary<string, string[]> RemoveMigration(Dictionary<string, string[]> source, string migration, string[] tables)
+    internal static Dictionary<string, string[]> RemoveMigration(Dictionary<string, string[]> source, string migration, string[] tables)
     {
         var result = new Dictionary<string, string[]>(StringComparer.Ordinal);
         foreach (var (query, rows) in source)

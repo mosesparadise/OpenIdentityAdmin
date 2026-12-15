@@ -41,7 +41,41 @@ dotnet test --project tests/aspire/IdentityPlatform.Administrator.Tests --no-bui
 
 All 11 role review, six persistence and 30 administrator cases passed without skips on .NET SDK 10.0.405. Both providers preserved historical receipts on replay and rejected downgrade after fresh initialization. The upgrade tests exercised PostgreSQL and SQL Server with a reduced specialist bundle, a missing platform permission, a preexisting specialist grant, a full role and a duplicate grant on rollback. The initial overlapping provider runs encountered SQL Server startup failures during disk pressure. Only the separate runs count as evidence.
 
-The repository quality gate and all 112 checks across `test_administrator_selection.py`, `test_managed_application_selection.py`, `test_mutations.py` and `test_ci_scope.py` passed. Hosted verification remains required before merge. This step exercises no new browser behavior.
+The repository quality gate and all 112 checks across `test_administrator_selection.py`, `test_managed_application_selection.py`, `test_mutations.py` and `test_ci_scope.py` passed. [PR #222](https://github.com/mosesparadise/OpenIdentityAdmin/pull/222) passed [all 149 jobs](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49493840824) on the merged change. This step exercised no new browser behavior.
+
+## CT04b · Explicit decisions · 15 December 2026
+
+| Requirement | Tests and independent observations |
+| --- | --- |
+| FR-02/08/17, NFR-02 | `ConsentPolicyUpgradeTests` compares the exact policy set with the prior lifecycle rows on both providers. It checks web, keyed web, disabled, retired, browser and machine clients. Unsupported mode, padded mode and a premature version change must fail. Reapplying the migration cannot replace a deleted decision. Downgrade with a missing decision must fail. |
+| FR-02/08/12 | `ApplicationCloneTests` checks independent source and disabled destination decisions. `ApplicationDetailsHttpTests` checks keyed registration. `ApplicationCloneAtomicityTests` deletes each decision separately after the audit save and requires rollback of both the clone and the injected change. |
+| FR-04/08/21 | `ManagedCacheHttpTests`, `ManagedTokenDriftTests` and `ManagedUserInfoDenialTests` remove only the product decision, leaving native consent explicit. Require denial before caching, code, exchange or disclosure and compare persisted state. |
+| FR-08/17/19 | `GrantHttpTests` and `ApplicationRetirementReferenceTests` exercise emergency disable, grant revocation admission and retirement without consent state. Removing the new dependent row also isolates the original retirement foreign key. |
+
+The architecture review identified populated predecessor snapshots and historical machine-client creation. The test review identified independent secret, key and clone witnesses. The security review identified emergency operations sharing the write verifier. The implementation verifies consent on creation and clone reads, and at the shared confidential registration check for issuance. The authority of other profiles is unchanged.
+
+The initial provider run exposed two test assumptions. EF can commit a successful downgrade step before an earlier migration rejects the next step. The receipt and duplicate-grant guards now begin on their own migration. Recreating a SQL Server table allocates a new internal identifier. The round-trip test compares all preexisting metadata and data, the exact new policy rows and the full post-recreation snapshot across rejected writes.
+
+### Local results
+
+Built the persistence and administrator projects with .NET SDK 10.0.405 and the local HTTPS trust setup above. An early administrator run used a stale assembly built during migration generation and was stopped. Rebuilt both projects and verified they loaded identical infrastructure assemblies containing the new creation and verification paths. The following serial runs passed on PostgreSQL 18 and SQL Server 2022 with eight persistence and 80 administrator cases and zero skips.
+
+```sh
+dotnet test --project tests/persistence/IdentityPlatform.Persistence.Tests --no-restore --no-build --filter-class '*ConsentPolicyUpgradeTests' '*DeviceKeyUpgradeTests' '*BrowserAuditMigrationTests' --parallel none
+prefix=IdentityPlatform.Administrator.Tests.Features
+dotnet test --project tests/aspire/IdentityPlatform.Administrator.Tests --no-build --no-restore --filter-method \
+ "$prefix.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone*" \
+ "$prefix.Applications.ApplicationCloneTests.Given_CurrentManagedSource*" \
+ "$prefix.Applications.ApplicationDetailsHttpTests.Given_ManagedCredentialExpiry*" \
+ "$prefix.Applications.ApplicationRetirementReferenceTests.Given_PersistedRetirement*" \
+ "$prefix.ApplicationGrants.GrantHttpTests.Given_GenuineSession*" \
+ "$prefix.ManagedApplications.ManagedCacheHttpTests.Given_RealManagedRegistration*" \
+ "$prefix.ManagedApplications.ManagedTokenDriftTests.Given_ApprovedManagedProof*" \
+ "$prefix.ManagedApplications.ManagedUserInfoDenialTests.Given_ConsentedNativeAccessToken*" \
+ "$prefix.Bootstrap.BootstrapProcessTests.Given_BootstrapProcess*" --parallel none
+```
+
+The 146 local application, browser session, lifecycle, protocol admission, administrator, managed application and persistence selection, mutation and CI scope checks passed. The repository quality gate, whitespace and IDE0005 checks passed. Hosted checks on this revision remain required for both browser engines and coverage. No browser or API contract changed.
 
 ## Remaining evidence for A-011
 

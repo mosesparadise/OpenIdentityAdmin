@@ -27,6 +27,7 @@ internal sealed class ApplicationWriteState
     private readonly long? issuedAt;
     private readonly long? expiresAt;
     private readonly long observedAt;
+    private readonly bool verifyConsent;
     private readonly bool enabled;
     private readonly bool retired;
     private readonly string? secret;
@@ -40,9 +41,11 @@ internal sealed class ApplicationWriteState
 
     /// <summary>Copies native presentation and lifecycle values so later entity mutation cannot alter the expected commit.</summary>
     internal ApplicationWriteState(object application, OpenIddictApplicationDescriptor descriptor, ApplicationPolicy policy, string? secret,
-        ApplicationScopeSelection? selection = null, ApplicationCloneSource? cloneSource = null, ImmutableArray<string> origins = default, AdministratorPublicKey? approvedKey = null)
+        ApplicationScopeSelection? selection = null, ApplicationCloneSource? cloneSource = null, ImmutableArray<string> origins = default, AdministratorPublicKey? approvedKey = null,
+        bool verifyConsent = false)
     {
         this.application = application;
+        this.verifyConsent = verifyConsent;
         this.approvedKey = approvedKey ?? (policy.Profile is ApplicationKeyApproval.MachineProfile or ApplicationKeyApproval.WebProfile
             ? AdministratorPublicKey.FromNative(descriptor.JsonWebKeySet) ?? throw ProtocolStorageOwner.Unavailable() : null);
         this.selection = selection;
@@ -81,6 +84,10 @@ internal sealed class ApplicationWriteState
             !descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).SequenceEqual(redirects) ||
             (secret is null && descriptor.ClientSecret != originalHash) ||
             (secret is not null && !await manager.ValidateClientSecretAsync(application, secret, token)))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        if (verifyConsent && !await ApplicationConsentPolicy.IsExplicitAsync(scope, Id, token))
         {
             throw ProtocolStorageOwner.Unavailable();
         }

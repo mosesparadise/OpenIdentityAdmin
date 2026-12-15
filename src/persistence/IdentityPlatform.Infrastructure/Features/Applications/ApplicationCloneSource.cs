@@ -31,7 +31,7 @@ internal sealed class ApplicationCloneSource
         var scopes = descriptor.Permissions.Where(value => value.StartsWith(prefix, StringComparison.Ordinal))
             .Select(value => value[prefix.Length..]).Order(StringComparer.Ordinal).ToImmutableArray();
         var selection = await ApplicationScopeSelection.ReadAsync(scope, scopes, token);
-        var source = new ApplicationWriteState(application, descriptor, policy, null, selection);
+        var source = new ApplicationWriteState(application, descriptor, policy, null, selection, verifyConsent: true);
         await source.VerifyAsync(scope, token);
         return new(source, descriptor, scopes);
     }

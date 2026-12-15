@@ -82,6 +82,7 @@ internal static class ApplicationKeyHttpEvidence
         Assert.Equal(details.RedirectUris, read.RedirectUris);
         await using var scope = test.Scope();
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        await ConsentPolicyEvidence.RequireAsync(database, details.Id, TestContext.Current.CancellationToken);
         Assert.Equal(1, await database.Set<ApplicationKeyApproval>().Where(row => row.ApplicationId == details.Id)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Fingerprint, next.Policy.Key.Fingerprint), TestContext.Current.CancellationToken));
         using var drifted = await test.DirectGetAsync(path);
