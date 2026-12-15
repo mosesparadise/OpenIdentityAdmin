@@ -102,6 +102,15 @@ internal sealed class ApiMutationAuthority
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, RolePermissionRules.Permission, false, RolePermissionRules.AssignPermission);
     }
 
+    /// <summary>Require live platform-only preapproval permission and recent MFA for reads, reviews and commits alike.</summary>
+    internal static async Task<ApiMutationAuthority> AcquireConsentAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
+        ApiIdentity identity, ConsentRequest command, string callback, CancellationToken token)
+    {
+        const string permission = Core.Features.Identity.Permissions.AdministratorPermissions.PreapproveApplications;
+        var observation = await ObserveAsync(scope, ownership, identity, permission, true, callback, token);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, permission, true);
+    }
+
     /// <summary>Admits only a validated grant intent with current persisted revocation permission and original fresh MFA bounds.</summary>
     internal static async Task<ApiMutationAuthority> AcquireGrantAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
         ApiIdentity identity, GrantIntent command, string callback, CancellationToken token)

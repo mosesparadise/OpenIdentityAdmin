@@ -48,7 +48,8 @@ internal sealed class ApplicationMutationRequest
     }
     private readonly object input;
     internal string Path => ApiPath + ResourcePath(Action, Id);
-    internal HttpMethod Method => Action is ApplicationProxyAction.Edit or ApplicationProxyAction.AssignScopes ? HttpMethod.Put : HttpMethod.Post;
+    internal ConsentChange? Consent => input as ConsentChange;
+    internal HttpMethod Method => Action is ApplicationProxyAction.Edit or ApplicationProxyAction.AssignScopes or ApplicationProxyAction.ChangeConsent ? HttpMethod.Put : HttpMethod.Post;
 
     /// <summary>Keeps validated original bytes private to a newly parsed command; no request body or mutable DTO survives by reference.</summary>
     private ApplicationMutationRequest(ApplicationProxyAction action, string? id, string? version, byte[] body, object input, string? requestKey)
@@ -75,7 +76,7 @@ internal sealed class ApplicationMutationRequest
         }
         var path = ApplicationProxyEndpoint.Path + ResourcePath(action, id);
         var request = http.Request;
-        var method = action is ApplicationProxyAction.Edit or ApplicationProxyAction.AssignScopes ? HttpMethods.Put : HttpMethods.Post;
+        var method = action is ApplicationProxyAction.Edit or ApplicationProxyAction.AssignScopes or ApplicationProxyAction.ChangeConsent ? HttpMethods.Put : HttpMethods.Post;
         if (!ApplicationBrowserRequest.Origin(http, required: true) || !ApplicationBrowserRequest.Exact(http, path) || request.Method != method ||
             request.ContentType is not (JsonType or JsonUtf8) || request.ContentLength is < 0 or > BodyBytes ||
             request.Headers.ContainsKey(TransferEncoding) || request.Headers.ContainsKey(ContentEncoding) ||
@@ -133,7 +134,7 @@ internal sealed class ApplicationMutationRequest
         }
         if (values.Count != 1 || !ApplicationVersion.IsCanonical(values[0]))
         {
-            throw new ApplicationProxyRejected(action == ApplicationProxyAction.AssignScopes ? StatusCodes.Status400BadRequest : StatusCodes.Status412PreconditionFailed);
+            throw new ApplicationProxyRejected(action is ApplicationProxyAction.AssignScopes or ApplicationProxyAction.ReviewConsent or ApplicationProxyAction.ChangeConsent ? StatusCodes.Status400BadRequest : StatusCodes.Status412PreconditionFailed);
         }
         return values[0];
     }
@@ -152,6 +153,7 @@ internal sealed class ApplicationMutationRequest
         ApplicationProxyAction.Clone => Require<ApplicationClone>(bytes, input => ApplicationCloneRules.IsValid(input, now)),
         ApplicationProxyAction.Edit => Require<ApplicationEdit>(bytes, input => ApplicationEditorRules.IsDisplayOnlyEdit(input) || ApplicationEditorRules.Validate(input).Count == 0),
         ApplicationProxyAction.Replace => Require<ApplicationSecretReplacement>(bytes, input => ApplicationEditorRules.Validate(input, now).Count == 0),
+        ApplicationProxyAction.ReviewConsent or ApplicationProxyAction.ChangeConsent => Require<ConsentChange>(bytes, input => ConsentRules.Valid(input, action == ApplicationProxyAction.ChangeConsent)),
         ApplicationProxyAction.AssignScopes => Require<ApplicationScopeInput>(bytes, input => CatalogueRules.IsAssignment(input.Scopes)),
         ApplicationProxyAction.Disable or ApplicationProxyAction.Enable or ApplicationProxyAction.Retire =>
             Require<ApplicationLifecycle>(bytes, input => ApplicationLifecycleRules.Reason(input) is not null),
@@ -240,6 +242,7 @@ internal sealed class ApplicationMutationRequest
         {
             ApplicationProxyAction.Edit => string.Empty,
             ApplicationProxyAction.Clone => ApplicationCloneRules.Suffix,
+            ApplicationProxyAction.ReviewConsent or ApplicationProxyAction.ChangeConsent => ConsentRules.Suffix,
             ApplicationProxyAction.AssignScopes => ApplicationScopeRules.Suffix,
             ApplicationProxyAction.ReplaceKey => MachineClientRules.KeyReplacementSuffix,
             ApplicationProxyAction.Replace => ReplacementSuffix,
@@ -253,7 +256,7 @@ internal sealed class ApplicationMutationRequest
 /// <summary>Closes the writable transport surface to reviewed application actions; retirement has its own acceptance response.</summary>
 internal enum ApplicationProxyAction
 {
-    Create, Edit, Replace, Disable, Enable, AssignScopes, Clone, Retire, CreateNative, CreateBrowser, CreateMachine, CreateDevice, CreateMachineKey, ReplaceKey, CreateWebKey
+    Create, Edit, Replace, Disable, Enable, AssignScopes, ReviewConsent, ChangeConsent, Clone, Retire, CreateNative, CreateBrowser, CreateMachine, CreateDevice, CreateMachineKey, ReplaceKey, CreateWebKey
 }
 
 /// <summary>Contains only a finite public status, never submitted values or downstream exception details.</summary>

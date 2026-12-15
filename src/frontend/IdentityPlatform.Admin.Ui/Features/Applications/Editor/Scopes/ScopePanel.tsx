@@ -31,7 +31,7 @@ export function ScopePanel({ base, reload }: { base: Observed; reload: () => voi
   const ready = state.kind === "ready" ? state : null;
   return <section className="editor-notice" aria-labelledby="application-scopes-heading" aria-busy={state.kind === "loading" || state.kind === "sending" || ready?.searching}>
     <h3 id="application-scopes-heading" tabIndex={-1} ref={heading}>Application scopes</h3>
-    <p id="scope-assignment-warning">Assigned scopes may be requested during sign-in. Users review and approve each request after password and MFA. Assignment changes invalidate pending sign-ins and codes; applications must start a fresh sign-in.</p>
+    <p id="scope-assignment-warning">Assigned scopes may be requested during sign-in. Return to explicit consent before assigning additional scopes. Assignment changes invalidate pending sign-ins and codes; applications must start a fresh sign-in.</p>
     <p>Scope changes require current application write permission and a fresh MFA sign-in. Existing grants are not revoked.</p>
     <div role="status" aria-live="polite" aria-atomic="true">
       {state.kind === "loading" && <p>Reading current scope assignments…</p>}

@@ -8,12 +8,14 @@ namespace IdentityPlatform.Infrastructure.Features.Applications;
 internal sealed class ApplicationCloneSource
 {
     private readonly ApplicationWriteState source;
+    private readonly string consent;
     private readonly ImmutableArray<string> redirects;
     private readonly ImmutableArray<string> scopes;
 
     /// <summary>Keeps source verification private and exposes only allowlisted callback/scope configuration to the new descriptor.</summary>
-    private ApplicationCloneSource(ApplicationWriteState source, OpenIddictApplicationDescriptor descriptor, ImmutableArray<string> scopes)
+    private ApplicationCloneSource(ApplicationWriteState source, OpenIddictApplicationDescriptor descriptor, ImmutableArray<string> scopes, string consent)
     {
+        this.consent = consent;
         this.source = source;
         this.scopes = scopes;
         redirects = descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToImmutableArray();
@@ -31,9 +33,10 @@ internal sealed class ApplicationCloneSource
         var scopes = descriptor.Permissions.Where(value => value.StartsWith(prefix, StringComparison.Ordinal))
             .Select(value => value[prefix.Length..]).Order(StringComparer.Ordinal).ToImmutableArray();
         var selection = await ApplicationScopeSelection.ReadAsync(scope, scopes, token);
-        var source = new ApplicationWriteState(application, descriptor, policy, null, selection, verifyConsent: true);
+        var source = new ApplicationWriteState(application, descriptor, policy, null, selection);
+        var consent = await ApplicationConsentPolicy.ReadFingerprintAsync(scope, source.Id, token);
         await source.VerifyAsync(scope, token);
-        return new(source, descriptor, scopes);
+        return new(source, descriptor, scopes, consent);
     }
 
     /// <summary>Copies exact callbacks and eligible additional scope names into a newly constructed profile, never native secrets or arbitrary settings.</summary>
@@ -44,5 +47,12 @@ internal sealed class ApplicationCloneSource
     }
 
     /// <summary>Requires the original source/hash/policy and catalogue observations after all destination and audit saves.</summary>
-    internal Task VerifyAsync(ProtocolStorageScope scope, CancellationToken token) => source.VerifyAsync(scope, token);
+    internal async Task VerifyAsync(ProtocolStorageScope scope, CancellationToken token)
+    {
+        await source.VerifyAsync(scope, token);
+        if (await ApplicationConsentPolicy.ReadFingerprintAsync(scope, source.Id, token) != consent)
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+    }
 }

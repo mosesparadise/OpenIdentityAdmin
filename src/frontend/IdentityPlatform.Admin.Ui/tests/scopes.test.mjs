@@ -6,7 +6,7 @@ import { ScopeController } from './Applications/Editor/Scopes/controller.mjs';
 import { scopeClient } from './Applications/Editor/Scopes/client.mjs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ScopePanel } from './views.mjs';
+import { ScopePanel, ConsentPanel, population } from './views.mjs';
 const now = Date.parse('2026-11-08T00:00:00Z'), id = 'synthetic-app';
 const tag = (revision = 1, target = id) => `"${createHash('sha256').update(target).digest('hex')}-${revision}"`;
 const instant = value => new Date(value).toISOString();
@@ -174,8 +174,13 @@ test('Given generated browser client When reading and saving Then exact fixed ro
   await assert.rejects(client.read('..', signal)); await assert.rejects(client.save('antiforgery', tag(), [], 'proof', signal));
 });
 test('Given scope panel When first rendered Then staged sign-in consequences and loading status are accessible', () => {
+  const consent = renderToStaticMarkup(React.createElement(ConsentPanel, { base, reload: () => {} }));
+  assert.match(consent, /Review sign-in consent/); assert.doesNotMatch(consent, /Local account IDs|Confirm consent change|consent-mode/);
+  assert.ok(population("external", Array.from({ length: 16 }, (_, index) => "account-" + index)));
+  for (const ids of [[], ["a", "a"], [" a"], ["a\n"], ["a/b"], [".."], Array.from({ length: 17 }, (_, i) => String(i))]) assert.equal(population("external", ids), false);
+  assert.ok(population("first-party", [])); assert.equal(population("explicit", ["account"]), false);
   const html = renderToStaticMarkup(React.createElement(ScopePanel, { base, reload: () => {} }));
-  assert.match(html, /Application scopes/); assert.match(html, /Users review and approve each request after password and MFA/);
+  assert.match(html, /Application scopes/); assert.match(html, /Return to explicit consent before assigning additional scopes/);
   assert.match(html, /Assignment changes invalidate pending sign-ins and codes/); assert.match(html, /Existing grants are not revoked/);
   assert.match(html, /aria-labelledby="application-scopes-heading"/); assert.match(html, /role="status"/); assert.match(html, /aria-busy="true"/);
 });

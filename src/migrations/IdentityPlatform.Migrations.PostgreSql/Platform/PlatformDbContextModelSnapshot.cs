@@ -354,11 +354,36 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.ToTable("ApplicationCloneAuditDetail", "platform");
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationConsentAudit", b =>
+                {
+                    b.Property<Guid>("AuditId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Digest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("AuditId");
+
+                    b.ToTable("ApplicationConsentAudit", "platform");
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationConsentPolicy", b =>
                 {
                     b.Property<string>("ApplicationId")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
+
+                    b.Property<string>("Decision")
+                        .HasMaxLength(65536)
+                        .HasColumnType("character varying(65536)");
 
                     b.Property<string>("Mode")
                         .IsRequired()
@@ -373,7 +398,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationConsentPolicy", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationConsentPolicy_Explicit", " \"Mode\" = 'explicit' AND RIGHT(\"Mode\", 1) = 't' AND \"Revision\" = 1 ");
+                            t.HasCheckConstraint("CK_ApplicationConsentPolicy_Decision", "(\"Mode\" = 'explicit' AND RIGHT(\"Mode\", 1) = 't' AND \"Revision\" = 1 AND \"Decision\" IS NULL)\nOR (\"Revision\" > 1 AND \"Decision\" IS NOT NULL AND\n    ((\"Mode\" = 'explicit' AND RIGHT(\"Mode\", 1) = 't') OR (\"Mode\" = 'first-party' AND RIGHT(\"Mode\", 1) = 'y')\n    OR (\"Mode\" = 'external' AND RIGHT(\"Mode\", 1) = 'l')))");
                         });
                 });
 
@@ -2589,6 +2614,15 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.HasOne("IdentityPlatform.Infrastructure.Features.Identity.Persistence.SecurityAuditIntent", null)
                         .WithOne()
                         .HasForeignKey("IdentityPlatform.Infrastructure.Features.Applications.ApplicationCloneAuditDetail", "AuditId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationConsentAudit", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Identity.Persistence.SecurityAuditIntent", null)
+                        .WithOne()
+                        .HasForeignKey("IdentityPlatform.Infrastructure.Features.Applications.ApplicationConsentAudit", "AuditId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

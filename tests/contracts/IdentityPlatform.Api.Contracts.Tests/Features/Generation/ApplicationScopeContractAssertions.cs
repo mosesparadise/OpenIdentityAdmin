@@ -9,6 +9,9 @@ internal static class ApplicationScopeContractAssertions
     private const string ApiPath = "/api/v1/applications/{id}/scopes";
     private const string BffPath = "/bff/api/v1/applications/{id}/scopes";
     private const string Get = "get";
+    private const string ConsentPath = "/api/v1/applications/{id}/consent-policy", BrowserPrefix = "/bff";
+    private const string Preapprove = "applications.preapprove", Post = "post", Change = "ConsentChange", Subjects = "subjects";
+    private const int AccountLimit = 16;
     private const string Put = "put";
     private const string Permission = "x-required-permission";
     private const string Read = "applications.read";
@@ -37,6 +40,7 @@ internal static class ApplicationScopeContractAssertions
     /// <summary>Requires independent application authority, fresh write MFA, strong read/write versions and the exact finite safe projection.</summary>
     internal static void Require(JsonNode document, bool browser)
     {
+        RequireConsent(document, browser);
         var path = document[Paths]![browser ? BffPath : ApiPath]!;
         Assert.Equal(Read, path[Get]![Permission]!.GetValue<string>());
         Assert.Equal(Write, path[Put]![Permission]!.GetValue<string>());
@@ -54,5 +58,26 @@ internal static class ApplicationScopeContractAssertions
         Assert.Equal(Fields, output[Properties]!.AsObject().Select(value => value.Key).Order(StringComparer.Ordinal));
         Assert.Equal(Fields, output[Required]!.AsArray().Select(value => value!.GetValue<string>()).Order(StringComparer.Ordinal));
         Assert.Equal(MaximumScopes, output[Properties]![Scopes]![Maximum]!.GetValue<int>());
+    }
+
+    /// <summary>Read and preview require the same authority as confirmation. Both submissions require exact preconditions.</summary>
+    private static void RequireConsent(JsonNode document, bool browser)
+    {
+        var path = document[Paths]![browser ? BrowserPrefix + ConsentPath : ConsentPath]!;
+        foreach (var method in new[] { Get, Post, Put })
+        {
+            var operation = path[method]!;
+            Assert.Equal(Preapprove, operation[Permission]!.GetValue<string>());
+            Assert.Equal(FreshnessSeconds, operation[Mfa]!.GetValue<int>());
+            Assert.True(operation[Responses]![Ok]![Headers]![ETag]![Required]!.GetValue<bool>());
+            if (method != Get)
+            {
+                foreach (var header in browser ? new[] { IfMatch, Csrf } : [IfMatch])
+                {
+                    Assert.True(operation[Parameters]!.AsArray().Single(value => value![Name]!.GetValue<string>() == header)![Required]!.GetValue<bool>());
+                }
+            }
+        }
+        Assert.Equal(AccountLimit, document[Components]![Schemas]![Change]![Properties]![Subjects]![Maximum]!.GetValue<int>());
     }
 }

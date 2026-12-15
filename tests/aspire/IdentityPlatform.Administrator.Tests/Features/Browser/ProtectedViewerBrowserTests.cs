@@ -30,6 +30,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
     private const string AdminOption = "Downstream Admin API v1";
     private const string ReadStatus = "async path => (await fetch(path, {cache:'no-store'})).status";
     private const string WriteGrant = "applications.write";
+    private const string PreapproveGrant = "applications.preapprove", Consent = "/{id}/consent-policy";
     private const string CacheControl = "cache-control";
     private const string NoStore = "no-store";
     private const string BrowserList = "List applications through the current browser session";
@@ -98,9 +99,9 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
             {
                 var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
                 var roles = database.UserRoles.Where(row => row.UserId == environment.Issuer.Account.ActorId).Select(row => row.RoleId);
-                const int RemovedOperations = 2;
+                const int RemovedOperations = 3;
                 Assert.Equal(RemovedOperations, await database.RoleClaims.Where(row => roles.Contains(row.RoleId) &&
-                    row.ClaimType == AdministratorPermissions.ClaimType && (row.ClaimValue == WriteGrant || row.ClaimValue == DeleteGrant))
+                    row.ClaimType == AdministratorPermissions.ClaimType && (row.ClaimValue == WriteGrant || row.ClaimValue == DeleteGrant || row.ClaimValue == PreapproveGrant))
                     .ExecuteDeleteAsync(TestContext.Current.CancellationToken));
             }
             await ReadBothAsync(page, origin, writeTags, canCreate: false);
@@ -180,6 +181,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
         using var document = await documents.ReadAsync(browser);
         var root = document.RootElement;
         var paths = root.GetProperty(Paths);
+        Assert.Equal(canCreate, paths.TryGetProperty(collection + Consent, out _));
         Assert.Equal(canCreate, paths.GetProperty(browser ? BrowserUser : ApiUser).TryGetProperty(Delete, out _));
         var item = paths.GetProperty(collection);
         var read = item.GetProperty(Get);

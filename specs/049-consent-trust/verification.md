@@ -77,11 +77,22 @@ dotnet test --project tests/aspire/IdentityPlatform.Administrator.Tests --no-bui
 
 The 146 local application, browser session, lifecycle, protocol admission, administrator, managed application and persistence selection, mutation and CI scope checks passed. The first hosted run exposed stale issuer and AppHost assertions for the persistence partition. Both now require all 45 cases per provider. The additional 58 issuer, AppHost, browser and report controls passed locally. The repository quality gate, whitespace and IDE0005 checks passed. Hosted checks on this revision remain required for both browser engines and coverage. No browser or API contract changed.
 
+## CT04c · Privileged consent administration
+
+| Scenario | Independent checks |
+| --- | --- |
+| FR-01/11/12/17 | `ApplicationScopeHttpTests` exercises designation, external account approval, withdrawal, replaced review data, replay, missing antiforgery proof, permission removal and the original session deadline through real HTTPS on both providers. The evidence checks native grants, tokens and persisted audit counts. An injected audit failure must restore the original policy and both native statuses. |
+| FR-04/08 | Scope assignment and designation are mutually exclusive. `ApplicationCloneAtomicityTests` removes a decision after a save and requires rollback. `ConsentPolicyUpgradeTests` verifies predecessor data, exact initial state, downgrade refusal and replay. |
+| FR-16/19 | Both generated contracts check permission, MFA, ETags, account limit and proof. `ProtectedDocumentHttpTests` checks grants independently. `ProtectedViewerBrowserTests` checks the documents delivered to Scalar and Swagger UI. `ApplicationScopeBrowserTests` cancels a preview and confirms once by keyboard before reading back the saved policy. |
+
+The local core contract gate passed 65 cases, regeneration, compatibility and supply chain checks. The UI gate verified the shipped assets, test inventories and 104 locked entries. All eight database upgrade cases passed on PostgreSQL and SQL Server. The 146 selection, mutation and CI scope checks passed. The first administrator run exposed a clone storage error classification and a fixture that assumed only one access token after seeding a grant. The source verification uses the storage boundary's unavailable error. The test now captures the original administrator deadline before adding the application token.
+
+After these changes all 20 HTTP and clone cases passed on PostgreSQL and SQL Server. All four Chromium and protected document cases passed on the same two providers after the isolated browser profile trusted the local development certificate. The first hosted attempt flagged two redundant imports and two import ordering errors. The complete browser matrix, protected documentation, static analysis and coverage checks remain part of the hosted PR gate. These checks establish administration only. Sign-in exceptions are still blocked.
+
 ## Remaining evidence for A-011
 
 | Scenario | Acceptance evidence |
 | --- | --- |
-| CT04 · FR-01/11/12/16/17/19 | Fresh install and upgrade preserve existing roles. Test API and BFF permission, recent MFA, antiforgery, accessible confirmation, cancellation, stale versions and audit rollback. Check both OpenAPI presentations against the versioned contract. |
 | CT05 · FR-02/04/07/08/09 | Exercise approval and denial across account, client, scope, policy, prompt and maximum-age boundaries. Prove an unmatched external account cannot self-approve or use an old remembered grant. Prove unchanged explicit email and device decisions. |
 | CT06 · FR-08/10/17/18, NFR-01/05/08 | Change or revoke the decision between MFA, code, exchange and UserInfo. Test concurrent writes, clone, retirement, credential changes, account recovery, grant revocation and cross-instance enforcement with independent clocks and redacted evidence. |
 

@@ -10,11 +10,15 @@ namespace IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility;
 /// <summary>Verifies exact application ownership, initial authority and safe downgrade on both real stores.</summary>
 public sealed class ConsentPolicyUpgradeTests
 {
+    internal const string PgAdministration = "20261215145033_ConsentAdministration";
     internal const string PgMigration = "20261215115215_ExplicitApplicationConsent";
+    internal const string SqlAdministration = "20261215145039_ConsentAdministration";
     internal const string SqlMigration = "20261215115221_ExplicitApplicationConsent";
     private const string Postgres = "PostgreSql", Sql = "SqlServer", Provider = "Provider";
     private const string Web = "managed-web-v1", Key = "managed-web-key-v1", Machine = "managed-machine-v1", Browser = "managed-browser-v1";
     private const string Table = "ApplicationConsentPolicy", Query = "SELECT * FROM \"platform\".\"ApplicationConsentPolicy\"";
+    private const string AuditTable = "ApplicationConsentAudit", Decision = "{}";
+    private const string AuditQuery = "SELECT * FROM \"platform\".\"ApplicationConsentAudit\"";
     private const string Explicit = "explicit", Initial = "1", Implicit = "implicit", Padded = "explicit ";
     private const int NextRevision = 2;
 
@@ -50,11 +54,22 @@ public sealed class ConsentPolicyUpgradeTests
         }
         await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, NextRevision), token));
         RequireSame(recreated, await fixture.SnapshotAsync(provider));
+        await RequireDecisionPreservedAsync(fixture, selected, provider);
         Assert.Equal(1, await selected.ExecuteDeleteAsync(token));
         var missing = await fixture.SnapshotAsync(provider);
         await fixture.MigrateAsync(null);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
         RequireSame(missing, await fixture.SnapshotAsync(provider));
+    }
+
+    /// <summary>Even a damaged decision without its audit witness must prevent a destructive downgrade.</summary>
+    private static async Task RequireDecisionPreservedAsync(ManagedSchemaFixture fixture, IQueryable<ApplicationConsentPolicy> selected, string provider)
+    {
+        await selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, NextRevision).SetProperty(row => row.Decision, Decision), fixture.Token);
+        var changed = await fixture.SnapshotAsync(provider);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(provider == Postgres ? PgMigration : SqlMigration));
+        RequireSame(changed, await fixture.SnapshotAsync(provider));
+        await selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, 1L).SetProperty(row => row.Decision, (string?)null), fixture.Token);
     }
 
     /// <summary>Creates distinct lifecycle states with valid predecessor credentials and no synthetic native trust.</summary>
@@ -75,9 +90,14 @@ public sealed class ConsentPolicyUpgradeTests
         {
             return source;
         }
+        var latest = source.ContainsKey(AuditQuery);
+        if (latest)
+        {
+            source = DeviceKeyUpgradeTests.RemoveMigration(source, provider == Postgres ? PgAdministration : SqlAdministration, [AuditTable]);
+        }
         var expected = source[ManagedApplicationUpgradeWitness.PolicyQuery].Select(row => JsonSerializer.Deserialize<string[]>(row)!)
             .Where(fields => fields[1] is Web or Key)
-            .Select(fields => JsonSerializer.Serialize(new[] { fields[0], Explicit, Initial })).Order(StringComparer.Ordinal);
+            .Select(fields => JsonSerializer.Serialize(latest ? new[] { fields[0], Explicit, Initial, null } : new[] { fields[0], Explicit, Initial })).Order(StringComparer.Ordinal);
         Assert.Equal(DatabaseSnapshot.Fingerprint(expected), DatabaseSnapshot.Fingerprint(rows));
         var verified = new Dictionary<string, string[]>(source, StringComparer.Ordinal) { [Query] = [] };
         return DeviceKeyUpgradeTests.RemoveMigration(verified, provider == Postgres ? PgMigration : SqlMigration, [Table]);

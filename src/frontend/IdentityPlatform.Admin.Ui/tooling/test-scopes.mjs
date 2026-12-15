@@ -12,7 +12,7 @@ try {
     const destination = path.join(scratch, `${file}.mjs`); await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, (await transform(source, { loader: 'ts', target: 'es2022' })).code);
   }
-  await build({ stdin: { contents: 'export { ScopePanel } from "./Features/Applications/Editor/Scopes/ScopePanel";', resolveDir: process.cwd() }, outfile: path.join(scratch, 'views.mjs'), bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/server', 'react/jsx-runtime'] });
+  await build({ stdin: { contents: 'export { ScopePanel } from "./Features/Applications/Editor/Scopes/ScopePanel"; export { ConsentPanel } from "./Features/Applications/Editor/Consent/ConsentPanel"; export { population } from "./Features/Applications/Editor/Consent/client";', resolveDir: process.cwd() }, outfile: path.join(scratch, 'views.mjs'), bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/server', 'react/jsx-runtime'] });
   await writeFile(path.join(scratch, 'scopes.test.mjs'), await readFile('tests/scopes.test.mjs'));
   let report;
   try { report = execFileSync(process.execPath, ['--test', '--experimental-test-coverage', '--test-coverage-lines=95', '--test-coverage-branches=90', '--test-coverage-functions=100', `--test-coverage-include=${scratch}/Applications/Editor/Scopes/*.mjs`, '--test-reporter=tap', '--test-reporter-destination=stdout', '--test-reporter=junit', `--test-reporter-destination=${path.join(scratch, 'scopes.xml')}`, path.join(scratch, 'scopes.test.mjs')], { encoding: 'utf8', timeout: 30000 }); }

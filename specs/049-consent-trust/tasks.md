@@ -9,6 +9,6 @@
 
 - [x] CT04a · Reserve preapproval for PlatformAdministrator on fresh and upgraded stores. Verify receipt replay, specialist isolation, incompatible bundles and downgrade on both providers.
 - [x] CT04b · Backfill explicit policy for eligible applications. Bind new registrations and clones independently. Verify policy state before any exception can be used.
-- [ ] CT04c · Add privileged designation, named external approvals, withdrawal, management contracts, audit and UI.
+- [x] CT04c · Add privileged designation, named external approvals, withdrawal, management contracts, audit and UI.
 - [ ] CT05 · Bind an approved policy to fresh authentication and enforce the consent and prompt matrix.
 - [ ] CT06 · Verify revocation, invalidation, concurrency, migrations and operational recovery on both providers and both browser engines.

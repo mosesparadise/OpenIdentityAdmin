@@ -39,7 +39,8 @@ public sealed class ApplicationScopeHttpTests(BootstrapFixture fixture)
     [InlineData("SqlServer", true, Traits = ["Provider", "SqlServer"])]
     public async Task Given_GenuineAdministrator_When_HttpsAssignmentsAreChanged_Then_NativePermissionsVersionsAndAuditMatchExactly(string provider, bool direct)
     {
-        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider);
+        var fault = new ApplicationWriteFault(ApplicationWriteDefect.AuditFailure);
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, fault);
         using var scope = await test.CatalogueAsync(HttpMethod.Post, ScopeCollection, Scope);
         Assert.Equal(HttpStatusCode.Created, scope.StatusCode);
         using var create = await test.CreateAsync(ApplicationHttpTests.Input(test.Now));
@@ -53,6 +54,8 @@ public sealed class ApplicationScopeHttpTests(BootstrapFixture fixture)
         await RequireAsync(test, read, application.Id, version, []);
         using var assigned = await test.CatalogueAsync(HttpMethod.Put, path, Assign, version, direct: direct, csrf: proof);
         await RequireAsync(test, assigned, application.Id, ApplicationVersion.Create(application.Id, AssignedRevision), [Email]);
+        var consent = new ConsentHttpEvidence(test, application.Id, direct, proof, fault);
+        await consent.RequireIneligibleAsync(assigned.Headers.ETag!.ToString());
         var after = await ApplicationHttpUpdateEvidence.SnapshotAsync(test, application.Id);
         Assert.Equal(before.SecretDigest, after.SecretDigest);
         Assert.Equal(before.Redirects, after.Redirects);
@@ -63,6 +66,7 @@ public sealed class ApplicationScopeHttpTests(BootstrapFixture fixture)
         Assert.Equal(after.Digest, (await ApplicationHttpUpdateEvidence.SnapshotAsync(test, application.Id)).Digest);
         using var cleared = await test.CatalogueAsync(HttpMethod.Put, path, Clear, assigned.Headers.ETag!.ToString(), direct: direct, csrf: proof);
         await RequireAsync(test, cleared, application.Id, ApplicationVersion.Create(application.Id, ClearedRevision), []);
+        await consent.RequireChangesAsync(cleared.Headers.ETag!.ToString());
     }
 
     /// <summary>Missing authority, proof, precondition and malformed body must preserve every application field before the positive control.</summary>

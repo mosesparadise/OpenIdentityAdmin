@@ -60,7 +60,7 @@ internal sealed class ApplicationProxyResult(int status, ApplicationDetails? det
     }
 
     /// <summary>Requires the selected managed profile and exact finite lifecycle/presentation fields, excluding native protected state.</summary>
-    private static bool Valid(ApplicationDetails details) => Managed(details) && details.Editable && !details.Retired && details.Retirement is null;
+    internal static bool Valid(ApplicationDetails details) => Managed(details) && details.Editable && !details.Retired && details.Retirement is null;
 
     /// <summary>Retains managed profile/credential metadata for terminal read-only targets without accepting protected-native shapes.</summary>
     private static bool Managed(ApplicationDetails details) => ApplicationEditorRules.IsText(details.Id, ApplicationProjection.IdentifierLength) &&

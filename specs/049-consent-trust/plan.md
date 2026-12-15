@@ -17,3 +17,13 @@ Store one decision per confidential managed web application. Use the existing ap
 Backfill both secret and key profiles, including disabled and retired registrations. Preserve every native descriptor, remembered grant and lifecycle revision. Creation and cloning write the new row in the existing audited transaction. Verify the stored decision after the audit save and recheck the source on clone. Issuer reads use the existing governance scope and an untracked primary-key lookup. Browser, native, device and machine profiles have no dependency on the relation.
 
 Before privileged transitions are implemented, any missing, aliased or unsupported web decision fails closed. A missing decision cannot prevent emergency disablement, retirement or grant revocation. No management contract, credential, session or disclosure change is part of this step.
+
+## Privileged administration · CT04c
+
+Keep the consent subresource independent of general application edits. Both authenticated hosts require persisted preapproval permission and MFA younger than five minutes, including on reads. The BFF validates browser origin, application antiforgery proof and the original session on publication. Both documentation viewers use the generated contracts.
+
+Use an operator attestation after comparison with the organization’s inventory. No inventory API is configured. For external clients, replace a bounded set of up to 16 immutable local IDs in one review. Resolve each active account and bind its security stamp, authentication generation, enrollment revision and factor generation by digest. The preview binds the entire replacement, reason, session, factor verification time, registration and current policy. Confirmation repeats validation under governance and account locks.
+
+Advance registration and decision versions together. Revoke native access in batches inside the same transaction and independently check the final rows, audit intent and decision witness before commit. The existing operation budget bounds all batches. An incomplete operation rolls back. Lost publication requires a fresh read. Reject additional scope assignment until explicit consent is restored. Cloning checks the source witness without copying its policy.
+
+CT05 must keep an exception inactive until it can establish continuing authority, including intervening client and subject revocations. Require a fresh privileged decision where that history cannot be established. CT06 retains the provider, race, enforcement latency and recovery gates in A-011.
