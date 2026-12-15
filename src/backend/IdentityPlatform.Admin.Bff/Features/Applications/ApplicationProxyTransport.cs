@@ -213,6 +213,10 @@ internal sealed class ApplicationProxyTransport : IDisposable
     internal Task<ApplicationScopesResult> ScopesAsync(BrowserAccessCredential access, string id, ApplicationMutationRequest? mutation, CancellationToken token) =>
         ApplicationScopesTransport.SendAsync(client, target, access, id, mutation, token);
 
+    /// <summary>Restrict policy review and confirmation to the same application service.</summary>
+    internal Task<ConsentResult> ConsentAsync(BrowserAccessCredential access, string id, ApplicationMutationRequest? mutation, CancellationToken token) =>
+        ConsentTransport.SendAsync(client, target, access, id, mutation, token);
+
     /// <summary>Sends the distinct terminal admission through the same fixed redirect-free owner with its own exact acceptance contract.</summary>
     internal Task<ApplicationRetirementProxyResult> RetireAsync(BrowserAccessCredential access, ApplicationMutationRequest input, CancellationToken token) =>
         ApplicationRetirementTransport.SendAsync(client, target, access, input, token);

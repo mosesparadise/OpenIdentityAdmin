@@ -136,6 +136,10 @@ internal static class ApplicationMutationWriter
     private static async Task<ApplicationWriteState> AssignScopesAsync(ProtocolStorageScope scope, IOpenIddictApplicationManager manager, object application,
         OpenIddictApplicationDescriptor descriptor, ApplicationPolicy policy, ApplicationMutationCommand command, long now, ImmutableArray<string> origins, CancellationToken token)
     {
+        if (ApplicationConsentPolicy.AppliesTo(policy.Profile) && !await ApplicationConsentPolicy.IsExplicitAsync(scope, policy.ApplicationId, token))
+        {
+            throw new ApplicationMutationRejected(ApplicationMutationFailure.Unsupported);
+        }
         var selection = await ApplicationScopeSelection.ReadAsync(scope, command.Scopes, token);
         if (policy.Profile is MachineClientRules.Profile or ApplicationKeyApproval.MachineProfile)
         {

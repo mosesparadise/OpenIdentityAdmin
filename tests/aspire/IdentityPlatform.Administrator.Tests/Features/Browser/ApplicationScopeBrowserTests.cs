@@ -85,7 +85,43 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await SaveAsync(page, environment.Profile.ClientUri, registration.Id, Empty);
         await RequireAsync(database, registration.Id, before.Policy.Revision + ClearedRevisionIncrement, false);
         await PresentationAsync(page);
+        await ConsentAsync(page, environment.Profile.ClientUri, registration.Id);
         await WorkspacePresentation.RequireStorageAsync(page);
+    }
+
+    /// <summary>Cancel the first review, confirm the next once by keyboard and observe the saved policy from a fresh read.</summary>
+    private static async Task ConsentAsync(IPage page, Uri origin, string id)
+    {
+        const string Open = "Review sign-in consent", Preview = "Preview consent change", Confirm = "Confirm consent change";
+        const string Cancel = "Cancel consent review", Mode = "#consent-mode", Reason = "#consent-reason", Verified = "#consent-verified";
+        const string First = "first-party", Configuration = "configuration", Accept = "#consent-confirm", Saved = "Trusted first-party";
+        const string Prefix = "/bff/api/v1/applications/", Suffix = "/consent-policy", Strong = "strong";
+        var route = new Uri(origin, Prefix + Uri.EscapeDataString(id) + Suffix).AbsoluteUri;
+        using var submissions = new ApplicationSubmission(page, Put, route);
+        foreach (var cancel in new[] { true, false })
+        {
+            await Button(page, Open).PressAsync(Enter);
+            await page.Locator(Mode).SelectOptionAsync(First);
+            await page.Locator(Verified).CheckAsync();
+            await page.Locator(Reason).SelectOptionAsync(Configuration);
+            await Button(page, Preview).PressAsync(Enter);
+            await Assertions.Expect(page.Locator(Accept)).ToBeVisibleAsync();
+            if (cancel)
+            {
+                await Button(page, Cancel).PressAsync(Enter);
+            }
+        }
+        await PresentationAsync(page);
+        await page.Locator(Accept).CheckAsync();
+        var response = await page.RunAndWaitForResponseAsync(() => Button(page, Confirm).PressAsync(Enter),
+            value => value.Request.Method == Put && value.Url == route);
+        Assert.Equal(Ok, response.Status);
+        await Button(page, Open).PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Strong).Filter(new()
+        {
+            HasText = Saved
+        })).ToBeVisibleAsync();
+        submissions.RequireOnce();
     }
 
     /// <summary>Search excludes the selected entry without dropping it; unchecked confirmation produces no dispatch before one explicit keyboard save.</summary>
