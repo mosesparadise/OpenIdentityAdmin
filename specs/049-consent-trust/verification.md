@@ -106,6 +106,10 @@ The solution build, formatting, unused imports and analyzer controls passed with
 
 Native MTP runs passed on PostgreSQL and SQL Server with no skipped cases. Eight migration cases covered the policy upgrade, device key upgrade and browser audit history. The 30-case HTTPS run included managed freshness and remembrance, scope changes, revocation, recovery and disablement. A separate six-case run covered keyed web exchange and governed revocation with the persisted suspension check. Both Chromium journeys passed. Hosted CI covers the remaining browser engines and module gates.
 
+### Hosted execution groups
+
+[The first CT05 run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49638753132) exceeded the 660-second deadline for SQL Server issuance. PostgreSQL issuance also approached the limit. Keep the original deadline and select the six consent-related classes independently. For each provider, admission (58), issuance (44), disclosure (43) and consent (16) partition the same 161 managed cases. The coverage gate requires both new provider reports and all 122 inputs. The 102 local selection, browser matrix, coverage identity and CI scope controls passed.
+
 ## Remaining evidence for A-011
 
 | Scenario | Acceptance evidence |

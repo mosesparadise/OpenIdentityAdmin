@@ -348,13 +348,11 @@
         "ManagedScopeBindingTests",
         "ManagedScopeCleanupTests",
         "ManagedScopePolicyTests",
-        "ManagedConsentDriftTests",
-        "ManagedConsentBindingTests",
         "ManagedScopeProcessTests"
       ],
       "counts": {
-        "PostgreSql": 63,
-        "SqlServer": 63
+        "PostgreSql": 58,
+        "SqlServer": 58
       }
     },
     "Issuance": {
@@ -369,8 +367,6 @@
         "ManagedTokenCapacityTests",
         "ManagedTokenFailureTests",
         "ManagedTokenHttpTests",
-        "ManagedFreshnessTests",
-        "ManagedRememberedTests",
         "ManagedTokenRaceTests",
         "ManagedTokenReplayTests",
         "ManagedUpdateJourneyTests",
@@ -378,17 +374,15 @@
         "ManagedScopeLegacyTests",
         "ManagedRetirementRaceTests",
         "MachineClientJourneyTests",
-        "KeyedMachineJourneyTests",
-        "KeyedWebJourneyTests"
+        "KeyedMachineJourneyTests"
       ],
       "counts": {
-        "PostgreSql": 50,
-        "SqlServer": 50
+        "PostgreSql": 44,
+        "SqlServer": 44
       }
     },
     "Disclosure": {
       "classes": [
-        "ManagedConsentHttpTests",
         "ManagedTokenClaimTests",
         "ManagedTokenDriftTests",
         "ManagedTokenPublicationTests",
@@ -399,8 +393,22 @@
         "BrowserClientJourneyTests"
       ],
       "counts": {
-        "PostgreSql": 48,
-        "SqlServer": 48
+        "PostgreSql": 43,
+        "SqlServer": 43
+      }
+    },
+    "Consent": {
+      "classes": [
+        "ManagedConsentDriftTests",
+        "ManagedConsentBindingTests",
+        "ManagedFreshnessTests",
+        "ManagedRememberedTests",
+        "KeyedWebJourneyTests",
+        "ManagedConsentHttpTests"
+      ],
+      "counts": {
+        "PostgreSql": 16,
+        "SqlServer": 16
       }
     }
   },

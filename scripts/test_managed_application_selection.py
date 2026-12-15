@@ -37,7 +37,7 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
         self.assertEqual(3273, len(self.catalogue))
         for provider, total in (('PostgreSql', 1491), ('SqlServer', 1596)):
             self.verify(provider)
-            expected = [(STORY, 'Admission', 63), (STORY, 'Issuance', 50), (STORY, 'Disclosure', 48)]
+            expected = [(STORY, 'Admission', 58), (STORY, 'Issuance', 44), (STORY, 'Disclosure', 43), (STORY, 'Consent', 16)]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))
             all_stories = administrator_execution_invocations(self.matrix, provider)
             self.assertEqual(expected, [row for row in all_stories if row[0] == STORY])
@@ -47,12 +47,15 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
             for index, group in enumerate(groups):
                 for other in groups[index + 1:]:
                     self.assertFalse(group.keys() & other.keys())
-            for group, count in (('Admission', 63), ('Issuance', 50), ('Disclosure', 48)):
+            for group, count in (('Admission', 58), ('Issuance', 44), ('Disclosure', 43), ('Consent', 16)):
                 self.assertEqual([(STORY, group, count)], administrator_execution_invocations(self.matrix, provider, STORY, managed_group=group))
                 self.assertEqual([(group, count)], group_invocations(self.matrix, provider, STORY, group))
-        self.assertEqual(26, len(self.matrix['managed_application_groups']['Admission']['classes']))
-        self.assertEqual(21, len(self.matrix['managed_application_groups']['Issuance']['classes']))
-        self.assertEqual(9, len(self.matrix['managed_application_groups']['Disclosure']['classes']))
+        self.assertEqual(24, len(self.matrix['managed_application_groups']['Admission']['classes']))
+        self.assertEqual(18, len(self.matrix['managed_application_groups']['Issuance']['classes']))
+        self.assertEqual(8, len(self.matrix['managed_application_groups']['Disclosure']['classes']))
+        self.assertEqual({'ManagedConsentBindingTests', 'ManagedConsentDriftTests', 'ManagedConsentHttpTests',
+                          'ManagedFreshnessTests', 'ManagedRememberedTests', 'KeyedWebJourneyTests'},
+                         set(self.matrix['managed_application_groups']['Consent']['classes']))
         self.assertIn('ManagedTokenDriftTests', self.matrix['managed_application_groups']['Disclosure']['classes'])
 
     def test_Given_ManifestDrift_When_Grouped_Then_MissingOverlapSubstitutionAndRedistributionFail(self):
@@ -104,7 +107,7 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
 
     def test_Given_ReviewedClasses_When_Filtered_Then_OnlyPositiveExactClassClausesAreUsed(self):
         for provider in ('PostgreSql', 'SqlServer'):
-            for group in ('Admission', 'Issuance', 'Disclosure'):
+            for group in ('Admission', 'Issuance', 'Disclosure', 'Consent'):
                 expression = group_filter(self.matrix, provider, STORY, group)
                 self.assertTrue(expression.startswith('Provider=' + provider + '&Category!=Browser&('))
                 self.assertEqual(['FullyQualifiedName~' + NAMESPACE + '.' + name + '.' for name in sorted(self.matrix['managed_application_groups'][group]['classes'])], expression.split('&(', 1)[1][:-1].split('|'))
@@ -124,13 +127,13 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
             self.assertEqual(2, result.returncode)
             self.assertIn('error:', result.stderr)
 
-    def test_Given_HostedWorkflow_When_Reviewed_Then_BothProvidersRequireBothExplicitGroups(self):
+    def test_Given_HostedWorkflow_When_Reviewed_Then_BothProvidersRequireAllFourGroups(self):
         workflow = (ROOT / '.github/workflows/verify.yml').read_text()
         rows = re.findall(r'- \{ profile: (\w+), partition: administrator, story: ManagedApplications, managed_application_group: (\w+), label: ([\w-]+) \}', workflow)
         expected = [(provider, group, 'administrator-' + provider + '-managedapplications-' + group.lower())
-                    for provider in ('PostgreSql', 'SqlServer') for group in ('Admission', 'Issuance', 'Disclosure')]
+                    for provider in ('PostgreSql', 'SqlServer') for group in ('Admission', 'Issuance', 'Disclosure', 'Consent')]
         self.assertEqual(expected, rows)
-        self.assertEqual(6, workflow.count('story: ManagedApplications,'))
+        self.assertEqual(8, workflow.count('story: ManagedApplications,'))
         self.assertIn("format('--managed-application-group {0}', matrix.managed_application_group)", workflow)
         self.assertIn('timeout=180 if args.profile == "unit" else 660', (ROOT / 'scripts/verify.py').read_text())
 
