@@ -92,6 +92,12 @@ For any later durable hosting, preserve the exact canonical HTTPS issuer, databa
 
 The database includes the permanent bootstrap receipt, factor/authentication generations, interactions, sessions, consumed recovery/replay state, revocations and audit history. Back up this security state with the complete ring/key inventory through a protected operational process. Do not restore just a factor row, reset the receipt, create a fresh ring to hide damage, or return to an older database and assume spent credentials remain spent. A database rollback can resurrect consumed-proof/revocation history. The accepted restart tests preserve the original database and keys; they do not prove arbitrary backup restoration, disaster recovery, RPO or RTO. Those procedures need separate design, authorization and evidence before production use.
 
+### Consent preapproval permission upgrade
+
+Drain all older replicas before applying `ConsentPreapprovalPermission` with the Migrator. Different binaries expect different platform permission sets. Keep the issuer and management services offline until the schema and binaries agree. For an initialized installation check that only PlatformAdministrator gained `applications.preapprove`, its role stamp changed, the authority revision advanced once and the original bootstrap receipt remains intact. Reopen pending administrator reviews against the new revision. The permission alone leaves all consent prompts unchanged.
+
+The upgrade stops on inconsistent bootstrap evidence, a preexisting preapproval permission, an incompatible platform bundle or a full role. Preserve the evidence and investigate the discrepancy before proceeding. Never repair the bootstrap receipt by hand. Existing version 1 and 2 receipts remain valid for replay. New installations initialize with version 3, which blocks downgrade past this migration. Use a compatible forward release for recovery.
+
 ## Verification and remaining acceptance
 
 The [quickstart](../../specs/008-administrator-foundation/quickstart.md#automated-validation) gives native xUnit v3/MTP provider/story/browser commands. Required CI executes PostgreSQL and SQL Server, all three browser engines, explicit mutation controls and module coverage. Consult the exact PR/head/run evidence rather than treating a build or one browser as whole-product acceptance.

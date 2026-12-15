@@ -5,8 +5,10 @@
 - [x] CT03 · Check both final one-time decisions for the absence of a permanent authorization link.
 - [x] Record [local evidence](verification.md) and require hosted verification on the test pull request.
 
-## Pending owner decision on A-011
+## Approved A-011 implementation
 
-- [ ] CT04 · Add privileged designation, named external approvals, withdrawal, management contracts, audit and UI.
+- [x] CT04a · Reserve preapproval for PlatformAdministrator on fresh and upgraded stores. Verify receipt replay, specialist isolation, incompatible bundles and downgrade on both providers.
+- [ ] CT04b · Backfill explicit policy for eligible applications. Bind new registrations and clones independently. Verify policy state before any exception can be used.
+- [ ] CT04c · Add privileged designation, named external approvals, withdrawal, management contracts, audit and UI.
 - [ ] CT05 · Bind an approved policy to fresh authentication and enforce the consent and prompt matrix.
 - [ ] CT06 · Verify revocation, invalidation, concurrency, migrations and operational recovery on both providers and both browser engines.

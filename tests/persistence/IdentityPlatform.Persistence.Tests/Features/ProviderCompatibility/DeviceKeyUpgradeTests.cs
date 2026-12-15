@@ -36,10 +36,12 @@ public sealed class DeviceKeyUpgradeTests
     internal const string SqlMigration = "20261128003647_ManagedDevicePollingAndClientKeys";
     internal const string PostgresKeyAudit = "20261128214721_ManagedKeyAuditRevision";
     internal const string SqlKeyAudit = "20261128214726_ManagedKeyAuditRevision";
+    internal const string PgPreapproval = "20261215074026_ConsentPreapprovalPermission";
     internal const string PgConsent = "20261214131734_RememberedConsent";
     internal const string PgPasskeys = "20261213010708_AdministratorPasskeys";
     internal const string PgSelfService = "20261212183221_SelfServiceReset";
     internal const string PgRegistration = "20261212032248_OptionalPublicRegistration";
+    internal const string SqlPreapproval = "20261215074031_ConsentPreapprovalPermission";
     internal const string SqlConsent = "20261214131759_RememberedConsent";
     internal const string SqlPasskeys = "20261213010713_AdministratorPasskeys";
     internal const string SqlSelfService = "20261212183226_SelfServiceReset";
@@ -291,6 +293,11 @@ public sealed class DeviceKeyUpgradeTests
         const string First = "1", Second = "2", Empty = "0";
         const string Requests = "RegistrationRequest", Windows = "RegistrationWindow";
         const string Passkey = "AdministratorPasskey";
+        var permission = provider == Postgres ? PgPreapproval : SqlPreapproval;
+        if (source[AdministratorUpgradeWitness.PlatformHistory].Any(row => Parts(row)[0] == permission))
+        {
+            source = RemoveMigration(source, permission, []);
+        }
         source = ConsentPredecessor(provider, source);
         if (source.ContainsKey(TablePrefix + Passkey + '"'))
         {

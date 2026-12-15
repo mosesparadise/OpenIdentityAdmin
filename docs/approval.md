@@ -1,5 +1,7 @@
 # Documentation approval
 
+**Managed consent trust (15 December 2026).** The owner accepted [A-011](amendments/A-011-managed-consent-trust.md) after reviewing the recommendation accompanying PR #221. This authorizes internal development of a dedicated PlatformAdministrator permission with recent MFA, reviewed first-party sign-in and subject-specific external preapproval, limited to `openid` on eligible confidential web registrations. Keep explicit consent for email and API access. [Delivery and verification tasks](../specs/049-consent-trust/tasks.md). No production designation or deployment is authorized.
+
 **Administrator passkeys (13 December 2026).** The owner accepted the recommendation to proceed with [administrator passkey enrollment, sign-in and secure replacement](../specs/045-administrator-passkeys/spec.md) while preserving privileged MFA. The approved PRD permits a registered passkey or password plus TOTP. Each explicit application sign-in continues to require a new verification.
 
 **Ordinary passkeys (12 December 2026).** The owner selected the next three journeys and confirmed the [authenticator prerequisite](../specs/044-ordinary-passkeys/spec.md). An ordinary owner first enrolls an authenticator app. After passkey enrollment, device verification with the passkey can sign in without a password.
