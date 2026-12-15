@@ -71,6 +71,11 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
         {
             return await ReadNativeAsync(manager, application, policy, id!, clientId, token);
         }
+        if (ApplicationConsentPolicy.AppliesTo(policy?.Profile) &&
+            !await ApplicationConsentPolicy.IsExplicitAsync(scope, id!, token))
+        {
+            return null;
+        }
         if (policy?.Profile == ApplicationKeyApproval.WebProfile)
         {
             return await ReadKeyedWebAsync(scope, manager, application, policy, id!, clientId, token);

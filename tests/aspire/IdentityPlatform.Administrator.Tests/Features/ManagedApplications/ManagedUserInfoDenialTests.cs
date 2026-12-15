@@ -50,6 +50,10 @@ public sealed class ManagedUserInfoDenialTests(BootstrapFixture fixture)
         var subject = Assert.Single((await test.SnapshotAsync()).Interactions).UserId!;
         using var control = await ManagedConsentTest.ReadAsync(test, access);
         await ManagedConsentTest.RequireAsync(control, subject, ManagedConsentTest.Address, true);
+        if (change == UserInfoInvalidation.Application)
+        {
+            await RequireMissingPolicyDenialAsync(test, access);
+        }
         await InvalidateAsync(test, change, subject);
         var before = await ManagedUserInfoEvidence.CaptureAsync(test);
         using var denied = await ManagedConsentTest.ReadAsync(test, access);
@@ -61,6 +65,18 @@ public sealed class ManagedUserInfoDenialTests(BootstrapFixture fixture)
         }
         await ManagedConsentTest.DeniedAsync(denied);
         await before.RequireAsync(test, commits: 0);
+    }
+
+    /// <summary>Denies the same previously accepted access token when the independent consent decision disappears.</summary>
+    private static async Task RequireMissingPolicyDenialAsync(ManagedCacheTestContext test, string access)
+    {
+        await Applications.ConsentPolicyEvidence.WithoutAsync(test.Http, test.Id, async () =>
+        {
+            var current = await ManagedUserInfoEvidence.CaptureAsync(test);
+            using var rejected = await ManagedConsentTest.ReadAsync(test, access);
+            await ManagedConsentTest.DeniedAsync(rejected);
+            await current.RequireAsync(test, commits: 0);
+        });
     }
 
     /// <summary>Changes one independently persisted authority field without advancing revisions, exercising mandatory fresh current-state reads.</summary>

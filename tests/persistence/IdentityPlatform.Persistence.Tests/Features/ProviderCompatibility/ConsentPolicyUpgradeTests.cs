@@ -1,0 +1,95 @@
+using System.Data.Common;
+using System.Text.Json;
+using IdentityPlatform.Infrastructure.Features.Applications;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility;
+
+/// <summary>Verifies exact application ownership, initial authority and safe downgrade on both real stores.</summary>
+public sealed class ConsentPolicyUpgradeTests
+{
+    internal const string PgMigration = "20261215115215_ExplicitApplicationConsent";
+    internal const string SqlMigration = "20261215115221_ExplicitApplicationConsent";
+    private const string Postgres = "PostgreSql", Sql = "SqlServer", Provider = "Provider";
+    private const string Web = "managed-web-v1", Key = "managed-web-key-v1", Machine = "managed-machine-v1", Browser = "managed-browser-v1";
+    private const string Table = "ApplicationConsentPolicy", Query = "SELECT * FROM \"platform\".\"ApplicationConsentPolicy\"";
+    private const string Explicit = "explicit", Initial = "1", Implicit = "implicit", Padded = "explicit ";
+    private const int NextRevision = 2;
+
+    /// <summary>Backfill applies to web registrations only, including disabled and retired rows. A missing decision cannot be reset by rollback.</summary>
+    [Theory]
+    [InlineData(Postgres, Traits = [Provider, Postgres])]
+    [InlineData(Sql, Traits = [Provider, Sql])]
+    public async Task Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies(string provider)
+    {
+        var prior = provider == Postgres ? DeviceKeyUpgradeTests.PgPreapproval : DeviceKeyUpgradeTests.SqlPreapproval;
+        await using var fixture = await ManagedSchemaFixture.CreateAsync(provider, target: prior);
+        await using var scope = fixture.Scope();
+        var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var token = fixture.Token;
+        database.AddRange(ManagedSchemaRows.Policy(), Credentialed(Key, false), Credentialed(Web, true), Credentialed(Machine, false),
+            new ApplicationPolicy { ApplicationId = ManagedSchemaRows.Digest(), Profile = Browser, Revision = 1 });
+        await database.SaveChangesAsync(token);
+        var before = await fixture.SnapshotAsync(provider);
+        await fixture.MigrateAsync(null);
+        var upgraded = await fixture.SnapshotAsync(provider);
+        RequireSame(before, Predecessor(provider, upgraded));
+        await fixture.MigrateAsync(prior);
+        RequireSame(before, await fixture.SnapshotAsync(provider));
+        await fixture.MigrateAsync(null);
+        // Recreating a SQL Server table assigns a new object id even when its schema and rows match.
+        var recreated = await fixture.SnapshotAsync(provider);
+        RequireSame(before, Predecessor(provider, recreated));
+        Assert.Equal(upgraded[Query], recreated[Query]);
+        var selected = database.Set<ApplicationConsentPolicy>().Where(row => row.ApplicationId == ManagedSchemaRows.ApplicationId);
+        foreach (var mode in new[] { Implicit, Padded })
+        {
+            await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Mode, mode), token));
+        }
+        await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, NextRevision), token));
+        RequireSame(recreated, await fixture.SnapshotAsync(provider));
+        Assert.Equal(1, await selected.ExecuteDeleteAsync(token));
+        var missing = await fixture.SnapshotAsync(provider);
+        await fixture.MigrateAsync(null);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
+        RequireSame(missing, await fixture.SnapshotAsync(provider));
+    }
+
+    /// <summary>Creates distinct lifecycle states with valid predecessor credentials and no synthetic native trust.</summary>
+    private static ApplicationPolicy Credentialed(string profile, bool retired)
+    {
+        var policy = ManagedSchemaRows.Policy();
+        policy.ApplicationId = ManagedSchemaRows.Digest();
+        policy.Profile = profile;
+        policy.Retired = retired;
+        policy.Enabled = false;
+        return policy;
+    }
+
+    /// <summary>Compare every added row with independent physical registration fields before projecting the predecessor.</summary>
+    internal static Dictionary<string, string[]> Predecessor(string provider, Dictionary<string, string[]> source)
+    {
+        if (!source.TryGetValue(Query, out var rows))
+        {
+            return source;
+        }
+        var expected = source[ManagedApplicationUpgradeWitness.PolicyQuery].Select(row => JsonSerializer.Deserialize<string[]>(row)!)
+            .Where(fields => fields[1] is Web or Key)
+            .Select(fields => JsonSerializer.Serialize(new[] { fields[0], Explicit, Initial })).Order(StringComparer.Ordinal);
+        Assert.Equal(DatabaseSnapshot.Fingerprint(expected), DatabaseSnapshot.Fingerprint(rows));
+        var verified = new Dictionary<string, string[]>(source, StringComparer.Ordinal) { [Query] = [] };
+        return DeviceKeyUpgradeTests.RemoveMigration(verified, provider == Postgres ? PgMigration : SqlMigration, [Table]);
+    }
+
+    /// <summary>Checks the entire catalog and every row without disclosing fixture contents.</summary>
+    private static void RequireSame(Dictionary<string, string[]> expected, Dictionary<string, string[]> actual)
+    {
+        Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), actual.Keys.Order(StringComparer.Ordinal));
+        foreach (var (query, rows) in expected)
+        {
+            Assert.Equal(DatabaseSnapshot.Fingerprint(rows), DatabaseSnapshot.Fingerprint(actual[query]));
+        }
+    }
+}

@@ -1462,7 +1462,9 @@
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_CloneSourcePolicyCorruption_When_FinalVerificationRuns_Then_NoChangedSourceOrDestinationCommits(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_NewNativeClone_When_AuditSaveFails_Then_NoDestinationCredentialOrHistoryCommits(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: Catalogue)",
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: DestinationConsent)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: Provenance)",
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: SourceConsent)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: SourceNative)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: SourcePolicy)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneDenialTests.Given_CurrentCloneAuthority_When_UnrelatedThenWriteGrantsAreRemoved_Then_OnlyWriteRemovalDenies(provider: \"PostgreSql\")",
@@ -3151,7 +3153,9 @@
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_CloneSourcePolicyCorruption_When_FinalVerificationRuns_Then_NoChangedSourceOrDestinationCommits(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_NewNativeClone_When_AuditSaveFails_Then_NoDestinationCredentialOrHistoryCommits(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: Catalogue)",
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: DestinationConsent)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: Provenance)",
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: SourceConsent)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: SourceNative)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: SourcePolicy)",
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneDenialTests.Given_CurrentCloneAuthority_When_UnrelatedThenWriteGrantsAreRemoved_Then_OnlyWriteRemovalDenies(provider: \"SqlServer\")",
@@ -65312,7 +65316,47 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: DestinationConsent)": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",
+        "typeName": "ApplicationCloneAtomicityTests",
+        "methodName": "Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String",
+          "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneDefect"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: Provenance)": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",
+        "typeName": "ApplicationCloneAtomicityTests",
+        "methodName": "Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String",
+          "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneDefect"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"PostgreSql\", defect: SourceConsent)": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",
@@ -65392,7 +65436,47 @@
         }
       ]
     },
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: DestinationConsent)": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",
+        "typeName": "ApplicationCloneAtomicityTests",
+        "methodName": "Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String",
+          "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneDefect"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
     "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: Provenance)": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",
+        "typeName": "ApplicationCloneAtomicityTests",
+        "methodName": "Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String",
+          "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneDefect"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.Applications.ApplicationCloneAtomicityTests.Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(provider: \"SqlServer\", defect: SourceConsent)": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Applications",

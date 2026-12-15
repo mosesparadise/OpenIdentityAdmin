@@ -40,6 +40,7 @@ internal static class AccountDeletionUpgradeEvidence
         Assert.Equal(stamp, await db.Roles.Where(role => role.Id == platform.Id).Select(role => role.ConcurrencyStamp).SingleAsync(token));
         await fixture.MigrateAsync(null);
         await RequireGrantsAsync(db, platform, stamp, token);
+        await fixture.MigrateAsync(provider == PostgreSql ? DeviceKeyUpgradeTests.PgPreapproval : DeviceKeyUpgradeTests.SqlPreapproval);
         await RequireUnambiguousDowngradeAsync(db, fixture, platform.Id, predecessor);
         await fixture.MigrateAsync(prior);
         Assert.False(await db.RoleClaims.AnyAsync(row => row.ClaimValue == Delete || row.ClaimValue == Preapprove, token));

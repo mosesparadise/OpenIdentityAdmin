@@ -30,6 +30,10 @@ public sealed class ManagedTokenDriftTests(BootstrapFixture fixture)
         var flow = new ManagedTokenFlow(test);
         await flow.ApproveAsync();
         var code = exchange ? await flow.CodeAsync() : null;
+        if (defect == ManagedHumanAuthority.Policy)
+        {
+            await RequireMissingPolicyDenialAsync(test, flow, exchange, code);
+        }
         test.Http.Environment.Issuer.Account.Journey.Clock.Now = test.Http.Now.AddSeconds(ObservationAdvance);
         var authority = await ManagedHumanEvidence.AuthorityAsync(test);
         await ManagedHumanDrift.WithAsync(test, defect, async () =>
@@ -57,6 +61,18 @@ public sealed class ManagedTokenDriftTests(BootstrapFixture fixture)
             var consumed = snapshot.Tokens.Single(row => row.Id == (exchange ? interaction.CodeId : interaction.RequestId));
             Assert.True(consumed.Status == (defect is ManagedHumanAuthority.Policy or ManagedHumanAuthority.Credential ? Valid : Redeemed));
             Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(test));
+        });
+    }
+
+    /// <summary>Checks a missing decision before code issuance or exchange without consuming either native credential.</summary>
+    private static async Task RequireMissingPolicyDenialAsync(ManagedCacheTestContext test, ManagedTokenFlow flow, bool exchange, string? code)
+    {
+        await Applications.ConsentPolicyEvidence.WithoutAsync(test.Http, test.Id, async () =>
+        {
+            var before = await ManagedJourneyEvidence.DigestAsync(test);
+            using var denied = exchange ? await flow.ExchangeAsync(code!) : await test.SendAsync(flow.Resume);
+            await ManagedTokenEvidence.ErrorAsync(denied, HttpStatusCode.BadRequest, exchange ? InvalidGrant : InvalidToken, local: !exchange);
+            Assert.Equal(before, await ManagedJourneyEvidence.DigestAsync(test));
         });
     }
 

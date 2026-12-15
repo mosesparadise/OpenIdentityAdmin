@@ -38,10 +38,16 @@ internal static class ApplicationCreation
             CredentialExpiresAt = command.CredentialExpiry?.ToUnixTimeSeconds(),
             ObservedAt = now
         };
-        var expected = new ApplicationWriteState(application, descriptor, policy, secret, cloneSource: source, origins: command.Origins, approvedKey: command.PublicKey);
+        var requiresConsent = ApplicationConsentPolicy.AppliesTo(policy.Profile);
+        var expected = new ApplicationWriteState(application, descriptor, policy, secret, cloneSource: source, origins: command.Origins,
+            approvedKey: command.PublicKey, verifyConsent: requiresConsent);
         await scope.Owner.RunAsync(async current =>
         {
             scope.Owner.Database.Add(policy);
+            if (requiresConsent)
+            {
+                scope.Owner.Database.Add(new ApplicationConsentPolicy { ApplicationId = id });
+            }
             if (command.PublicKey is { } approved)
             {
                 scope.Owner.Database.Add(ApplicationKeyApproval.Create(policy, approved));

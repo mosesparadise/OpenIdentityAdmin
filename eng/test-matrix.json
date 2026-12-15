@@ -33,18 +33,18 @@
       "AppHost": 118
     },
     "PostgreSql": {
-      "Persistence": 44,
+      "Persistence": 45,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
-      "Administrator": 1489
+      "Administrator": 1491
     },
     "SqlServer": {
-      "Persistence": 44,
+      "Persistence": 45,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,
-      "Administrator": 1594
+      "Administrator": 1596
     }
   },
   "browser": {
@@ -119,8 +119,8 @@
       "SqlServer": 27
     },
     "Applications": {
-      "PostgreSql": 180,
-      "SqlServer": 180
+      "PostgreSql": 182,
+      "SqlServer": 182
     },
     "ManagedApplications": {
       "PostgreSql": 161,
@@ -552,8 +552,8 @@
         "ProtectedDocumentHttpTests"
       ],
       "counts": {
-        "PostgreSql": 141,
-        "SqlServer": 141
+        "PostgreSql": 143,
+        "SqlServer": 143
       }
     },
     "Retirement": {

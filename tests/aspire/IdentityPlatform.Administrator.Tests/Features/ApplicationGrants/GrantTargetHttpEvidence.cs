@@ -32,11 +32,14 @@ internal static class GrantTargetHttpEvidence
         await DeniedAsync(test, id, IdentityPlatform.Core.Features.Applications.ApplicationVersion.Create(id, OriginalRevision), HttpStatusCode.PreconditionFailed);
         await DeniedAsync(test, id, IdentityPlatform.Core.Features.Applications.ApplicationVersion.Create(PeerId, OriginalRevision), HttpStatusCode.PreconditionFailed);
         await DeniedAsync(test, Guid.NewGuid().ToString(GuidFormat), version, HttpStatusCode.NotFound);
-        await PolicyDenialsAsync(test, id, version);
+        await ConsentPolicyEvidence.WithoutAsync(test, id, () => PolicyDenialsAsync(test, id, version));
         await NativeProfileDenialAsync(test, id, version);
         await PilotDenialAsync(test, id, version);
-        using var accepted = await test.GrantAsync(id, Body, version, Guid.NewGuid().ToString(GuidFormat));
-        Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
+        await ConsentPolicyEvidence.WithoutAsync(test, id, async () =>
+        {
+            using var accepted = await test.GrantAsync(id, Body, version, Guid.NewGuid().ToString(GuidFormat));
+            Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
+        });
     }
 
     /// <summary>Provides actual eligible native rows so a denied operation cannot hide accidental revocation behind an empty target.</summary>
@@ -164,6 +167,7 @@ internal static class GrantTargetHttpEvidence
         {
             fields,
             policies,
+            Consent = await database.Set<ApplicationConsentPolicy>().AsNoTracking().OrderBy(row => row.ApplicationId).ToArrayAsync(token),
             nativeGrants,
             audits
         });

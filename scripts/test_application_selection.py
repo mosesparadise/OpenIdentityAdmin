@@ -14,7 +14,7 @@ from test_selection import catalogue
 ROOT = Path(__file__).resolve().parents[1]
 STORY = 'Applications'
 NAMESPACE = 'IdentityPlatform.Administrator.Tests.Features.Applications'
-EXPECTED = [('Registration', 141), ('Retirement', 39)]
+EXPECTED = [('Registration', 143), ('Retirement', 39)]
 
 
 class ApplicationSelectionTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class ApplicationSelectionTests(unittest.TestCase):
 
     def test_Given_DefaultAndExplicitStory_When_Grouped_Then_AllOldAndRetirementCasesRunExactlyOnce(self):
         """Check both default and explicit execution preserve every original and retirement identity."""
-        for provider, total in (('PostgreSql', 1489), ('SqlServer', 1594)):
+        for provider, total in (('PostgreSql', 1491), ('SqlServer', 1596)):
             self.verify(provider)
             expected = [(STORY, group, count) for group, count in EXPECTED]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))
@@ -72,14 +72,14 @@ class ApplicationSelectionTests(unittest.TestCase):
                 any(row[0].startswith(name) for name in types)}
 
     def test_Given_Registration_When_Split_Then_BothProcessesPreserveEveryHistoricalNativeIdentity(self):
-        """Independently recover the original 141 cases for each provider and reconcile the process receipts."""
+        """Independently recover the 143 registration cases for each provider and reconcile the process receipts."""
         for provider in ('PostgreSql', 'SqlServer'):
             original = self.registration_cases(provider)
-            self.assertEqual(141, len(original))
+            self.assertEqual(143, len(original))
             self.assertEqual(original, self.groups[provider]['Registration'])
             runs = registration_runs(self.matrix, provider, self.inventory, original,
                                      lambda expression: self.discover_registration(provider, expression))
-            self.assertEqual([('EditorAndCloning', 68), ('LifecycleScopesAndMutations', 73)],
+            self.assertEqual([('EditorAndCloning', 70), ('LifecycleScopesAndMutations', 73)],
                              [(name, count) for name, _, _, count in runs])
             first, second = (cases for _, _, cases, _ in runs)
             self.assertFalse(first.keys() & second.keys())

@@ -57,12 +57,19 @@ public sealed class ManagedCacheHttpTests(BootstrapFixture fixture)
         foreach (var unsupported in new[] { OpenIddictConstants.ConsentTypes.Implicit, OpenIddictConstants.ConsentTypes.External })
         {
             await ChangeConsentAsync(test, OpenIddictConstants.ConsentTypes.Explicit, unsupported);
-            var before = await ManagedJourneyEvidence.DigestAsync(test);
-            using var denied = await test.SendAsync(ManagedCacheTestContext.Initial());
-            await ManagedCacheTestContext.UnavailableAsync(denied);
-            Assert.Equal(before, await ManagedJourneyEvidence.DigestAsync(test));
+            await RequireDenialAsync(test);
             await ChangeConsentAsync(test, unsupported, OpenIddictConstants.ConsentTypes.Explicit);
         }
+        await Applications.ConsentPolicyEvidence.WithoutAsync(test.Http, test.Id, () => RequireDenialAsync(test));
+    }
+
+    /// <summary>Neither native drift nor a missing product decision can mint a request token or change persisted state.</summary>
+    private static async Task RequireDenialAsync(ManagedCacheTestContext test)
+    {
+        var before = await ManagedJourneyEvidence.DigestAsync(test);
+        using var denied = await test.SendAsync(ManagedCacheTestContext.Initial());
+        await ManagedCacheTestContext.UnavailableAsync(denied);
+        Assert.Equal(before, await ManagedJourneyEvidence.DigestAsync(test));
     }
 
     /// <summary>Simulates isolated registration drift on the disposable provider independently of the issuer's profile checks.</summary>

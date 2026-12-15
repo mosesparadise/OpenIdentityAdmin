@@ -98,6 +98,12 @@ Drain all older replicas before applying `ConsentPreapprovalPermission` with the
 
 The upgrade stops on inconsistent bootstrap evidence, a preexisting preapproval permission, an incompatible platform bundle or a full role. Preserve the evidence and investigate the discrepancy before proceeding. Never repair the bootstrap receipt by hand. Existing version 1 and 2 receipts remain valid for replay. New installations initialize with version 3, which blocks downgrade past this migration. Use a compatible forward release for recovery.
 
+### Explicit consent policy upgrade
+
+Keep earlier writers and issuers drained through `ExplicitApplicationConsent`. Earlier writers cannot initialize consent rows. The Migrator backfills exactly one `ApplicationConsentPolicy` row for each `managed-web-v1` and `managed-web-key-v1` lifecycle record, including disabled and retired applications. Confirm a matching application ID, mode `explicit` and revision 1 on each. No policy is granted to unmanaged native descriptors. The upgrade does not enable any client or change an existing user grant.
+
+Missing policy blocks managed web issuance and UserInfo. Reapplying an already completed migration cannot reconstruct missing decisions. Preserve evidence, disable the affected client and use existing grant revocation as needed. Investigate the integrity failure and reconcile against protected history before restoring service. Downgrade refuses missing decisions. Keep replicas offline and inspect actual migration history after any failed multi-step downgrade, since an earlier step may already have committed.
+
 ## Verification and remaining acceptance
 
 The [quickstart](../../specs/008-administrator-foundation/quickstart.md#automated-validation) gives native xUnit v3/MTP provider/story/browser commands. Required CI executes PostgreSQL and SQL Server, all three browser engines, explicit mutation controls and module coverage. Consult the exact PR/head/run evidence rather than treating a build or one browser as whole-product acceptance.
