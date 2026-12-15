@@ -1,7 +1,7 @@
 using System.Text.Json;
 using IdentityPlatform.Core.Features.Applications;
-using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using Microsoft.EntityFrameworkCore;
 

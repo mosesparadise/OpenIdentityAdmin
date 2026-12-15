@@ -87,7 +87,7 @@ The 146 local application, browser session, lifecycle, protocol admission, admin
 
 The local core contract gate passed 65 cases, regeneration, compatibility and supply chain checks. The UI gate verified the shipped assets, test inventories and 104 locked entries. All eight database upgrade cases passed on PostgreSQL and SQL Server. The 146 selection, mutation and CI scope checks passed. The first administrator run exposed a clone storage error classification and a fixture that assumed only one access token after seeding a grant. The source verification uses the storage boundary's unavailable error. The test now captures the original administrator deadline before adding the application token.
 
-The complete browser matrix, protected documentation and coverage checks remain part of the hosted PR gate. These checks establish administration only. Sign-in exceptions are still blocked.
+After these changes all 20 HTTP and clone cases passed on PostgreSQL and SQL Server. All four Chromium and protected document cases passed on the same two providers after the isolated browser profile trusted the local development certificate. The first hosted attempt flagged two redundant imports and two import ordering errors. The complete browser matrix, protected documentation, static analysis and coverage checks remain part of the hosted PR gate. These checks establish administration only. Sign-in exceptions are still blocked.
 
 ## Remaining evidence for A-011
 

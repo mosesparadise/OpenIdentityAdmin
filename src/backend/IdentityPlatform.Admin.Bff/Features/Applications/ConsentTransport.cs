@@ -1,8 +1,8 @@
 using System.Net;
-using IdentityPlatform.Core.Features.Catalogue;
 using System.Net.Http.Headers;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Catalogue;
 
 namespace IdentityPlatform.Admin.Bff.Features.Applications;
 
