@@ -10,7 +10,7 @@ internal static class ConsentSetup
     internal const string Get = "GetApplicationConsent", Preview = "ReviewApplicationConsent", Confirm = "ChangeApplicationConsent";
     private const string ReadSummary = "Read the current web sign-in policy with preapproval permission and recent MFA";
     private const string PreviewSummary = "Review a replacement sign-in policy and resolve every account without making changes";
-    private const string WriteSummary = "Confirm a reviewed policy and revoke existing access. Exceptions block sign-in pending issuer support.";
+    private const string WriteSummary = "Confirm a reviewed policy and revoke existing access. Exceptions cover openid sign-in only.";
     private const string JsonType = "application/json";
 
     /// <summary>Require both original versions on preview and confirmation.</summary>

@@ -27,7 +27,7 @@ public sealed class KeyedWebJourneyTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(string provider)
     {
-        await using var http = await ApplicationHttpFixture.CreateAsync(fixture, provider, managed: true);
+        await using var http = await ApplicationHttpFixture.CreateAsync(fixture, provider, managed: true, clock: new FactorClock(TimeProvider.System));
         using var initial = new NativeAssertionMaterial();
         using var replacement = new NativeAssertionMaterial();
         var expiry = http.Now.AddDays(1).ToString(ApplicationEditorRules.ExpiryFormat, CultureInfo.InvariantCulture);
@@ -49,6 +49,7 @@ public sealed class KeyedWebJourneyTests(BootstrapFixture fixture)
         await RefusedAsync(second, next, Sign(replacement, http, identifier), OpenIddictConstants.Errors.InvalidClient);
         await IssuedAsync(test, second, next, Sign(replacement, http));
         await RefusedAsync(second, next, Sign(replacement, http), OpenIddictConstants.Errors.InvalidGrant);
+        await new ManagedPreapprovalEvidence(test).KeyedAsync(() => Sign(replacement, http));
     }
 
     /// <summary>Updates the registered callback with its current version and carries the saved callback into the next user-authorized exchange.</summary>

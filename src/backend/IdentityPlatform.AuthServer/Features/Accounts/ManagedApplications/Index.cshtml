@@ -3,7 +3,7 @@
 @{ ViewData["Title"] = "Application sign in"; }
 <section class="card" aria-labelledby="heading">
   <p class="eyebrow">Application sign in</p>
-  <h1 id="heading">@(Model.Phase == 1 ? "Sign in" : Model.Phase == 2 ? "Verify your authenticator" : Model.Phase == 3 ? "Review access" : Model.Phase == 8 ? "Device approved" : Model.Phase == 6 ? "Sign-in cancelled" : "Consent saved")</h1>
+  <h1 id="heading">@(Model.Phase == 1 ? "Sign in" : Model.Phase == 2 ? "Verify your authenticator" : Model.Phase == 3 ? "Review access" : Model.Phase == 8 ? "Device approved" : Model.Phase == 6 ? "Sign-in cancelled" : Model.Administrative ? "Sign-in approved" : "Consent saved")</h1>
   @if (Model.DeviceDisplayName is { } name)
   {
     <p>Application: <strong>@name</strong> (<code>@Model.ClientId</code>)</p>
@@ -22,7 +22,7 @@
   }
   @if (Model.ContinueUri is not null)
   {
-    <p>You previously approved this access. Continuing to the application.</p>
+    <p>@(Model.Administrative ? "Your organization approved sign-in for this application. Only your sign-in identifier will be shared." : "You previously approved this access. Continuing to the application.")</p>
     <a class="primary" id="continue-link" href="@Model.ContinueUri">Continue to application</a>
   }
   else if (Model.Flow is not null && Model.Phase is >= 1 and <= 3)
@@ -62,8 +62,8 @@
           </ul>
           <p>Allowing sign-in also approves every scope listed above. Cancel to share none.</p>
         }
-        <button id="consent-approve" class="primary" type="submit" name="Decision" value="approve">Allow sign-in</button>
-        @if (Model.DeviceCode is null)
+        <button id="consent-approve" class="primary" type="submit" name="Decision" value="approve">@(Model.Administrative ? "Allow sign-in once" : "Allow sign-in")</button>
+        @if (Model.DeviceCode is null && !Model.Administrative)
         {
           <p id="remember-details">Allow sign-in approves this request only. If you remember this approval, the application can request the same access again on any device without asking for approval. You will still need to sign in.</p>
           <button id="consent-remember" class="secondary" type="submit" name="Decision" value="remember" aria-describedby="remember-details">Allow and remember</button>

@@ -203,7 +203,7 @@ internal sealed class ManagedIssuance(ProtocolStorageScope scope, OpenIddictServ
         await scope.Owner.RunAsync(current => new ValueTask(snapshot.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current)), token);
         await ManagedScopeBinding.RequireAsync(scope, row!, registration!.ClientId, token);
         var actual = await ManagedNativeBudget.ReadAsync(scope, cutoff, token);
-        if (!await ManagedConsentGrant.CurrentAsync(scope, row!, token) || actual.Tokens != budget.Tokens + (Authorization ? 1 : ExchangeTokens) || actual.Authorizations != budget.Authorizations + (Authorization ? 1 : 0) ||
+        if (!await ManagedConsentGrant.CurrentAsync(scope, registration!, row!, token) || actual.Tokens != budget.Tokens + (Authorization ? 1 : ExchangeTokens) || actual.Authorizations != budget.Authorizations + (Authorization ? 1 : 0) ||
             actual.Requests != budget.Requests || actual.LiveRequests != budget.LiveRequests || !await proof!.VerifyAsync(registration!.ApplicationId, token) ||
             !registration.Matches(await ManagedRegistration.ReadAsync(scope, registration.ClientId, token)) ||
             ManagedLoginRules.Observe(scope.Owner.Clock, Math.Max(row!.ObservedAt, registration.ObservedAt)) >= Math.Min(row.ExpiresAt, registration.ExpiresAt) ||

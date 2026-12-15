@@ -2,6 +2,8 @@ using System.Net;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
 using IdentityPlatform.Core.Features.Identity.Governance;
+using IdentityPlatform.Infrastructure.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +50,7 @@ public sealed class RevocationTests(BootstrapFixture fixture)
         }
         var restored = await TransitionAsync(bridge, witness, condition, restoring: true);
         ReactivationState.Require(disabled, restored, condition == Disable, restoring: true);
+        await RequireInvalidatedAsync(bridge);
         using var old = environment.Browser(GovernanceHttpAuthority.PreserveCookie(environment, saved), secondary: true);
         await GovernanceHttpAuthority.RequireAsync(old, authorized: false);
         await GovernanceHttpAuthority.RequireConsumedContinuationAsync(pendingBrowser, pending, bridge);
@@ -71,6 +74,10 @@ public sealed class RevocationTests(BootstrapFixture fixture)
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var key = await db.Set<AdministratorPasskey>().AsNoTracking().SingleAsync(TestContext.Current.CancellationToken);
         Assert.True(key.InvalidatedThrough > 0);
+        var token = TestContext.Current.CancellationToken;
+        var subject = FactorBinding.Digest(bridge.Original.UserId);
+        var suspension = await db.Set<ConsentSuspension>().AsNoTracking().SingleAsync(row => row.Subject == subject, token);
+        Assert.False(await ConsentSuspension.AllowsAsync(db, bridge.Original.UserId, suspension.Through, token));
     }
 
     /// <summary>Runs the real governed command with a separate current administrator and rereads target state after its commit.</summary>

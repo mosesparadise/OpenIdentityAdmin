@@ -75,13 +75,13 @@ export function ConsentPanel({ base, reload }: { base: Observed; reload: () => v
 function Registration({ value }: { value: Review }) {
   const app = value.application;
   return <>
-    <p>Current policy <strong>{label(value.mode)}</strong>{!value.current && " (registration changed, review required)"}</p>
+    <p>Current policy <strong>{label(value.mode)}</strong>{!value.current && " (inactive, review required)"}</p>
     <Population mode={value.mode} ids={value.subjects} />
     <p>Client ID <code>{app.clientId}</code> · {app.profile === keyedWebProfile ? "Signed client assertion" : "Shared client secret"}</p>
     <h4>Registered callbacks</h4><ul>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code></li>)}</ul>
     <p>Assigned scopes <code>{["openid", ...value.additionalScopes].join(" ")}</code></p>
     <p>Changing the policy revokes this application’s existing grants and revocable tokens for all users.
-      First-party and external policies block sign-in until the issuer supports them. Return to explicit consent before adding scopes.</p>
+      Eligible users can sign in without a consent prompt after password and MFA. External policies deny everyone outside the approved list. Return to explicit consent before adding scopes.</p>
   </>;
 }
 
@@ -135,6 +135,7 @@ function Confirmation({ value, input, confirm }: { value: Review; input: Change;
   return <form className="application-editor-form" onSubmit={e => { e.preventDefault(); confirm(); }}>
     <h4>Proposed policy · {label(value.proposedMode)}</h4>
     <Population mode={value.proposedMode} ids={value.resolvedSubjects} />
+    {value.proposedMode !== "explicit" && <p>This decision restores preapproval for every eligible account covered by this policy, including accounts whose access was previously revoked.</p>}
     <p>Reason · {input.reason}</p>
     <label className="editor-confirmation" htmlFor="consent-confirm"><input id="consent-confirm" type="checkbox" required />
       I confirm the client, callbacks, affected accounts and revocation of existing access.</label>

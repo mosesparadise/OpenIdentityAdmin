@@ -26,4 +26,10 @@ Use an operator attestation after comparison with the organization’s inventory
 
 Advance registration and decision versions together. Revoke native access in batches inside the same transaction and independently check the final rows, audit intent and decision witness before commit. The existing operation budget bounds all batches. An incomplete operation rolls back. Lost publication requires a fresh read. Reject additional scope assignment until explicit consent is restored. Cloning checks the source witness without copying its policy.
 
-CT05 must keep an exception inactive until it can establish continuing authority, including intervening client and subject revocations. Require a fresh privileged decision where that history cannot be established. CT06 retains the provider, race, enforcement latency and recovery gates in A-011.
+## Issuer enforcement · CT05
+
+Share the registration digest between the management API and the issuer. Bind exception requests to the verified policy fingerprint in the existing permission digest. Keep subject IDs, stamps and factor history out of that cache. After MFA verify the authenticated account, the decision and any subject suspension. Repeat the check at code issuance, exchange and UserInfo. Preserve the explicit path and its existing scope and remembrance rules. Never search for remembered grants on the exception path.
+
+Order decisions and subject-wide revocation by the revision advanced under the governance lock. Save one digest and latest revocation revision per subject in the revoking transaction. Bind the preview to the latest revocation so intervening changes require review. Client-wide revocation already requires disablement, which advances the registration revision. Refuse a legacy exception without a decision sequence. A privileged replacement must be strictly newer than the subject suspension.
+
+CT06 retains the provider, race, enforcement latency and recovery gates in A-011.

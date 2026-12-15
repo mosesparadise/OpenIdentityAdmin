@@ -106,15 +106,28 @@ Missing policy blocks managed web issuance and UserInfo. Reapplying an already c
 
 ### Sign-in consent administration
 
-Drain earlier issuers and writers before running `ConsentAdministration` after `ExplicitApplicationConsent`. The migration keeps each existing explicit decision, adds nullable decision evidence and creates `ApplicationConsentAudit`. Check both migration history and policy coverage before returning replicas to service. The downgrade refuses missing policies, changed decisions and audit history. Preserve the database and roll forward if a decision has been made.
-
-**This release stages exceptions. Saving either exception stops managed sign-in for that client.** The issuer still accepts only an intact explicit policy. Use a nonproduction registration to exercise administration. Keep live applications explicit until issuer enforcement, suspension and recovery have passed acceptance.
+Drain earlier issuers and writers before applying `ConsentAdministration` and then `ConsentSuspension` after `ExplicitApplicationConsent`. Check migration history, policy coverage and the versions of all replicas before resuming traffic. Existing explicit decisions remain valid. **An exception saved before this upgrade stays inactive until a privileged operator reviews and confirms it again.** Earlier decisions lack the sequence needed to establish whether a later revocation took precedence. Keep production registrations explicit pending [CT06 acceptance](../../specs/049-consent-trust/tasks.md).
 
 1. Sign in with recent MFA and `applications.preapprove`. Open **Applications**, select an editable confidential web client, and choose **Review sign-in consent**. Check its exact client ID, credential type, registered HTTPS callbacks, scope list and population. An exception requires an enabled registration with a current credential and only `openid`.
 2. For first-party designation, match ownership, client ID and every callback against your organization's trusted inventory. Stop if that evidence is incomplete. The operator attests to this check. The service has no direct inventory connector.
 3. For external preapproval, copy the immutable local IDs from **Users**. Enter the complete list of 1–16 distinct accounts, one per line. The service resolves each against the current active MFA enrollment. Confirm the returned IDs independently. Omitted accounts lose approval. Never use a display name or email as a substitute for the ID.
-4. Select the reason and preview the replacement. Confirm only after checking the affected accounts. Every saved change revokes **all** existing native grants and revocable tokens for this application, including remembered approvals. Cloning creates an independent explicit decision.
+4. Select the reason and preview the replacement. Confirm only after checking the affected accounts. A fresh exception restores preapproval for its entire eligible population, including previously suspended accounts. If access must stay suspended for some accounts, do not designate the application as first-party. Every saved change revokes **all** existing native grants and revocable tokens for this application, including remembered approvals. Cloning creates an independent explicit decision.
 5. To withdraw, choose **Withdraw exceptions and require explicit consent**, preview and confirm. This also allows later scope assignment. Restoring explicit consent does not restore revoked grants. After interruption or a version conflict, reload the policy and review the audit trail before making a fresh decision. Do not replay a confirmation.
+
+### Verify and recover managed sign-in
+
+Use a test application and request only `openid` with S256 PKCE. Verify the password and authenticator challenge, then check the outcome in the security log.
+
+| Request | Expected outcome |
+| --- | --- |
+| First-party or matching external approval | The issuer explains the organization's approval and offers a continuation. Expect `managed-first-party-sign-in` or `managed-external-sign-in`. |
+| Eligible account with `prompt=consent` | The user can allow once or cancel. Check `managed-preapproval-review`. Neither choice creates a remembered grant. |
+| Unmatched external account or suspended access | Sign-in ends locally after MFA, even with a forced prompt. Check `managed-preapproval-denied`. |
+| Valid `prompt=none` | The registered callback receives `login_required` without an interactive page. |
+
+A registration change, including disabling and re-enabling a client for grant revocation, invalidates the previous exception. Subject-wide revocation suspends that account across existing exceptions. Re-enrollment and re-enablement cannot clear that history. If access should return, review and replace each affected policy separately. If a confirmation conflicts with an intervening revocation, check the revocation reason before starting again.
+
+Keep the application disabled if the stored decision, audit evidence or suspension history is uncertain. Check the database and roll forward with intact history. Downgrade refuses missing policies, changed decisions, audit records and subject suspensions. Never clear those records to force rollback. Treat failed exchanges and UserInfo denials after withdrawal as expected. The five-second enforcement objective still requires independent measurement.
 
 The authenticated API exposes `/api/v1/applications/{id}/consent-policy` and the browser gateway adds the `/bff` prefix. GET returns the registration ETag and policy version. POST previews without committing. PUT confirms the reviewed replacement. Both submissions need the original strong `If-Match`, policy version and, on the gateway, the application antiforgery token. Both Swagger UI and Scalar use the same operation metadata. The security log records the actor, application, outcome and time. The linked witness records the reason, revision and decision digest. Treat live policy records containing account IDs as restricted data.
 

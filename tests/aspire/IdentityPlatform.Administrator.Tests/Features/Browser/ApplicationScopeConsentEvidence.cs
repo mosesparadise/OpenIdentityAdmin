@@ -10,6 +10,16 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 /// <summary>Continues the same UI-created scope and assigned application through genuine retained-engine consent, tokens and UserInfo.</summary>
 internal static class ApplicationScopeConsentEvidence
 {
+    /// <summary>The newly designated client still requires password and MFA. Forced review allows cancellation with no callback.</summary>
+    internal static async Task PreapprovedAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
+        ApplicationEditorRegistration registration)
+    {
+        var completed = await JourneyAsync(environment, page, relyingParty, registration, null, true, BrowserConsent.Reuse);
+        Assert.Equal(1, completed.Exchanges);
+        var cancelled = await JourneyAsync(environment, page, relyingParty, registration, null, false, BrowserConsent.Forced);
+        relyingParty.EndDenied(cancelled);
+    }
+
     private const string Requested = "browser.orders.read openid";
     private const string Resource = "browser-orders-api";
     private const string ConsentHeading = "Review access";
@@ -55,7 +65,7 @@ internal static class ApplicationScopeConsentEvidence
 
     /// <summary>Uses the current UI registration and shared real account ceremony without replacing issuer forms or relying-party checks.</summary>
     private static async Task<ManagedBrowserFlow> JourneyAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
-        ApplicationEditorRegistration registration, ManagedTokenProjection projection, bool approve, BrowserConsent choice = BrowserConsent.Once)
+        ApplicationEditorRegistration registration, ManagedTokenProjection? projection, bool approve, BrowserConsent choice = BrowserConsent.Once)
     {
         var journey = environment.Issuer.Account.Journey;
         if (choice != BrowserConsent.Once)
@@ -65,7 +75,17 @@ internal static class ApplicationScopeConsentEvidence
         }
         return await ManagedBrowserJourney.RunAsync(page, relyingParty, registration, journey.Lease.Username, journey.Lease.Password,
             () => IssuerContinuationProviderFixture.UnusedCodeAsync(journey), environment.Issuer.Account.ActorId, approve,
-            choice == BrowserConsent.Once ? PresentationAsync : null, projection, choice);
+            choice == BrowserConsent.Once ? PresentationAsync : choice == BrowserConsent.Forced ? ForcedAsync : null, projection, choice);
+    }
+
+    /// <summary>Only a one-time decision may be presented for a forced exception. Verify both themes and accessible controls.</summary>
+    private static async Task ForcedAsync(IPage page)
+    {
+        const string Remember = "#consent-remember";
+        Assert.Equal(0, await page.Locator(Remember).CountAsync());
+        Assert.Equal(0, await page.Locator(ScopeList).CountAsync());
+        await BrowserLoginPresentation.PageAsync(page, dark: false);
+        await BrowserLoginPresentation.PageAsync(page, dark: true);
     }
 
     /// <summary>Checks visible scope/resource/disclosure and both themes with existing keyboard/reflow and sanitized axe assertions.</summary>

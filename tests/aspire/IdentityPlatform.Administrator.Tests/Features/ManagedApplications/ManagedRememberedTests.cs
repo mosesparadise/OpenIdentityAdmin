@@ -47,6 +47,7 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
         var next = new ManagedTokenFlow(test);
         await next.CacheAsync();
         await next.DecideAsync(approve: false);
+        await new ManagedPreapprovalEvidence(test).FirstPartyAsync();
     }
 
     /// <summary>Requiring approval or asking for an additional assigned scope always returns to a real consent form.</summary>
@@ -63,6 +64,7 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
         await forced.CacheAsync(Force);
         await forced.DecideAsync(approve: false);
         Assert.Equal(2, (await test.SnapshotAsync()).Authorizations);
+        await new ManagedPreapprovalEvidence(test).ExternalAsync();
     }
 
     /// <summary>Submits the real protected opt-in decision without posting a user, scope, application or authorization identifier.</summary>
@@ -77,9 +79,9 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
     }
 
     /// <summary>Requires a real signed token pair with no leaked internal consent identifier and a working UserInfo response.</summary>
-    private static async Task<string> ExchangeAsync(ManagedCacheTestContext test, ManagedTokenFlow flow)
+    internal static async Task<string> ExchangeAsync(ManagedCacheTestContext test, ManagedTokenFlow flow, string? assertion = null)
     {
-        using var exchange = await flow.ExchangeAsync(await flow.CodeAsync());
+        using var exchange = await flow.ExchangeAsync(await flow.CodeAsync(), assertion: assertion);
         Assert.Equal(HttpStatusCode.OK, exchange.StatusCode);
         using var body = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         var row = Assert.Single((await test.SnapshotAsync()).Interactions, value => value.RequestId == flow.RequestId);

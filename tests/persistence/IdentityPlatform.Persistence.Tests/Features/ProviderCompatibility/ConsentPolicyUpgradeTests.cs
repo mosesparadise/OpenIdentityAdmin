@@ -10,8 +10,10 @@ namespace IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility;
 /// <summary>Verifies exact application ownership, initial authority and safe downgrade on both real stores.</summary>
 public sealed class ConsentPolicyUpgradeTests
 {
+    internal const string PgSuspension = "20261215194725_ConsentSuspension";
     internal const string PgAdministration = "20261215145033_ConsentAdministration";
     internal const string PgMigration = "20261215115215_ExplicitApplicationConsent";
+    internal const string SqlSuspension = "20261215194730_ConsentSuspension";
     internal const string SqlAdministration = "20261215145039_ConsentAdministration";
     internal const string SqlMigration = "20261215115221_ExplicitApplicationConsent";
     private const string Postgres = "PostgreSql", Sql = "SqlServer", Provider = "Provider";
@@ -19,6 +21,7 @@ public sealed class ConsentPolicyUpgradeTests
     private const string Table = "ApplicationConsentPolicy", Query = "SELECT * FROM \"platform\".\"ApplicationConsentPolicy\"";
     private const string AuditTable = "ApplicationConsentAudit", Decision = "{}";
     private const string AuditQuery = "SELECT * FROM \"platform\".\"ApplicationConsentAudit\"";
+    private const string SuspensionTable = "ConsentSuspension", SuspensionQuery = "SELECT * FROM \"platform\".\"ConsentSuspension\"";
     private const string Explicit = "explicit", Initial = "1", Implicit = "implicit", Padded = "explicit ";
     private const int NextRevision = 2;
 
@@ -54,12 +57,30 @@ public sealed class ConsentPolicyUpgradeTests
         }
         await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, NextRevision), token));
         RequireSame(recreated, await fixture.SnapshotAsync(provider));
+        await RequireSuspensionPreservedAsync(fixture, database, provider);
         await RequireDecisionPreservedAsync(fixture, selected, provider);
         Assert.Equal(1, await selected.ExecuteDeleteAsync(token));
         var missing = await fixture.SnapshotAsync(provider);
         await fixture.MigrateAsync(null);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
         RequireSame(missing, await fixture.SnapshotAsync(provider));
+    }
+
+    /// <summary>Do not allow rollback to silently restore a previously revoked account.</summary>
+    private static async Task RequireSuspensionPreservedAsync(ManagedSchemaFixture fixture, PlatformDbContext database, string provider)
+    {
+        var marker = new ConsentSuspension
+        {
+            Subject = ManagedSchemaRows.Digest(),
+            Through = NextRevision
+        };
+        database.Add(marker);
+        await database.SaveChangesAsync(fixture.Token);
+        var changed = await fixture.SnapshotAsync(provider);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(provider == Postgres ? PgAdministration : SqlAdministration));
+        RequireSame(changed, await fixture.SnapshotAsync(provider));
+        database.Remove(marker);
+        await database.SaveChangesAsync(fixture.Token);
     }
 
     /// <summary>Even a damaged decision without its audit witness must prevent a destructive downgrade.</summary>
@@ -89,6 +110,10 @@ public sealed class ConsentPolicyUpgradeTests
         if (!source.TryGetValue(Query, out var rows))
         {
             return source;
+        }
+        if (source.ContainsKey(SuspensionQuery))
+        {
+            source = DeviceKeyUpgradeTests.RemoveMigration(source, provider == Postgres ? PgSuspension : SqlSuspension, [SuspensionTable]);
         }
         var latest = source.ContainsKey(AuditQuery);
         if (latest)

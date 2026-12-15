@@ -23,7 +23,8 @@ internal sealed class JourneyActivation(PlatformDbContext database, UserManager<
         {
             throw new FactorUnavailableException();
         }
-        if (account.Enrollment.FactorGeneration > 0)
+        var initial = account.Enrollment.FactorGeneration == 0;
+        if (!initial)
         {
             await keys.RetireAsync(transaction, account);
         }
@@ -35,7 +36,7 @@ internal sealed class JourneyActivation(PlatformDbContext database, UserManager<
         account.Enrollment.Revision = checked(account.Enrollment.Revision + 1);
         account.Authentication.Generation = checked(account.Authentication.Generation + 1);
         await database.SaveChangesAsync(transaction.Token);
-        await revocation.RevokeAsync(transaction, account, preserved);
+        await revocation.RevokeAsync(transaction, account, preserved, initialEnrollment: initial);
         await database.Set<AdministratorFactor>().Where(row => row.UserId == account.User.Id && row.Generation != staged.Generation)
             .ExecuteDeleteAsync(transaction.Token);
         using var recovery = access.SelectRecovery(account.Enrollment, transaction.Token);

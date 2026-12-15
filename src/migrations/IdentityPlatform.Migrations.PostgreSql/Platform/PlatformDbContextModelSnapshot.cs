@@ -603,6 +603,23 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                         });
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ConsentSuspension", b =>
+                {
+                    b.Property<string>("Subject")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("Through")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Subject");
+
+                    b.HasIndex("Through");
+
+                    b.ToTable("ConsentSuspension", "platform");
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.DevicePollingWindow", b =>
                 {
                     b.Property<string>("Digest")

@@ -5,13 +5,12 @@ using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using OpenIddict.EntityFrameworkCore.Models;
 
 namespace IdentityPlatform.Admin.Api.Features.Applications;
 
 /// <summary>Holds only one transaction's exact application, current decision and resolved target population.</summary>
 internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationConsentPolicy Policy, ApplicationDetails Details,
-    string[] Scopes, string Registration, ConsentDecision? Stored, ApprovedAccount[] Accounts)
+    string[] Scopes, string Registration, ConsentDecision? Stored, ApprovedAccount[] Accounts, long LatestRevocation)
 {
     internal string Version => ApplicationVersion.Create(Client.ApplicationId, Client.Revision);
     private string PolicyVersion => ApplicationVersion.Create(Client.ApplicationId, Policy.Revision);
@@ -35,21 +34,10 @@ internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationC
         }
         var stored = await policy.ReadAsync(db, token);
         var scopes = snapshot.Scopes!.ToArray();
-        var native = await db.Set<OpenIddictEntityFrameworkCoreApplication>().AsNoTracking().Where(row => row.Id == id)
-            .Select(row => row.ConcurrencyToken).SingleAsync(token);
-        var binding = FactorBinding.Digest(new
-        {
-            id,
-            details.ClientId,
-            details.Profile,
-            details.RedirectUris,
-            details.Credential,
-            client.CredentialRevision,
-            scopes,
-            native
-        });
+        var binding = await ConsentAuthority.RegistrationAsync(db, client, details.ClientId!, details.RedirectUris.ToArray(), scopes, token);
+        var latest = await ConsentSuspension.LatestAsync(db, token);
         var accounts = await ResolveAsync(db, request.Change, clock, token);
-        return new(client, policy, details, scopes, binding, stored, accounts);
+        return new(client, policy, details, scopes, binding, stored, accounts, latest);
     }
 
     /// <summary>Resolve opaque identifiers only, preserving account and factor generation evidence without publishing stamps.</summary>
@@ -60,11 +48,7 @@ internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationC
         {
             var account = await AdministratorCurrentAccount.ReadAsync(db, subject, clock, token)
                 ?? throw new ApplicationHttpRejected(StatusCodes.Status409Conflict);
-            result.Add(new(subject, FactorBinding.Digest(new
-            {
-                subject,
-                account
-            })));
+            result.Add(ConsentAuthority.Bind(subject, account));
         }
         return result.ToArray();
     }
@@ -104,6 +88,7 @@ internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationC
             PolicyVersion,
             Registration,
             Accounts,
+            LatestRevocation,
             change.Mode,
             change.InventoryVerified,
             change.Reason,
@@ -117,7 +102,7 @@ internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationC
         {
             ExpiresAt = expiry
         }, Scopes, Policy.Mode, PolicyVersion, Stored?.Accounts.Select(account => account.Id).ToArray() ?? [],
-            Policy.Mode == ConsentRules.Explicit || Stored?.RegistrationRevision == Client.Revision && Stored.Registration == Registration,
+            Policy.Mode == ConsentRules.Explicit || Stored is { ApprovedAtRevision: > 0 } && Stored.RegistrationRevision == Client.Revision && Stored.Registration == Registration,
             preview?.Mode ?? string.Empty, preview is null ? [] : Accounts.Select(account => account.Id).ToArray(), review, expiry);
 }
 
