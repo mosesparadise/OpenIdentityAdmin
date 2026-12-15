@@ -4,7 +4,7 @@
 
 Managed application sign-in has separate one-time and remembered approval choices. Each sign-in still requires a password and a new authenticator code. Changed scope policy or an explicit consent prompt requires another review. A valid silent request receives a login error without any account page. [PR #219](https://github.com/mosesparadise/OpenIdentityAdmin/pull/219) · [Plan and scenarios](../specs/048-consent-policies/spec.md) · [Hosted acceptance](../specs/048-consent-policies/verification.md#hosted-acceptance) · [Tasks](../specs/048-consent-policies/tasks.md)
 
-Trusted first-party designation and external preapproval remain open under M06-A. Personal grant management remains open under M06-C.
+Trusted first-party designation and external preapproval remain open under M06-A. [A-011](amendments/A-011-managed-consent-trust.md) proposes who can waive the prompt. [Regression coverage](../specs/049-consent-trust/verification.md) protects existing explicit registrations. Personal grant management remains open under M06-C.
 
 ## Completed — M05-D external sign-in for ordinary accounts, 14 December 2026
 
@@ -942,7 +942,7 @@ Prerequisites: milestones 003–005. Distinguish cookie, refresh, token-entry, a
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). Trusted first-party designation and external preapproval remain open. |
+| M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). Trusted first-party designation and external preapproval await a decision on [A-011](amendments/A-011-managed-consent-trust.md). |
 | M06-B | Ordinary-client refresh eligibility, current claims/permissions, absolute lifetimes, scope narrowing, rotation/replay and concurrency; extend BFF-specific refresh behavior from 002. |
 | M06-C | User-owned grants and administrator authorization/token-metadata/local-session visibility; grant/subject revocation and cross-instance five-second enforcement with measured limits. |
 

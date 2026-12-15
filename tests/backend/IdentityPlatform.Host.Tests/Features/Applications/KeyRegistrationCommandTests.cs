@@ -33,7 +33,14 @@ public sealed class KeyRegistrationCommandTests(AdministratorRegistrationFixture
         var descriptor = ManagedApplicationProfile.Create(command, null);
         var profile = machine ? ApplicationKeyApproval.MachineProfile : ApplicationKeyApproval.WebProfile;
         var other = machine ? ApplicationKeyApproval.WebProfile : ApplicationKeyApproval.MachineProfile;
+        Assert.Equal(OpenIddictConstants.ConsentTypes.Explicit, descriptor.ConsentType);
         Assert.True(ManagedApplicationProfile.MatchesKeyProfile(profile, descriptor));
+        foreach (var unsupported in new[] { OpenIddictConstants.ConsentTypes.Implicit, OpenIddictConstants.ConsentTypes.External })
+        {
+            descriptor.ConsentType = unsupported;
+            Assert.False(ManagedApplicationProfile.MatchesKeyProfile(profile, descriptor));
+        }
+        descriptor.ConsentType = OpenIddictConstants.ConsentTypes.Explicit;
         Assert.False(ManagedApplicationProfile.MatchesKeyProfile(other, descriptor));
         Assert.False(ManagedApplicationProfile.MatchesKeyProfile(MachineClientRules.Profile, descriptor));
         Assert.Equal(fixture.Key.KeyId, Assert.Single(descriptor.JsonWebKeySet!.Keys).Kid);
