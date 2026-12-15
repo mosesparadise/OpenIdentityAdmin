@@ -4,6 +4,7 @@ using IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
+using IdentityPlatform.Migrator.Features.Bootstrap.Initialize;
 using IdentityPlatform.Migrator.Features.Database.LocalRoles;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -16,34 +17,38 @@ using Npgsql;
 
 namespace IdentityPlatform.Administrator.Tests.Fixtures;
 
-/// <summary>Creates a populated v1 installation on the last pre-deletion schema for historical upgrade scenarios.</summary>
+/// <summary>Creates populated version-one and version-two installations on their respective predecessor schemas.</summary>
 internal static class HistoricalBootstrap
 {
     private const string PostgreSql = "PostgreSql", LastPostgres = "20261208202147_GovernedRolePermissions", LastSql = "20261208202151_GovernedRolePermissions";
     private const string Password = "Password", Initialized = "administrator-initialization", Operator = "deployment-operator", Target = "user";
     private const string Pending = "enrollment-pending", OperatorReference = "synthetic-operator";
-    private const int OriginalVersion = 1, DeletionBundleVersion = 2;
+    private const int OriginalVersion = 1, DeletionBundleVersion = 2, PreapprovalVersion = 3;
+    private const string ConsentSuffix = "_RememberedConsent", DeleteUsers = "users.delete";
+    private const string PreapprovalDowngrade = "A newer bootstrap receipt prevents preapproval downgrade";
     private const string DowngradeRejected = "Account deletion evidence or a newer bootstrap receipt prevents downgrade";
     private const string ControlledDeletion = "_ControlledAccountDeletion", OrdinarySession = "_OrdinaryIssuerSession";
     private const string PostgreSqlRaised = "P0001";
     private const int SqlServerRaised = 51000;
 
     /// <summary>Seeds the original catalogue, native identity, audit and receipt before upgrading to the schema used by the current journey services.</summary>
-    internal static async Task InitializeAsync(BootstrapDatabase lease, string provider, CancellationToken token)
+    internal static async Task InitializeAsync(BootstrapDatabase lease, string provider, CancellationToken token, bool deletion = false)
     {
         await using var scope = lease.Administrator.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<PlatformDbContext>();
-        await db.GetService<IMigrator>().MigrateAsync(provider == PostgreSql ? LastPostgres : LastSql, token);
+        var version = deletion ? DeletionBundleVersion : OriginalVersion;
+        var target = deletion ? BeforePreapproval(db) : provider == PostgreSql ? LastPostgres : LastSql;
+        await db.GetService<IMigrator>().MigrateAsync(target, token);
         await using (var transaction = await db.Database.BeginTransactionAsync(token))
         {
             var governance = await db.Set<AdministratorGovernance>().SingleAsync(token);
             Assert.False(governance.BootstrapConsumed);
             Assert.False(await db.Set<AdministratorBootstrapReceipt>().AnyAsync(token));
-            var user = await CreateIdentityAsync(db, services, lease);
+            var user = await CreateIdentityAsync(db, services, lease, deletion);
             governance.BootstrapConsumed = true;
             governance.Revision++;
-            AddBootstrapEvidence(db, lease, user);
+            AddBootstrapEvidence(db, lease, user, version);
             await db.SaveChangesAsync(token);
             await transaction.CommitAsync(token);
         }
@@ -51,15 +56,28 @@ internal static class HistoricalBootstrap
         await db.Database.MigrateAsync(token);
         await ProvisionAsync(lease, db, token);
         var receipt = await db.Set<AdministratorBootstrapReceipt>().AsNoTracking().SingleAsync(token);
-        Assert.Equal(OriginalVersion, receipt.BundleVersion);
+        Assert.Equal(version, receipt.BundleVersion);
         Assert.Equal(lease.OperationId, receipt.OperationId);
+        var current = await BootstrapSnapshot.SnapshotAsync(lease);
+        Assert.Equal(BootstrapOutcome.AlreadyInitialized, await lease.InitializeAsync(token));
+        Assert.True(current == await BootstrapSnapshot.SnapshotAsync(lease));
+        await BootstrapBundles.RequireCurrentCatalogueAsync(db);
     }
 
+    /// <summary>Names the last platform schema compatible with the deletion permission bundle.</summary>
+    private static string BeforePreapproval(PlatformDbContext db) =>
+        db.Database.GetMigrations().Single(name => name.EndsWith(ConsentSuffix, StringComparison.Ordinal));
+
     /// <summary>Uses the native predecessor stores for the credential, original permission claims and platform role membership.</summary>
-    private static async Task<PlatformUser> CreateIdentityAsync(PlatformDbContext db, IServiceProvider services, BootstrapDatabase lease)
+    private static async Task<PlatformUser> CreateIdentityAsync(PlatformDbContext db, IServiceProvider services, BootstrapDatabase lease, bool deletion)
     {
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
-        foreach (var (name, permissions) in BootstrapBundles.VersionOne())
+        var bundles = BootstrapBundles.VersionOne();
+        if (deletion)
+        {
+            bundles[BootstrapBundles.PlatformAdministrator] += ' ' + DeleteUsers;
+        }
+        foreach (var (name, permissions) in bundles)
         {
             var role = new IdentityRole(name);
             BootstrapEvidence.Require(await roles.CreateAsync(role));
@@ -76,8 +94,8 @@ internal static class HistoricalBootstrap
         return user;
     }
 
-    /// <summary>Writes the v1 receipt exactly once and stages its inert account and initialization audit in the same transaction.</summary>
-    private static void AddBootstrapEvidence(PlatformDbContext db, BootstrapDatabase lease, PlatformUser user)
+    /// <summary>Writes the original receipt exactly once and stages its inert account and initialization audit in the same transaction.</summary>
+    private static void AddBootstrapEvidence(PlatformDbContext db, BootstrapDatabase lease, PlatformUser user, int version)
     {
         var completed = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         db.Add(new AdministratorEnrollment { UserId = user.Id });
@@ -87,7 +105,7 @@ internal static class HistoricalBootstrap
             OperationId = lease.OperationId,
             OriginalNormalizedUserName = user.NormalizedUserName!,
             UserId = user.Id,
-            BundleVersion = OriginalVersion,
+            BundleVersion = version,
             CompletedAt = completed
         });
         db.Add(new SecurityAuditIntent
@@ -103,11 +121,28 @@ internal static class HistoricalBootstrap
         });
     }
 
-    /// <summary>Proves the newer receipt alone prevents the downgrade and that rejected DDL preserves native security state and migration history.</summary>
-    internal static async Task RequireCurrentDowngradeRejectedAsync(BootstrapDatabase lease, string provider, CancellationToken token)
+    /// <summary>Protects version-three installations against rollback to a binary that cannot read their receipt.</summary>
+    internal static async Task RequirePreapprovalDowngradeRejectedAsync(BootstrapDatabase lease, CancellationToken token)
     {
         await using var scope = lease.Administrator.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        Assert.Equal(PreapprovalVersion, await db.Set<AdministratorBootstrapReceipt>().Select(value => value.BundleVersion).SingleAsync(token));
+        var before = await BootstrapSnapshot.SnapshotAsync(lease);
+        var history = await db.Database.GetAppliedMigrationsAsync(token);
+        var error = await Assert.ThrowsAnyAsync<DbException>(() => db.GetService<IMigrator>().MigrateAsync(BeforePreapproval(db), token));
+        Assert.True(error is PostgresException { SqlState: PostgreSqlRaised, MessageText: PreapprovalDowngrade } ||
+            error is SqlException { Number: SqlServerRaised, Message: PreapprovalDowngrade });
+        Assert.Equal(history, await db.Database.GetAppliedMigrationsAsync(token));
+        Assert.True(before == await BootstrapSnapshot.SnapshotAsync(lease));
+    }
+
+    /// <summary>Proves the newer receipt alone prevents the downgrade and that rejected DDL preserves native security state and migration history.</summary>
+    internal static async Task RequireDeletionDowngradeRejectedAsync(BootstrapDatabase lease, string provider, CancellationToken token)
+    {
+        await using var scope = lease.Administrator.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        await db.GetService<IMigrator>().MigrateAsync(BeforePreapproval(db), token);
+        db.ChangeTracker.Clear();
         Assert.Equal(DeletionBundleVersion, await db.Set<AdministratorBootstrapReceipt>().Select(receipt => receipt.BundleVersion).SingleAsync(token));
         Assert.False(await db.Set<ClosedAccountSubject>().AnyAsync(token));
         Assert.False(await db.Set<AccountDeletionJob>().AnyAsync(token));

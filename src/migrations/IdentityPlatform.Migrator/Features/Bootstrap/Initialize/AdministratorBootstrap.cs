@@ -17,7 +17,7 @@ public enum BootstrapOutcome
 public sealed class AdministratorBootstrap(PlatformDbContext database, UserManager<PlatformUser> users,
     RoleManager<IdentityRole> roles, TimeProvider time, BootstrapCancellation cancellation)
 {
-    private const int OriginalBundleVersion = 1;
+    private const int OriginalBundleVersion = 1, DeletionBundleVersion = 2;
 
     /// <summary>Serializes initialization, rejects conflicts and commits only complete pending state with its receipt and audit.</summary>
     /// <example><code>var outcome = await bootstrap.InitializeAsync(input, cancellationToken);</code></example>
@@ -38,7 +38,7 @@ public sealed class AdministratorBootstrap(PlatformDbContext database, UserManag
         if (receipt is not null)
         {
             Require(receipt.OperationId == input.OperationId && receipt.OriginalNormalizedUserName == normalized &&
-                receipt.BundleVersion is OriginalBundleVersion or AdministratorPermissions.BundleVersion && !string.IsNullOrEmpty(receipt.UserId));
+                receipt.BundleVersion is OriginalBundleVersion or DeletionBundleVersion or AdministratorPermissions.BundleVersion && !string.IsNullOrEmpty(receipt.UserId));
             // Disposing rolls back the lock-only revision update: replay never repairs mutable state.
             return BootstrapOutcome.AlreadyInitialized;
         }

@@ -21,7 +21,29 @@ dotnet test --project tests/aspire/IdentityPlatform.Administrator.Tests --no-bui
 
 All ten host cases and six HTTPS provider cases passed with zero skips. Each provider exercised both unsupported consent settings, restored explicit mode and completed the approval and cancellation cases. The managed application and administrator selection checks, mutation controls, CI scope and code quality passed. The test pull request requires the full workflow, including both browser engines and per-module coverage.
 
-## Required evidence if A-011 is approved
+## CT04a · Permission boundary · 15 December 2026
+
+The upgrade review identified the 128-claim capacity limit and the need to preserve specialist choices. Both migrations check the prior platform bundle and capacity before adding one permission. The test review called for independent version 1 and 2 receipt replay and proof that the version 3 receipt blocks downgrade. The API and revocation reviews also identified the need to distinguish registration editing, preapproval and withdrawal. Those checks remain in CT04c–CT06. The permission by itself cannot authorize a client.
+
+Use the same certificate and SDK setup as above. Build the host, persistence and administrator test projects before running these selections sequentially.
+
+```sh
+dotnet test --project tests/backend/IdentityPlatform.Host.Tests --no-build --no-restore --filter-class '*RolePermissionReviewTests' --parallel none
+dotnet test --project tests/persistence/IdentityPlatform.Persistence.Tests --no-build --no-restore --filter-class '*DeviceKeyUpgradeTests' '*BrowserAuditMigrationTests' --parallel none
+dotnet test --project tests/aspire/IdentityPlatform.Administrator.Tests --no-build --no-restore --filter-method \
+  'IdentityPlatform.Administrator.Tests.Features.Bootstrap.BootstrapTests.Creates_exact_inert_identity_with_native_password_and_atomic_audit' \
+  'IdentityPlatform.Administrator.Tests.Features.Bootstrap.BootstrapProcessTests.Given_BootstrapProcess*' \
+  'IdentityPlatform.Administrator.Tests.Features.Factors.MigrationTests.Given_PreFactorSchema*' \
+  'IdentityPlatform.Administrator.Tests.Features.Factors.MigrationTests.Given_PaddedReceiptOwner*' \
+  'IdentityPlatform.Administrator.Tests.Features.Governance.Policy.GrantTests.Given_RecognizedBundle*' \
+  'IdentityPlatform.Administrator.Tests.Features.Governance.Policy.PopulationTests.Given_CurrentPopulation*' --parallel none
+```
+
+All 11 role review, six persistence and 30 administrator cases passed without skips on .NET SDK 10.0.405. Both providers preserved historical receipts on replay and rejected downgrade after fresh initialization. The upgrade tests exercised PostgreSQL and SQL Server with a reduced specialist bundle, a missing platform permission, a preexisting specialist grant, a full role and a duplicate grant on rollback. The initial overlapping provider runs encountered SQL Server startup failures during disk pressure. Only the separate runs count as evidence.
+
+The repository quality gate and all 112 checks across `test_administrator_selection.py`, `test_managed_application_selection.py`, `test_mutations.py` and `test_ci_scope.py` passed. Hosted verification remains required before merge. This step exercises no new browser behavior.
+
+## Remaining evidence for A-011
 
 | Scenario | Acceptance evidence |
 | --- | --- |
@@ -29,4 +51,4 @@ All ten host cases and six HTTPS provider cases passed with zero skips. Each pro
 | CT05 · FR-02/04/07/08/09 | Exercise approval and denial across account, client, scope, policy, prompt and maximum-age boundaries. Prove an unmatched external account cannot self-approve or use an old remembered grant. Prove unchanged explicit email and device decisions. |
 | CT06 · FR-08/10/17/18, NFR-01/05/08 | Change or revoke the decision between MFA, code, exchange and UserInfo. Test concurrent writes, clone, retirement, credential changes, account recovery, grant revocation and cross-instance enforcement with independent clocks and redacted evidence. |
 
-Run each applicable case on PostgreSQL and SQL Server. Exercise the protected management and sign-in journeys with Chromium and WebKit, keyboard navigation, theme changes and accessibility checks. Include negative mutation controls and per-module coverage in one hosted attempt. These are planned checks for a proposed capability.
+Run each applicable case on PostgreSQL and SQL Server. Exercise the protected management and sign-in journeys with Chromium and WebKit, keyboard navigation, theme changes and accessibility checks. Include negative mutation controls and per-module coverage in one hosted attempt. These are planned checks for the approved capability.

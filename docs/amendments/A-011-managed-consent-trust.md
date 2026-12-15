@@ -1,12 +1,12 @@
 # A-011 · Who can waive a managed application's consent prompt?
 
-**Proposed for owner review.** This document confers no permission. The [current tests](../../specs/049-consent-trust/verification.md) protect existing behavior. Approval would authorize internal development only.
+**Approved on 15 December 2026 for internal development.** The owner accepted the recommendation presented with [PR #221](https://github.com/mosesparadise/OpenIdentityAdmin/pull/221). The [existing tests](../../specs/049-consent-trust/verification.md) protect ordinary registrations. This decision does not designate any application or authorize production rollout.
 
-## Decision requested
+## Approved decision
 
 Allow an administrator with a dedicated `applications.preapprove` permission and recent MFA to waive the approval screen for **sign-in only** on a specific confidential web application. Limit that permission to PlatformAdministrator. Permit either first-party designation for all otherwise eligible accounts or external preapproval for individually selected local accounts.
 
-The [approved protocol](../approved-v0.2/03-protocol-security.md#authorization-and-consent-state-machine) describes both modes. The [application editor decision of 29 October and disclosure decision of 7 November](../approval.md) require explicit consent. This proposal changes the former for the two cases below. Email and API access retain their current consent requirements. The [management contract](../approved-v0.2/04-data-api-contracts.md) currently separates editing from revocation and does not delegate preapproval.
+The [approved protocol](../approved-v0.2/03-protocol-security.md#authorization-and-consent-state-machine) describes both modes. The [application editor decision of 29 October and disclosure decision of 7 November](../approval.md) require explicit consent. This amendment changes the former for the two cases below. Email and API access retain their current consent requirements. The [management contract](../approved-v0.2/04-data-api-contracts.md) currently separates editing from revocation and does not delegate preapproval.
 
 ## User-visible behavior
 
@@ -32,4 +32,4 @@ Both exceptions require exactly `openid` as the assigned and requested scope, an
 6. Existing revocation authority can invalidate preapprovals without gaining power to create them. A client-wide grant revocation suspends the designation and invalidates all related approvals. A subject-specific revocation prevents automatic reapproval for that subject, including first-party access. Require a new privileged decision before restoring the affected exception. An account or credential change cannot lift the suspension.
 7. Drain incompatible issuer and management replicas before activation. Fail closed on missing authority, storage faults or mixed policy state. Use reviewed migrations with both database providers. Preserve emergency application disable and grant revocation.
 
-[Implementation boundaries and acceptance criteria](../../specs/049-consent-trust/spec.md) · [Proposed work](../../specs/049-consent-trust/tasks.md)
+[Implementation boundaries and acceptance criteria](../../specs/049-consent-trust/spec.md) · [Implementation tasks](../../specs/049-consent-trust/tasks.md)

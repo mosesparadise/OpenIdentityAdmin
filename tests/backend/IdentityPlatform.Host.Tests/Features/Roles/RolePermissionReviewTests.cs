@@ -7,6 +7,12 @@ public sealed class RolePermissionReviewTests
 {
     private const string RoleId = "specialist-role", Auditor = "Auditor", Audit = "audit.read", Keys = "keys.read", Admin = "administrators.assign";
     private const string Handle = "0123456789abcdef0123456789abcdef";
+    private const string Preapprove = "applications.preapprove", ApplicationRole = "ApplicationAdministrator";
+    private static readonly string[] ApplicationCatalogue =
+    [
+        "applications.credentials", "applications.disable", "applications.read", "applications.write",
+        "audiences.read", "audiences.write", "configuration.evaluate", "configuration.read", "scopes.read", "scopes.write"
+    ];
     private static readonly DateTimeOffset Deadline = DateTimeOffset.UnixEpoch.AddMinutes(1);
     private static readonly string[] Catalogue =
     [
@@ -41,6 +47,22 @@ public sealed class RolePermissionReviewTests
             Allowed = [Audit, Keys]
         }).IsValid(RoleId));
         Assert.False(review.IsValid(Auditor));
+    }
+
+    /// <summary>Application management cannot acquire consent authority through either side of the specialist review.</summary>
+    [Fact]
+    public void Given_AnApplicationAdministrator_When_PreapprovalIsOfferedOrGranted_Then_TheReviewIsRejected()
+    {
+        var review = new RolePermissionReview(RoleId, ApplicationRole, ApplicationCatalogue, [], Deadline);
+        Assert.True(review.IsValid(RoleId));
+        Assert.False((review with
+        {
+            Granted = [Preapprove]
+        }).IsValid(RoleId));
+        Assert.False((review with
+        {
+            Allowed = ApplicationCatalogue.Append(Preapprove).Order(StringComparer.Ordinal).ToArray()
+        }).IsValid(RoleId));
     }
 
     /// <summary>Prevents an unrecognized, ambiguously spelled or platform role from becoming a specialist permission editor.</summary>

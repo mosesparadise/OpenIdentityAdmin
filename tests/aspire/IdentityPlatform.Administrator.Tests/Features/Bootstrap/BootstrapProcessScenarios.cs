@@ -66,7 +66,7 @@ internal static class BootstrapProcessScenarios
         Assert.True(before == await SnapshotAsync(lease), ChangedAmbiguousResultState);
     }
 
-    /// <summary>An empty installation can move to an old schema that rejects current bootstrap; a completed current bootstrap prevents downgrading.</summary>
+    /// <summary>The old schema rejects current bootstrap. An upgraded version-two installation preserves its receipt and rejects incompatible rollback.</summary>
     private static async Task OldSchemaAsync(BootstrapDatabase lease, string provider)
     {
         await using (var scope = lease.Administrator.CreateAsyncScope())
@@ -81,14 +81,12 @@ internal static class BootstrapProcessScenarios
         {
             var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
             Assert.Empty(await database.Users.ToListAsync(Token));
-            await database.Database.MigrateAsync(Token);
-            await HistoricalBootstrap.ProvisionAsync(lease, database, Token);
         }
-        await lease.InitializeAsync(Token);
-        await HistoricalBootstrap.RequireCurrentDowngradeRejectedAsync(lease, provider, Token);
+        await HistoricalBootstrap.InitializeAsync(lease, provider, Token, deletion: true);
+        await HistoricalBootstrap.RequireDeletionDowngradeRejectedAsync(lease, provider, Token);
     }
 
-    /// <summary>Proves the runtime credential cannot create a table while ordinary initialization succeeds.</summary>
+    /// <summary>Verifies runtime DDL denial, successful initialization and the current receipt’s downgrade protection.</summary>
     private static async Task RuntimeOnlyAsync(BootstrapDatabase lease, string provider)
     {
         await using (var scope = lease.Runtime.CreateAsyncScope())
@@ -97,6 +95,7 @@ internal static class BootstrapProcessScenarios
             Assert.NotNull(await Record.ExceptionAsync(() => database.Database.ExecuteSqlRawAsync(UnauthorizedCreateTable, Token)));
         }
         Assert.Equal(0, (await RunAsync(lease, provider, lease.Input())).ExitCode);
+        await HistoricalBootstrap.RequirePreapprovalDowngradeRejectedAsync(lease, Token);
     }
 
     /// <summary>Checks the unrelated native account and original password hash survive initialization.</summary>

@@ -14,7 +14,7 @@ internal static class BootstrapBundles
     private const string Auditor = "Auditor";
     private const string AuditorPermissions = "applications.read scopes.read audiences.read users.read roles.read grants.read sessions.read audit.read configuration.read keys.read";
     internal const string PlatformAdministrator = "PlatformAdministrator";
-    private const string AssignAdministrators = "administrators.assign", DeleteUsers = "users.delete";
+    private const string AssignAdministrators = "administrators.assign", DeleteUsers = "users.delete", Preapprove = "applications.preapprove";
     internal const string PermissionClaimType = "identityplatform.permission";
 
     /// <summary>Returns the independently pinned v1 catalogue, including the original platform union.</summary>
@@ -38,11 +38,11 @@ internal static class BootstrapBundles
         Assert.Equal(platformId, binding.RoleId);
     }
 
-    /// <summary>Verifies each v2 role and every exact permission claim, including before the account and its membership are created.</summary>
+    /// <summary>Verifies each v3 role and every exact permission claim, including before the account and its membership are created.</summary>
     internal static async Task<string> RequireCurrentCatalogueAsync(PlatformDbContext database)
     {
         var expected = VersionOne();
-        expected[PlatformAdministrator] += ' ' + DeleteUsers;
+        expected[PlatformAdministrator] += ' ' + DeleteUsers + ' ' + Preapprove;
         var roles = await database.Roles.ToListAsync(Token);
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), roles.Select(value => value.Name!).Order(StringComparer.Ordinal));
         foreach (var role in roles)
