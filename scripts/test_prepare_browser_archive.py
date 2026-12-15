@@ -67,6 +67,53 @@ class BrowserArchiveTests(unittest.TestCase):
             prepare(root)
             execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
 
+    def test_Given_complete_hosted_archive_When_preparing_Then_browser_apt_uses_only_signed_Ubuntu_sources(self):
+        """Keep vendor repositories intact and outside both updates. Preserve every suite and revert on failure."""
+        ordinary = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', 'mirror+file:/etc/apt/apt-mirrors.txt')
+        security = ordinary.replace('noble noble-updates noble-backports', 'noble-security')
+        complete = ordinary + '\n' + security
+        vendor = 'deb [signed-by=/vendor.gpg] https://other.example.test/ubuntu noble main\n'
+        settings = ('Dir::Etc::sourcelist "sources.list.d/ubuntu.sources";\n'
+                    'Dir::Etc::sourceparts "-";\n')
+        with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
+            root = Path(directory)
+            path = root / 'sources.list.d' / 'ubuntu.sources'
+            path.parent.mkdir()
+            config = root / 'apt.conf.d' / '99identity-browser-indexes'
+            config.parent.mkdir()
+            other = path.with_name('vendor.list')
+            other.write_text(vendor)
+            path.write_text(complete)
+            execute.side_effect = subprocess.CalledProcessError(100, 'apt-get')
+            with self.assertRaises(subprocess.CalledProcessError):
+                prepare(root)
+            self.assertFalse(config.exists())
+            self.assertEqual(complete, path.read_text())
+            self.assertEqual(vendor, other.read_text())
+            execute.reset_mock()
+            execute.side_effect = lambda *args, **kwargs: self.assertTrue(config.read_text().endswith(settings))
+            prepare(root)
+            prepare(root)
+            execute.assert_called_once_with(['apt-get', '--error-on=any', 'update'], check=True, timeout=420)
+            self.assertEqual(complete.replace('apt-mirrors.txt', 'identity-browser-mirrors.txt'), path.read_text())
+            self.assertEqual(vendor, other.read_text())
+
+    def test_Given_unrecognized_layout_When_preparing_Then_no_source_file_is_excluded(self):
+        """Never isolate an incomplete, mixed, disabled or differently signed Ubuntu source file."""
+        ordinary = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', 'mirror+file:/etc/apt/apt-mirrors.txt')
+        full = ordinary.replace('noble-backports', 'noble-backports noble-security')
+        for source in [ordinary, full.replace('noble-updates', ''), full.replace('ubuntu-archive', 'other'),
+                       full + 'Enabled: no\n', full + 'Trusted: yes\n', full.replace('universe', ''),
+                       full + '\n' + SOURCE, full + 'Suites: noble\n']:
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run'):
+                root = Path(directory)
+                (root / 'apt.conf.d').mkdir()
+                path = root / 'sources.list.d' / 'ubuntu.sources'
+                path.parent.mkdir()
+                path.write_text(source)
+                prepare(root)
+                self.assertNotIn('Dir::Etc', (root / 'apt.conf.d' / '99identity-browser-indexes').read_text())
+
     def test_Given_hosted_sources_When_the_signed_refresh_fails_Then_original_configuration_is_restored(self):
         """A failed canonical refresh must restore the hosted source bytes and remove only newly created apt settings."""
         with tempfile.TemporaryDirectory() as directory, patch('prepare_browser_archive.subprocess.run') as execute:
@@ -273,4 +320,4 @@ class BrowserArchiveTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(11)
+    run(13)

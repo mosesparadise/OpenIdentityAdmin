@@ -110,6 +110,12 @@ Native MTP runs passed on PostgreSQL and SQL Server with no skipped cases. Eight
 
 [The first CT05 run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49638753132) exceeded the 660-second deadline for SQL Server issuance. PostgreSQL issuance also approached the limit. Keep the original deadline and select the six consent-related classes independently. For each provider, admission (58), issuance (44), disclosure (43) and consent (16) partition the same 161 managed cases. The coverage gate requires both new provider reports and all 122 inputs. The 102 local selection, browser matrix, coverage identity and CI scope controls passed.
 
+### Independent browser provisioning
+
+Two [hosted attempts](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49646423829) stopped in different WebKit jobs when the runner's Microsoft package feed returned HTTP 403 before browser installation. All eight managed application groups passed on the first attempt. For the recognized Ubuntu 24.04 runner, use the signed Ubuntu source file for browser dependencies throughout the disposable job. Require base, updates and security suites, preserve vendor files and retain the full source selection on unrecognized layouts. Refresh errors still fail and roll back. No platform deployment configuration or test deadlines change.
+
+Thirteen archive controls passed locally. The native APT index enumeration against a temporary configuration kept all four Ubuntu suites and excluded the synthetic vendor package feed. The check used no downloads.
+
 ## Remaining evidence for A-011
 
 | Scenario | Acceptance evidence |
