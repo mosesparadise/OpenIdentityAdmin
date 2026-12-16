@@ -23,8 +23,8 @@ class LifecycleSelectionTests(unittest.TestCase):
             self.assertEqual(363, sum(standard.values()))
             expected_lifecycle = {'PostgreSql': 43, 'SqlServer': 45}
             self.assertEqual({'Issuer.Lifecycle': expected_lifecycle[provider]}, lifecycle)
-            expected_administrator = {'PostgreSql': 1491, 'SqlServer': 1596}
-            expected_total = {'PostgreSql': 1897, 'SqlServer': 2004}
+            expected_administrator = {'PostgreSql': 1495, 'SqlServer': 1600}
+            expected_total = {'PostgreSql': 1901, 'SqlServer': 2008}
             self.assertEqual({'Administrator': expected_administrator[provider]}, administrator)
             self.assertEqual(expected_total[provider], sum(complete.values()))
         self.assertEqual(matrix['profiles']['unit'], select_projects(matrix, 'unit'))

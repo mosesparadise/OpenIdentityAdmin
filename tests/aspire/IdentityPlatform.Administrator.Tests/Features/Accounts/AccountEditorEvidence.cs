@@ -1,5 +1,6 @@
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.Governance.Policy;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -83,6 +84,10 @@ internal static class AccountEditorEvidence
 internal sealed class AccountEditorAuditFault : SaveChangesInterceptor
 {
     private const string Failure = "Synthetic account audit write failure.";
+    internal bool DropSuspension
+    {
+        get; set;
+    }
     internal string? ArmedEvent
     {
         get; set;
@@ -105,6 +110,12 @@ internal sealed class AccountEditorAuditFault : SaveChangesInterceptor
                 (ArmedOutcome is null || entry.Entity.Outcome == ArmedOutcome)))
         {
             Fired++;
+            if (DropSuspension)
+            {
+                var marker = Assert.Single(eventData.Context.ChangeTracker.Entries<ConsentSuspension>());
+                marker.State = EntityState.Deleted;
+                return ValueTask.FromResult(result);
+            }
             throw new InvalidOperationException(Failure);
         }
         return ValueTask.FromResult(result);

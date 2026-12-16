@@ -1,7 +1,5 @@
 using IdentityPlatform.Core.Features.Identity.Authentication;
-using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
-using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -30,11 +28,7 @@ internal sealed class JourneyRevocation(PlatformDbContext database, TimeProvider
         var userId = account.User.Id;
         if (!initialEnrollment)
         {
-            if (!transaction.Plan.Governance)
-            {
-                throw new FactorUnavailableException();
-            }
-            await ConsentSuspension.RevokeAsync(database, userId, transaction.Token);
+            await transaction.SuspendConsentAsync(userId);
         }
         await InvalidatePasskeysAsync(transaction, account);
         await database.Set<AdministratorSession>().Where(row => row.UserId == userId && !row.Revoked)

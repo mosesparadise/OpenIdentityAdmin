@@ -12,12 +12,23 @@ internal static class ApplicationScopeConsentEvidence
 {
     /// <summary>The newly designated client still requires password and MFA. Forced review allows cancellation with no callback.</summary>
     internal static async Task PreapprovedAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
-        ApplicationEditorRegistration registration)
+        ApplicationEditorRegistration registration, Func<Task> withdraw)
     {
         var completed = await JourneyAsync(environment, page, relyingParty, registration, null, true, BrowserConsent.Reuse);
         Assert.Equal(1, completed.Exchanges);
         var cancelled = await JourneyAsync(environment, page, relyingParty, registration, null, false, BrowserConsent.Forced);
         relyingParty.EndDenied(cancelled);
+        using var transport = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+        {
+            Timeout = TimeSpan.FromSeconds(BackchannelSeconds)
+        };
+        transport.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(Bearer, completed.Body.GetProperty(AccessField).GetString());
+        var endpoint = new Uri(environment.Profile.Issuer, ManagedConsentTest.UserInfo);
+        using var before = await transport.GetAsync(endpoint, TestContext.Current.CancellationToken);
+        await ManagedConsentTest.RequireAsync(before, environment.Issuer.Account.ActorId, email: null, verified: false);
+        await withdraw();
+        using var after = await transport.GetAsync(endpoint, TestContext.Current.CancellationToken);
+        await ManagedConsentTest.DeniedAsync(after);
     }
 
     private const string Requested = "browser.orders.read openid";

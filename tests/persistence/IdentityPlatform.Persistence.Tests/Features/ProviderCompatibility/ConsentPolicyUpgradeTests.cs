@@ -1,6 +1,8 @@
 using System.Data.Common;
 using System.Text.Json;
+using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -59,11 +61,79 @@ public sealed class ConsentPolicyUpgradeTests
         RequireSame(recreated, await fixture.SnapshotAsync(provider));
         await RequireSuspensionPreservedAsync(fixture, database, provider);
         await RequireDecisionPreservedAsync(fixture, selected, provider);
-        Assert.Equal(1, await selected.ExecuteDeleteAsync(token));
+        await RequireMissingAsync(fixture, selected, provider, prior);
+        await RequireLegacyAsync(fixture, database, provider);
+    }
+
+    /// <summary>Restore the exact initial policy only after proving neither replay nor rollback repairs a missing one.</summary>
+    private static async Task RequireMissingAsync(ManagedSchemaFixture fixture, IQueryable<ApplicationConsentPolicy> selected, string provider, string prior)
+    {
+        Assert.Equal(1, await selected.ExecuteDeleteAsync(fixture.Token));
         var missing = await fixture.SnapshotAsync(provider);
         await fixture.MigrateAsync(null);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
         RequireSame(missing, await fixture.SnapshotAsync(provider));
+    }
+
+    /// <summary>Preserve a real predecessor decision and its witness without inventing a post-revocation sequence.</summary>
+    private static async Task RequireLegacyAsync(ManagedSchemaFixture fixture, PlatformDbContext db, string provider)
+    {
+        var previous = provider == Postgres ? PgAdministration : SqlAdministration;
+        var policy = new ApplicationConsentPolicy { ApplicationId = ManagedSchemaRows.ApplicationId };
+        db.Add(policy);
+        await db.SaveChangesAsync(fixture.Token);
+        await fixture.MigrateAsync(previous);
+        await SeedHistoryAsync(db, policy, fixture.Token);
+        var before = await fixture.SnapshotAsync(provider);
+        await fixture.MigrateAsync(null);
+        var after = await fixture.SnapshotAsync(provider);
+        Assert.Empty(after[SuspensionQuery]);
+        RequireSame(before, DeviceKeyUpgradeTests.RemoveMigration(after, provider == Postgres ? PgSuspension : SqlSuspension, [SuspensionTable]));
+        var saved = await db.Set<ApplicationConsentPolicy>().AsNoTracking().SingleAsync(row => row.ApplicationId == policy.ApplicationId, fixture.Token);
+        var decision = await saved.ReadAsync(db, fixture.Token);
+        Assert.NotNull(decision);
+        Assert.Equal(0, decision.ApprovedAtRevision);
+        Assert.Equal(policy.Fingerprint(), saved.Fingerprint());
+        await fixture.MigrateAsync(null);
+        RequireSame(after, await fixture.SnapshotAsync(provider));
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(previous));
+        RequireSame(after, await fixture.SnapshotAsync(provider));
+    }
+
+    /// <summary>Write the exact historical JSON shape without the later optional property, plus the independently stored audit digest.</summary>
+    private static async Task SeedHistoryAsync(PlatformDbContext db, ApplicationConsentPolicy policy, CancellationToken token)
+    {
+        const string Designated = "ApplicationFirstPartyDesignated", Actor = "User", Target = "Application", Accepted = "Accepted";
+        var client = await db.Set<ApplicationPolicy>().SingleAsync(row => row.ApplicationId == policy.ApplicationId, token);
+        client.Revision = NextRevision;
+        var audit = new SecurityAuditIntent
+        {
+            ActorType = Actor,
+            ActorId = ManagedSchemaRows.Digest(),
+            TargetType = Target,
+            TargetId = client.ApplicationId,
+            Event = Designated,
+            Outcome = Accepted,
+            OccurredAt = client.ObservedAt
+        };
+        policy.Revision = NextRevision;
+        policy.Mode = ConsentRules.FirstParty;
+        policy.Decision = JsonSerializer.Serialize(new
+        {
+            AuditId = audit.Id,
+            RegistrationRevision = client.Revision,
+            client.CredentialRevision,
+            Registration = ManagedSchemaRows.Digest(),
+            Accounts = Array.Empty<ApprovedAccount>()
+        });
+        db.AddRange(audit, new ApplicationConsentAudit
+        {
+            AuditId = audit.Id,
+            Reason = ApplicationLifecycleReason.Configuration,
+            Revision = policy.Revision,
+            Digest = policy.Fingerprint()
+        });
+        await db.SaveChangesAsync(token);
     }
 
     /// <summary>Do not allow rollback to silently restore a previously revoked account.</summary>

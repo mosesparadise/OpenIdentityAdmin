@@ -1,4 +1,6 @@
 using IdentityPlatform.Administrator.Tests.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -72,6 +74,8 @@ internal sealed record DisablementEvidence(string Standalone, string History, st
         await using var scope = test.Scope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var token = TestContext.Current.CancellationToken;
+        var digest = FactorBinding.Digest(id);
+        Assert.Equal(revoked, await db.Set<ConsentSuspension>().AsNoTracking().AnyAsync(row => row.Subject == digest && row.Through > 0, token));
         var statuses = await db.Set<OpenIddictEntityFrameworkCoreToken>().Where(row => row.Id == Standalone || row.Id == History || row.Id == Alias)
             .ToDictionaryAsync(row => row.Id!, row => row.Status, token);
         Assert.Equal(revoked ? Statuses.Revoked : Statuses.Inactive, statuses[Standalone]);

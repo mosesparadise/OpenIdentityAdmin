@@ -47,7 +47,8 @@ public sealed class GrantIssuerLifecycleTests(BootstrapFixture fixture)
         Assert.True(await GrantIssuerRevocation.BatchAsync(test, accepted.Id));
         await RequireCompleteAsync(test, accepted.Id);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, true, DisabledRevision);
-        var fresh = new ManagedTokenFlow(test);
+        var proof = await IssuerContinuationProviderFixture.PrepareStableCodeAsync(test.Http.Environment.Issuer.Account.Journey);
+        var fresh = new ManagedTokenFlow(test, preparedFactor: proof);
         await fresh.ApproveAsync();
         await ExchangeAsync(test, fresh, await fresh.CodeAsync(), client);
     }

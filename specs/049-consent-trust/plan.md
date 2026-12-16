@@ -32,4 +32,10 @@ Share the registration digest between the management API and the issuer. Bind ex
 
 Order decisions and subject-wide revocation by the revision advanced under the governance lock. Save one digest and latest revocation revision per subject in the revoking transaction. Bind the preview to the latest revocation so intervening changes require review. Client-wide revocation already requires disablement, which advances the registration revision. Refuse a legacy exception without a decision sequence. A privileged replacement must be strictly newer than the subject suspension.
 
-CT06 retains the provider, race, enforcement latency and recovery gates in A-011.
+## Acceptance · CT06
+
+Use the same authenticated HTTPS calls and provider-specific database wait observers as production-path tests. Commit two competing policies from independently reviewed inputs at the same version. Hold the governance row until both requests are observed waiting, then require a single durable winner. Distinguish a registration edit from a subject revocation that leaves the application version unchanged.
+
+Start a monotonic measurement at the database callback for the exact withdrawal. Warm the same token at the primary issuer and an independent HTTPS issuer using the same canonical issuer and database, then check both responses in parallel. Count the full time to the last completed UserInfo denial. Test in-flight approvals and codes separately. Keep a per-subject marker through the final audit save, including password resets that find no native tokens.
+
+Compare the complete predecessor and successor snapshots around a witnessed historical decision. Exercise recovery against an actual registered application. Maintain the UI confirmation, keyboard, theme, callback and exchange assertions for withdrawal. Keep the five-second online validation check separate from offline JWT expiry and sustained-load performance acceptance.

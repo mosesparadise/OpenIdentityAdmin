@@ -34,10 +34,10 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
         require_group_selections(self.catalogue, self.groups[provider], provider, STORY, self.matrix, self.inventory)
 
     def test_Given_DefaultOrExplicitStory_When_Grouped_Then_EveryPriorIdentityRunsExactlyOnce(self):
-        self.assertEqual(3273, len(self.catalogue))
-        for provider, total in (('PostgreSql', 1491), ('SqlServer', 1596)):
+        self.assertEqual(3281, len(self.catalogue))
+        for provider, total in (('PostgreSql', 1495), ('SqlServer', 1600)):
             self.verify(provider)
-            expected = [(STORY, 'Admission', 58), (STORY, 'Issuance', 44), (STORY, 'Disclosure', 43), (STORY, 'Consent', 16)]
+            expected = [(STORY, 'Admission', 62), (STORY, 'Issuance', 44), (STORY, 'Disclosure', 43), (STORY, 'Consent', 16)]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, STORY))
             all_stories = administrator_execution_invocations(self.matrix, provider)
             self.assertEqual(expected, [row for row in all_stories if row[0] == STORY])
@@ -47,13 +47,13 @@ class ManagedApplicationSelectionTests(unittest.TestCase):
             for index, group in enumerate(groups):
                 for other in groups[index + 1:]:
                     self.assertFalse(group.keys() & other.keys())
-            for group, count in (('Admission', 58), ('Issuance', 44), ('Disclosure', 43), ('Consent', 16)):
+            for group, count in (('Admission', 62), ('Issuance', 44), ('Disclosure', 43), ('Consent', 16)):
                 self.assertEqual([(STORY, group, count)], administrator_execution_invocations(self.matrix, provider, STORY, managed_group=group))
                 self.assertEqual([(group, count)], group_invocations(self.matrix, provider, STORY, group))
-        self.assertEqual(24, len(self.matrix['managed_application_groups']['Admission']['classes']))
+        self.assertEqual(25, len(self.matrix['managed_application_groups']['Admission']['classes']))
         self.assertEqual(18, len(self.matrix['managed_application_groups']['Issuance']['classes']))
         self.assertEqual(8, len(self.matrix['managed_application_groups']['Disclosure']['classes']))
-        self.assertEqual({'ManagedConsentBindingTests', 'ManagedConsentDriftTests', 'ManagedConsentHttpTests',
+        self.assertEqual({'ManagedConsentBindingTests', 'ManagedConsentContinuityTests', 'ManagedConsentHttpTests',
                           'ManagedFreshnessTests', 'ManagedRememberedTests', 'KeyedWebJourneyTests'},
                          set(self.matrix['managed_application_groups']['Consent']['classes']))
         self.assertIn('ManagedTokenDriftTests', self.matrix['managed_application_groups']['Disclosure']['classes'])

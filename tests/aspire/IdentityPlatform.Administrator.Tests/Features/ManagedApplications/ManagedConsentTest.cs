@@ -93,7 +93,7 @@ internal static class ManagedConsentTest
     }
 
     /// <summary>Uses the real HTTPS UserInfo endpoint with exactly one explicit bearer transport.</summary>
-    internal static async Task<HttpResponseMessage> ReadAsync(ManagedCacheTestContext test, string access, bool post = false, bool form = false)
+    internal static async Task<HttpResponseMessage> ReadAsync(ManagedCacheTestContext test, string access, bool post = false, bool form = false, HttpClient? client = null)
     {
         using var request = new HttpRequestMessage(post ? HttpMethod.Post : HttpMethod.Get, UserInfo);
         if (post)
@@ -104,7 +104,7 @@ internal static class ManagedConsentTest
         {
             request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access);
         }
-        return await test.Http.IssuerClient.SendAsync(request, TestContext.Current.CancellationToken);
+        return await (client ?? test.Http.IssuerClient).SendAsync(request, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Checks the complete finite projection, boolean JSON type, no-cache headers and absence of cookies or token fields.</summary>

@@ -1584,7 +1584,11 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3275,7 +3279,11 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ZeroAgeAndBothPrompts_When_OneCeremonyCompletes_Then_OnlyIdentityTokenReportsOriginalProof(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedFreshnessTests.Given_ExpiredPositiveAge_When_ApprovedRequestResumes_Then_LoginIsRequiredWithoutGrant(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_RememberedApproval_When_FreshProofRepeats_Then_RevokingParentCutsOffBothIndependentFamilies(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedRememberedTests.Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -70465,6 +70473,158 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
         "typeName": "ManagedRememberedTests",
         "methodName": "Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedConsentContinuityTests",
+        "methodName": "Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

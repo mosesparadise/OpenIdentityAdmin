@@ -25,6 +25,7 @@ internal static class DisablementGrants
     /// <summary>Reconciles the final persisted state after the audit save using exact subject comparisons.</summary>
     internal static async Task RequireRevokedAsync(DbContext db, string subject, CancellationToken token)
     {
+        await ConsentSuspension.RequireCurrentAsync(db, subject, token);
         if (await Authorizations(db, subject).AsAsyncEnumerable().AnyAsync(row => row.Subject == subject, token) ||
             await Tokens(db, subject).AsAsyncEnumerable().AnyAsync(row => row.Subject == subject, token))
         {
