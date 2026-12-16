@@ -40,6 +40,7 @@ public sealed class ManagedTokenHttpTests(BootstrapFixture fixture)
         Assert.Equal(1, issued.Authorizations);
         Assert.True(issued.Tokens.Single(value => value.Id == row.RequestId).Status == Redeemed);
         Assert.True(issued.Tokens.Single(value => value.Id == row.CodeId).Authorization!.Id == row.AuthorizationId);
+        await ManagedRefreshEvidence.PreserveCodeAsync(test, flow, code);
         using var response = await flow.ExchangeAsync(code);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore == true);
@@ -54,9 +55,17 @@ public sealed class ManagedTokenHttpTests(BootstrapFixture fixture)
         Assert.True(final.Tokens.Single(value => value.Id == row.CodeId).Status == Redeemed);
         await ManagedTokenEvidence.IssuanceAuditAsync(test);
         Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(test));
+        var access = body.GetProperty(Access).GetString()!;
+        await ManagedRefreshEvidence.PreserveAccessAsync(test, flow, access, row.UserId!);
+        await RequireAdminDenialAsync(test, access);
+    }
+
+    /// <summary>Confirms the Admin API is reachable before replacing the fixture bearer with the managed sign-in credential.</summary>
+    private static async Task RequireAdminDenialAsync(ManagedCacheTestContext test, string access)
+    {
         using var allowed = await test.Http.DirectGetAsync(ApplicationHttpFixture.ApiCollection);
         Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
-        test.Http.Access = body.GetProperty(Access).GetString()!;
+        test.Http.Access = access;
         using var denied = await test.Http.DirectGetAsync(ApplicationHttpFixture.ApiCollection);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
     }

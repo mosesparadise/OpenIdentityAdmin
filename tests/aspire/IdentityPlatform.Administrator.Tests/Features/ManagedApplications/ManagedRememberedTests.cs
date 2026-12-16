@@ -27,6 +27,7 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
     {
         await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, clock: new FactorClock(TimeProvider.System));
         var first = await RememberAsync(test);
+        await ManagedRefreshEvidence.OfflineDeniedAsync(test);
         var second = new ManagedTokenFlow(test);
         await second.CacheAsync();
         using var resumed = await second.CompleteFactorsAsync();
@@ -84,6 +85,7 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
         using var exchange = await flow.ExchangeAsync(await flow.CodeAsync(), assertion: assertion);
         Assert.Equal(HttpStatusCode.OK, exchange.StatusCode);
         using var body = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        Assert.False(body.RootElement.TryGetProperty(OpenIddict.Abstractions.OpenIddictConstants.Parameters.RefreshToken, out _));
         var row = Assert.Single((await test.SnapshotAsync()).Interactions, value => value.RequestId == flow.RequestId);
         await ManagedTokenOracle.ValidateAsync(test, flow, body.RootElement, row.UserId!, multipleFlows: true);
         var access = body.RootElement.GetProperty(Access).GetString()!;

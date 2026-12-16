@@ -149,6 +149,21 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
             [Code] = code,
             [Verifier] = proof ?? verifier
         };
+        return await SendTokenAsync(parameters, secret, client, clientId, assertion);
+    }
+
+    /// <summary>Uses the same client authentication and endpoint as code exchange, changing only the grant and its input credential.</summary>
+    internal Task<HttpResponseMessage> RefreshAsync(string value) =>
+        SendTokenAsync(new Dictionary<string, string>
+        {
+            [Grant] = OpenIddictConstants.GrantTypes.RefreshToken,
+            [OpenIddictConstants.Parameters.RefreshToken] = value
+        });
+
+    /// <summary>Sends a single form with the selected client authentication method and no automatic retries.</summary>
+    private async Task<HttpResponseMessage> SendTokenAsync(Dictionary<string, string> parameters, string? secret = null,
+        HttpClient? client = null, string? clientId = null, string? assertion = null)
+    {
         using var request = new HttpRequestMessage(HttpMethod.Post, NativeCacheProfile.Token);
         if (assertion is not null)
         {

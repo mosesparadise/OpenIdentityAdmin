@@ -19,6 +19,8 @@ public sealed class ManagedCacheHttpTests(BootstrapFixture fixture)
     public async Task Given_RealManagedRegistration_When_NativeCacheAndResumeRun_Then_OnlyBoundAnonymousRequestCommits(string provider)
     {
         await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
+        await ManagedRefreshEvidence.DiscoveryAsync(test);
+        await ManagedRefreshEvidence.OfflineDeniedAsync(test);
         await RequireExplicitRegistrationAsync(test);
         var before = await test.SnapshotAsync();
         var initial = ManagedCacheTestContext.Initial();

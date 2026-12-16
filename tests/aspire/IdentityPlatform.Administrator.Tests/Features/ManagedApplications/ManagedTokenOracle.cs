@@ -30,6 +30,7 @@ internal static class ManagedTokenOracle
     private const string StoredAccessType = "urn:ietf:params:oauth:token-type:access_token";
     private const string IssuedAt = "iat";
     private const string ExpiresAt = "exp";
+    private const int MaximumLifetimeSeconds = 300;
     private const string Valid = "valid";
     private static readonly CompositeFormat Cardinality = CompositeFormat.Parse("Current authorization token counts: identity={0}, access={1}; all tokens={2}; all authorizations={3}; interactions={4}.");
     private static readonly string[] AccessClaims = ["iss", Subject, "iat", "exp", "nbf", "jti", ClientId, Scope, AuthorizationId, TokenId, Presenter];
@@ -85,6 +86,7 @@ internal static class ManagedTokenOracle
         var expires = long.Parse(principal.GetClaim(ExpiresAt)!, CultureInfo.InvariantCulture);
         Assert.True(row.Status == Valid && row.CreationDate is { } start && new DateTimeOffset(start).ToUnixTimeSeconds() == created &&
             row.ExpirationDate is { } end && new DateTimeOffset(end).ToUnixTimeSeconds() == expires);
+        Assert.True(expires > created && expires - created <= MaximumLifetimeSeconds);
         Assert.True(expires <= Assert.Single(snapshot.Interactions).ExpiresAt);
         await using var scope = test.Scope();
         var policy = await scope.ServiceProvider.GetRequiredService<PlatformDbContext>().Set<ApplicationPolicy>()
