@@ -23,6 +23,7 @@ internal sealed class ApplicationEditorContract : IOpenApiDocumentTransformer
     private const string Replacement = Details + "/secret-replacements";
     private const string Disable = Details + ApplicationLifecycleRules.DisableSuffix;
     private const string Enable = Details + ApplicationLifecycleRules.EnableSuffix;
+    private const string AccessPath = Details + ConsentRules.AccessSuffix;
     private const string ConsentPath = Details + ConsentRules.Suffix;
     private const string ScopePath = Details + ApplicationScopeRules.Suffix;
     private const string ReadScopesOperation = "GetBrowserApplicationScopes";
@@ -92,6 +93,9 @@ internal sealed class ApplicationEditorContract : IOpenApiDocumentTransformer
         Apply(document, Replacement, HttpMethod.Post, ReplacementOperation);
         Apply(document, Disable, HttpMethod.Post, DisableOperation);
         Apply(document, Enable, HttpMethod.Post, EnableOperation);
+        Apply(document, AccessPath, HttpMethod.Get, ConsentSetup.ReadAccess);
+        Apply(document, AccessPath, HttpMethod.Post, ConsentSetup.ReviewAccess);
+        Apply(document, AccessPath, HttpMethod.Put, ConsentSetup.ChangeAccess);
         Apply(document, ConsentPath, HttpMethod.Get, ConsentSetup.Get);
         Apply(document, ConsentPath, HttpMethod.Post, ConsentSetup.Preview);
         Apply(document, ConsentPath, HttpMethod.Put, ConsentSetup.Confirm);
@@ -143,23 +147,23 @@ internal sealed class ApplicationEditorContract : IOpenApiDocumentTransformer
         var read = method == HttpMethod.Get;
         operation.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(Scheme, document)] = [] }];
         operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
-        operation.Extensions[Permission] = new JsonNodeExtension(JsonValue.Create(path == ConsentPath ? Core.Features.Identity.Permissions.AdministratorPermissions.PreapproveApplications : path is Disable or Enable ? LifecyclePermission : (path == Replacement || name == KeyReplacementOperation) ? Credentials : read ? Read : Write));
+        operation.Extensions[Permission] = new JsonNodeExtension(JsonValue.Create(path is ConsentPath or AccessPath ? Core.Features.Identity.Permissions.AdministratorPermissions.PreapproveApplications : path is Disable or Enable ? LifecyclePermission : (path == Replacement || name == KeyReplacementOperation) ? Credentials : read ? Read : Write));
         if (registerKey)
         {
             operation.Extensions[Permissions] = new JsonNodeExtension(new JsonArray(Write, Credentials));
         }
-        if (path == ConsentPath)
+        if (path == AccessPath)
         {
             operation.Extensions[Permissions] = new JsonNodeExtension(new JsonArray(Core.Features.Identity.Permissions.AdministratorPermissions.PreapproveApplications,
                 Core.Features.Identity.Permissions.AdministratorPermissions.ManageOfflineAccess));
         }
-        if (path == ConsentPath || registerKey || name == KeyReplacementOperation || path is Replacement or Disable or Enable or Clone || path == ScopePath && !read)
+        if (path is ConsentPath or AccessPath || registerKey || name == KeyReplacementOperation || path is Replacement or Disable or Enable or Clone || path == ScopePath && !read)
         {
             operation.Extensions[FreshMfa] = new JsonNodeExtension(JsonValue.Create(MfaSeconds));
         }
         operation.Extensions[Downstream] = new JsonNodeExtension(JsonValue.Create(1));
-        Parameters(operation, create, read, path is ScopePath or ConsentPath);
-        Responses(operation, create || path == Clone, read, path is ScopePath or ConsentPath);
+        Parameters(operation, create, read, path is ScopePath or ConsentPath or AccessPath);
+        Responses(operation, create || path == Clone, read, path is ScopePath or ConsentPath or AccessPath);
     }
 
     /// <summary>Documents exact resource identity, mandatory update precondition and each native browser mutation proof.</summary>

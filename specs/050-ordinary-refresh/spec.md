@@ -42,7 +42,7 @@ OR07 through OR11 cover the five [implementation stages](plan.md#implementation-
 
 | Requirement | Observable outcome |
 | --- | --- |
-| OR07 · FR-02/06/11/12 | A freshly authenticated PlatformAdministrator reviews the exact confidential web registration, then confirms or withdraws the separate decision. The v1 API and BFF reject stale state and incomplete authority. |
+| OR07 · FR-02/06/11/12 | A freshly authenticated PlatformAdministrator reviews the exact confidential web registration, then confirms or withdraws the separate decision. The additive v1 access-policy operations reject stale state and incomplete authority. Existing consent-policy operations keep their original permission and vocabulary. |
 | OR08 · FR-07/08/19 | The account holder sees an exact end time, can cancel, sign in once, approve offline access or later withdraw a single approval. No OAuth credentials reach the admin UI. |
 | OR09 · FR-04/09 | Renewal outlives the short interaction. It rechecks current authority, recomputes disclosure and permits only monotonic reduction through the original deadline. |
 | OR10 · FR-09/12 | One authenticated exchange consumes the predecessor durably. The successor, reduced scope and audit commit together before output. Recovery after uncertainty requires fresh approval. |

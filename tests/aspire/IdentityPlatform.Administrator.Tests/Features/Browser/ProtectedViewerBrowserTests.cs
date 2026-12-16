@@ -181,7 +181,9 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
         using var document = await documents.ReadAsync(browser);
         var root = document.RootElement;
         var paths = root.GetProperty(Paths);
+        const string access = "/{id}/access-policy";
         Assert.Equal(canCreate, paths.TryGetProperty(collection + Consent, out _));
+        Assert.Equal(canCreate, paths.TryGetProperty(collection + access, out _));
         Assert.Equal(canCreate, paths.GetProperty(browser ? BrowserUser : ApiUser).TryGetProperty(Delete, out _));
         var item = paths.GetProperty(collection);
         var read = item.GetProperty(Get);

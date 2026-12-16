@@ -63,12 +63,16 @@ internal static class ApplicationScopeContractAssertions
     /// <summary>Read and preview require the same authority as confirmation. Both submissions require exact preconditions.</summary>
     private static void RequireConsent(JsonNode document, bool browser)
     {
-        var path = document[Paths]![browser ? BrowserPrefix + ConsentPath : ConsentPath]!;
+        const string access = "/api/v1/applications/{id}/access-policy";
+        var legacy = document[Paths]![browser ? BrowserPrefix + ConsentPath : ConsentPath]!;
+        var path = document[Paths]![browser ? BrowserPrefix + access : access]!;
         foreach (var method in new[] { Get, Post, Put })
         {
             var operation = path[method]!;
             Assert.Equal(Preapprove, operation[Permission]!.GetValue<string>());
             const string required = "x-required-permissions", offline = "applications.offline";
+            Assert.Equal(Preapprove, legacy[method]![Permission]!.GetValue<string>());
+            Assert.Null(legacy[method]![required]);
             Assert.Equal([Preapprove, offline], operation[required]!.AsArray().Select(value => value!.GetValue<string>()));
             Assert.Equal(FreshnessSeconds, operation[Mfa]!.GetValue<int>());
             Assert.True(operation[Responses]![Ok]![Headers]![ETag]![Required]!.GetValue<bool>());

@@ -24,7 +24,7 @@ internal static class ConsentOperation
             var result = await request.RunAsync(factory, (scope, token) => OwnedAsync(scope, identity, intent, profile, budget, token));
             result.Authority.RequirePublication(clock, budget);
             var preview = intent.Change is { Confirmed: false } ? intent.Change : null;
-            return (result.State.View(preview, result.Review, result.Authority.Deadline), result.State.Version);
+            return (result.State.View(preview, result.Review, result.Authority.Deadline, intent.AccessPolicy), result.State.Version);
         }
         catch (ApiMutationDenied denied) { throw new ApplicationHttpRejected(denied.Status); }
         finally { await request.DrainAsync(); }

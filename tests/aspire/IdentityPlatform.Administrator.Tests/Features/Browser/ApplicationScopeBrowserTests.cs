@@ -109,7 +109,7 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         const string Open = "Review sign-in consent", Preview = "Preview consent change", Confirm = "Confirm consent change";
         const string Cancel = "Cancel consent review", Mode = "#consent-mode", Reason = "#consent-reason", Verified = "#consent-verified";
         const string First = "first-party", Configuration = "configuration", Accept = "#consent-confirm", Saved = "Trusted first-party";
-        const string Prefix = "/bff/api/v1/applications/", Suffix = "/consent-policy", Strong = "strong";
+        const string Prefix = "/bff/api/v1/applications/", Suffix = "/access-policy", Strong = "strong";
         var route = new Uri(origin, Prefix + Uri.EscapeDataString(id) + Suffix).AbsoluteUri;
         using var submissions = new ApplicationSubmission(page, Put, route);
         foreach (var cancel in new[] { true, false })

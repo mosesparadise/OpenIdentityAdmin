@@ -7,7 +7,7 @@ import { assignment } from "../Scopes/observation";
 
 export type Change = components["schemas"]["ConsentChange"];
 export type Review = components["schemas"]["ConsentReview"];
-const route = "/bff/api/v1/applications/{id}/consent-policy";
+const route = "/bff/api/v1/applications/{id}/access-policy";
 const fields = ["application", "additionalScopes", "mode", "policyVersion", "subjects", "current", "proposedMode", "resolvedSubjects", "review", "expiresAt"];
 const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
 

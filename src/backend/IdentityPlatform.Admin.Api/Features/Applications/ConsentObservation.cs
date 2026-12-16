@@ -80,7 +80,7 @@ internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationC
         {
             throw new ApplicationHttpRejected(StatusCodes.Status412PreconditionFailed);
         }
-        if (change.Mode == ConsentRules.Explicit && Mode == ConsentRules.Explicit ||
+        if (!request.AccessPolicy && Mode == ConsentRules.Offline || change.Mode == ConsentRules.Explicit && Mode == ConsentRules.Explicit ||
             change.Mode == ConsentRules.Offline && Policy.Mode != ConsentRules.Explicit ||
             Mode == ConsentRules.Offline && change.Mode is not (ConsentRules.Explicit or ConsentRules.Offline))
         {
@@ -88,6 +88,7 @@ internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationC
         }
         return FactorBinding.Digest(new
         {
+            request.AccessPolicy,
             actor.Subject,
             actor.Session,
             verified,
@@ -104,14 +105,14 @@ internal sealed record ConsentObservation(ApplicationPolicy Client, ApplicationC
     }
 
     /// <summary>Disclose only the current identifiers, safe client metadata and the resolved population of this preview.</summary>
-    internal ConsentReview View(ConsentChange? preview, string review, DateTimeOffset expiry) =>
+    internal ConsentReview View(ConsentChange? preview, string review, DateTimeOffset expiry, bool accessPolicy) =>
         new(Details with
         {
             ExpiresAt = expiry
-        }, Scopes, Mode, PolicyVersion, Stored?.Accounts.Select(account => account.Id).ToArray() ?? [],
-            Mode == ConsentRules.Explicit || Stored is { ApprovedAtRevision: > 0 } && Stored.RegistrationRevision == Client.Revision && Stored.Registration == Registration,
+        }, Scopes, accessPolicy ? Mode : Policy.Mode, PolicyVersion, Stored?.Accounts.Select(account => account.Id).ToArray() ?? [],
+            !accessPolicy && Policy.Mode == ConsentRules.Explicit || Mode == ConsentRules.Explicit || Stored is { ApprovedAtRevision: > 0 } && Stored.RegistrationRevision == Client.Revision && Stored.Registration == Registration,
             preview?.Mode ?? string.Empty, preview is null ? [] : Accounts.Select(account => account.Id).ToArray(), review, expiry);
 }
 
 /// <summary>Captures validated request framing and the original strong registration precondition.</summary>
-internal sealed record ConsentRequest(string Id, string? Version, ConsentChange? Change);
+internal sealed record ConsentRequest(string Id, string? Version, ConsentChange? Change, bool AccessPolicy);

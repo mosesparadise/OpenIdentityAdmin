@@ -102,12 +102,12 @@ internal sealed class ApiMutationAuthority
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, RolePermissionRules.Permission, false, RolePermissionRules.AssignPermission);
     }
 
-    /// <summary>Require live preapproval and offline policy permissions and recent MFA for reads, reviews and commits alike.</summary>
+    /// <summary>Require live preapproval and, for access policy, offline permission and recent MFA for reads, reviews and commits alike.</summary>
     internal static async Task<ApiMutationAuthority> AcquireConsentAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
         ApiIdentity identity, ConsentRequest command, string callback, CancellationToken token)
     {
         const string permission = Core.Features.Identity.Permissions.AdministratorPermissions.PreapproveApplications;
-        const string offline = Core.Features.Identity.Permissions.AdministratorPermissions.ManageOfflineAccess;
+        var offline = command.AccessPolicy ? Core.Features.Identity.Permissions.AdministratorPermissions.ManageOfflineAccess : null;
         var observation = await ObserveAsync(scope, ownership, identity, permission, true, callback, token, offline);
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, permission, true, offline);
     }

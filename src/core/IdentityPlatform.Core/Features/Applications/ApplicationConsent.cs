@@ -18,6 +18,7 @@ public sealed record ConsentReview(ApplicationDetails Application, string[] Addi
 public static class ConsentRules
 {
     public const string Offline = "offline";
+    public const string AccessSuffix = "/access-policy";
     public const string Suffix = "/consent-policy";
     public const string Explicit = "explicit", FirstParty = "first-party", External = "external";
     public const int AccountLimit = 16;

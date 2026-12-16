@@ -68,13 +68,13 @@ internal sealed class ApplicationMutationRequest
         ApplicationProxyAction.CreateMachine or ApplicationProxyAction.CreateMachineKey or ApplicationProxyAction.CreateWebKey;
 
     /// <summary>Checks framing and preconditions before reading finite actual bytes and validating the selected Core contract.</summary>
-    internal static async Task<ApplicationMutationRequest> ReadAsync(HttpContext http, ApplicationProxyAction action, string? id, DateTimeOffset now)
+    internal static async Task<ApplicationMutationRequest> ReadAsync(HttpContext http, ApplicationProxyAction action, string? id, DateTimeOffset now, bool accessPolicy = false)
     {
         if (!Enum.IsDefined(action) || (IsRegistration(action) ? id is not null : !ApplicationEditorRules.IsText(id, ApplicationProjection.IdentifierLength) || id is CurrentSegment or ParentSegment))
         {
             throw new ApplicationProxyRejected(StatusCodes.Status400BadRequest);
         }
-        var path = ApplicationProxyEndpoint.Path + ResourcePath(action, id);
+        var path = ApplicationProxyEndpoint.Path + ResourcePath(action, id, accessPolicy);
         var request = http.Request;
         var method = action is ApplicationProxyAction.Edit or ApplicationProxyAction.AssignScopes or ApplicationProxyAction.ChangeConsent ? HttpMethods.Put : HttpMethods.Post;
         if (!ApplicationBrowserRequest.Origin(http, required: true) || !ApplicationBrowserRequest.Exact(http, path) || request.Method != method ||
@@ -94,7 +94,12 @@ internal sealed class ApplicationMutationRequest
             {
                 throw new InvalidDataException();
             }
-            return new(action, id, version, bytes, Validate(bytes, action, now), key);
+            var input = Validate(bytes, action, now);
+            if (!accessPolicy && input is ConsentChange { Mode: ConsentRules.Offline })
+            {
+                throw new InvalidDataException();
+            }
+            return new(action, id, version, bytes, input, key);
         }
         catch (Exception error) when (error is JsonException or InvalidDataException or ArgumentException)
         {
@@ -231,7 +236,7 @@ internal sealed class ApplicationMutationRequest
         credential.ExpiresAt.ToString(ExpiryFormat, System.Globalization.CultureInfo.InvariantCulture) == expected;
 
     /// <summary>Encodes one opaque ID as a path segment; operation suffixes are code-owned.</summary>
-    private static string ResourcePath(ApplicationProxyAction action, string? id) => action == ApplicationProxyAction.Create ? string.Empty :
+    private static string ResourcePath(ApplicationProxyAction action, string? id, bool accessPolicy = false) => action == ApplicationProxyAction.Create ? string.Empty :
         action == ApplicationProxyAction.CreateWebKey ? ApplicationEditorRules.WebKeyRegistrationSuffix :
         action == ApplicationProxyAction.CreateMachineKey ? MachineClientRules.KeyRegistrationSuffix :
         action == ApplicationProxyAction.CreateMachine ? MachineClientRules.Suffix :
@@ -242,7 +247,7 @@ internal sealed class ApplicationMutationRequest
         {
             ApplicationProxyAction.Edit => string.Empty,
             ApplicationProxyAction.Clone => ApplicationCloneRules.Suffix,
-            ApplicationProxyAction.ReviewConsent or ApplicationProxyAction.ChangeConsent => ConsentRules.Suffix,
+            ApplicationProxyAction.ReviewConsent or ApplicationProxyAction.ChangeConsent => accessPolicy ? ConsentRules.AccessSuffix : ConsentRules.Suffix,
             ApplicationProxyAction.AssignScopes => ApplicationScopeRules.Suffix,
             ApplicationProxyAction.ReplaceKey => MachineClientRules.KeyReplacementSuffix,
             ApplicationProxyAction.Replace => ReplacementSuffix,

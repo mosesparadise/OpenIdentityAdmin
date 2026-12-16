@@ -15,7 +15,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 internal sealed class ConsentHttpEvidence(ApplicationHttpFixture test, string id, bool direct, string? proof, ApplicationWriteFault fault)
 {
     private const string First = "first-party", Explicit = "explicit", External = "external", Reason = "configuration", Other = "security";
-    private const string Api = "/api/v1/applications/", Browser = "/bff/api/v1/applications/", Policy = "/consent-policy";
+    private const string Api = "/api/v1/applications/", Browser = "/bff/api/v1/applications/", Policy = "/access-policy";
     private const string Permission = "applications.preapprove", OfflinePermission = "applications.offline";
     private const string Offline = "offline";
     private const int Decisions = 5, GrantMinutes = 10;
@@ -46,6 +46,7 @@ internal sealed class ConsentHttpEvidence(ApplicationHttpFixture test, string id
         var reviewed = await ChangeAsync(withdrawn, Offline, []);
         Assert.True((await ReadAsync(reviewed)).Current);
         await RequireSwitchAsync(true);
+        await LegacyAsync(reviewed);
         await ChangeAsync(reviewed, Explicit, []);
         await RequireSwitchAsync(false);
         await using var scope = test.Scope();
@@ -75,6 +76,20 @@ internal sealed class ConsentHttpEvidence(ApplicationHttpFixture test, string id
         }
         using var denied = await test.CatalogueAsync(HttpMethod.Get, Path, direct: direct);
         await ApplicationHttpTests.ProblemAsync(denied, direct ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized);
+    }
+
+    /// <summary>The original v1 operation still reports explicit sign-in and cannot overwrite offline approval.</summary>
+    private async Task LegacyAsync(string version)
+    {
+        const string legacy = "/consent-policy";
+        var route = (direct ? Api : Browser) + Uri.EscapeDataString(id) + legacy;
+        using var read = await test.CatalogueAsync(HttpMethod.Get, route, direct: direct);
+        var current = await RequireAsync(read, version);
+        Assert.Equal(Explicit, current.Mode);
+        var proposal = new ConsentChange(First, [], current.PolicyVersion, Reason, true, false, string.Empty);
+        using var denied = await test.CatalogueAsync(HttpMethod.Post, route, JsonSerializer.Serialize(proposal, JsonSerializerOptions.Web),
+            version, direct: direct, csrf: proof);
+        await ApplicationHttpTests.ProblemAsync(denied, HttpStatusCode.Conflict);
     }
 
     /// <summary>Verify native permission and the separate decision without relying on a successful API projection.</summary>

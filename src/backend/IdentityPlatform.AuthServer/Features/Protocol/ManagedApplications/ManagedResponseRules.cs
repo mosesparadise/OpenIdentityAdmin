@@ -25,7 +25,8 @@ internal static class ManagedResponseRules
         var response = context.Response;
         var parameters = response.GetParameters();
         var fields = new HashSet<string>(Fields, StringComparer.Ordinal);
-        if (context.IncludeIdentityToken)
+        var identity = context.Principal?.HasScope(OpenIddictConstants.Scopes.OpenId) == true;
+        if (identity)
         {
             fields.Add(OpenIddictConstants.Parameters.IdToken);
         }
@@ -36,7 +37,7 @@ internal static class ManagedResponseRules
         return context.EndpointType == OpenIddictServerEndpointType.Token && context.Principal is not null && fields.SetEquals(parameters.Keys) &&
             (!context.IncludeRefreshToken || String(response, OpenIddictConstants.Parameters.RefreshToken, context.RefreshToken)) &&
             String(response, OpenIddictConstants.Parameters.AccessToken, context.AccessToken) &&
-            (!context.IncludeIdentityToken || String(response, OpenIddictConstants.Parameters.IdToken, context.IdentityToken)) &&
+            (!identity || String(response, OpenIddictConstants.Parameters.IdToken, context.IdentityToken)) &&
             String(response, OpenIddictConstants.Parameters.TokenType, OpenIddictConstants.TokenTypes.Bearer) &&
             String(response, OpenIddictConstants.Parameters.Scope, string.Join(' ', context.Principal.GetScopes())) &&
             (JsonElement)parameters[OpenIddictConstants.Parameters.ExpiresIn] is { ValueKind: JsonValueKind.Number } value &&

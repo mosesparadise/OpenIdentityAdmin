@@ -15,9 +15,9 @@ internal static class ConsentProxy
     private const string ContentEncoding = "Content-Encoding";
 
     /// <summary>Rechecks durable browser authority after a single send and suppresses stale output without pretending to roll back remote commits.</summary>
-    internal static Task HandleAsync(HttpContext http, string id, ApplicationProxyAction? action) => ApplicationMutationBoundary.RunAsync(http, async (budget, clock) =>
+    internal static Task HandleAsync(HttpContext http, string id, ApplicationProxyAction? action, bool accessPolicy) => ApplicationMutationBoundary.RunAsync(http, async (budget, clock) =>
     {
-        var mutation = await RequestAsync(http, id, action, clock);
+        var mutation = await RequestAsync(http, id, action, clock, accessPolicy);
         var state = await ApplicationBrowserState.ReadAsync(http, clock) ?? throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
         if (action is not null)
         {
@@ -29,7 +29,7 @@ internal static class ConsentProxy
         {
             throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
         }
-        var result = await http.RequestServices.GetRequiredService<ApplicationProxyTransport>().ConsentAsync(state.Access, id, mutation, budget.Token);
+        var result = await http.RequestServices.GetRequiredService<ApplicationProxyTransport>().ConsentAsync(state.Access, id, mutation, accessPolicy, budget.Token);
         if (result.Output is not { } output)
         {
             throw new ApplicationProxyRejected(result.Status);
@@ -55,14 +55,14 @@ internal static class ConsentProxy
     });
 
     /// <summary>Reuses strict mutation framing or requires an exact bodyless GET with same-origin provenance and no browser bearer forwarding.</summary>
-    private static async Task<ApplicationMutationRequest?> RequestAsync(HttpContext http, string id, ApplicationProxyAction? action, TimeProvider clock)
+    private static async Task<ApplicationMutationRequest?> RequestAsync(HttpContext http, string id, ApplicationProxyAction? action, TimeProvider clock, bool accessPolicy)
     {
         if (action is not null)
         {
-            return await ApplicationMutationRequest.ReadAsync(http, action.Value, id, clock.GetUtcNow());
+            return await ApplicationMutationRequest.ReadAsync(http, action.Value, id, clock.GetUtcNow(), accessPolicy);
         }
         if (!ApplicationEditorRules.IsText(id, ApplicationProjection.IdentifierLength) || id is Current or Parent ||
-            !ApplicationBrowserRequest.Origin(http, false) || !ApplicationBrowserRequest.Exact(http, ApplicationProxyEndpoint.Path + Separator + Uri.EscapeDataString(id) + ConsentRules.Suffix) ||
+            !ApplicationBrowserRequest.Origin(http, false) || !ApplicationBrowserRequest.Exact(http, ApplicationProxyEndpoint.Path + Separator + Uri.EscapeDataString(id) + (accessPolicy ? ConsentRules.AccessSuffix : ConsentRules.Suffix)) ||
             !HttpMethods.IsGet(http.Request.Method) || http.Request.ContentLength is not (null or 0) ||
             http.Request.Headers.ContainsKey(TransferEncoding) || http.Request.Headers.ContainsKey(ContentEncoding) ||
             http.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true || !await BrowserLoginRequest.EmptyAsync(http))
