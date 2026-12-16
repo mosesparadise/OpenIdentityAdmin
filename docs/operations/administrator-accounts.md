@@ -96,13 +96,22 @@ The database includes the permanent bootstrap receipt, factor/authentication gen
 
 Drain all older replicas before applying `ConsentPreapprovalPermission` with the Migrator. Different binaries expect different platform permission sets. Keep the issuer and management services offline until the schema and binaries agree. For an initialized installation check that only PlatformAdministrator gained `applications.preapprove`, its role stamp changed, the authority revision advanced once and the original bootstrap receipt remains intact. Reopen pending administrator reviews against the new revision. The permission alone leaves all consent prompts unchanged.
 
-The upgrade stops on inconsistent bootstrap evidence, a preexisting preapproval permission, an incompatible platform bundle or a full role. Preserve the evidence and investigate the discrepancy before proceeding. Never repair the bootstrap receipt by hand. Existing version 1 and 2 receipts remain valid for replay. New installations initialize with version 3, which blocks downgrade past this migration. Use a compatible forward release for recovery.
+The upgrade stops on inconsistent bootstrap evidence, a preexisting preapproval permission, an incompatible platform bundle or a full role. Preserve the evidence and investigate the discrepancy before proceeding. Never repair the bootstrap receipt by hand. Existing version 1 and 2 receipts remain valid for replay. Installations initialized with version 3 block downgrade past this migration. Use a compatible forward release for recovery.
 
 ### Explicit consent policy upgrade
 
 Keep earlier writers and issuers drained through `ExplicitApplicationConsent`. Earlier writers cannot initialize consent rows. The Migrator backfills exactly one `ApplicationConsentPolicy` row for each `managed-web-v1` and `managed-web-key-v1` lifecycle record, including disabled and retired applications. Confirm a matching application ID, mode `explicit` and revision 1 on each. No policy is granted to unmanaged native descriptors. The upgrade does not enable any client or change an existing user grant.
 
 Missing policy blocks managed web issuance and UserInfo. Reapplying an already completed migration cannot reconstruct missing decisions. Preserve evidence, disable the affected client and use existing grant revocation as needed. Investigate the integrity failure and reconcile against protected history before restoring service. Downgrade refuses missing decisions. Keep replicas offline and inspect actual migration history after any failed multi-step downgrade, since an earlier step may already have committed.
+
+### Offline access authority upgrade
+
+Drain older replicas before the Migrator applies `OfflineAccessAuthority`. Keep the issuer, management services and worker on the matching release. Check migration history on the selected database before restarting. No refresh grant or management action becomes available in this release.
+
+- On an initialized installation, verify only PlatformAdministrator gained `applications.offline`. Its role stamp changes and the authority revision advances once for this migration. Repeat any pending administrator review. Receipts from versions 1–3 keep their original version and operation ID. A new bootstrap writes version 4.
+- Verify a single disabled decision at revision 1 for every confidential managed web registration, including clients with a signing key, disabled clients and retired clients. Other profiles have no decision. Existing sign-in choices, native credentials and grants are unaffected. A clone starts with its own disabled decision.
+- Stop on inconsistent bootstrap ownership, an incompatible platform permission set, a conflicting offline grant, a full role or a missing policy. Preserve restricted diagnostics and inspect history. Replaying a completed migration cannot repair a deleted decision. Do not edit the receipt or infer a decision from current consent. Reconcile against a verified backup or use a reviewed forward repair.
+- A version 4 receipt blocks downgrade to an incompatible binary. An older receipt alone does not guarantee a safe rollback. Check for missing policies and grant drift. Inspect actual history after a failed multi-step rollback before attempting recovery.
 
 ### Sign-in consent administration
 

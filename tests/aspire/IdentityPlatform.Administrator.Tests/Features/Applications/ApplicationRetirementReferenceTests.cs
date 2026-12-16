@@ -68,6 +68,7 @@ public sealed class ApplicationRetirementReferenceTests(BootstrapFixture fixture
         await using (var scope = test.Fixture.Scope())
         {
             var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            Assert.Equal(1, await database.Set<ApplicationOfflinePolicy>().Where(row => row.ApplicationId == test.Id).ExecuteDeleteAsync(test.Token));
             Assert.Equal(1, await database.Set<ApplicationConsentPolicy>().Where(row => row.ApplicationId == test.Id).ExecuteDeleteAsync(test.Token));
         }
         await test.RetireAsync(test.Intent());

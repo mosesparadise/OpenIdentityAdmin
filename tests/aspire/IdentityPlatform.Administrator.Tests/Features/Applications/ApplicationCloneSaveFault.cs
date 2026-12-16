@@ -8,7 +8,7 @@ using OpenIddict.EntityFrameworkCore.Models;
 namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 
 /// <summary>Changes actual rows after the clone's audit save, leaving tracked observations stale so verification must read persisted truth.</summary>
-internal sealed class ApplicationCloneSaveFault(ApplicationCloneDefect defect) : SaveChangesInterceptor
+internal sealed class ApplicationCloneSaveFault(ApplicationCloneDefect defect, bool offline = false) : SaveChangesInterceptor
 {
     private const string Substitution = "substituted-source";
     internal bool Armed
@@ -44,8 +44,9 @@ internal sealed class ApplicationCloneSaveFault(ApplicationCloneDefect defect) :
             case ApplicationCloneDefect.DestinationConsent:
                 var target = defect == ApplicationCloneDefect.SourceConsent ? detail.SourceApplicationId :
                     await database.Set<SecurityAuditIntent>().Where(row => row.Id == detail.AuditId).Select(row => row.TargetId).SingleAsync(cancellationToken);
-                affected = await database.Set<ApplicationConsentPolicy>()
-                    .Where(row => row.ApplicationId == target).ExecuteDeleteAsync(cancellationToken);
+                affected = offline
+                    ? await database.Set<ApplicationOfflinePolicy>().Where(row => row.ApplicationId == target).ExecuteDeleteAsync(cancellationToken)
+                    : await database.Set<ApplicationConsentPolicy>().Where(row => row.ApplicationId == target).ExecuteDeleteAsync(cancellationToken);
                 break;
             case ApplicationCloneDefect.SourcePolicy:
                 affected = await database.Set<ApplicationPolicy>().Where(row => row.ApplicationId == detail.SourceApplicationId)

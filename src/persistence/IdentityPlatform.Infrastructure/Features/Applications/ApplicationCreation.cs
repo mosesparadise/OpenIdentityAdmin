@@ -47,6 +47,7 @@ internal static class ApplicationCreation
             if (requiresConsent)
             {
                 scope.Owner.Database.Add(new ApplicationConsentPolicy { ApplicationId = id });
+                scope.Owner.Database.Add(new ApplicationOfflinePolicy { ApplicationId = id });
             }
             if (command.PublicKey is { } approved)
             {

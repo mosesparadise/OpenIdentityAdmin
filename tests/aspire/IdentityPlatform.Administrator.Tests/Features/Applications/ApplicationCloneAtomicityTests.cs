@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.Catalogue;
 using IdentityPlatform.Administrator.Tests.Fixtures;
@@ -37,12 +38,22 @@ public sealed class ApplicationCloneAtomicityTests(BootstrapFixture fixture)
     [InlineData("SqlServer", ApplicationCloneDefect.Catalogue, Traits = ["Provider", "SqlServer"])]
     public async Task Given_PersistedClone_When_SourceCatalogueOrProvenanceIsSubstituted_Then_AllRowsRollBack(string provider, ApplicationCloneDefect defect)
     {
-        var fault = new ApplicationCloneSaveFault(defect);
+        await RequireRollbackAsync(provider, defect, offline: false);
+        if (defect is ApplicationCloneDefect.SourceConsent or ApplicationCloneDefect.DestinationConsent)
+        {
+            await RequireRollbackAsync(provider, defect, offline: true);
+        }
+    }
+
+    /// <summary>Uses a fresh lease for each independent substitution and proves a healthy clone still succeeds afterward.</summary>
+    private async Task RequireRollbackAsync(string provider, ApplicationCloneDefect defect, bool offline)
+    {
+        var fault = new ApplicationCloneSaveFault(defect, offline);
         await using var test = await ApplicationMutationFixture.CreateAsync(fixture, provider, fault);
         var selected = await ApplicationScopeEvidence.SeedAsync(test);
         var source = await test.ExecuteAsync(test.Create());
         var assigned = await test.ExecuteAsync(ApplicationMutationCommand.AssignScopes(source.Application!.Id, source.Version!, new([Email, Orders]))!);
-        Assert.Equal(200, assigned.Status);
+        Assert.Equal((int)HttpStatusCode.OK, assigned.Status);
         var before = await ApplicationUpdateSnapshot.ReadAsync(test, source.Application.Id);
         var catalogue = await CatalogueMutationEvidence.SnapshotAsync(test);
         fault.ScopeId = selected[1].Id;
@@ -58,9 +69,10 @@ public sealed class ApplicationCloneAtomicityTests(BootstrapFixture fixture)
             var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
             await ConsentPolicyEvidence.RequireAsync(database, source.Application.Id, test.Token);
             Assert.Single(await database.Set<ApplicationConsentPolicy>().AsNoTracking().ToArrayAsync(test.Token));
+            Assert.Single(await database.Set<ApplicationOfflinePolicy>().AsNoTracking().ToArrayAsync(test.Token));
         }
         fault.Armed = false;
-        Assert.Equal(201, (await test.ExecuteAsync(command)).Status);
+        Assert.Equal((int)HttpStatusCode.Created, (await test.ExecuteAsync(command)).Status);
     }
 
     /// <summary>Failure before audit persistence rolls back earlier destination/hash/policy saves and leaves the original source/version reusable.</summary>

@@ -1,6 +1,6 @@
 # A-012 · When may an application keep access after sign-in?
 
-**Proposed for internal development · 16 December 2026 · Awaiting owner decision**
+**[Approved for internal development](../approval.md) · 16 December 2026**
 
 [Release 1](../approved-v0.2/03-protocol-security.md#token-grant-responsibilities) includes rolling refresh. [The application decisions](../approval.md) keep activation separate. [A-011](A-011-managed-consent-trust.md) waives a sign-in prompt in limited circumstances. No current grant authorizes offline access.
 
@@ -8,7 +8,7 @@ An account holder should be able to let a reviewed web application continue usin
 
 “Ordinary” describes the client. Keep the existing managed sign-in eligibility for subjects. Today it requires administrator enrollment and current administrator authentication state. [Ordinary account-page authentication](../../specs/043-ordinary-authenticators/spec.md) does not qualify. A managed application still receives no administrative authority. Expanding sign-in to additional subjects requires a separate decision.
 
-## Five recommended decisions
+## Five approved decisions
 
 ### 1 · Eligibility
 

@@ -25,13 +25,16 @@ public static class AdministratorPermissions
     public const string PlatformRole = "PlatformAdministrator";
 
     /// <summary>Identifies the permission-bundle contract recorded by administrator bootstrap.</summary>
-    public const int BundleVersion = 3;
+    public const int BundleVersion = 4;
 
     /// <summary>Grants the authority to permanently close an ordinary human account and reconcile its cleanup.</summary>
     public const string DeleteUsers = "users.delete";
 
     /// <summary>Reserves review of sign-in-only consent exceptions for the platform role.</summary>
     public const string PreapproveApplications = "applications.preapprove";
+
+    /// <summary>Reserves review and withdrawal of offline access for the platform role.</summary>
+    public const string ManageOfflineAccess = "applications.offline";
 
     internal const string ApplicationRole = "ApplicationAdministrator";
     internal const string IdentityRole = "IdentityAdministrator";
@@ -59,7 +62,7 @@ public static class AdministratorPermissions
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>Gets immutable default bundles keyed by their exact persisted role names.</summary>
-    /// <remarks>The platform bundle is the distinct union of the three specialist bundles plus administrator assignment, controlled account deletion and consent preapproval.</remarks>
+    /// <remarks>The platform bundle is the distinct union of the three specialist bundles plus administrator assignment, controlled account deletion and the separate sign-in and offline review permissions.</remarks>
     public static FrozenDictionary<string, FrozenSet<string>> Bundles { get; } = CreateBundles();
 
     /// <summary>Freeze the specialist bundles and their platform union using case-sensitive ordinal comparison.</summary>
@@ -71,7 +74,8 @@ public static class AdministratorPermissions
             [IdentityRole] = IdentityAdministratorPermissions,
             [AuditorRole] = AuditorPermissions
         };
-        bundles[PlatformRole] = bundles.Values.SelectMany(value => value).Append(AssignAdministratorsPermission).Append(DeleteUsers).Append(PreapproveApplications).ToFrozenSet(StringComparer.Ordinal);
+        bundles[PlatformRole] = bundles.Values.SelectMany(value => value).Append(AssignAdministratorsPermission).Append(DeleteUsers)
+            .Append(PreapproveApplications).Append(ManageOfflineAccess).ToFrozenSet(StringComparer.Ordinal);
         return bundles.ToFrozenDictionary(StringComparer.Ordinal);
     }
 }

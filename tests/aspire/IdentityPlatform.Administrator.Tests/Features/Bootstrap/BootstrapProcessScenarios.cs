@@ -15,7 +15,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 internal static class BootstrapProcessScenarios
 {
     private const string LostResultScenario = "lost-result";
-    private const string OldSchemaScenario = "old-schema";
+    internal const string OldSchemaScenario = "old-schema";
     private const string RuntimeOnlyScenario = "runtime-only";
     private const string UnrelatedDataScenario = "unrelated-data";
     private const string UpgradeOnlyScenario = "upgrade-only";
@@ -82,7 +82,7 @@ internal static class BootstrapProcessScenarios
             var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
             Assert.Empty(await database.Users.ToListAsync(Token));
         }
-        await HistoricalBootstrap.InitializeAsync(lease, provider, Token, deletion: true);
+        await HistoricalBootstrap.InitializeAsync(lease, provider, Token, HistoricalBootstrap.DeletionBundleVersion);
         await HistoricalBootstrap.RequireDeletionDowngradeRejectedAsync(lease, provider, Token);
     }
 
@@ -95,7 +95,7 @@ internal static class BootstrapProcessScenarios
             Assert.NotNull(await Record.ExceptionAsync(() => database.Database.ExecuteSqlRawAsync(UnauthorizedCreateTable, Token)));
         }
         Assert.Equal(0, (await RunAsync(lease, provider, lease.Input())).ExitCode);
-        await HistoricalBootstrap.RequirePreapprovalDowngradeRejectedAsync(lease, Token);
+        await HistoricalBootstrap.RequireOfflineDowngradeRejectedAsync(lease, Token);
     }
 
     /// <summary>Checks the unrelated native account and original password hash survive initialization.</summary>

@@ -35,6 +35,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         CatalogueModel.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationPolicyModel.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationConsentPolicy.Configure(builder, ProviderOptions.Provider(options).Model);
+        ApplicationOfflinePolicy.Configure(builder, ProviderOptions.Provider(options).Model);
         DevicePollingWindow.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationAssertionUse.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationKeyAuditDetail.Configure(builder, ProviderOptions.Provider(options).Model);

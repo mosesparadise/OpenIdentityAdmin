@@ -87,7 +87,7 @@ internal sealed class ApplicationWriteState
         {
             throw ProtocolStorageOwner.Unavailable();
         }
-        if (verifyConsent && !await ApplicationConsentPolicy.IsExplicitAsync(scope, Id, token))
+        if (verifyConsent && !await ApplicationConsentPolicy.HasInitialAsync(scope, Id, token))
         {
             throw ProtocolStorageOwner.Unavailable();
         }

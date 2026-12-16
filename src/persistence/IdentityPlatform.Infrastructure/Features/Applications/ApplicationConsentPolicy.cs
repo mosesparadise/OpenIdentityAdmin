@@ -73,11 +73,22 @@ internal sealed class ApplicationConsentPolicy
         }, token);
     }
 
+    /// <summary>Verifies independent defaults on a newly registered web application, including a cloned destination.</summary>
+    internal static ValueTask<bool> HasInitialAsync(ProtocolStorageScope scope, string id, CancellationToken token) =>
+        scope.Owner.RunAsync(async current =>
+        {
+            var database = scope.Owner.Database;
+            var policy = await database.Set<ApplicationConsentPolicy>().AsNoTracking().SingleOrDefaultAsync(row => row.ApplicationId == id, current);
+            await ApplicationOfflinePolicy.RequireDisabledAsync(database, id, current);
+            return policy?.ApplicationId == id && policy.Mode == Explicit && policy.Revision == InitialRevision && policy.Decision is null;
+        }, token);
+
     /// <summary>Check the complete source decision independently before and after cloning without transferring it.</summary>
     internal static ValueTask<string> ReadFingerprintAsync(ProtocolStorageScope scope, string id, CancellationToken token) =>
         scope.Owner.RunAsync(async current =>
         {
             var db = scope.Owner.Database;
+            await ApplicationOfflinePolicy.RequireDisabledAsync(db, id, current);
             var row = await db.Set<ApplicationConsentPolicy>().AsNoTracking().SingleOrDefaultAsync(value => value.ApplicationId == id, current);
             if (row?.ApplicationId != id)
             {

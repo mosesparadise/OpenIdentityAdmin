@@ -51,6 +51,11 @@ public sealed class BootstrapProcessTests(BootstrapFixture fixture)
     {
         await using var lease = await fixture.LeaseAsync(provider);
         await BootstrapProcessScenarios.RunScenarioAsync(lease, provider, scenario);
+        if (scenario == BootstrapProcessScenarios.OldSchemaScenario)
+        {
+            await using var prior = await fixture.LeaseAsync(provider);
+            await HistoricalBootstrap.RequirePreapprovalUpgradeAsync(prior, provider, Token);
+        }
     }
 
     /// <summary>Rejects malformed or incomplete real pipe input without state changes or disclosure.</summary>
