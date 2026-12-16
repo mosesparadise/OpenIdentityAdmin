@@ -135,15 +135,18 @@ internal static class SampleBrowserJourney
     /// <summary>Requires the keyboard submission, its actual sample response, and the resulting visible profile confirmation.</summary>
     internal static async Task RequireProfileAsync(IPage page)
     {
-        var response = await page.RunAndWaitForResponseAsync(() => Button(page, Profile).PressAsync(Enter),
-            reply => reply.Url == ProfileAction && reply.Request.Method == HttpMethod.Post.Method &&
-                reply.Request.IsNavigationRequest && reply.Request.Frame == page.MainFrame);
-        TestContext.Current.TestOutputHelper?.WriteLine(ProfileResponseStatus, response.Status);
-        Assert.Equal((int)HttpStatusCode.OK, response.Status);
-        await page.WaitForURLAsync(ProfileAction, new()
+        // Subscribe before Enter so the response and a fast document commit cannot race the navigation observer.
+        var navigation = page.WaitForURLAsync(ProfileAction, new()
         {
             WaitUntil = WaitUntilState.DOMContentLoaded
         });
+        var submission = page.RunAndWaitForResponseAsync(() => Button(page, Profile).PressAsync(Enter),
+            reply => reply.Url == ProfileAction && reply.Request.Method == HttpMethod.Post.Method &&
+                reply.Request.IsNavigationRequest && reply.Request.Frame == page.MainFrame);
+        await Task.WhenAll(navigation, submission);
+        var response = await submission;
+        TestContext.Current.TestOutputHelper?.WriteLine(ProfileResponseStatus, response.Status);
+        Assert.Equal((int)HttpStatusCode.OK, response.Status);
         var status = page.GetByRole(AriaRole.Region, new()
         {
             Name = ResultRegion,

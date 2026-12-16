@@ -93,3 +93,7 @@ The same run exposed a response check that depended on an optional native flag. 
 - Hosted coverage, mutation runs and remaining browser engines belong to the pull request’s complete verification run. No production endpoint or external credential was used.
 
 After separating the routes, the trusted baseline accepted all five files against main at `1059d916`. All 48 contract package tests, four generation tests, 190 UI tests, four response-lifetime unit cases and six protected document and management HTTP cases passed locally. All eight provider migration cases passed. The solution build and static-analysis controls passed after an incremental build populated the local build cache.
+
+### Sample profile navigation
+
+The [second hosted run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49815626707) recorded a successful profile POST and then a timeout at the browser URL wait during the PostgreSQL Chromium clone scenario. Register the main-frame navigation wait before keyboard submission and join it with the exact POST observation. Preserve the destination, HTTP status, visible profile, resource, storage and layout checks and all deadlines. Local AppHost compilation succeeded. The local container build could not restore NuGet dependencies, so use the hosted sample jobs for that runtime evidence.
