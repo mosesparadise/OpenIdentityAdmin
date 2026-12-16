@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
+using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Core.Features.Applications;
@@ -27,7 +28,7 @@ public sealed class KeyedWebJourneyTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_KeyedWebApplication_When_ExchangingAnApprovedCode_Then_OnlyItsCurrentKeyAuthenticatesTheUser(string provider)
     {
-        await using var http = await ApplicationHttpFixture.CreateAsync(fixture, provider, managed: true, clock: new FactorClock(TimeProvider.System));
+        await using var http = await ApplicationHttpFixture.CreateAsync(fixture, provider, managed: true, configureIssuer: ManagedOfflineTests.Enable, clock: new FactorClock(TimeProvider.System));
         using var initial = new NativeAssertionMaterial();
         using var replacement = new NativeAssertionMaterial();
         var expiry = http.Now.AddDays(1).ToString(ApplicationEditorRules.ExpiryFormat, CultureInfo.InvariantCulture);
@@ -50,6 +51,34 @@ public sealed class KeyedWebJourneyTests(BootstrapFixture fixture)
         await IssuedAsync(test, second, next, Sign(replacement, http));
         await RefusedAsync(second, next, Sign(replacement, http), OpenIddictConstants.Errors.InvalidGrant);
         await new ManagedPreapprovalEvidence(test).KeyedAsync(() => Sign(replacement, http));
+        await OfflineAsync(test, replacement);
+    }
+
+    /// <summary>Return to explicit consent and use a new private-key assertion for each confidential exchange.</summary>
+    private static async Task OfflineAsync(ManagedCacheTestContext test, NativeAssertionMaterial material)
+    {
+        const string request = "openid offline_access";
+        foreach (var mode in new[] { ConsentRules.Explicit, ConsentRules.Offline })
+        {
+            var review = await new ManagedPreapprovalEvidence(test).PreviewAsync(mode, []);
+            using var confirmed = await review();
+            Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        }
+        var journey = test.Http.Environment.Issuer.Account.Journey;
+        var accepted = await IssuerContinuationProviderFixture.AcceptedCodesAsync(journey);
+        await FactorOracle.PrepareUnusedCodeAsync(journey.Seed, accepted.ToHashSet(StringComparer.Ordinal), TestContext.Current.CancellationToken);
+        var flow = new ManagedTokenFlow(test, request);
+        await flow.CacheAsync(OpenIddictConstants.PromptValues.Consent);
+        using var decision = await ManagedHumanHttp.DecideAsync(test, await flow.ConsentAsync(), offline: true);
+        await ManagedTokenFlow.ResumeRedirectAsync(test, decision, flow.Resume);
+        using var code = await flow.ExchangeAsync(await flow.CodeAsync(), assertion: Sign(material, test.Http));
+        Assert.Equal(HttpStatusCode.OK, code.StatusCode);
+        using var initial = JsonDocument.Parse(await code.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        var refresh = initial.RootElement.GetProperty(OpenIddictConstants.Parameters.RefreshToken).GetString()!;
+        using var exchange = await flow.RefreshAsync(refresh, assertion: Sign(material, test.Http));
+        Assert.Equal(HttpStatusCode.OK, exchange.StatusCode);
+        using var renewed = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        Assert.True(refresh != renewed.RootElement.GetProperty(OpenIddictConstants.Parameters.RefreshToken).GetString());
     }
 
     /// <summary>Updates the registered callback with its current version and carries the saved callback into the next user-authorized exchange.</summary>

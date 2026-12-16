@@ -49,6 +49,7 @@ internal static class AccountDeletionUpgradeEvidence
         await RequireGrantsAsync(db, platform, consentStamp, token);
         await fixture.MigrateAsync(null);
         await RequireGrantsAsync(db, platform, consentStamp, token);
+        await fixture.MigrateAsync(provider == PostgreSql ? ConsentPolicyUpgradeTests.PgOffline : ConsentPolicyUpgradeTests.SqlOffline);
         await RequireUnambiguousDowngradeAsync(db, fixture, platform.Id, consent, Offline);
         await fixture.MigrateAsync(provider == PostgreSql ? DeviceKeyUpgradeTests.PgPreapproval : DeviceKeyUpgradeTests.SqlPreapproval);
         await RequireUnambiguousDowngradeAsync(db, fixture, platform.Id, predecessor, Preapprove);

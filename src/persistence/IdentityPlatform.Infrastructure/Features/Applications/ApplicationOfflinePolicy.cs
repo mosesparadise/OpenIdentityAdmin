@@ -5,23 +5,39 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IdentityPlatform.Infrastructure.Features.Applications;
 
-/// <summary>Separates the offline decision from sign-in consent. This schema admits only the initial disabled state.</summary>
+/// <summary>Separates the offline decision from sign-in consent. An enabled row requires the matching audited explicit decision.</summary>
 internal sealed class ApplicationOfflinePolicy
 {
-    private const string Disabled = "disabled";
+    internal const string Enabled = "enabled";
+    internal const string Disabled = "disabled";
     private const long InitialRevision = 1;
     private const int ModeLength = 32;
-    private const string Constraint = "CK_ApplicationOfflinePolicy_Disabled";
+    private const string Constraint = "CK_ApplicationOfflinePolicy_Decision";
     private const string InitialState = """
         "Mode" = 'disabled' AND RIGHT("Mode", 1) = 'd' AND "Revision" = 1
+        OR "Mode" = 'enabled' AND RIGHT("Mode", 1) = 'd' AND "Revision" > 1
         """;
 
     public required string ApplicationId
     {
         get; init;
     }
-    public string Mode { get; init; } = Disabled;
-    public long Revision { get; init; } = InitialRevision;
+    public string Mode { get; set; } = Disabled;
+    public long Revision { get; set; } = InitialRevision;
+
+    /// <summary>Cross-check the independent offline switch against the audited decision before admitting either kind of review.</summary>
+    internal static async Task<ApplicationOfflinePolicy> ReadAsync(DbContext database, ApplicationConsentPolicy policy,
+        ConsentDecision? decision, CancellationToken token)
+    {
+        var row = await database.Set<ApplicationOfflinePolicy>().AsNoTracking().SingleAsync(value => value.ApplicationId == policy.ApplicationId, token);
+        var active = decision?.Offline == true;
+        if (row.ApplicationId != policy.ApplicationId || row.Mode != (active ? Enabled : Disabled) ||
+            row.Revision != (active ? policy.Revision : InitialRevision) || active && policy.Mode != ConsentRules.Explicit)
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        return row;
+    }
 
     /// <summary>Reads the stored decision in the active transaction independently of the tracked creation or clone graph.</summary>
     internal static async Task RequireDisabledAsync(DbContext database, string id, CancellationToken token)

@@ -7,6 +7,10 @@ internal sealed class ManagedHumanRequest
     {
         get; init;
     }
+    public bool Offline
+    {
+        get; init;
+    }
     public bool ForceConsent
     {
         get; init;
@@ -48,8 +52,8 @@ internal sealed class ManagedHumanRequest
 /// <summary>Names the only supported managed human actions; no code/token or administrator-grant action exists here.</summary>
 internal enum ManagedHumanAction
 {
-    Read, Password, Mfa, Approve, Deny, Remember
+    Read, Password, Mfa, Approve, Deny, Remember, Offline
 }
 
 /// <summary>Returns finite presentation and transition data only after the owning coordinator has committed and released the transaction.</summary>
-internal sealed record ManagedHumanResult(bool Accepted, ManagedLoginState State, long Revision, string ClientId, long ExpiresAt, bool NeedsDummyWork = false, ManagedScopeDisclosure? Disclosure = null, bool Administrative = false);
+internal sealed record ManagedHumanResult(bool Accepted, ManagedLoginState State, long Revision, string ClientId, long ExpiresAt, bool NeedsDummyWork = false, ManagedScopeDisclosure? Disclosure = null, bool Administrative = false, long? OfflineDeadline = null);

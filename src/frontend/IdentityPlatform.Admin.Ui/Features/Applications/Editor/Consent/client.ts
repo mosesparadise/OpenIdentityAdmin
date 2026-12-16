@@ -14,7 +14,7 @@ const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.st
 /** Account IDs are opaque, ordinal and distinct. Never look up a user by email or normalize an identifier. */
 export function population(mode: string, ids: string[]): boolean {
   if (!Array.isArray(ids)) return false;
-  if (mode !== "external") return (mode === "explicit" || mode === "first-party") && ids.length === 0;
+  if (mode !== "external") return (mode === "offline" || mode === "explicit" || mode === "first-party") && ids.length === 0;
   return ids.length >= 1 && ids.length <= 16 && new Set(ids).size === ids.length &&
     ids.every(id => typeof id === "string" && id !== "." && id !== ".." && id === id.trim() &&
       id.length >= 1 && id.length <= 450 && !/[\p{Cc}/\\]/u.test(id));

@@ -43,6 +43,7 @@ internal static class ManagedLoginModel
     internal static void Configure(ModelBuilder builder, IDatabaseModelDialect dialect)
     {
         ManagedScopeModel.Configure(builder, dialect);
+        OfflineSession.Configure(builder, dialect);
         var row = builder.Entity<ManagedLoginInteraction>();
         row.HasKey(value => value.SelectorDigest);
         foreach (var name in new[] { nameof(ManagedLoginInteraction.SelectorDigest), nameof(ManagedLoginInteraction.BrowserDigest),

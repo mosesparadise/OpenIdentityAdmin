@@ -148,6 +148,11 @@ internal sealed class ApplicationEditorContract : IOpenApiDocumentTransformer
         {
             operation.Extensions[Permissions] = new JsonNodeExtension(new JsonArray(Write, Credentials));
         }
+        if (path == ConsentPath)
+        {
+            operation.Extensions[Permissions] = new JsonNodeExtension(new JsonArray(Core.Features.Identity.Permissions.AdministratorPermissions.PreapproveApplications,
+                Core.Features.Identity.Permissions.AdministratorPermissions.ManageOfflineAccess));
+        }
         if (path == ConsentPath || registerKey || name == KeyReplacementOperation || path is Replacement or Disable or Enable or Clone || path == ScopePath && !read)
         {
             operation.Extensions[FreshMfa] = new JsonNodeExtension(JsonValue.Create(MfaSeconds));

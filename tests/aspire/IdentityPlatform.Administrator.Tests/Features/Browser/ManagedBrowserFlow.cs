@@ -10,6 +10,7 @@ internal sealed class ManagedBrowserFlow(ApplicationEditorRegistration registrat
     private const string StateField = "state";
     private const string NonceField = "nonce";
     private const string AccessField = "access_token";
+    private const string RefreshField = "refresh_token";
     private const string IdentityField = "id_token";
     private const int LifetimeSeconds = 300;
     private int started;
@@ -31,7 +32,8 @@ internal sealed class ManagedBrowserFlow(ApplicationEditorRegistration registrat
     internal int Exchanges => Volatile.Read(ref exchanges);
     internal bool Started => Volatile.Read(ref started) == 1;
     internal JsonElement Body => body ?? throw new InvalidOperationException(MissingExchange);
-    internal string[] Secrets => body is { } value ? [.. registration.Secrets, value.GetProperty(AccessField).GetString()!, value.GetProperty(IdentityField).GetString()!] : registration.Secrets;
+    internal string[] Secrets => body is { } value ? [.. registration.Secrets, value.GetProperty(AccessField).GetString()!, value.GetProperty(IdentityField).GetString()!,
+        .. value.TryGetProperty(RefreshField, out var refresh) ? new[] { refresh.GetString()! } : Array.Empty<string>()] : registration.Secrets;
 
     /// <summary>Fixes the exact current UI callback and independent PKCE/state/nonce before opening the browser entry.</summary>
     internal void Initialize()

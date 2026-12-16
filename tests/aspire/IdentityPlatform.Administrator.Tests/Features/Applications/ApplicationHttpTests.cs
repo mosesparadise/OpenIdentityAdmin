@@ -174,12 +174,12 @@ public sealed class ApplicationHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>Builds independently named wire fields with an explicit future UTC second.</summary>
-    internal static string Input(DateTimeOffset now, string client = Client, string redirect = Redirect) => JsonSerializer.Serialize(new
+    internal static string Input(DateTimeOffset now, string client = Client, string redirect = Redirect, TimeSpan? lifetime = null) => JsonSerializer.Serialize(new
     {
         clientId = client,
         displayName = Display,
         redirectUris = new[] { redirect },
-        credentialExpiresAt = now.AddMinutes(LifetimeMinutes).ToString(ExpiryFormat, CultureInfo.InvariantCulture)
+        credentialExpiresAt = now.Add(lifetime ?? TimeSpan.FromMinutes(LifetimeMinutes)).ToString(ExpiryFormat, CultureInfo.InvariantCulture)
     });
 
     /// <summary>Reads a successful one-time output in memory only and independently checks secret shape and response safety.</summary>

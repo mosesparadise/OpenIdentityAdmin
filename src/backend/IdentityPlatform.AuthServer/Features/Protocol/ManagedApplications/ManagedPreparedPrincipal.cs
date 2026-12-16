@@ -36,6 +36,9 @@ internal static class ManagedPreparedPrincipal
         {
             TokenTypeIdentifiers.Private.AuthorizationCode => Code(context, principal, row, selector),
             TokenTypeIdentifiers.AccessToken => Access(context, principal, ManagedScopeBinding.Read(row)),
+            TokenTypeIdentifiers.RefreshToken => principal.GetPresenters().SequenceEqual([context.ClientId!], StringComparer.Ordinal) &&
+                principal.GetScopes().SequenceEqual(OfflineApproval.Original(ManagedScopeBinding.Read(row)), StringComparer.Ordinal) &&
+                principal.GetClaim(ManagedDemand.SelectorClaim) == selector && principal.GetClaim(ManagedDemand.PolicyClaim) == row.PolicyDigest,
             TokenTypeIdentifiers.IdentityToken => Identity(context, principal, email, authenticatedAt),
             _ => false
         };
@@ -50,15 +53,15 @@ internal static class ManagedPreparedPrincipal
         principal.GetClaim(Claims.Private.Nonce) == context.Request.Nonce;
 
     /// <summary>Admits only OpenID scope with the original presenter, no resource audience and no administrator/private source claims.</summary>
-    private static bool Access(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, ManagedScopeDecision decision) =>
+    internal static bool Access(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, ManagedScopeDecision decision) =>
         principal.Claims.All(claim => Common.Contains(claim.Type) || claim.Type is Claims.ClientId or Claims.Private.Presenter or Claims.Private.Scope or Claims.Private.Audience) &&
         principal.Claims.All(claim => claim.GetDestinations().IsEmpty) && principal.GetResources().IsEmpty &&
         principal.GetAudiences().SequenceEqual(decision.Resources, StringComparer.Ordinal) &&
-        principal.GetScopes().SequenceEqual(decision.Granted, StringComparer.Ordinal) &&
+        principal.GetScopes().SequenceEqual(context.Principal!.GetScopes(), StringComparer.Ordinal) &&
         principal.GetPresenters().SequenceEqual([context.ClientId!], StringComparer.Ordinal) && principal.GetClaim(Claims.ClientId) == context.ClientId;
 
     /// <summary>Binds the sole ID-token recipient, original nonce and native access-token hash without admitting extra profile claims.</summary>
-    private static bool Identity(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, ManagedEmailProjection? email, long? authenticatedAt) =>
+    internal static bool Identity(OpenIddictServerEvents.ProcessSignInContext context, ClaimsPrincipal principal, ManagedEmailProjection? email, long? authenticatedAt) =>
         principal.Claims.All(claim => Common.Contains(claim.Type) || ManagedEmailClaims.Allows(claim, email) || claim.Type is Claims.AuthenticationTime or Claims.Private.Audience or Claims.AuthorizedParty or Claims.Nonce or Claims.AccessTokenHash) &&
         principal.Claims.All(claim => claim.GetDestinations().IsEmpty) && principal.GetScopes().IsEmpty && principal.GetPresenters().IsEmpty && principal.GetResources().IsEmpty &&
         ManagedAuthenticationTime.Matches(principal, authenticatedAt, prepared: true) &&

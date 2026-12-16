@@ -16,8 +16,9 @@ internal sealed class ConsentHttpEvidence(ApplicationHttpFixture test, string id
 {
     private const string First = "first-party", Explicit = "explicit", External = "external", Reason = "configuration", Other = "security";
     private const string Api = "/api/v1/applications/", Browser = "/bff/api/v1/applications/", Policy = "/consent-policy";
-    private const string Permission = "applications.preapprove";
-    private const int Decisions = 3, GrantMinutes = 10;
+    private const string Permission = "applications.preapprove", OfflinePermission = "applications.offline";
+    private const string Offline = "offline";
+    private const int Decisions = 5, GrantMinutes = 10;
     private string Path => (direct ? Api : Browser) + Uri.EscapeDataString(id) + Policy;
     private string Subject => test.Environment.Issuer.Account.ActorId;
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -42,6 +43,11 @@ internal sealed class ConsentHttpEvidence(ApplicationHttpFixture test, string id
         var external = await ChangeAsync(first, External, [Subject]);
         var withdrawn = await ChangeAsync(external, Explicit, []);
         Assert.Equal(Explicit, (await ReadAsync(withdrawn)).Mode);
+        var reviewed = await ChangeAsync(withdrawn, Offline, []);
+        Assert.True((await ReadAsync(reviewed)).Current);
+        await RequireSwitchAsync(true);
+        await ChangeAsync(reviewed, Explicit, []);
+        await RequireSwitchAsync(false);
         await using var scope = test.Scope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var policy = await db.Set<ApplicationConsentPolicy>().SingleAsync(row => row.ApplicationId == id, Token);
@@ -54,6 +60,13 @@ internal sealed class ConsentHttpEvidence(ApplicationHttpFixture test, string id
             .Where(row => row.Application!.Id == id).Select(row => row.Status).SingleAsync(Token));
         if (direct)
         {
+            var grant = await db.RoleClaims.AsNoTracking().SingleAsync(row => row.ClaimValue == OfflinePermission, Token);
+            Assert.Equal(1, await db.RoleClaims.Where(row => row.Id == grant.Id).ExecuteDeleteAsync(Token));
+            using var missing = await test.CatalogueAsync(HttpMethod.Get, Path, direct: true);
+            await ApplicationHttpTests.ProblemAsync(missing, HttpStatusCode.Forbidden);
+            grant.Id = default;
+            db.Add(grant);
+            await db.SaveChangesAsync(Token);
             Assert.True(await db.RoleClaims.Where(row => row.ClaimValue == Permission).ExecuteDeleteAsync(Token) > 0);
         }
         else
@@ -62,6 +75,17 @@ internal sealed class ConsentHttpEvidence(ApplicationHttpFixture test, string id
         }
         using var denied = await test.CatalogueAsync(HttpMethod.Get, Path, direct: direct);
         await ApplicationHttpTests.ProblemAsync(denied, direct ? HttpStatusCode.Forbidden : HttpStatusCode.Unauthorized);
+    }
+
+    /// <summary>Verify native permission and the separate decision without relying on a successful API projection.</summary>
+    private async Task RequireSwitchAsync(bool active)
+    {
+        await using var scope = test.Scope();
+        var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var row = await database.Set<ApplicationOfflinePolicy>().SingleAsync(value => value.ApplicationId == id, Token);
+        Assert.Equal(active ? ApplicationOfflinePolicy.Enabled : ApplicationOfflinePolicy.Disabled, row.Mode);
+        var client = await database.Set<OpenIddictEntityFrameworkCoreApplication>().SingleAsync(value => value.Id == id, Token);
+        Assert.Equal(active, JsonSerializer.Deserialize<string[]>(client.Permissions!)!.Contains(OpenIddictConstants.Permissions.GrantTypes.RefreshToken));
     }
 
     /// <summary>Preview cannot write. A substituted reason or a replay must never publish a decision.</summary>

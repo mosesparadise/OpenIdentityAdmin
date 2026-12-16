@@ -92,7 +92,7 @@ internal sealed class ManagedHumanInvariant(ManagedLoginInteraction row, Ceremon
     {
         ManagedHumanAction.Password => ManagedLoginState.PendingMfa,
         ManagedHumanAction.Mfa => ManagedLoginState.PendingConsent,
-        ManagedHumanAction.Remember => ManagedLoginState.Approved,
+        ManagedHumanAction.Remember or ManagedHumanAction.Offline => ManagedLoginState.Approved,
         ManagedHumanAction.Approve => device ? ManagedLoginState.DeviceApproved : ManagedLoginState.Approved,
         ManagedHumanAction.Deny => ManagedLoginState.Denied,
         _ => phase

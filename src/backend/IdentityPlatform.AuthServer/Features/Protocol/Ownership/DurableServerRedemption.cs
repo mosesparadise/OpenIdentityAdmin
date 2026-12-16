@@ -18,6 +18,11 @@ internal sealed class DurableServerRedemption(IServiceScopeFactory factory, Open
             await pilot.RedeemAsync(context);
             return;
         }
+        if (ManagedTokenAdmission.Find(context.Transaction)?.Renewal is { } renewal)
+        {
+            renewal.Require(context);
+            return;
+        }
         if (ManagedIssuance.Find(context.Transaction) is not null)
         {
             await ManagedConsumption.RedeemAsync(factory, context);

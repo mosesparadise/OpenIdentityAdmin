@@ -510,7 +510,7 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
 
                     b.ToTable("ApplicationOfflinePolicy", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationOfflinePolicy_Disabled", "[Mode] = 'disabled' AND RIGHT([Mode], 1) = 'd' AND [Revision] = 1");
+                            t.HasCheckConstraint("CK_ApplicationOfflinePolicy_Decision", "[Mode] = 'disabled' AND RIGHT([Mode], 1) = 'd' AND [Revision] = 1\nOR [Mode] = 'enabled' AND RIGHT([Mode], 1) = 'd' AND [Revision] > 1");
                         });
                 });
 
@@ -1279,6 +1279,80 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasIndex("ScopeId");
 
                     b.ToTable("ManagedScopeReference", "platform");
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications.OfflineSession", b =>
+                {
+                    b.Property<string>("SelectorDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<long>("AuthenticatedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("AuthorizationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<bool>("Blocked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Ceiling")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ObservedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PasswordVerifiedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Policy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Proof")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TokenId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.HasKey("SelectorDigest");
+
+                    b.HasIndex("AuthorizationId")
+                        .IsUnique()
+                        .HasFilter("[AuthorizationId] IS NOT NULL");
+
+                    b.HasIndex("UserId", "ExpiresAt");
+
+                    b.ToTable("OfflineSession", "platform");
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorAdmission", b =>

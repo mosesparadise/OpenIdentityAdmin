@@ -38,6 +38,15 @@ internal static class ManagedTokenTransport
             return;
         }
         var fields = await request.ReadFormAsync(context.CancellationToken);
+        if (fields[OpenIddictConstants.Parameters.GrantType] == OpenIddictConstants.GrantTypes.RefreshToken)
+        {
+            if (!context.Options.GrantTypes.Contains(OpenIddictConstants.GrantTypes.RefreshToken) || request.Headers.Origin.Count != 0 ||
+                !Renewal(fields, assertion: false))
+            {
+                context.Reject(OpenIddictConstants.Errors.InvalidRequest);
+            }
+            return;
+        }
         if (fields[OpenIddictConstants.Parameters.GrantType] == OpenIddictConstants.GrantTypes.ClientCredentials)
         {
             if (fields.Count != MachineFieldCount || fields.Keys.Any(name => name is not (OpenIddictConstants.Parameters.GrantType or OpenIddictConstants.Parameters.Scope)) ||
@@ -55,6 +64,14 @@ internal static class ManagedTokenTransport
             context.Reject(OpenIddictConstants.Errors.InvalidRequest);
         }
     }
+
+    /// <summary>Allow a single native credential and an optional bounded subset. No audience or resource input is accepted.</summary>
+    internal static bool Renewal(IFormCollection form, bool assertion) => form.Files.Count == 0 &&
+        form.ContainsKey(OpenIddictConstants.Parameters.RefreshToken) && form.ContainsKey(OpenIddictConstants.Parameters.GrantType) &&
+        form.All(field => field.Value.Count == 1 && field.Value[0] is { Length: > 0 } &&
+            (field.Key is OpenIddictConstants.Parameters.GrantType or OpenIddictConstants.Parameters.RefreshToken or OpenIddictConstants.Parameters.Scope
+                ? field.Value[0]!.Length <= MaximumFieldLength
+                : assertion && field.Key is OpenIddictConstants.Parameters.ClientId or OpenIddictConstants.Parameters.ClientAssertion or OpenIddictConstants.Parameters.ClientAssertionType));
 
     /// <summary>Enumerates the exact native code exchange fields, excluding all alternate authentication or grant modes.</summary>
     private static bool Allowed(string field) => field is OpenIddictConstants.Parameters.GrantType or OpenIddictConstants.Parameters.Code or

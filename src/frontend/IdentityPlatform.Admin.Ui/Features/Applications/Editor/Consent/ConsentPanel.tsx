@@ -8,7 +8,7 @@ import { send, population, type Change, type Review } from "./client";
 
 type State = { kind: "closed" | "busy" } | { kind: "problem"; message: string } |
   { kind: "edit"; value: Review } | { kind: "review"; value: Review; input: Change };
-const label = (mode: string) => mode === "external" ? "External preapproval" : mode === "first-party" ? "Trusted first-party" : "Explicit consent";
+const label = (mode: string) => mode === "offline" ? "Explicit consent with optional offline access" : mode === "external" ? "External preapproval" : mode === "first-party" ? "Trusted first-party" : "Explicit consent";
 const expired = "This review ended. Reload application details and sign in again if needed.";
 const uncertain = "The change may have completed. Reload application details to check the policy before trying again.";
 
@@ -42,7 +42,7 @@ export function ConsentPanel({ base, reload }: { base: Observed; reload: () => v
       const { status, data } = await send(base, live, controller.signal, input);
       if (controller.signal.aborted) return;
       if (!live() || status === 401) set({ kind: "problem", message: expired });
-      else if (status === 403) set({ kind: "problem", message: "Consent preapproval permission and a recent MFA sign-in are required." });
+      else if (status === 403) set({ kind: "problem", message: "Both preapproval and offline permissions and a recent MFA sign-in are required." });
       else if (status === 412) set({ kind: "problem", message: "The registration, account or policy changed. Reload and review the current details." });
       else if (status === 409) set({ kind: "problem", message: "Check that the application is eligible and every account ID belongs to an active account with MFA." });
       else if (!data) throw new Error();
@@ -81,12 +81,13 @@ function Registration({ value }: { value: Review }) {
     <h4>Registered callbacks</h4><ul>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code></li>)}</ul>
     <p>Assigned scopes <code>{["openid", ...value.additionalScopes].join(" ")}</code></p>
     <p>Changing the policy revokes this application’s existing grants and revocable tokens for all users.
-      Eligible users can sign in without a consent prompt after password and MFA. External policies deny everyone outside the approved list. Return to explicit consent before adding scopes.</p>
+      Only sign-in exceptions can skip the prompt after password and MFA. External policies deny everyone outside the approved list. Return to explicit consent before adding scopes.</p>
   </>;
 }
 
 /** Never abbreviate the set being replaced or approved. */
 function Population({ mode, ids }: { mode: string; ids: string[] }) {
+  if (mode === "offline") return <p>Each user chooses whether to allow access after sign-in. No preapprovals apply.</p>;
   if (mode === "explicit") return <p>All users must give consent. No administrative preapprovals.</p>;
   if (mode === "first-party") return <p>Applies to all eligible users of this organization’s application.</p>;
   return <><p>Only these local accounts are preapproved</p><ul>{ids.map(id => <li key={id}><code>{id}</code></li>)}</ul></>;
@@ -99,8 +100,9 @@ function Decision({ value, preview }: { value: Review; preview: (input: Change) 
   const [text, edit] = useState("");
   const [verified, verify] = useState(false);
   const subjects = mode === "external" ? text.split("\n") : [];
-  const eligible = value.application.enabled && !value.additionalScopes.length && Date.parse(value.application.credential!.expiresAt) > Date.now();
-  if (!eligible && value.mode === "explicit") return <p>Designation requires an enabled web client with a current credential and only the openid scope.</p>;
+  const current = value.application.enabled && Date.parse(value.application.credential!.expiresAt) > Date.now();
+  const eligible = current && !value.additionalScopes.length && value.mode !== "offline";
+  if (!current && value.mode === "explicit") return <p>Offline access requires an enabled web client with a current credential. Sign-in exceptions also require that openid is the only scope.</p>;
   return <form className="application-editor-form" autoComplete="off" onSubmit={e => {
     e.preventDefault();
     if (population(mode, subjects)) preview({ mode, reason, subjects, policyVersion: value.policyVersion, inventoryVerified: verified, confirmed: false, review: "" });
@@ -108,9 +110,10 @@ function Decision({ value, preview }: { value: Review; preview: (input: Change) 
     <label htmlFor="consent-mode">New sign-in policy</label>
     <select id="consent-mode" value={mode} onChange={e => { choose(e.target.value); verify(false); edit(""); }} required>
       <option value="">Choose a policy</option>
+      {current && ["explicit", "offline"].includes(value.mode) && <option value="offline">Allow users to approve offline access</option>}
       {eligible && <option value="first-party">Trusted first-party</option>}
       {eligible && <option value="external">External preapproval</option>}
-      {value.mode !== "explicit" && <option value="explicit">Withdraw exceptions and require explicit consent</option>}
+      {value.mode !== "explicit" && <option value="explicit">{value.mode === "offline" ? "Withdraw offline access" : "Withdraw exceptions and require explicit consent"}</option>}
     </select>
     {mode === "first-party" && <label className="editor-confirmation" htmlFor="consent-verified"><input type="checkbox" id="consent-verified" checked={verified}
       onChange={e => verify(e.target.checked)} required />I verified this client ID and every callback against our organization’s trusted application inventory.</label>}
@@ -135,7 +138,8 @@ function Confirmation({ value, input, confirm }: { value: Review; input: Change;
   return <form className="application-editor-form" onSubmit={e => { e.preventDefault(); confirm(); }}>
     <h4>Proposed policy · {label(value.proposedMode)}</h4>
     <Population mode={value.proposedMode} ids={value.resolvedSubjects} />
-    {value.proposedMode !== "explicit" && <p>This decision restores preapproval for every eligible account covered by this policy, including accounts whose access was previously revoked.</p>}
+    {value.proposedMode === "offline" && <p>Each user must approve access separately. Access can continue after the browser closes for up to eight hours from MFA. Each user can withdraw access.</p>}
+    {["external", "first-party"].includes(value.proposedMode) && <p>This decision restores preapproval for every eligible account covered by this policy, including accounts whose access was previously revoked.</p>}
     <p>Reason · {input.reason}</p>
     <label className="editor-confirmation" htmlFor="consent-confirm"><input id="consent-confirm" type="checkbox" required />
       I confirm the client, callbacks, affected accounts and revocation of existing access.</label>

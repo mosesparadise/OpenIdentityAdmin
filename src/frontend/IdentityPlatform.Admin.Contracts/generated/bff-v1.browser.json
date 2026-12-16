@@ -4149,13 +4149,17 @@
             "BrowserSession": []
           }
         ],
-        "summary": "Read the current web sign-in policy with preapproval permission and recent MFA",
+        "summary": "Read the current web policy with preapproval and offline permissions and recent MFA",
         "tags": [
           "IdentityPlatform.Api.Contracts.Tests"
         ],
         "x-downstream-api-version": 1,
         "x-persisted-mfa-max-age-exclusive-seconds": 300,
-        "x-required-permission": "applications.preapprove"
+        "x-required-permission": "applications.preapprove",
+        "x-required-permissions": [
+          "applications.preapprove",
+          "applications.offline"
+        ]
       },
       "post": {
         "operationId": "ReviewBrowserApplicationConsent",
@@ -4389,13 +4393,17 @@
             "BrowserSession": []
           }
         ],
-        "summary": "Review a replacement sign-in policy and resolve every account without making changes",
+        "summary": "Review explicit, first-party, external or offline mode. Offline requires explicit user consent.",
         "tags": [
           "IdentityPlatform.Api.Contracts.Tests"
         ],
         "x-downstream-api-version": 1,
         "x-persisted-mfa-max-age-exclusive-seconds": 300,
-        "x-required-permission": "applications.preapprove"
+        "x-required-permission": "applications.preapprove",
+        "x-required-permissions": [
+          "applications.preapprove",
+          "applications.offline"
+        ]
       },
       "put": {
         "operationId": "ChangeBrowserApplicationConsent",
@@ -4629,13 +4637,17 @@
             "BrowserSession": []
           }
         ],
-        "summary": "Confirm a reviewed policy and revoke existing access. Exceptions cover openid sign-in only.",
+        "summary": "Confirm a reviewed policy and revoke existing access. Choose explicit to withdraw offline access or sign-in exceptions.",
         "tags": [
           "IdentityPlatform.Api.Contracts.Tests"
         ],
         "x-downstream-api-version": 1,
         "x-persisted-mfa-max-age-exclusive-seconds": 300,
-        "x-required-permission": "applications.preapprove"
+        "x-required-permission": "applications.preapprove",
+        "x-required-permissions": [
+          "applications.preapprove",
+          "applications.offline"
+        ]
       }
     },
     "/bff/api/v1/applications/{id}/disable": {

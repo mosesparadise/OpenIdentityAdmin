@@ -1,6 +1,7 @@
 using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
+using IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -58,7 +59,7 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
     private async Task RunAsync(string provider)
     {
         var clock = new FactorClock(TimeProvider.System);
-        await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, managed: true, clock: clock);
+        await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, managed: true, clock: clock, configureIssuer: ManagedOfflineTests.Enable);
         await using var browser = await BrowserSession.CreateAsync();
         await using var relyingParty = new ManagedBrowserRelyingParty();
         await relyingParty.StartAsync(environment.Profile.Issuer);
@@ -94,12 +95,17 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
             await ConsentAsync(page, environment.Profile.ClientUri, registration.Id, withdraw: true);
             await WorkspacePresentation.RequireStorageAsync(page);
         });
+        await Button(page, CancelReview).PressAsync(Enter);
+        await ConsentAsync(page, environment.Profile.ClientUri, registration.Id, offline: true);
+        await ApplicationScopeConsentEvidence.OfflineDecisionsAsync(environment, page, relyingParty, registration);
     }
 
+    private const string CancelReview = "Cancel consent review";
+
     /// <summary>Cancel the first review, confirm the next once by keyboard and observe the saved policy from a fresh read.</summary>
-    private static async Task ConsentAsync(IPage page, Uri origin, string id, bool withdraw = false)
+    private static async Task ConsentAsync(IPage page, Uri origin, string id, bool withdraw = false, bool offline = false)
     {
-        const string Explicit = "explicit", Restored = "Explicit consent";
+        const string Explicit = "explicit", Restored = "Explicit consent", Offline = "offline", Optional = "Explicit consent with optional offline access";
         const string Open = "Review sign-in consent", Preview = "Preview consent change", Confirm = "Confirm consent change";
         const string Cancel = "Cancel consent review", Mode = "#consent-mode", Reason = "#consent-reason", Verified = "#consent-verified";
         const string First = "first-party", Configuration = "configuration", Accept = "#consent-confirm", Saved = "Trusted first-party";
@@ -109,8 +115,8 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         foreach (var cancel in new[] { true, false })
         {
             await Button(page, Open).PressAsync(Enter);
-            await page.Locator(Mode).SelectOptionAsync(withdraw ? Explicit : First);
-            if (!withdraw)
+            await page.Locator(Mode).SelectOptionAsync(withdraw ? Explicit : offline ? Offline : First);
+            if (!withdraw && !offline)
             {
                 await page.Locator(Verified).CheckAsync();
             }
@@ -130,7 +136,7 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await Button(page, Open).PressAsync(Enter);
         await Assertions.Expect(page.Locator(Strong).Filter(new()
         {
-            HasText = withdraw ? Restored : Saved
+            HasText = withdraw ? Restored : offline ? Optional : Saved
         })).ToBeVisibleAsync();
         submissions.RequireOnce();
     }

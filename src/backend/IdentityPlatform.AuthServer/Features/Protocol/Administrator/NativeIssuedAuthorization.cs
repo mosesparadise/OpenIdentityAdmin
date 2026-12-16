@@ -66,7 +66,8 @@ internal sealed class NativeIssuedAuthorization(ProtocolStorageScope scope, Open
         return descriptor is not null && descriptorBinding == Binding(descriptor) && descriptor.ApplicationId == application &&
             descriptor.Status == OpenIddictConstants.Statuses.Valid && descriptor.Type == OpenIddictConstants.AuthorizationTypes.AdHoc &&
             descriptor.Subject == context.Principal.GetClaim(OpenIddictConstants.Claims.Subject) && descriptor.CreationDate is not null &&
-            descriptor.Scopes.SetEquals(context.Principal.GetScopes());
+            descriptor.Scopes.SetEquals(context.Request.IsRefreshTokenGrantType() && ManagedTokenAdmission.Find(context.Transaction)?.Renewal is not null
+                ? ManagedConsumption.Original(context)!.GetScopes() : context.Principal.GetScopes());
     }
 
     /// <summary>Reloads the exact native entity in the owning epoch before inspecting its persistent descriptor.</summary>

@@ -7,6 +7,7 @@ using IdentityPlatform.Infrastructure.Features.Identity.ProtocolAdmission;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
 
 namespace IdentityPlatform.Admin.Api.Features.Applications;
 
@@ -93,6 +94,10 @@ internal static class ConsentOperation
             batch = await GrantNativeBatch.RevokeAsync(scope, intent.Id, token);
             batches.Add(batch);
         } while (batch.Authorizations != 0 || batch.Tokens != 0);
+        if (intent.Change!.Mode == ConsentRules.Offline || state.Stored?.Offline == true)
+        {
+            state = await UpdateGrantAsync(scope, db, state, intent, token);
+        }
         var persisted = await scope.Owner.RunAsync(async current =>
             await ConsentPersistence.ApplyAsync(db, state, intent, actor, scope.Owner.Clock, current), token, write: true);
         foreach (var changed in batches)
@@ -100,6 +105,43 @@ internal static class ConsentOperation
             await GrantNativeBatch.VerifyAsync(scope, intent.Id, changed, token);
         }
         return persisted;
+    }
+
+    /// <summary>Change only the native grant permission and bind the decision to the new concurrency stamp in the same transaction.</summary>
+    private static async Task<ConsentObservation> UpdateGrantAsync(ProtocolStorageScope scope, PlatformDbContext db,
+        ConsentObservation state, ConsentRequest intent, CancellationToken token)
+    {
+        const string permission = OpenIddictConstants.Permissions.GrantTypes.RefreshToken;
+        var manager = scope.Services.GetRequiredService<IOpenIddictApplicationManager>();
+        var client = await manager.FindByIdAsync(intent.Id, token) ?? throw new InvalidDataException();
+        if (!await ProtocolStorageRows.ReloadAsync(scope, client, token) || await manager.GetIdAsync(client, token) != intent.Id)
+        {
+            throw new InvalidDataException();
+        }
+        var confirmed = await scope.Owner.RunAsync(async current =>
+            await ConsentObservation.ReadAsync(db, intent, state.Details.ExpiresAt, scope.Owner.Clock, current), token);
+        if (state.Registration != confirmed.Registration || confirmed.Version != state.Version ||
+            confirmed.Policy.Fingerprint() != state.Policy.Fingerprint())
+        {
+            throw new InvalidDataException();
+        }
+        var descriptor = new OpenIddictApplicationDescriptor();
+        await manager.PopulateAsync(descriptor, client, token);
+        var enable = intent.Change!.Mode == ConsentRules.Offline;
+        if (enable ? descriptor.Permissions.Add(permission) : descriptor.Permissions.Remove(permission))
+        {
+            await manager.UpdateAsync(client, descriptor, token);
+        }
+        if (!await ProtocolStorageRows.ReloadAsync(scope, client, token) || await manager.HasPermissionAsync(client, permission, token) != enable)
+        {
+            throw new InvalidDataException();
+        }
+        var binding = await scope.Owner.RunAsync(async current => await Infrastructure.Features.Applications.ConsentAuthority.RegistrationAsync(
+            db, state.Client, state.Details.ClientId!, state.Details.RedirectUris.ToArray(), state.Scopes, current), token);
+        return state with
+        {
+            Registration = binding
+        };
     }
 
     private sealed record Completed(ConsentObservation State, string Review, ApiMutationAuthority Authority);

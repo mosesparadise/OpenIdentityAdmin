@@ -4,7 +4,7 @@
 
 [Release requirements](../../docs/approved-v0.2/00-prd.md) include refresh. [Prior decisions](../../docs/approval.md) reserve activation. The owner approved [A-012](../../docs/amendments/A-012-ordinary-refresh.md) for internal development on 16 December 2026. Keep issuance disabled until all prerequisites pass.
 
-## User scenarios and testing
+## Default profile scenarios and testing
 
 1. **P1 · Connect an application.** An operator registers an ordinary confidential web client. The issuer advertises code sign-in. A request for offline access cannot start an interaction or change the registration.
 2. **P1 · Remember a decision.** An account holder allows sign-in and chooses to remember it. Even an explicit prompt on a later request cannot silently add offline access. The original remembered grant still works after fresh authentication.
@@ -26,7 +26,7 @@ The subject, application, consent decision, authorization and individual credent
 
 ## Success criteria
 
-All five controls run on both real providers. A denied request releases zero credentials and changes zero grant, token or interaction records. Valid exchanges still succeed and remain limited to 300 seconds. The hosted gate must accept the full matrix.
+All five default-profile controls run on both real providers. Each of those rejected renewal requests releases zero credentials and changes zero grant, token or interaction records. Confirmed replay under the opted-in profile must instead revoke the affected family. Valid exchanges still succeed and remain limited to 300 seconds. The hosted gate must accept the full matrix.
 
 ## Assumptions
 
@@ -37,3 +37,15 @@ Use existing disposable client registrations and the managed issuer. Keep admini
 OR06 reserves the authority and initializes a disabled policy for confidential web applications. Only PlatformAdministrator receives the dedicated permission. Previous receipts retain their exact identity. No upgrade may infer offline access from explicit, remembered, first-party or external sign-in. New registrations and clones start independently disabled.
 
 OR07 through OR11 cover the five [implementation stages](plan.md#implementation-boundaries-for-review). Operator review cannot replace the account holder’s explicit decision. Require personal withdrawal and complete two-provider acceptance before enabling ordinary refresh. Existing administrator sessions and the set of eligible subjects stay unchanged.
+
+## Opted-in scenarios
+
+| Requirement | Observable outcome |
+| --- | --- |
+| OR07 · FR-02/06/11/12 | A freshly authenticated PlatformAdministrator reviews the exact confidential web registration, then confirms or withdraws the separate decision. The v1 API and BFF reject stale state and incomplete authority. |
+| OR08 · FR-07/08/19 | The account holder sees an exact end time, can cancel, sign in once, approve offline access or later withdraw a single approval. No OAuth credentials reach the admin UI. |
+| OR09 · FR-04/09 | Renewal outlives the short interaction. It rechecks current authority, recomputes disclosure and permits only monotonic reduction through the original deadline. |
+| OR10 · FR-09/12 | One authenticated exchange consumes the predecessor durably. The successor, reduced scope and audit commit together before output. Recovery after uncertainty requires fresh approval. |
+| OR11 · FR-09/10, NFR-05 | Authenticated reuse blocks the affected family and revokes the native authorization and linked credentials across issuers. Unrelated families keep working. |
+
+See [operator recovery](../../docs/operations/administrator-accounts.md#managed-offline-access). Hosted evidence and independent release decisions remain separate.

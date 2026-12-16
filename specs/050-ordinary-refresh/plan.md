@@ -1,6 +1,6 @@
 # M06-B verification plan
 
-Use the existing Administrator Aspire fixture, native issuer endpoints and management-created application on both stores. Extend the existing managed HTTP and remembered-consent scenarios so rejected requests have a positive control in the same client and database. Preserve the reviewed test inventory, deadlines and coverage gate. No new host, persistence, migration, dependency, browser UI or management contract.
+For OR01–05 use the existing Administrator Aspire fixture, native issuer endpoints and management-created application on both stores. Extend the existing managed HTTP and remembered-consent scenarios so rejected requests have a positive control in the same client and database. Preserve the reviewed test inventory, deadlines and coverage gate. No new host, persistence, migration, dependency, browser UI or management contract.
 
 - OR01 and OR02 use the published discovery document and fresh S256 requests. Compare the complete managed journey digest before and after rejection. Confirm that a later legitimate login succeeds.
 - OR03 uses independent signature verification, public timestamps and the matching native token records. Check positive duration, the configured maximum and the original interaction cutoff.
@@ -11,7 +11,7 @@ Apply the [approved policy](../../docs/amendments/A-012-ordinary-refresh.md) aga
 
 ## Implementation boundaries for review
 
-The owner approved the following stages. None of these paths is enabled by the regression tests.
+The owner approved the following stages. The ordinary deployment remains disabled. Isolated issuer fixtures explicitly opt into the Development profile.
 
 | Stage | Design and acceptance on PostgreSQL and SQL Server |
 | --- | --- |

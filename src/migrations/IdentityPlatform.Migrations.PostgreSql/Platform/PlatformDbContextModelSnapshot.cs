@@ -493,7 +493,7 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.ToTable("ApplicationOfflinePolicy", "platform", t =>
                         {
-                            t.HasCheckConstraint("CK_ApplicationOfflinePolicy_Disabled", "\"Mode\" = 'disabled' AND RIGHT(\"Mode\", 1) = 'd' AND \"Revision\" = 1");
+                            t.HasCheckConstraint("CK_ApplicationOfflinePolicy_Decision", "\"Mode\" = 'disabled' AND RIGHT(\"Mode\", 1) = 'd' AND \"Revision\" = 1\nOR \"Mode\" = 'enabled' AND RIGHT(\"Mode\", 1) = 'd' AND \"Revision\" > 1");
                         });
                 });
 
@@ -1207,6 +1207,74 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
                     b.HasIndex("ScopeId");
 
                     b.ToTable("ManagedScopeReference", "platform");
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications.OfflineSession", b =>
+                {
+                    b.Property<string>("SelectorDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<long>("AuthenticatedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("AuthorizationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<bool>("Blocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Ceiling")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("CorrelationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("ExpiresAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ObservedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PasswordVerifiedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Policy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Proof")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TokenId")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("SelectorDigest");
+
+                    b.HasIndex("AuthorizationId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "ExpiresAt");
+
+                    b.ToTable("OfflineSession", "platform");
                 });
 
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.Persistence.AdministratorAdmission", b =>

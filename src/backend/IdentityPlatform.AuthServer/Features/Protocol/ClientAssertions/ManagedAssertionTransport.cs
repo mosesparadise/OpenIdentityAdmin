@@ -18,7 +18,7 @@ internal sealed class ManagedAssertionTransport(string clientId)
     /// <summary>Checks exact form keys and multiplicity before the library validates the signature, redirect and S256 proof.</summary>
     internal static bool Valid(IFormCollection form)
     {
-        if ((form.Count != MachineFields.Length && form.Count != CodeFields.Length) || form.Files.Count != 0 || form.Any(field => field.Value.Count != 1) ||
+        if (form.Files.Count != 0 || form.Any(field => field.Value.Count != 1) ||
             form[OpenIddictConstants.Parameters.ClientAssertionType] != OpenIddictConstants.ClientAssertionTypes.JwtBearer ||
             form[OpenIddictConstants.Parameters.ClientAssertion].ToString() is not { Length: > 0 and <= ClientAssertionShape.MaximumBytes } proof || !proof.All(char.IsAscii))
         {
@@ -29,6 +29,7 @@ internal sealed class ManagedAssertionTransport(string clientId)
         {
             OpenIddictConstants.GrantTypes.ClientCredentials => keys.SetEquals(MachineFields) &&
                 MachineClientRules.ReadScopes(form[OpenIddictConstants.Parameters.Scope]) is not null,
+            OpenIddictConstants.GrantTypes.RefreshToken => ManagedApplications.ManagedTokenTransport.Renewal(form, assertion: true),
             OpenIddictConstants.GrantTypes.AuthorizationCode => keys.SetEquals(CodeFields) &&
                 form[OpenIddictConstants.Parameters.Code][0] is { Length: > 0 and <= MaximumCodeLength } &&
                 ApplicationEditorRules.IsRedirect(form[OpenIddictConstants.Parameters.RedirectUri]) &&

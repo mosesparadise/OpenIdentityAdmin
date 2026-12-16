@@ -106,12 +106,29 @@ Missing policy blocks managed web issuance and UserInfo. Reapplying an already c
 
 ### Offline access authority upgrade
 
-Drain older replicas before the Migrator applies `OfflineAccessAuthority`. Keep the issuer, management services and worker on the matching release. Check migration history on the selected database before restarting. No refresh grant or management action becomes available in this release.
+Drain older replicas before the Migrator applies `OfflineAccessAuthority`. Keep the issuer, management services and worker on the matching release. Check migration history on the selected database before restarting. This migration alone never enables renewal.
 
 - On an initialized installation, verify only PlatformAdministrator gained `applications.offline`. Its role stamp changes and the authority revision advances once for this migration. Repeat any pending administrator review. Receipts from versions 1–3 keep their original version and operation ID. A new bootstrap writes version 4.
 - Verify a single disabled decision at revision 1 for every confidential managed web registration, including clients with a signing key, disabled clients and retired clients. Other profiles have no decision. Existing sign-in choices, native credentials and grants are unaffected. A clone starts with its own disabled decision.
 - Stop on inconsistent bootstrap ownership, an incompatible platform permission set, a conflicting offline grant, a full role or a missing policy. Preserve restricted diagnostics and inspect history. Replaying a completed migration cannot repair a deleted decision. Do not edit the receipt or infer a decision from current consent. Reconcile against a verified backup or use a reviewed forward repair.
 - A version 4 receipt blocks downgrade to an incompatible binary. An older receipt alone does not guarantee a safe rollback. Check for missing policies and grant drift. Inspect actual history after a failed multi-step rollback before attempting recovery.
+
+### Managed offline access
+
+Apply `OfflineGrants` after `OfflineAccessAuthority` on the selected provider. It adds a separate session table and permits reviewed policies. Keep the updated browser bundle, BFF, API and issuer together. Older clients with a closed list of decision modes cannot display `offline`. Downgrade refuses retained families, non-default decisions or incomplete or surplus policy coverage. Preserve the database and reconcile a failed upgrade or downgrade against migration history. Never clear family records to force rollback.
+
+The issuer defaults to code sign-in for these clients. Only a disposable LocalDemo issuer in Development may opt in with `ManagedRefresh__Enabled=true`. Keep all replicas aligned. Confirm discovery, then test with a disposable client. Production and the fixed administrator BFF are outside this setting. Turning off issuance does not by itself revoke earlier access.
+
+1. Sign in as PlatformAdministrator with recent MFA. In application details choose **Review sign-in consent**. Both `applications.preapprove` and `applications.offline` are required. Use a current confidential web registration with exact HTTPS callbacks and S256. Return sign-in exceptions to explicit consent before enabling offline access.
+2. Review the client, scopes, credentials, revocation impact and reason. Preview and confirm the versioned change. The v1 consent-policy operation accepts `offline` with an empty subject list. The native grant permission and the independent policy must agree. After an edit, rotation or disablement, check current eligibility and repeat review. A stale confirmation requires a new preview.
+3. Request `offline_access` with `prompt=consent`. The enrolled account holder supplies a password and fresh authenticator proof. Only **Allow sign-in and offline access** creates a family. Signing in once or cancelling creates no refresh token. Allow at most eight hours from original MFA, shortened by the original credential deadline. Use the returned scopes. Narrowing persists and removing offline access ends renewal.
+4. To stop just one approval, use **Withdraw offline access** on the issuer’s account security page at `/account/administrator/security`. Account-page sign-out and closing the browser leave the approval active. To withdraw client-wide, preview and confirm `explicit` and check the affected grants. External validators can still accept a signed access token for its remaining lifetime plus clock skew. Third-party sessions are independent.
+
+#### Lost response or suspected reuse
+
+Serialize refresh requests per family. There is no retry grace period. A lost response may follow committed consumption or issuance. Stop using the affected family, withdraw it and obtain fresh interactive approval. Never log the request, token, assertion, password or secret.
+
+Review the original approval correlation alongside `managed-offline-renewed`, `managed-offline-withdrawn` and `managed-offline-replayed`. Confirm the blocked state, native authorization status and every linked credential on the authoritative database. A block without completed revocation evidence requires reconciliation. Keep it blocked, use the existing grant revocation operation to finish containment, recheck on another issuer and preserve restricted evidence. Never reopen a spent credential or delete the replay history.
 
 ### Sign-in consent administration
 

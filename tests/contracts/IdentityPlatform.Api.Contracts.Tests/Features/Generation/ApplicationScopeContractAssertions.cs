@@ -68,6 +68,8 @@ internal static class ApplicationScopeContractAssertions
         {
             var operation = path[method]!;
             Assert.Equal(Preapprove, operation[Permission]!.GetValue<string>());
+            const string required = "x-required-permissions", offline = "applications.offline";
+            Assert.Equal([Preapprove, offline], operation[required]!.AsArray().Select(value => value!.GetValue<string>()));
             Assert.Equal(FreshnessSeconds, operation[Mfa]!.GetValue<int>());
             Assert.True(operation[Responses]![Ok]![Headers]![ETag]![Required]!.GetValue<bool>());
             if (method != Get)

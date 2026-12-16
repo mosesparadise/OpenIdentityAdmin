@@ -9,6 +9,7 @@ using IdentityPlatform.AuthServer.Features.Pilot;
 using IdentityPlatform.AuthServer.Features.Protocol;
 using IdentityPlatform.AuthServer.Features.Protocol.Administrator;
 using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
+using IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 using IdentityPlatform.AuthServer.Features.Protocol.PilotReplay;
 using IdentityPlatform.AuthServer.Features.Storage;
 using IdentityPlatform.Core.Features.Configuration;
@@ -72,6 +73,8 @@ internal static class Setup
         {
             builder.Services.AddProtocol(startup.Credentials!, new ProtocolProfiles(startup.PilotEnabled, startup.AdministratorProtocol, startup.LocalDemoEnabled));
         }
+        ManagedRefreshProfile.Register(builder.Services, startup.LocalDemoEnabled,
+            builder.Configuration[ManagedRefreshProfile.Setting], builder.Environment.EnvironmentName);
         if (startup.AdministratorEnabled)
         {
             builder.Services.AddAdministratorFactors(startup.Credentials!.Issuer);

@@ -106,7 +106,7 @@ internal sealed class ManagedAdmission
 
     /// <summary>Requires original successful validation and exact currently locked native registration on both cache and resume paths.</summary>
     internal bool Allows(OpenIddictServerTransaction transaction, ManagedRegistration? registration) =>
-        registration is not null && registration.ClientId == Demand.ClientId && registration.Redirects.Contains(Demand.Callback, StringComparer.Ordinal) &&
+        registration is not null && (!Demand.Offline || registration.Offline) && registration.ClientId == Demand.ClientId && registration.Redirects.Contains(Demand.Callback, StringComparer.Ordinal) &&
         ReferenceEquals(validation.Transaction, transaction) && ReferenceEquals(validation, transaction.GetProperty<OpenIddictServerEvents.ValidateAuthorizationRequestContext>(
             typeof(OpenIddictServerEvents.ValidateAuthorizationRequestContext).FullName!)) &&
         !validation.IsRejected && !validation.IsRequestHandled && !validation.IsRequestSkipped &&

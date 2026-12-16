@@ -43,6 +43,10 @@ public sealed class IndexModel : PageModel
     {
         get; private set;
     }
+    internal long? OfflineDeadline
+    {
+        get; private set;
+    }
     public bool Administrative
     {
         get; private set;
@@ -67,6 +71,7 @@ public sealed class IndexModel : PageModel
         DeviceDisplayName = request.DeviceDisplayName;
         ClientId = result.ClientId;
         Administrative = result.Administrative;
+        OfflineDeadline = result.OfflineDeadline;
         Disclosure = result.Disclosure;
         Phase = (int)result.State;
         ManagedFormPolicy.Apply(HttpContext, request, result);
@@ -113,6 +118,7 @@ public sealed class IndexModel : PageModel
         DeviceDisplayName = request.DeviceDisplayName;
         ClientId = result.ClientId;
         Administrative = result.Administrative;
+        OfflineDeadline = result.OfflineDeadline;
         Disclosure = result.Disclosure;
         Phase = (int)result.State;
         Error = AdministratorBrowser.Denied;
@@ -148,7 +154,8 @@ public sealed class IndexModel : PageModel
             form[AdministratorBrowser.Password][0]!.Length <= AdministratorBrowser.PasswordLength => ManagedHumanAction.Password,
         ManagedLoginState.PendingMfa when form[AdministratorBrowser.Code][0] is { Length: AdministratorPolicy.CodeDigits } code &&
             code.All(character => character is >= '0' and <= '9') => ManagedHumanAction.Mfa,
-        ManagedLoginState.PendingConsent when request.DeviceUserCode is null && form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Remember => ManagedHumanAction.Remember,
+        ManagedLoginState.PendingConsent when request.Offline && form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Offline => ManagedHumanAction.Offline,
+        ManagedLoginState.PendingConsent when !request.Offline && request.DeviceUserCode is null && form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Remember => ManagedHumanAction.Remember,
         ManagedLoginState.PendingConsent when form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Approve => ManagedHumanAction.Approve,
         ManagedLoginState.PendingConsent when form[ManagedAccountRequest.Decision][0] == ManagedAccountRequest.Deny => ManagedHumanAction.Deny,
         _ => null

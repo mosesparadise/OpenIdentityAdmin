@@ -23,6 +23,7 @@ internal sealed class ManagedDemand
     {
         get;
     }
+    internal bool Offline => request.HasScope(OpenIddictConstants.Scopes.OfflineAccess);
     internal bool Silent
     {
         get;
@@ -61,7 +62,7 @@ internal sealed class ManagedDemand
         Callback = request.RedirectUri!;
         Digest = Binding(request);
         Cached = request.RequestUri is not null;
-        Scopes = ManagedRequestedScopes.Read(request.Scope)!.Value;
+        Scopes = ManagedRequestedScopes.Read(request.Scope, request.HasPromptValue(OpenIddictConstants.PromptValues.Consent))!.Value;
     }
 
     /// <summary>Reserves both fixed client names case-insensitively before selecting any managed policy.</summary>
@@ -71,7 +72,7 @@ internal sealed class ManagedDemand
 
     /// <summary>Accepts only code/query/S256, bounded unique scopes and state/nonce; a native request URI never grants human authority.</summary>
     internal static ManagedDemand? Read(OpenIddictRequest request) => Candidate(request.ClientId) &&
-        request.ResponseType == OpenIddictConstants.ResponseTypes.Code && ManagedRequestedScopes.Read(request.Scope) is not null &&
+        request.ResponseType == OpenIddictConstants.ResponseTypes.Code && ManagedRequestedScopes.Read(request.Scope, request.HasPromptValue(OpenIddictConstants.PromptValues.Consent)) is not null &&
         request.ResponseMode is null or OpenIddictConstants.ResponseModes.Query &&
         request.Prompt is null or OpenIddictConstants.PromptValues.Login or OpenIddictConstants.PromptValues.Consent or LoginConsent or ConsentLogin or OpenIddictConstants.PromptValues.None &&
         (request.RequestUri is null || request.Prompt != OpenIddictConstants.PromptValues.None) &&

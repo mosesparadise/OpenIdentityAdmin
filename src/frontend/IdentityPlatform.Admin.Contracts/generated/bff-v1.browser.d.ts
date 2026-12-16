@@ -178,11 +178,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the current web sign-in policy with preapproval permission and recent MFA */
+        /** Read the current web policy with preapproval and offline permissions and recent MFA */
         get: operations["GetBrowserApplicationConsent"];
-        /** Confirm a reviewed policy and revoke existing access. Exceptions cover openid sign-in only. */
+        /** Confirm a reviewed policy and revoke existing access. Choose explicit to withdraw offline access or sign-in exceptions. */
         put: operations["ChangeBrowserApplicationConsent"];
-        /** Review a replacement sign-in policy and resolve every account without making changes */
+        /** Review explicit, first-party, external or offline mode. Offline requires explicit user consent. */
         post: operations["ReviewBrowserApplicationConsent"];
         delete?: never;
         options?: never;

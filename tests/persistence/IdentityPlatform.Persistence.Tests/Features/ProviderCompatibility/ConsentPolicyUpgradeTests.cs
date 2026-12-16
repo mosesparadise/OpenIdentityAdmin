@@ -12,10 +12,12 @@ namespace IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility;
 /// <summary>Verifies exact application ownership, initial authority and safe downgrade on both real stores.</summary>
 public sealed class ConsentPolicyUpgradeTests
 {
+    internal const string PgGrants = "20261216123544_OfflineGrants";
     internal const string PgOffline = "20261216102854_OfflineAccessAuthority";
     internal const string PgSuspension = "20261215194725_ConsentSuspension";
     internal const string PgAdministration = "20261215145033_ConsentAdministration";
     internal const string PgMigration = "20261215115215_ExplicitApplicationConsent";
+    internal const string SqlGrants = "20261216123550_OfflineGrants";
     internal const string SqlOffline = "20261216102858_OfflineAccessAuthority";
     internal const string SqlSuspension = "20261215194730_ConsentSuspension";
     internal const string SqlAdministration = "20261215145039_ConsentAdministration";
@@ -84,6 +86,11 @@ public sealed class ConsentPolicyUpgradeTests
         }
         await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, NextRevision), token));
         RequireSame(before, await fixture.SnapshotAsync(provider));
+        await selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Mode, Enabled).SetProperty(row => row.Revision, NextRevision), token);
+        var enabled = await fixture.SnapshotAsync(provider);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(provider == Postgres ? PgOffline : SqlOffline));
+        RequireSame(enabled, await fixture.SnapshotAsync(provider));
+        await selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Mode, Disabled).SetProperty(row => row.Revision, 1L), token);
         Assert.Equal(1, await selected.ExecuteDeleteAsync(token));
         var missing = await fixture.SnapshotAsync(provider);
         await fixture.MigrateAsync(null);
@@ -251,6 +258,12 @@ public sealed class ConsentPolicyUpgradeTests
     /// <summary>Derives expected offline defaults from the independent lifecycle data before removing the verified schema delta.</summary>
     private static Dictionary<string, string[]> RemoveOffline(string provider, Dictionary<string, string[]> source)
     {
+        const string sessions = "OfflineSession";
+        const string sessionQuery = "SELECT * FROM \"platform\".\"OfflineSession\"";
+        if (source.ContainsKey(sessionQuery))
+        {
+            source = DeviceKeyUpgradeTests.RemoveMigration(source, provider == Postgres ? PgGrants : SqlGrants, [sessions]);
+        }
         var expected = source[ManagedApplicationUpgradeWitness.PolicyQuery].Select(row => JsonSerializer.Deserialize<string[]>(row)!)
             .Where(fields => fields[1] is Web or Key)
             .Select(fields => JsonSerializer.Serialize(new[] { fields[0], Disabled, Initial })).Order(StringComparer.Ordinal);

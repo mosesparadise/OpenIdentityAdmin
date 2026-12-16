@@ -149,6 +149,8 @@ internal static class HistoricalBootstrap
     {
         await using var scope = lease.Administrator.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        const string authority = "_OfflineAccessAuthority";
+        await db.GetService<IMigrator>().MigrateAsync(db.Database.GetMigrations().Single(name => name.EndsWith(authority, StringComparison.Ordinal)), token);
         Assert.Equal(OfflineVersion, await db.Set<AdministratorBootstrapReceipt>().Select(value => value.BundleVersion).SingleAsync(token));
         var before = await BootstrapSnapshot.SnapshotAsync(lease);
         var history = await db.Database.GetAppliedMigrationsAsync(token);

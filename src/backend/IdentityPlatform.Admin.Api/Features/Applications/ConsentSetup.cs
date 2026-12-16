@@ -8,9 +8,9 @@ internal static class ConsentSetup
 {
     private const string Path = "/applications/{id}" + ConsentRules.Suffix;
     internal const string Get = "GetApplicationConsent", Preview = "ReviewApplicationConsent", Confirm = "ChangeApplicationConsent";
-    private const string ReadSummary = "Read the current web sign-in policy with preapproval permission and recent MFA";
-    private const string PreviewSummary = "Review a replacement sign-in policy and resolve every account without making changes";
-    private const string WriteSummary = "Confirm a reviewed policy and revoke existing access. Exceptions cover openid sign-in only.";
+    private const string ReadSummary = "Read the current web policy with preapproval and offline permissions and recent MFA";
+    private const string PreviewSummary = "Review explicit, first-party, external or offline mode. Offline requires explicit user consent.";
+    private const string WriteSummary = "Confirm a reviewed policy and revoke existing access. Choose explicit to withdraw offline access or sign-in exceptions.";
     private const string JsonType = "application/json";
 
     /// <summary>Require both original versions on preview and confirmation.</summary>

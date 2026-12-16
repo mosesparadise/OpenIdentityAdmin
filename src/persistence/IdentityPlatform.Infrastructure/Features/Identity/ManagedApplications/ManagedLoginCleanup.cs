@@ -38,6 +38,8 @@ internal static class ManagedLoginCleanup
             await scope.Owner.RunAsync(async current =>
             {
                 await scope.Owner.Database.Set<ManagedScopeReference>().Where(value => value.SelectorDigest == row.SelectorDigest).ExecuteDeleteAsync(current);
+                await scope.Owner.Database.Set<OfflineSession>().Where(value => value.SelectorDigest == row.SelectorDigest &&
+                    !value.Blocked && value.AuthorizationId == null && value.TokenId == null && value.ExpiresAt <= now).ExecuteDeleteAsync(current);
                 scope.Owner.Database.Remove(row);
                 await scope.Owner.Database.SaveChangesAsync(current);
             }, token, write: true);

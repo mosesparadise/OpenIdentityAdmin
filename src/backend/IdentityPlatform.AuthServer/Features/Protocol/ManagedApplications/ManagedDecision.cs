@@ -57,11 +57,7 @@ internal static class ManagedDecision
         if (row.State == ManagedLoginState.Approved)
         {
             ManagedFreshness.Restrict(admission.Demand, row);
-            var identity = ManagedPrincipal.Create(row, registration.ClientId, principal.GetClaim(ManagedDemand.SelectorClaim)!);
-            if (admission.Demand.MaximumAge.HasValue)
-            {
-                identity.SetClaim(ManagedAuthenticationTime.Marker, row.DemandDigest);
-            }
+            var identity = await ApprovedAsync(scope, row, registration, principal, admission.Demand, token);
             await response.SealAsync();
             await transaction.CommitAsync(token);
             return new AuthorizationChoice(row.ExpiresAt, identity);
@@ -93,6 +89,7 @@ internal static class ManagedDecision
         System.Security.Claims.ClaimsPrincipal principal, ManagedLoginInteraction row) => new()
         {
             MaximumAge = admission.Demand.MaximumAge,
+            Offline = admission.Demand.Offline,
             ForceConsent = admission.Demand.ForceConsent,
             Selector = principal.GetClaim(ManagedDemand.SelectorClaim)!,
             BrowserDigest = row.BrowserDigest,
@@ -167,6 +164,26 @@ internal static class ManagedDecision
         row.ObservedAt = now;
         return row;
     }
+    /// <summary>Add offline scope only when both original intent and a distinct audited account approval are present.</summary>
+    private static async ValueTask<System.Security.Claims.ClaimsPrincipal> ApprovedAsync(ProtocolStorageScope scope, ManagedLoginInteraction row,
+        ManagedRegistration registration, System.Security.Claims.ClaimsPrincipal principal, ManagedDemand demand, CancellationToken token)
+    {
+        var identity = ManagedPrincipal.Create(row, registration.ClientId, principal.GetClaim(ManagedDemand.SelectorClaim)!);
+        if (await OfflineApproval.ReadAsync(scope, row, registration, token) is not null)
+        {
+            if (!demand.Offline)
+            {
+                throw ProtocolStorageOwner.Unavailable();
+            }
+            identity.SetScopes(OfflineApproval.Original(ManagedScopeBinding.Read(row)));
+        }
+        if (demand.MaximumAge.HasValue)
+        {
+            identity.SetClaim(ManagedAuthenticationTime.Marker, row.DemandDigest);
+        }
+        return identity;
+    }
+
     /// <summary>Retains only a newly projected identity or a completed local form redirect after actual decision-child cleanup.</summary>
     private sealed class AuthorizationChoice(long expiresAt, System.Security.Claims.ClaimsPrincipal? principal)
     {

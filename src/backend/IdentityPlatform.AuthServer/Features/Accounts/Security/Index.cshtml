@@ -14,6 +14,20 @@
     <dt>@PasskeyText[Model.Passkey ? "Verified" : "AppVerified"]</dt><dd><time datetime="@Model.FactorVerifiedAt.ToString("O")">@Model.FactorVerifiedAt.ToString("u")</time></dd>
     <dt>Session expires</dt><dd><time datetime="@Model.ExpiresAt.ToString("O")">@Model.ExpiresAt.ToString("u")</time></dd>
   </dl>
+  @if (Model.Access.Length > 0)
+  {
+    <h2>Offline access</h2>
+    <p>Withdraw access to stop future renewals. An application may keep its own session until you sign out there.</p>
+    @foreach (var item in Model.Access)
+    {
+      var expires = DateTimeOffset.FromUnixTimeSeconds(item.ExpiresAt);
+      <form asp-antiforgery="true" method="post" action="/account/administrator/security">
+        <p id="access-@item.Handle"><strong>@item.Client</strong> · Ends <time datetime="@expires.ToString("O")">@expires.ToString("u") UTC</time></p>
+        <input type="hidden" name="Family" value="@item.Handle" />
+        <button class="secondary" type="submit" aria-describedby="access-@item.Handle">Withdraw offline access</button>
+      </form>
+    }
+  }
   <nav aria-label="Account security actions">
     <p class="passkey-link"><a href="/account/administrator/security/passkeys">@PasskeyText["Title"]</a></p>
     <p><a href="/account/administrator/security/replacement">Replace your authenticator</a></p>

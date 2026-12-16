@@ -12,6 +12,7 @@ namespace IdentityPlatform.Admin.Api.Features.Applications;
 internal static class ConsentPersistence
 {
     private const string Actor = "User", Target = "Application", Accepted = "Accepted";
+    private const string ApprovedOffline = "ApplicationOfflineApproved", EndedOffline = "ApplicationOfflineWithdrawn";
     private const string Withdrawn = "ApplicationConsentWithdrawn", Trusted = "ApplicationFirstPartyDesignated", External = "ApplicationExternalPreapproved";
 
     /// <summary>Replace the complete set. Never copy previously authorized subjects into a new decision implicitly.</summary>
@@ -25,11 +26,15 @@ internal static class ConsentPersistence
         db.Attach(policy);
         client.Revision = checked(client.Revision + 1);
         client.ObservedAt = Math.Max(client.ObservedAt, clock.GetUtcNow().ToUnixTimeSeconds());
-        var audit = CreateAudit(input.Mode, client, actor);
-        policy.Mode = input.Mode;
+        var audit = CreateAudit(input.Mode, client, actor, state.Stored?.Offline == true);
+        var offline = input.Mode == ConsentRules.Offline;
+        policy.Mode = offline ? ConsentRules.Explicit : input.Mode;
         policy.Revision = checked(policy.Revision + 1);
+        db.Attach(state.Offline);
+        state.Offline.Mode = offline ? ApplicationOfflinePolicy.Enabled : ApplicationOfflinePolicy.Disabled;
+        state.Offline.Revision = offline ? policy.Revision : 1;
         policy.Decision = JsonSerializer.Serialize(new ConsentDecision(audit.Id, client.Revision, client.CredentialRevision,
-            state.Registration, state.Accounts, await ConsentSuspension.SequenceAsync(db, token)));
+            state.Registration, state.Accounts, await ConsentSuspension.SequenceAsync(db, token), offline));
         var detail = new ApplicationConsentAudit
         {
             AuditId = audit.Id,
@@ -56,13 +61,14 @@ internal static class ConsentPersistence
     }
 
     /// <summary>Only stable event and identity references enter the general security log.</summary>
-    private static SecurityAuditIntent CreateAudit(string mode, ApplicationPolicy client, string actor) => new()
+    private static SecurityAuditIntent CreateAudit(string mode, ApplicationPolicy client, string actor, bool previousOffline) => new()
     {
         Event = mode switch
         {
             ConsentRules.FirstParty => Trusted,
             ConsentRules.External => External,
-            ConsentRules.Explicit => Withdrawn,
+            ConsentRules.Offline => ApprovedOffline,
+            ConsentRules.Explicit => previousOffline ? EndedOffline : Withdrawn,
             _ => throw new InvalidDataException()
         },
         ActorType = Actor,

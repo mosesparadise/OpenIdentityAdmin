@@ -1588,7 +1588,12 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OfflineDisclosure_When_ScopeNarrowsAfterLoginExpiry_Then_RemovedAccessCannotReturn(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OptionalOfflineAccess_When_DeclinedThenApprovedAndWithdrawn_Then_OnlyTheApprovedFamilyEnds(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_RedeemedRefresh_When_TheAuditSaveFails_Then_NoSuccessorSurvivesAndFreshConsentRecovers(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_ReviewedWebClient_When_UserApprovesOfflineAccess_Then_OnlyBoundFamilyCanRenew(provider: \"PostgreSql\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_TwoIssuers_When_RefreshIsReplayedConcurrently_Then_OnlyThatFamilyIsRevoked(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3283,7 +3288,12 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_DesignatedClient_When_ClonedRevokedRotatedAndRetired_Then_NoOldApprovalReturns(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_LegacyApproval_When_Upgraded_Then_OnlyFreshPrivilegedReviewRestoresSignIn(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_ReviewedPolicy_When_RevokedThenConcurrentlyReconfirmed_Then_OnlyOneFreshDecisionCommits(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedConsentContinuityTests.Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OfflineDisclosure_When_ScopeNarrowsAfterLoginExpiry_Then_RemovedAccessCannotReturn(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OptionalOfflineAccess_When_DeclinedThenApprovedAndWithdrawn_Then_OnlyTheApprovedFamilyEnds(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_RedeemedRefresh_When_TheAuditSaveFails_Then_NoSuccessorSurvivesAndFreshConsentRecovers(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_ReviewedWebClient_When_UserApprovesOfflineAccess_Then_OnlyBoundFamilyCanRenew(provider: \"SqlServer\")",
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_TwoIssuers_When_RefreshIsReplayedConcurrently_Then_OnlyThatFamilyIsRevoked(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -70625,6 +70635,196 @@
         "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
         "typeName": "ManagedConsentContinuityTests",
         "methodName": "Given_WarmIssuerPeers_When_ConsentIsWithdrawn_Then_AllOutstandingAuthorityEndsWithinFiveSeconds",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OfflineDisclosure_When_ScopeNarrowsAfterLoginExpiry_Then_RemovedAccessCannotReturn(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_OfflineDisclosure_When_ScopeNarrowsAfterLoginExpiry_Then_RemovedAccessCannotReturn",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OptionalOfflineAccess_When_DeclinedThenApprovedAndWithdrawn_Then_OnlyTheApprovedFamilyEnds(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_OptionalOfflineAccess_When_DeclinedThenApprovedAndWithdrawn_Then_OnlyTheApprovedFamilyEnds",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_RedeemedRefresh_When_TheAuditSaveFails_Then_NoSuccessorSurvivesAndFreshConsentRecovers(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_RedeemedRefresh_When_TheAuditSaveFails_Then_NoSuccessorSurvivesAndFreshConsentRecovers",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_ReviewedWebClient_When_UserApprovesOfflineAccess_Then_OnlyBoundFamilyCanRenew(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_ReviewedWebClient_When_UserApprovesOfflineAccess_Then_OnlyBoundFamilyCanRenew",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_TwoIssuers_When_RefreshIsReplayedConcurrently_Then_OnlyThatFamilyIsRevoked(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_TwoIssuers_When_RefreshIsReplayedConcurrently_Then_OnlyThatFamilyIsRevoked",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OfflineDisclosure_When_ScopeNarrowsAfterLoginExpiry_Then_RemovedAccessCannotReturn(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_OfflineDisclosure_When_ScopeNarrowsAfterLoginExpiry_Then_RemovedAccessCannotReturn",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_OptionalOfflineAccess_When_DeclinedThenApprovedAndWithdrawn_Then_OnlyTheApprovedFamilyEnds(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_OptionalOfflineAccess_When_DeclinedThenApprovedAndWithdrawn_Then_OnlyTheApprovedFamilyEnds",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_RedeemedRefresh_When_TheAuditSaveFails_Then_NoSuccessorSurvivesAndFreshConsentRecovers(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_RedeemedRefresh_When_TheAuditSaveFails_Then_NoSuccessorSurvivesAndFreshConsentRecovers",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_ReviewedWebClient_When_UserApprovesOfflineAccess_Then_OnlyBoundFamilyCanRenew(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_ReviewedWebClient_When_UserApprovesOfflineAccess_Then_OnlyBoundFamilyCanRenew",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
+    },
+    "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedOfflineTests.Given_TwoIssuers_When_RefreshIsReplayedConcurrently_Then_OnlyThatFamilyIsRevoked(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Administrator.Tests.Features.ManagedApplications",
+        "typeName": "ManagedOfflineTests",
+        "methodName": "Given_TwoIssuers_When_RefreshIsReplayedConcurrently_Then_OnlyThatFamilyIsRevoked",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

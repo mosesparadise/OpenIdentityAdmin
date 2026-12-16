@@ -62,11 +62,24 @@
           </ul>
           <p>Allowing sign-in also approves every scope listed above. Cancel to share none.</p>
         }
+        @if (Model.OfflineDeadline is { } end)
+        {
+          var deadline = DateTimeOffset.FromUnixTimeSeconds(end);
+          <h2>Access after sign-in</h2>
+          <p id="offline-details">This application wants to keep the access listed above after you close your browser, until
+            <time datetime="@deadline.ToString("O")">@deadline.ToString("u") UTC</time>.
+            To stop access, sign in to Account security and choose Withdraw offline access.</p>
+          <button id="consent-offline" class="primary" type="submit" name="Decision" value="offline" aria-describedby="offline-details">Allow sign-in and offline access</button>
+          <button id="consent-approve" class="secondary" type="submit" name="Decision" value="approve">Sign in without offline access</button>
+        }
+        else
+        {
         <button id="consent-approve" class="primary" type="submit" name="Decision" value="approve">@(Model.Administrative ? "Allow sign-in once" : "Allow sign-in")</button>
         @if (Model.DeviceCode is null && !Model.Administrative)
         {
           <p id="remember-details">Allow sign-in approves this request only. If you remember this approval, the application can request the same access again on any device without asking for approval. You will still need to sign in.</p>
           <button id="consent-remember" class="secondary" type="submit" name="Decision" value="remember" aria-describedby="remember-details">Allow and remember</button>
+        }
         }
         <button id="consent-deny" class="secondary" type="submit" name="Decision" value="deny">Cancel</button>
       }

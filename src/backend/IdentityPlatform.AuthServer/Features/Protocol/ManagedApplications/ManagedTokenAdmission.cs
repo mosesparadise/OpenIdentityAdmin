@@ -15,6 +15,10 @@ internal sealed class ManagedTokenAdmission
     private readonly string binding;
     private OpenIddictServerEvents.HandleTokenRequestContext? handoff;
 
+    internal OfflineRedemption? Renewal
+    {
+        get; private set;
+    }
     internal MachineGrant? Machine
     {
         get; private set;
@@ -42,12 +46,21 @@ internal sealed class ManagedTokenAdmission
         {
             return;
         }
-        if (!(context.Request.IsAuthorizationCodeGrantType() || context.Request.IsClientCredentialsGrantType()) || !ManagedDemand.Candidate(context.ClientId) || Find(context.Transaction) is not null)
+        if (!(context.Request.IsAuthorizationCodeGrantType() || context.Request.IsRefreshTokenGrantType() || context.Request.IsClientCredentialsGrantType()) || !ManagedDemand.Candidate(context.ClientId) || Find(context.Transaction) is not null)
         {
             context.Reject(OpenIddictConstants.Errors.InvalidRequest);
             return;
         }
         var admission = new ManagedTokenAdmission(context);
+        if (context.Request.IsRefreshTokenGrantType())
+        {
+            admission.Renewal = await OfflineRedemption.ConsumeAsync(context);
+            if (admission.Renewal is null)
+            {
+                context.Reject(OpenIddictConstants.Errors.InvalidGrant);
+                return;
+            }
+        }
         if (context.Request.IsClientCredentialsGrantType())
         {
             var factory = context.Transaction.GetHttpRequest()!.HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>();
