@@ -29,7 +29,7 @@ internal static class ConsentPersistence
         policy.Mode = input.Mode;
         policy.Revision = checked(policy.Revision + 1);
         policy.Decision = JsonSerializer.Serialize(new ConsentDecision(audit.Id, client.Revision, client.CredentialRevision,
-            state.Registration, state.Accounts));
+            state.Registration, state.Accounts, await ConsentSuspension.SequenceAsync(db, token)));
         var detail = new ApplicationConsentAudit
         {
             AuditId = audit.Id,
@@ -48,7 +48,7 @@ internal static class ConsentPersistence
         await db.SaveChangesAsync(token);
         var actual = await ConsentObservation.ReadAsync(db, request, state.Details.ExpiresAt, clock, token);
         await VerifyAsync(db, actual, audit.Id, expected, token);
-        if (actual.Registration != state.Registration || !actual.Accounts.SequenceEqual(state.Accounts))
+        if (actual.LatestRevocation != state.LatestRevocation || actual.Registration != state.Registration || !actual.Accounts.SequenceEqual(state.Accounts))
         {
             throw new InvalidDataException();
         }

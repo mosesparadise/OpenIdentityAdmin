@@ -180,7 +180,7 @@ export interface paths {
         };
         /** Read the current web sign-in policy with preapproval permission and recent MFA */
         get: operations["GetBrowserApplicationConsent"];
-        /** Confirm a reviewed policy and revoke existing access. Exceptions block sign-in pending issuer support. */
+        /** Confirm a reviewed policy and revoke existing access. Exceptions cover openid sign-in only. */
         put: operations["ChangeBrowserApplicationConsent"];
         /** Review a replacement sign-in policy and resolve every account without making changes */
         post: operations["ReviewBrowserApplicationConsent"];

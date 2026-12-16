@@ -39,7 +39,7 @@ internal sealed class ManagedTokenBinding(ManagedRegistration registration, Mana
         {
             return null;
         }
-        if (!await ManagedConsentGrant.CurrentAsync(scope, row, token))
+        if (!await ManagedConsentGrant.CurrentAsync(scope, registration!, row, token))
         {
             return null;
         }

@@ -19,6 +19,10 @@ MIRRORS = ('https://azure.archive.ubuntu.com/ubuntu/\tpriority:1\n'
            'https://security.ubuntu.com/ubuntu/\tpriority:3\n')
 # Cold signed indexes can take several minutes across concurrent hosted browser jobs.
 INDEX_REFRESH_SECONDS = 420
+UBUNTU_SOURCES = 'sources.list.d/ubuntu.sources'
+# Use the same signed Ubuntu suites for the initial refresh and Playwright's own apt commands.
+BROWSER_SOURCES = ('Dir::Etc::sourcelist "sources.list.d/ubuntu.sources";\n'
+                   'Dir::Etc::sourceparts "-";\n')
 INDEX_CONFIG = 'apt.conf.d/99identity-browser-indexes'
 INDEX_SETTINGS = ('Acquire::IndexTargets::deb::Translations::DefaultEnabled "false";\n'
                   'Acquire::IndexTargets::deb::CNF::DefaultEnabled "false";\n')
@@ -74,6 +78,26 @@ def rewrite(source, deb822):
     return ''.join(result)
 
 
+def complete_hosted_archive(source):
+    """Scope apt only for the recognized runner layout with active base, updates and security suites."""
+    suites = set()
+    for stanza in re.split(r'\n[ \t]*\n', source.replace('\r\n', '\n')):
+        lines = [line for line in stanza.splitlines() if line.strip() and not line.lstrip().startswith('#')]
+        if not lines:
+            continue
+        if any(line[0].isspace() or ':' not in line for line in lines):
+            return False
+        fields = {key.lower(): value.split() for key, value in (line.split(':', 1) for line in lines)}
+        if (len(fields) != len(lines) or fields.get('uris') != [MIRROR_URI] or
+                fields.get('signed-by') != ['/usr/share/keyrings/ubuntu-archive-keyring.gpg'] or
+                'main' not in fields.get('components', ()) or 'universe' not in fields.get('components', ()) or
+                fields.keys() & {'trusted', 'allow-insecure', 'allow-weak', 'allow-downgrade-to-insecure'} or
+                fields.get('enabled', ['yes']) != ['yes'] or 'deb' not in fields.get('types', ())):
+            return False
+        suites.update(fields.get('suites', ()))
+    return {'noble', 'noble-updates', 'noble-security'} <= suites
+
+
 def source_changes(root):
     """Validate every source and retain original contents for rollback."""
     paths = sorted([*root.glob('sources.list'), *root.glob('sources.list.d/*.list'),
@@ -82,21 +106,24 @@ def source_changes(root):
         raise ValueError('Missing Ubuntu repository sources')
     changes = []
     uses_mirrors = False
+    ubuntu_only = False
     for path in paths:
         if path.is_symlink() or not path.is_file():
             raise ValueError('Unexpected repository source file')
         original = path.read_bytes().decode('utf-8')
         updated = rewrite(original, path.suffix == '.sources')
         uses_mirrors |= any(MIRROR_URI in line.partition('#')[0].split() for line in updated.splitlines())
+        if path == root / UBUNTU_SOURCES:
+            ubuntu_only = complete_hosted_archive(updated)
         if updated != original:
             changes.append((path, original, updated))
-    return changes, uses_mirrors
+    return changes, uses_mirrors, ubuntu_only
 
 
 def prepare(root):
     """Configure both the initial refresh and the subsequent native browser installation."""
-    changes, uses_mirrors = source_changes(root)
-    configs = {root / INDEX_CONFIG: INDEX_SETTINGS}
+    changes, uses_mirrors, ubuntu_only = source_changes(root)
+    configs = {root / INDEX_CONFIG: INDEX_SETTINGS + (BROWSER_SOURCES if ubuntu_only else '')}
     if uses_mirrors:
         configs[root / MIRROR_FILE] = MIRRORS
     for path, content in configs.items():
@@ -132,7 +159,7 @@ def prepare(root):
             except OSError as error:
                 failure.add_note(f'Could not remove {path}: {error}')
         raise
-    print(f'Ubuntu browser provisioning: updated {len(changes)} archive source files.')
+    print(f'Ubuntu browser provisioning: updated {len(changes)} archive source files. Ubuntu only: {ubuntu_only}.')
 
 
 def main():

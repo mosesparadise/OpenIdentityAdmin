@@ -1,4 +1,5 @@
 using System.Text.Json;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using Microsoft.Extensions.DependencyInjection;
@@ -102,8 +103,18 @@ internal static class ManagedConsentGrant
     }
 
     /// <summary>Checks the exact retained authorization after callbacks and before using an existing grant at any protocol boundary.</summary>
-    internal static async ValueTask<bool> CurrentAsync(ProtocolStorageScope scope, ManagedLoginInteraction row, CancellationToken token)
+    internal static async ValueTask<bool> CurrentAsync(ProtocolStorageScope scope, ManagedRegistration registration,
+        ManagedLoginInteraction row, CancellationToken token)
     {
+        if (registration.Consent is { } authority)
+        {
+            if (row.ConsentAuthorizationId is not null || row.DeviceEntryId is not null)
+            {
+                return false;
+            }
+            return row.State is ManagedLoginState.PendingPassword or ManagedLoginState.PendingMfa or ManagedLoginState.Denied ||
+                await scope.Owner.RunAsync(async current => await authority.AllowsAsync(scope.Owner.Database, row, current), token);
+        }
         if (row.ConsentAuthorizationId is not { } id)
         {
             return true;

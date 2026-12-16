@@ -87,6 +87,7 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await PresentationAsync(page);
         await ConsentAsync(page, environment.Profile.ClientUri, registration.Id);
         await WorkspacePresentation.RequireStorageAsync(page);
+        await ApplicationScopeConsentEvidence.PreapprovedAsync(environment, page, relyingParty, registration);
     }
 
     /// <summary>Cancel the first review, confirm the next once by keyboard and observe the saved policy from a fresh read.</summary>

@@ -71,16 +71,21 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
         {
             return await ReadNativeAsync(manager, application, policy, id!, clientId, token);
         }
-        if (ApplicationConsentPolicy.AppliesTo(policy?.Profile) &&
-            !await ApplicationConsentPolicy.IsExplicitAsync(scope, id!, token))
+        if (!ApplicationConsentPolicy.AppliesTo(policy?.Profile))
         {
             return null;
         }
-        if (policy?.Profile == ApplicationKeyApproval.WebProfile)
-        {
-            return await ReadKeyedWebAsync(scope, manager, application, policy, id!, clientId, token);
-        }
-        if (policy is null || policy.Retired || !policy.Enabled || policy.ApplicationId != id || policy.Profile != ApplicationEditorRules.Profile ||
+        var state = policy!.Profile == ApplicationKeyApproval.WebProfile
+            ? await ReadKeyedWebAsync(scope, manager, application, policy, id!, clientId, token)
+            : await ReadSecretWebAsync(scope, manager, application, policy, id!, clientId, token);
+        return state is null ? null : await ConsentAuthority.AttachAsync(scope, policy, state, token);
+    }
+
+    /// <summary>Accept only current, confidential secret registrations with the original managed descriptor.</summary>
+    private static async ValueTask<ManagedRegistrationState?> ReadSecretWebAsync(ProtocolStorageScope scope, IOpenIddictApplicationManager manager,
+        object application, ApplicationPolicy policy, string id, string clientId, CancellationToken token)
+    {
+        if (policy.Retired || !policy.Enabled || policy.ApplicationId != id || policy.Profile != ApplicationEditorRules.Profile ||
             policy.Revision <= 0 || policy.CredentialRevision <= 0 || policy.CredentialIssuedAt is not { } issuedAt || issuedAt > policy.ObservedAt ||
             policy.CredentialExpiresAt is not { } expiresAt || expiresAt <= ManagedLoginRules.Observe(scope.Owner.Clock, policy.ObservedAt))
         {
@@ -88,7 +93,7 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
         }
         var descriptor = new OpenIddictApplicationDescriptor();
         await manager.PopulateAsync(descriptor, application, token);
-        return ManagedApplicationProfile.MatchesManagement(descriptor) && !string.IsNullOrEmpty(descriptor.ClientSecret)
+        return descriptor.ClientId == clientId && ManagedApplicationProfile.MatchesManagement(descriptor) && !string.IsNullOrEmpty(descriptor.ClientSecret)
             ? new(new(id!, clientId, policy.Revision, policy.CredentialRevision, expiresAt, policy.ObservedAt,
                 descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToArray()),
                 descriptor.Permissions.Order(StringComparer.Ordinal).ToImmutableArray(), ManagedApplicationProfile.Matches(descriptor)) : null;

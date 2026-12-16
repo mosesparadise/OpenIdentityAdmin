@@ -1,3 +1,4 @@
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
@@ -28,14 +29,14 @@ internal static class ManagedHumanOperation
             ProtocolStorageAmbient.Current!.Request.RestrictPublication(DateTimeOffset.FromUnixTimeSeconds(Math.Min(row.ExpiresAt, registration.ExpiresAt)));
             var disclosure = await ManagedScopeDisclosure.ReadAsync(scope, row, token);
             var original = FactorBinding.Digest(row);
-            var grant = await ManagedConsentGrant.SelectAsync(scope, row, action, request, token);
+            var grant = registration.Consent is null ? await ManagedConsentGrant.SelectAsync(scope, row, action, request, token) : null;
             if (original != FactorBinding.Digest(row))
             {
                 throw ProtocolStorageOwner.Unavailable();
             }
-            var transition = await scope.Owner.RunAsync(current => ExecuteAsync(scope, locks, request, row, action, browser, proof, grant, current), token, write: true);
+            var transition = await scope.Owner.RunAsync(current => ExecuteAsync(scope, locks, request, row, action, browser, proof, grant, registration.Consent, current), token, write: true);
             if (!registration.Matches(await ManagedHumanBinding.NativeAsync(scope, request, row, token)) ||
-                !await ManagedConsentGrant.CurrentAsync(scope, row, token))
+                !await ManagedConsentGrant.CurrentAsync(scope, registration!, row, token))
             {
                 throw ProtocolStorageOwner.Unavailable();
             }
@@ -50,37 +51,30 @@ internal static class ManagedHumanOperation
                 await scope.Owner.RunAsync(current => new ValueTask(transition.Snapshot.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current)), token);
             }
             await transaction.CommitAsync(token);
-            result = new(transition.Accepted, row.State, row.Revision, registration.ClientId, row.ExpiresAt, transition.NeedsDummyWork, disclosure);
+            result = new(transition.Accepted, row.State, row.Revision, registration.ClientId, row.ExpiresAt, transition.NeedsDummyWork, disclosure, registration.Consent is not null);
         }
         return result;
     }
 
     /// <summary>Contains every native identity operation inside one active owned execution and never returns a credential proof or borrowed adapter.</summary>
     private static async ValueTask<Transition> ExecuteAsync(ProtocolStorageScope scope, ManagedCeremonyLocks locks, ManagedHumanRequest request,
-        ManagedLoginInteraction row, ManagedHumanAction action, string browser, string? proof, string? grant, CancellationToken token)
+        ManagedLoginInteraction row, ManagedHumanAction action, string browser, string? proof, string? grant, ConsentAuthority? consent, CancellationToken token)
     {
         var database = (PlatformDbContext)scope.Owner.Database;
         await using var ceremony = CeremonyTransaction.BorrowManaged(locks, database, scope.Services.GetRequiredService<NativeOperation>(), token);
         var account = locks.Plan.Users.Count == 0 ? null : await CeremonyAccount.LoadAsync(database, ceremony, locks.Plan.Users.Single());
         var authentication = scope.Services.GetRequiredService<ManagedAuthentication>();
         var invariant = new ManagedHumanInvariant(row, account);
-        if (row.UserId is not null)
-        {
-            if (account is null)
-            {
-                throw new FactorUnavailableException();
-            }
-            authentication.RequireAccount(ceremony, account, row);
-            if (string.IsNullOrEmpty(await scope.Services.GetRequiredService<UserManager<PlatformUser>>().GetAuthenticatorKeyAsync(account.User)))
-            {
-                throw new FactorUnavailableException();
-            }
-        }
+        await RequireAccountAsync(scope, account, authentication, ceremony, row);
         await RequireCeremonyAsync(database, ceremony, row);
         var dummy = action == ManagedHumanAction.Password && account is null && await scope.Services.GetRequiredService<CeremonyAdmission>().CanAttemptAsync(ceremony, browser);
         var accepted = await ApplyAsync(authentication, ceremony, account, request, row, action, browser, proof, ManagedLoginRules.Observe(scope.Owner.Clock, row.ObservedAt));
         await invariant.RequireAsync(database, action, accepted, ceremony, authentication.PasswordUpdate, ceremony.Token);
         row.ObservedAt = ManagedLoginRules.Observe(scope.Owner.Clock, row.ObservedAt);
+        if (accepted && consent is not null)
+        {
+            await ApplyConsentAsync(database, row, consent, action, request, ceremony.Token);
+        }
         if (accepted && grant is not null)
         {
             row.ConsentAuthorizationId = grant;
@@ -91,7 +85,7 @@ internal static class ManagedHumanOperation
         {
             row.Revision = checked(row.Revision + 1);
         }
-        var audit = ManagedHumanAudit.Add(database, row, action, account?.User.Id, accepted);
+        var audit = ManagedHumanAudit.Add(database, row, action, account?.User.Id, accepted, consent?.Mode);
         var stored = row.CeremonyId is null ? null : await database.Set<AdministratorInteraction>().SingleAsync(value => value.Id == row.CeremonyId, ceremony.Token);
         if (stored is not null && !ManagedAuthentication.Matches(row, stored))
         {
@@ -101,6 +95,44 @@ internal static class ManagedHumanOperation
         await database.SaveChangesAsync(ceremony.Token);
         await snapshot.VerifyAsync(database, scope.Owner.Clock, ceremony.Token);
         return new(accepted, snapshot, dummy || authentication.NeedsDummyWork);
+    }
+
+    /// <summary>Never disclose approval eligibility before both proofs. An unmatched account consumes MFA and terminates locally.</summary>
+    private static async Task ApplyConsentAsync(PlatformDbContext db, ManagedLoginInteraction row, ConsentAuthority consent,
+        ManagedHumanAction action, ManagedHumanRequest request, CancellationToken token)
+    {
+        if (action == ManagedHumanAction.Remember ||
+            (action is ManagedHumanAction.Approve or ManagedHumanAction.Deny && !request.ForceConsent))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        if (action == ManagedHumanAction.Mfa)
+        {
+            if (!await consent.AllowsAsync(db, row, token))
+            {
+                row.State = ManagedLoginState.Denied;
+            }
+            else if (!request.ForceConsent)
+            {
+                row.State = ManagedLoginState.Approved;
+                row.ConsentVerifiedAt = row.ObservedAt;
+            }
+        }
+    }
+
+    /// <summary>Require the same active enrolled account for every phase following successful password verification.</summary>
+    private static async Task RequireAccountAsync(ProtocolStorageScope scope, CeremonyAccount? account, ManagedAuthentication authentication,
+        CeremonyTransaction ceremony, ManagedLoginInteraction row)
+    {
+        if (row.UserId is null)
+        {
+            return;
+        }
+        authentication.RequireAccount(ceremony, account ?? throw new FactorUnavailableException(), row);
+        if (string.IsNullOrEmpty(await scope.Services.GetRequiredService<UserManager<PlatformUser>>().GetAuthenticatorKeyAsync(account.User)))
+        {
+            throw new FactorUnavailableException();
+        }
     }
 
     /// <summary>Rejects a changed or consumed ceremony before performing a native credential or approval transition.</summary>

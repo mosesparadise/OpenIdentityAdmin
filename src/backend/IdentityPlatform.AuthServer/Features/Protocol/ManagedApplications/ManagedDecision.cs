@@ -48,7 +48,7 @@ internal static class ManagedDecision
         registration = await registration!.ObserveAsync(scope, token);
         var row = await RequireInteractionAsync(scope, admission, registration, principal.GetClaim(ManagedDemand.SelectorClaim)!, browser,
             principal.GetTokenId()!, principal.GetExpirationDate()?.ToUnixTimeSeconds(), token);
-        if (!await ManagedConsentGrant.CurrentAsync(scope, row, token) || !ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) ||
+        if (!await ManagedConsentGrant.CurrentAsync(scope, registration!, row, token) || !ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) ||
             !ManagedScopeBinding.Read(row).Requested.SequenceEqual(admission.Demand.Scopes, StringComparer.Ordinal))
         {
             throw ProtocolStorageOwner.Unavailable();

@@ -52,4 +52,4 @@ internal enum ManagedHumanAction
 }
 
 /// <summary>Returns finite presentation and transition data only after the owning coordinator has committed and released the transaction.</summary>
-internal sealed record ManagedHumanResult(bool Accepted, ManagedLoginState State, long Revision, string ClientId, long ExpiresAt, bool NeedsDummyWork = false, ManagedScopeDisclosure? Disclosure = null);
+internal sealed record ManagedHumanResult(bool Accepted, ManagedLoginState State, long Revision, string ClientId, long ExpiresAt, bool NeedsDummyWork = false, ManagedScopeDisclosure? Disclosure = null, bool Administrative = false);

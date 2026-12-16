@@ -87,13 +87,39 @@ The 146 local application, browser session, lifecycle, protocol admission, admin
 
 The local core contract gate passed 65 cases, regeneration, compatibility and supply chain checks. The UI gate verified the shipped assets, test inventories and 104 locked entries. All eight database upgrade cases passed on PostgreSQL and SQL Server. The 146 selection, mutation and CI scope checks passed. The first administrator run exposed a clone storage error classification and a fixture that assumed only one access token after seeding a grant. The source verification uses the storage boundary's unavailable error. The test now captures the original administrator deadline before adding the application token.
 
-After these changes all 20 HTTP and clone cases passed on PostgreSQL and SQL Server. All four Chromium and protected document cases passed on the same two providers after the isolated browser profile trusted the local development certificate. The first hosted attempt flagged two redundant imports and two import ordering errors. The complete browser matrix, protected documentation, static analysis and coverage checks remain part of the hosted PR gate. These checks establish administration only. Sign-in exceptions are still blocked.
+After these changes all 20 HTTP and clone cases passed on PostgreSQL and SQL Server. All four Chromium and protected document cases passed on the same two providers after the isolated browser profile trusted the local development certificate. The first hosted attempt flagged two redundant imports and two import ordering errors. The complete browser matrix, protected documentation, static analysis and coverage checks remain part of the hosted PR gate. [PR #224](https://github.com/mosesparadise/OpenIdentityAdmin/pull/224) established administration. At that revision sign-in exceptions still blocked issuance.
+
+## CT05 · Issuer enforcement
+
+| Scenario | Independent checks |
+| --- | --- |
+| FR-02/04/08 | `ManagedRememberedTests` and `ManagedPreapprovalEvidence` submit real administrator decisions, complete password and MFA, inspect the stored interaction and audit, exchange the code, verify signed claims and call UserInfo. Check that the interaction has no remembered grant link. `KeyedWebJourneyTests` changes the key and callback, removes additional assignments and uses a fresh signed assertion for the designated registration. |
+| FR-07/08/09 | Force consent for an unmatched external subject, verify terminal local denial, replace the approval and check automatic and forced one-time success for the exact subject. Cancel first-party consent. Verify that withdrawal brings back the ordinary choices. `ManagedFreshnessTests` checks validated silent denial before and after designation and retains the maximum-age controls. |
+| FR-08/10/17 | Independently advance subject revocation without touching the native grant to isolate its effect at UserInfo, after MFA and between code issuance and exchange. Check privileged restoration. `RevocationTests` uses real governed account changes and checks the suspension after reactivation. `ConsentPolicyUpgradeTests` covers guarded migration on both stores. |
+| FR-19 | `ApplicationScopeBrowserTests` follows a keyboard-confirmed designation through the relying party and counts callbacks and token exchanges. Forced review must have no Remember control, work in both themes and leave both counts at zero after cancellation. |
+
+Architecture and security review identified the need for a separate decision fingerprint, continuing subject authority and revocation ordering across replicas. The issuer reuses the stored registration witness and the governance sequence. Historical exceptions require review. Test and UX review called for distinguishing remembered approval from organizational approval, forced cancellation and proof of the actual callback outcome. The browser and HTTPS checks cover these separately.
+
+### Local results
+
+The solution build, formatting, unused imports and analyzer controls passed with `python3 scripts/check-static-analysis.py --self-test`. Five architecture cases and 65 core contract cases passed. Browser contract generation, core compatibility and UI verification passed. All 146 selection, mutation and CI scope controls passed after rerunning the mutation suite. Its first run caught a stale lifecycle substitution and two process-cleanup probes missed their child process files under load. The updated substitution still removes all three enablement checks. The full 67-case mutation control suite passed unchanged apart from that manifest correction.
+
+Native MTP runs passed on PostgreSQL and SQL Server with no skipped cases. Eight migration cases covered the policy upgrade, device key upgrade and browser audit history. The 30-case HTTPS run included managed freshness and remembrance, scope changes, revocation, recovery and disablement. A separate six-case run covered keyed web exchange and governed revocation with the persisted suspension check. Both Chromium journeys passed. Hosted CI covers the remaining browser engines and module gates.
+
+### Hosted execution groups
+
+[The first CT05 run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49638753132) exceeded the 660-second deadline for SQL Server issuance. PostgreSQL issuance also approached the limit. Keep the original deadline and select the six consent-related classes independently. For each provider, admission (58), issuance (44), disclosure (43) and consent (16) partition the same 161 managed cases. The coverage gate requires both new provider reports and all 122 inputs. The 102 local selection, browser matrix, coverage identity and CI scope controls passed.
+
+### Independent browser provisioning
+
+Two [hosted attempts](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49646423829) stopped in different WebKit jobs when the runner's Microsoft package feed returned HTTP 403 before browser installation. All eight managed application groups passed on the first attempt. For the recognized Ubuntu 24.04 runner, use the signed Ubuntu source file for browser dependencies throughout the disposable job. Require base, updates and security suites, preserve vendor files and retain the full source selection on unrecognized layouts. Refresh errors still fail and roll back. No platform deployment configuration or test deadlines change.
+
+Thirteen archive controls passed locally. The native APT index enumeration against a temporary configuration kept all four Ubuntu suites and excluded the synthetic vendor package feed. The check used no downloads.
 
 ## Remaining evidence for A-011
 
 | Scenario | Acceptance evidence |
 | --- | --- |
-| CT05 · FR-02/04/07/08/09 | Exercise approval and denial across account, client, scope, policy, prompt and maximum-age boundaries. Prove an unmatched external account cannot self-approve or use an old remembered grant. Prove unchanged explicit email and device decisions. |
 | CT06 · FR-08/10/17/18, NFR-01/05/08 | Change or revoke the decision between MFA, code, exchange and UserInfo. Test concurrent writes, clone, retirement, credential changes, account recovery, grant revocation and cross-instance enforcement with independent clocks and redacted evidence. |
 
 Run each applicable case on PostgreSQL and SQL Server. Exercise the protected management and sign-in journeys with Chromium and WebKit, keyboard navigation, theme changes and accessibility checks. Include negative mutation controls and per-module coverage in one hosted attempt. These are planned checks for the approved capability.

@@ -34,6 +34,9 @@ public sealed class ManagedFreshnessTests(BootstrapFixture fixture)
         initial[OpenIddictConstants.Parameters.Prompt] = Silent;
         using var response = await test.SendAsync(initial);
         await RequireLoginAsync(test, response, initial[State]);
+        await new ManagedPreapprovalEvidence(test).DesignateAsync();
+        using var approved = await test.SendAsync(initial);
+        await RequireLoginAsync(test, approved, initial[State]);
         initial[OpenIddictConstants.Parameters.RedirectUri] += Consent;
         using var invalid = await test.SendAsync(initial);
         Assert.Null(invalid.Headers.Location);

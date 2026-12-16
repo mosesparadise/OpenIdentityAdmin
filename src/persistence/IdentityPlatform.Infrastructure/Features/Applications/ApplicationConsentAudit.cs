@@ -25,6 +25,7 @@ internal sealed class ApplicationConsentAudit
     /// <summary>Binds the non-secret decision witness to its owning immutable audit event.</summary>
     internal static void Configure(ModelBuilder builder)
     {
+        ConsentSuspension.Configure(builder);
         var row = builder.Entity<ApplicationConsentAudit>();
         row.HasKey(value => value.AuditId);
         row.Property(value => value.Digest).HasMaxLength(DigestLength);
@@ -34,7 +35,7 @@ internal sealed class ApplicationConsentAudit
 }
 
 /// <summary>Freezes the approved registration and verified subject bindings independently of remembered user grants.</summary>
-internal sealed record ConsentDecision(Guid AuditId, long RegistrationRevision, long CredentialRevision, string Registration, ApprovedAccount[] Accounts);
+internal sealed record ConsentDecision(Guid AuditId, long RegistrationRevision, long CredentialRevision, string Registration, ApprovedAccount[] Accounts, long ApprovedAtRevision = 0);
 
 /// <summary>Retains only the immutable account ID and a digest of the exact enrollment, authentication and factor generations.</summary>
 internal sealed record ApprovedAccount(string Id, string Binding);

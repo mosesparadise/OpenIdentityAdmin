@@ -7,7 +7,7 @@ DEFINITIONS = {
     'Accounts': ('account_groups', ('Authentication', 'Administration')),
     'Applications': ('application_groups', ('Registration', 'Retirement')),
     'BrowserSessions': ('browser_session_groups', ('Foundations', 'Product', 'Lifecycle')),
-    'ManagedApplications': ('managed_application_groups', ('Admission', 'Issuance', 'Disclosure')),
+    'ManagedApplications': ('managed_application_groups', ('Admission', 'Issuance', 'Disclosure', 'Consent')),
     'ProtocolAdmission': ('protocol_admission_groups', ('Admission', 'Replay')),
     'BrowserProtection': ('browser_protection_groups', ('Sessions', 'Applications', 'Retirement')),
 }

@@ -1,3 +1,4 @@
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,7 @@ internal static class DisablementGrants
     internal static async Task RevokeAsync(ProtocolStorageScope scope, string subject, CancellationToken token)
     {
         var db = scope.Owner.Database;
+        await scope.Owner.RunAsync(current => new ValueTask(ConsentSuspension.RevokeAsync(db, subject, current)), token, write: true);
         await DrainAsync(scope, Authorizations(db, subject), subject, AuthorizationAsync, token);
         await DrainAsync(scope, Tokens(db, subject), subject, TokenAsync, token);
     }

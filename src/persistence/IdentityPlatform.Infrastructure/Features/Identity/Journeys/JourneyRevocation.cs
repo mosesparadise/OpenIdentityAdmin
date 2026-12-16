@@ -1,5 +1,7 @@
 using IdentityPlatform.Core.Features.Identity.Authentication;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
+using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -21,11 +23,19 @@ internal sealed class JourneyRevocation(PlatformDbContext database, TimeProvider
     }
 
     /// <summary>Preserves replay evidence and permanent bootstrap ownership while ending old sessions and interactions.</summary>
-    internal async Task RevokeAsync(CeremonyTransaction transaction, CeremonyAccount account, Guid? preservedInteraction = null)
+    internal async Task RevokeAsync(CeremonyTransaction transaction, CeremonyAccount account, Guid? preservedInteraction = null, bool initialEnrollment = false)
     {
         transaction.RequireContext(database);
         account.RequireCurrent(transaction);
         var userId = account.User.Id;
+        if (!initialEnrollment)
+        {
+            if (!transaction.Plan.Governance)
+            {
+                throw new FactorUnavailableException();
+            }
+            await ConsentSuspension.RevokeAsync(database, userId, transaction.Token);
+        }
         await InvalidatePasskeysAsync(transaction, account);
         await database.Set<AdministratorSession>().Where(row => row.UserId == userId && !row.Revoked)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Revoked, true)

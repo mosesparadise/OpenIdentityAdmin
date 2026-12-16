@@ -43,6 +43,10 @@ public sealed class IndexModel : PageModel
     {
         get; private set;
     }
+    public bool Administrative
+    {
+        get; private set;
+    }
     public int Phase
     {
         get; private set;
@@ -62,6 +66,7 @@ public sealed class IndexModel : PageModel
         DeviceCode = request.DeviceUserCode;
         DeviceDisplayName = request.DeviceDisplayName;
         ClientId = result.ClientId;
+        Administrative = result.Administrative;
         Disclosure = result.Disclosure;
         Phase = (int)result.State;
         ManagedFormPolicy.Apply(HttpContext, request, result);
@@ -107,6 +112,7 @@ public sealed class IndexModel : PageModel
         DeviceCode = request.DeviceUserCode;
         DeviceDisplayName = request.DeviceDisplayName;
         ClientId = result.ClientId;
+        Administrative = result.Administrative;
         Disclosure = result.Disclosure;
         Phase = (int)result.State;
         Error = AdministratorBrowser.Denied;
@@ -125,6 +131,7 @@ public sealed class IndexModel : PageModel
         });
         if (action == ManagedHumanAction.Mfa)
         {
+            Administrative = result.Administrative;
             ContinueUri = resume;
             ClientId = result.ClientId;
             Phase = (int)result.State;

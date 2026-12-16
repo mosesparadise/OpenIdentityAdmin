@@ -36,6 +36,11 @@ internal static class ManagedBrowserJourney
     {
         var authority = await AuthorityAsync(page);
         var flow = relyingParty.Prepare(registration, subject, projection);
+        if (choice == BrowserConsent.Forced)
+        {
+            const string Prompt = "prompt", Consent = "consent";
+            flow.Initial[Prompt] = Consent;
+        }
         try
         {
             await page.GotoAsync(relyingParty.Start.AbsoluteUri);
@@ -80,6 +85,15 @@ internal static class ManagedBrowserJourney
             return;
         }
         await HeadingAsync(page, ConsentHeading);
+        if (choice == BrowserConsent.Forced)
+        {
+            const string Once = "Allow sign-in once";
+            await Assertions.Expect(page.GetByRole(AriaRole.Button, new()
+            {
+                Name = Once,
+                Exact = true
+            })).ToBeVisibleAsync();
+        }
         Assert.True(await page.Locator(Code).CountAsync() == 0 && await page.Locator(Password).CountAsync() == 0);
         await PresentAsync(page, presentation);
     }
@@ -143,5 +157,5 @@ internal static class ManagedBrowserJourney
 /// <summary>Chooses a real approval button or requires fresh MFA to continue without another consent form.</summary>
 internal enum BrowserConsent
 {
-    Once, Remember, Reuse
+    Once, Remember, Reuse, Forced
 }

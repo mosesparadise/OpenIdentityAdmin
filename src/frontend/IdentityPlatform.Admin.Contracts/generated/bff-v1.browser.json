@@ -4629,7 +4629,7 @@
             "BrowserSession": []
           }
         ],
-        "summary": "Confirm a reviewed policy and revoke existing access. Exceptions block sign-in pending issuer support.",
+        "summary": "Confirm a reviewed policy and revoke existing access. Exceptions cover openid sign-in only.",
         "tags": [
           "IdentityPlatform.Api.Contracts.Tests"
         ],

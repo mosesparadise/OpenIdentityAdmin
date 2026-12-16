@@ -29,15 +29,23 @@ internal static class ManagedScopePolicy
         }
         await ManagedRegistration.LockAsync(scope, token);
         var application = device ? (await DeviceClientRegistration.ReadLockedAsync(scope, clientId, token))?.State : await ManagedRegistrationState.ReadAsync(scope, clientId, token);
-        if (application is null)
+        if (application is null || application.Registration.Consent is not null &&
+            (request is not [OpenIddictConstants.Scopes.OpenId] || grant is not [OpenIddictConstants.Scopes.OpenId]))
         {
             return null;
         }
         try
         {
             var (entries, audience) = await ResolveAsync(scope, application.Permissions, request, token);
+            var permissions = application.Permissions.ToArray();
+            var digest = application.Registration.Consent is { } authority
+                ? FactorBinding.Digest(new
+                {
+                    permissions,
+                    authority.Fingerprint
+                }) : FactorBinding.Digest(permissions);
             var decision = new ManagedScopeDecision(ManagedScopeCodec.FormatVersion, application.Registration.ApplicationId,
-                application.Registration.Revision, FactorBinding.Digest(application.Permissions.ToArray()), request, grant, entries, audience);
+                application.Registration.Revision, digest, request, grant, entries, audience);
             _ = ManagedScopeCodec.Encode(decision);
             return decision;
         }
