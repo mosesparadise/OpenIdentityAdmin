@@ -60,3 +60,7 @@ The Python suites for persistence, administrator, application and managed applic
 - Test review requested a same-size permission substitution. Replace a required permission with an unrelated value and verify all predecessor rows, role version, authority revision and migration history survive refusal. The strengthened eight-case persistence suite passed on both providers.
 
 [Operator instructions](../../docs/operations/administrator-accounts.md#offline-access-authority-upgrade) · [Remaining A-012 stages](tasks.md)
+
+### Grant target fixture
+
+The [first hosted run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49779441385) caught a setup failure on PostgreSQL and SQL Server. The missing-owner scenario in `GrantTargetHttpEvidence.PolicyDenialsAsync` tried to delete the lifecycle row while the offline policy still referenced it. Both providers enforced the new restrictive foreign key. The fixture now removes and restores the exact pair in dependency order with one save per change. The negative-operation snapshot also includes offline policies. Production constraints and grant behavior are unchanged. All eight local `GrantHttpTests` cases passed across the two providers after the correction, bringing the local selection to 96 passing cases. The code-quality controls passed again.
