@@ -13,6 +13,7 @@ internal static class ManagedHumanAudit
     private const string Reuse = "managed-consent-reused";
     private const string FirstParty = "managed-first-party-sign-in", External = "managed-external-sign-in";
     private const string Refused = "managed-preapproval-denied", Forced = "managed-preapproval-review";
+    private const string Offline = "managed-offline-approved";
     private const string Consent = "managed-consent";
     private const string Account = "account";
     private const string Anonymous = "anonymous";
@@ -37,6 +38,7 @@ internal static class ManagedHumanAudit
                 ManagedHumanAction.Mfa when row.State == ManagedLoginState.Approved && mode == ConsentRules.External => External,
                 ManagedHumanAction.Mfa when row.ConsentAuthorizationId is not null => Reuse,
                 ManagedHumanAction.Mfa => Mfa,
+                ManagedHumanAction.Offline => Offline,
                 ManagedHumanAction.Remember => Remember,
                 _ when mode is not null => Forced,
                 _ => Consent

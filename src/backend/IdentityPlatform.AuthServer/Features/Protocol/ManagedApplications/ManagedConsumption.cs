@@ -105,7 +105,8 @@ internal sealed class ManagedConsumption
     internal static ClaimsPrincipal? Original(OpenIddictServerEvents.ProcessSignInContext context)
     {
         var authentication = context.Transaction.GetProperty<OpenIddictServerEvents.ProcessAuthenticationContext>(typeof(OpenIddictServerEvents.ProcessAuthenticationContext).FullName!);
-        return context.EndpointType == OpenIddictServerEndpointType.Authorization ? authentication?.RequestTokenPrincipal : authentication?.AuthorizationCodePrincipal;
+        return context.EndpointType == OpenIddictServerEndpointType.Authorization ? authentication?.RequestTokenPrincipal :
+            context.Request.IsRefreshTokenGrantType() ? authentication?.RefreshTokenPrincipal : authentication?.AuthorizationCodePrincipal;
     }
 
     /// <summary>Hashes every protected claim and destination solely for in-request mutation detection.</summary>

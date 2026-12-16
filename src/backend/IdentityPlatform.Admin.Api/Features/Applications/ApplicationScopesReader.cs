@@ -9,7 +9,7 @@ internal static class ApplicationScopesReader
     /// <summary>Reuses exact profile validation and publishes assigned names even when their catalogue policy is disabled and needs removal.</summary>
     internal static async Task<(ApplicationScopes Scopes, string Version)> ReadAsync(PlatformDbContext database, string id, DateTimeOffset expiry, CancellationToken token)
     {
-        var (details, version, names) = await ApplicationDetailsReader.ReadStateAsync(database, id, expiry, token);
+        var (details, version, names, _) = await ApplicationDetailsReader.ReadStateAsync(database, id, expiry, token);
         if (details is null)
         {
             throw new ApplicationHttpRejected(StatusCodes.Status404NotFound);

@@ -36,7 +36,12 @@ internal static class ManagedBrowserJourney
     {
         var authority = await AuthorityAsync(page);
         var flow = relyingParty.Prepare(registration, subject, projection);
-        if (choice == BrowserConsent.Forced)
+        if (choice is BrowserConsent.Offline or BrowserConsent.SignInOnly)
+        {
+            const string scope = "scope", offline = "openid offline_access";
+            flow.Initial[scope] = offline;
+        }
+        if (choice is BrowserConsent.Forced or BrowserConsent.Offline or BrowserConsent.SignInOnly)
         {
             const string Prompt = "prompt", Consent = "consent";
             flow.Initial[Prompt] = Consent;
@@ -104,9 +109,16 @@ internal static class ManagedBrowserJourney
     {
         if (choice != BrowserConsent.Reuse)
         {
+            const string offline = "Allow sign-in and offline access", once = "Sign in without offline access";
             await SubmitAsync(page, page.GetByRole(AriaRole.Button, new()
             {
-                Name = choice == BrowserConsent.Remember ? Remember : approve ? Approve : Deny,
+                Name = !approve ? Deny : choice switch
+                {
+                    BrowserConsent.Remember => Remember,
+                    BrowserConsent.Offline => offline,
+                    BrowserConsent.SignInOnly => once,
+                    _ => Approve
+                },
                 Exact = true
             }));
         }
@@ -157,5 +169,5 @@ internal static class ManagedBrowserJourney
 /// <summary>Chooses a real approval button or requires fresh MFA to continue without another consent form.</summary>
 internal enum BrowserConsent
 {
-    Once, Remember, Reuse, Forced
+    Once, Remember, Reuse, Forced, Offline, SignInOnly
 }

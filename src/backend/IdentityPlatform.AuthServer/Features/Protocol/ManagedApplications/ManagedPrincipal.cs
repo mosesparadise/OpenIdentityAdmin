@@ -71,7 +71,8 @@ internal static class ManagedPrincipal
             principal.FindFirst(ConsentId) is { Type: ConsentId, ValueType: ClaimValueTypes.String, Value.Length: > 0 } consent && consent.Value == row.ConsentAuthorizationId) &&
         principal.GetClaim(ManagedDemand.RevisionClaim) == row.ApplicationRevision.ToString(CultureInfo.InvariantCulture) &&
         ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) &&
-        principal.GetScopes().SequenceEqual(ManagedScopeBinding.Read(row).Granted, StringComparer.Ordinal) &&
+        principal.GetScopes().SequenceEqual(principal.HasScope(OpenIddictConstants.Scopes.OfflineAccess)
+            ? OfflineApproval.Original(ManagedScopeBinding.Read(row)) : ManagedScopeBinding.Read(row).Granted, StringComparer.Ordinal) &&
         principal.GetPresenters().SequenceEqual([client], StringComparer.Ordinal) && principal.GetResources().SequenceEqual(ManagedScopeBinding.Read(row).Resources, StringComparer.Ordinal) &&
         ManagedEmailClaims.Matches(principal, email, destinations: true) &&
         principal.FindFirst(OpenIddictConstants.Claims.Subject)!.GetDestinations().ToHashSet(StringComparer.Ordinal)

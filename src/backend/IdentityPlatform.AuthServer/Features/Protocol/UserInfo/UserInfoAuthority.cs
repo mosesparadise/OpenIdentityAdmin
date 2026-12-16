@@ -11,11 +11,11 @@ using OpenIddict.Abstractions;
 namespace IdentityPlatform.AuthServer.Features.Protocol.UserInfo;
 
 /// <summary>Reconstructs current managed bearer authority under governance and account locks without creating or consuming credentials.</summary>
-internal sealed class UserInfoAuthority(ManagedRegistration registration, ManagedLoginInteraction row, ManagedHumanSnapshot source,
-    ManagedEmailProjection? email, DateTimeOffset expires)
+internal sealed class UserInfoAuthority(ManagedRegistration registration, ManagedLoginInteraction? row, ManagedHumanSnapshot? source,
+    ManagedEmailProjection? email, DateTimeOffset expires, OfflineAuthority? offline = null)
 {
     internal ManagedRegistration Registration => registration;
-    internal string Subject => row.UserId!;
+    internal string Subject => offline?.Family.UserId ?? row!.UserId!;
     internal ManagedEmailProjection? Email => email;
     internal DateTimeOffset Expires => expires;
 
@@ -29,6 +29,16 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
         await ManagedRegistration.LockAsync(scope, token);
         var client = principal.GetPresenters()[0];
         var authorization = principal.GetAuthorizationId();
+        if (await scope.Owner.RunAsync(async current => await scope.Owner.Database.Set<OfflineSession>()
+            .AnyAsync(value => value.AuthorizationId == authorization, current), token))
+        {
+            var authority = await OfflineAuthority.ReadAsync(scope, principal, client, null, token, access: true);
+            if (authority is null || await NativeAsync(scope, principal, authority.Registration, token, offline: true) is not { } bound)
+            {
+                return null;
+            }
+            return new UserInfoAuthority(authority.Registration, null, null, authority.Email, bound, authority);
+        }
         var row = await scope.Owner.RunAsync(current => new ValueTask<ManagedLoginInteraction?>(scope.Owner.Database.Set<ManagedLoginInteraction>()
             .AsNoTracking().SingleOrDefaultAsync(value => value.AuthorizationId == authorization, current)), token);
         var device = row?.DeviceEntryId is not null;
@@ -68,7 +78,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
     }
 
     /// <summary>Reloads both native token and authorization status after lock acquisition; cryptographic validation alone cannot establish current grant state.</summary>
-    private static async ValueTask<DateTimeOffset?> NativeAsync(ProtocolStorageScope scope, ClaimsPrincipal principal, ManagedRegistration registration, CancellationToken token)
+    private static async ValueTask<DateTimeOffset?> NativeAsync(ProtocolStorageScope scope, ClaimsPrincipal principal, ManagedRegistration registration, CancellationToken token, bool offline = false)
     {
         var expiration = await AdministratorNativeToken.ExpirationAsync(scope, principal, OpenIddictConstants.TokenTypeIdentifiers.AccessToken, registration.ApplicationId, token);
         var tokens = scope.Services.GetRequiredService<IOpenIddictTokenManager>();
@@ -85,17 +95,24 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
             await authorizations.GetSubjectAsync(authorization, token) == principal.GetClaim(OpenIddictConstants.Claims.Subject) &&
             await authorizations.HasStatusAsync(authorization, OpenIddictConstants.Statuses.Valid, token) &&
             await authorizations.HasTypeAsync(authorization, OpenIddictConstants.AuthorizationTypes.AdHoc, token) &&
-            (await authorizations.GetScopesAsync(authorization, token)).SequenceEqual(principal.GetScopes(), StringComparer.Ordinal)
+            (offline || (await authorizations.GetScopesAsync(authorization, token)).SequenceEqual(principal.GetScopes(), StringComparer.Ordinal))
             ? UserInfoLifetime.Bound(principal, expiration.Value, scope.Owner.Clock.GetUtcNow()) : null;
     }
 
     /// <summary>Rechecks independent persisted account/ceremony/consent state and fresh native policy after formatter callbacks, before committing the read phase.</summary>
     internal async ValueTask<bool> VerifyAsync(ProtocolStorageScope scope, ClaimsPrincipal principal, CancellationToken token)
     {
-        var device = row.DeviceEntryId is not null;
+        if (offline is not null)
+        {
+            var active = await OfflineAuthority.ReadAsync(scope, principal, registration.ClientId, null, token, access: true);
+            return active is not null && Candidate(principal) && Expires > scope.Owner.Clock.GetUtcNow() &&
+                active.Family.Revision == offline.Family.Revision && active.Email == email && registration.Matches(active.Registration) &&
+                await NativeAsync(scope, principal, registration, token, offline: true) is { } bound && bound >= Expires;
+        }
+        var device = row!.DeviceEntryId is not null;
         var currentRegistration = device ? (await DeviceClientRegistration.ReadLockedAsync(scope, registration.ClientId, token))?.State.Registration :
             await ManagedRegistration.ReadAsync(scope, registration.ClientId, token);
-        await scope.Owner.RunAsync(current => new ValueTask(source.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current, completedDevice: device)), token);
+        await scope.Owner.RunAsync(current => new ValueTask(source!.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current, completedDevice: device)), token);
         return Expires > scope.Owner.Clock.GetUtcNow() && Candidate(principal) && Bound(principal, registration, row) &&
             registration.Matches(currentRegistration) && await ManagedConsentGrant.CurrentAsync(scope, registration!, row, token) &&
             await ManagedScopePolicy.TryVerifyAsync(scope, registration.ClientId, ManagedScopeBinding.Read(row), token, device) &&

@@ -6,12 +6,12 @@ using OpenIddict.Server;
 
 namespace IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 
-/// <summary>Admits only native code/query or consent-bound access/ID JSON output, never refresh or administrator authority.</summary>
+/// <summary>Admits only native code/query or the exact reviewed credential set and effective scope.</summary>
 internal static class ManagedResponseRules
 {
     private static readonly HashSet<string> Fields = new(StringComparer.Ordinal)
     {
-        OpenIddictConstants.Parameters.AccessToken, OpenIddictConstants.Parameters.IdToken, OpenIddictConstants.Parameters.TokenType,
+        OpenIddictConstants.Parameters.AccessToken, OpenIddictConstants.Parameters.TokenType,
         OpenIddictConstants.Parameters.ExpiresIn, OpenIddictConstants.Parameters.Scope
     };
 
@@ -24,9 +24,20 @@ internal static class ManagedResponseRules
         }
         var response = context.Response;
         var parameters = response.GetParameters();
-        return context.EndpointType == OpenIddictServerEndpointType.Token && context.Principal is not null && Fields.SetEquals(parameters.Keys) &&
+        var fields = new HashSet<string>(Fields, StringComparer.Ordinal);
+        var identity = context.Principal?.HasScope(OpenIddictConstants.Scopes.OpenId) == true;
+        if (identity)
+        {
+            fields.Add(OpenIddictConstants.Parameters.IdToken);
+        }
+        if (context.IncludeRefreshToken)
+        {
+            fields.Add(OpenIddictConstants.Parameters.RefreshToken);
+        }
+        return context.EndpointType == OpenIddictServerEndpointType.Token && context.Principal is not null && fields.SetEquals(parameters.Keys) &&
+            (!context.IncludeRefreshToken || String(response, OpenIddictConstants.Parameters.RefreshToken, context.RefreshToken)) &&
             String(response, OpenIddictConstants.Parameters.AccessToken, context.AccessToken) &&
-            String(response, OpenIddictConstants.Parameters.IdToken, context.IdentityToken) &&
+            (!identity || String(response, OpenIddictConstants.Parameters.IdToken, context.IdentityToken)) &&
             String(response, OpenIddictConstants.Parameters.TokenType, OpenIddictConstants.TokenTypes.Bearer) &&
             String(response, OpenIddictConstants.Parameters.Scope, string.Join(' ', context.Principal.GetScopes())) &&
             (JsonElement)parameters[OpenIddictConstants.Parameters.ExpiresIn] is { ValueKind: JsonValueKind.Number } value &&

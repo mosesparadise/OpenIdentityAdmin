@@ -49,7 +49,9 @@ internal sealed class ManagedEndpointDecision
     {
         var authentication = await http.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         var original = authentication.Principal;
-        if (!authentication.Succeeded || original is null || !ManagedTokenBinding.Candidate(original) ||
+        var transaction = http.RequestServices.GetRequiredService<ProtocolHostRequest>().Outer!.Transaction;
+        var renewal = ManagedTokenAdmission.Find(transaction)?.Renewal;
+        if (!authentication.Succeeded || original is null || !(renewal?.Matches(original) ?? ManagedTokenBinding.Candidate(original)) ||
             !long.TryParse(original.GetClaim(ManagedDemand.RevisionClaim), out var revision) || revision <= 0)
         {
             throw ProtocolStorageOwner.Unavailable();

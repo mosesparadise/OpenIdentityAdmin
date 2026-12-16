@@ -88,13 +88,12 @@ internal sealed class ApplicationConsentPolicy
         scope.Owner.RunAsync(async current =>
         {
             var db = scope.Owner.Database;
-            await ApplicationOfflinePolicy.RequireDisabledAsync(db, id, current);
             var row = await db.Set<ApplicationConsentPolicy>().AsNoTracking().SingleOrDefaultAsync(value => value.ApplicationId == id, current);
             if (row?.ApplicationId != id)
             {
                 throw ProtocolStorageOwner.Unavailable();
             }
-            await row.ReadAsync(db, current);
+            await ApplicationOfflinePolicy.ReadAsync(db, row, await row.ReadAsync(db, current), current);
             return row.Fingerprint();
         }, token);
 

@@ -40,6 +40,7 @@ internal static class ManagedFormProof
     internal static ManagedHumanRequest Advance(ManagedHumanRequest prior, ManagedHumanResult result) => new()
     {
         MaximumAge = prior.MaximumAge,
+        Offline = prior.Offline,
         ForceConsent = prior.ForceConsent,
         Selector = prior.Selector,
         BrowserDigest = prior.BrowserDigest,

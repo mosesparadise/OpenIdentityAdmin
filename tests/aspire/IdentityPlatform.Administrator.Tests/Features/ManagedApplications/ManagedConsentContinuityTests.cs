@@ -45,7 +45,7 @@ public sealed class ManagedConsentContinuityTests(BootstrapFixture fixture)
     }
 
     /// <summary>Observe both HTTPS requests waiting on the same real database session before releasing the governance lock.</summary>
-    private static async Task<HttpResponseMessage[]> CompeteAsync(ManagedCacheTestContext test,
+    internal static async Task<HttpResponseMessage[]> CompeteAsync(ManagedCacheTestContext test,
         Func<Task<HttpResponseMessage>> first, Func<Task<HttpResponseMessage>> second)
     {
         await using var scope = test.Http.Scope();

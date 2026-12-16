@@ -4,6 +4,7 @@ using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
 using OpenIddict.EntityFrameworkCore.Models;
 
 namespace IdentityPlatform.Infrastructure.Features.Applications;
@@ -57,9 +58,26 @@ internal sealed class ConsentAuthority(string mode, string fingerprint, ConsentD
             return null;
         }
         var stored = await policy.ReadAsync(db, current);
+        await ApplicationOfflinePolicy.ReadAsync(db, policy, stored, current);
         if (policy.Mode == ConsentRules.Explicit)
         {
-            return state;
+            if (stored?.Offline != true)
+            {
+                return state;
+            }
+            var prefix = OpenIddictConstants.Permissions.Prefixes.Scope;
+            var scopes = state.Permissions.Where(value => value.StartsWith(prefix, StringComparison.Ordinal))
+                .Select(value => value[prefix.Length..]).Order(StringComparer.Ordinal).ToArray();
+            var enabled = registration.Revision == stored.RegistrationRevision && registration.CredentialRevision == stored.CredentialRevision &&
+                state.Permissions.Contains(OpenIddictConstants.Permissions.GrantTypes.RefreshToken) &&
+                stored.Registration == await RegistrationAsync(db, client, registration.ClientId, registration.Redirects, scopes, current);
+            return state with
+            {
+                Registration = registration with
+                {
+                    Offline = enabled
+                }
+            };
         }
         if (!state.IsOpenId || stored is not { ApprovedAtRevision: > 0 } ||
             stored.RegistrationRevision != registration.Revision || stored.CredentialRevision != registration.CredentialRevision ||

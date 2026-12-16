@@ -98,7 +98,8 @@ internal static class ManagedApplicationProfile
         value.ConsentType == OpenIddictConstants.ConsentTypes.Explicit && ApplicationEditorRules.IsClientId(value.ClientId) &&
         ApplicationEditorRules.IsText(value.DisplayName, ApplicationProjection.DisplayNameLength) &&
         value.RedirectUris.Count is > 0 and <= ApplicationEditorRules.MaximumRedirects && value.RedirectUris.All(uri => callback(uri.OriginalString)) &&
-        value.Permissions.IsSupersetOf(Permissions) && AdditionalPermissions(value.Permissions, Permissions) && value.Requirements.SetEquals(Requirements) && value.PostLogoutRedirectUris.Count == 0 &&
+        value.Permissions.IsSupersetOf(Permissions) && AdditionalPermissions(value.Permissions, value.ClientType == OpenIddictConstants.ClientTypes.Confidential
+            ? [.. Permissions, OpenIddictConstants.Permissions.GrantTypes.RefreshToken] : Permissions) && value.Requirements.SetEquals(Requirements) && value.PostLogoutRedirectUris.Count == 0 &&
         hasKey == (value.JsonWebKeySet is not null) && value.Properties.Count == 0 && value.Settings.Count == 0 && value.DisplayNames.Count == 0;
 
     /// <summary>Rejects extra endpoints/grants and reserved or oversized scope names without requiring disabled assignments to disappear.</summary>

@@ -153,12 +153,20 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
     }
 
     /// <summary>Uses the same client authentication and endpoint as code exchange, changing only the grant and its input credential.</summary>
-    internal Task<HttpResponseMessage> RefreshAsync(string value) =>
-        SendTokenAsync(new Dictionary<string, string>
+    internal Task<HttpResponseMessage> RefreshAsync(string value, string? scopes = null, HttpClient? client = null,
+        string? secret = null, string? assertion = null)
+    {
+        var form = new Dictionary<string, string>
         {
             [Grant] = OpenIddictConstants.GrantTypes.RefreshToken,
             [OpenIddictConstants.Parameters.RefreshToken] = value
-        });
+        };
+        if (scopes is not null)
+        {
+            form.Add(OpenIddictConstants.Parameters.Scope, scopes);
+        }
+        return SendTokenAsync(form, secret, client, assertion: assertion);
+    }
 
     /// <summary>Sends a single form with the selected client authentication method and no automatic retries.</summary>
     private async Task<HttpResponseMessage> SendTokenAsync(Dictionary<string, string> parameters, string? secret = null,

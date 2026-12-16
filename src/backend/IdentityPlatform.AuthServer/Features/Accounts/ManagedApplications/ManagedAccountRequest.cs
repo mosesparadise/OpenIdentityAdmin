@@ -10,6 +10,7 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.ManagedApplications;
 internal static class ManagedAccountRequest
 {
     internal const string Decision = "Decision";
+    internal const string Offline = "offline";
     internal const string Remember = "remember";
     internal const string Approve = "approve";
     internal const string Deny = "deny";

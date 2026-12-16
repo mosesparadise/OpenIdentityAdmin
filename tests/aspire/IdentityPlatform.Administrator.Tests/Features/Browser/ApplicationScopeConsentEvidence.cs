@@ -31,6 +31,32 @@ internal static class ApplicationScopeConsentEvidence
         await ManagedConsentTest.DeniedAsync(after);
     }
 
+    /// <summary>Verify all three decisions and personal withdrawal with real browser forms and a server-side relying party.</summary>
+    internal static async Task OfflineDecisionsAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
+        ApplicationEditorRegistration registration)
+    {
+        var cancelled = await JourneyAsync(environment, page, relyingParty, registration, null, false, BrowserConsent.Offline);
+        relyingParty.EndDenied(cancelled);
+        const string security = "/account/administrator/security", withdraw = "Withdraw offline access", enter = "Enter";
+        const string scope = "openid offline_access", refresh = "refresh_token";
+        var once = await JourneyAsync(environment, page, relyingParty, registration, null, true, BrowserConsent.SignInOnly);
+        Assert.False(once.Body.TryGetProperty(refresh, out _));
+        var approved = await JourneyAsync(environment, page, relyingParty, registration, new ManagedTokenProjection(scope), true, BrowserConsent.Offline);
+        Assert.True(!string.IsNullOrEmpty(approved.Body.GetProperty(refresh).GetString()));
+        await page.GotoAsync(new Uri(environment.Profile.Issuer, security).AbsoluteUri);
+        var button = page.GetByRole(AriaRole.Button, new()
+        {
+            Name = withdraw,
+            Exact = true
+        });
+        await Assertions.Expect(button).ToBeVisibleAsync();
+        await BrowserLoginPresentation.PageAsync(page, dark: false);
+        await BrowserLoginPresentation.PageAsync(page, dark: true);
+        await button.PressAsync(enter);
+        await Assertions.Expect(button).ToHaveCountAsync(0);
+        await BrowserSecretOracle.StorageAsync(page, [.. approved.Secrets, .. once.Secrets]);
+    }
+
     private const string Requested = "browser.orders.read openid";
     private const string Resource = "browser-orders-api";
     private const string ConsentHeading = "Review access";
@@ -86,7 +112,30 @@ internal static class ApplicationScopeConsentEvidence
         }
         return await ManagedBrowserJourney.RunAsync(page, relyingParty, registration, journey.Lease.Username, journey.Lease.Password,
             () => IssuerContinuationProviderFixture.UnusedCodeAsync(journey), environment.Issuer.Account.ActorId, approve,
-            choice == BrowserConsent.Once ? PresentationAsync : choice == BrowserConsent.Forced ? ForcedAsync : null, projection, choice);
+            choice == BrowserConsent.Once ? PresentationAsync : choice == BrowserConsent.Forced ? ForcedAsync :
+                choice == BrowserConsent.Offline ? OfflineAsync : null, projection, choice);
+    }
+
+    /// <summary>Verify separate affirmative and sign-in-only actions, the absolute deadline and a visible withdrawal path.</summary>
+    private static async Task OfflineAsync(IPage page)
+    {
+        const string offline = "#consent-offline", once = "#consent-approve", deadline = "#offline-details time";
+        const string details = "#offline-details", withdraw = "Withdraw offline access";
+        const string cancel = "#consent-deny";
+        if (await page.GetByRole(AriaRole.Heading, new()
+        {
+            Name = ConsentHeading,
+            Exact = true
+        }).CountAsync() != 0)
+        {
+            await Assertions.Expect(page.Locator(offline)).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(cancel)).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(once)).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(deadline)).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(details)).ToContainTextAsync(withdraw);
+        }
+        await BrowserLoginPresentation.PageAsync(page, dark: false);
+        await BrowserLoginPresentation.PageAsync(page, dark: true);
     }
 
     /// <summary>Only a one-time decision may be presented for a forced exception. Verify both themes and accessible controls.</summary>

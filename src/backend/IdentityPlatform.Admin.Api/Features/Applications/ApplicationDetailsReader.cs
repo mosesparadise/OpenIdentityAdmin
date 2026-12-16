@@ -82,7 +82,8 @@ internal static class ApplicationDetailsReader
             policy.Retired, retirement, origins),
             ApplicationVersion.Create(row.Id, policy.Revision), descriptor.Permissions
                 .Where(value => value.StartsWith(OpenIddictConstants.Permissions.Prefixes.Scope, StringComparison.Ordinal))
-                .Select(value => value[OpenIddictConstants.Permissions.Prefixes.Scope.Length..]).Order(StringComparer.Ordinal).ToArray());
+                .Select(value => value[OpenIddictConstants.Permissions.Prefixes.Scope.Length..]).Order(StringComparer.Ordinal).ToArray(),
+            descriptor.Permissions.Contains(OpenIddictConstants.Permissions.GrantTypes.RefreshToken));
     }
 
     /// <summary>Reads a bounded native key set solely for an explicitly approved managed identity and validates it without exposing it in the response.</summary>
@@ -178,4 +179,4 @@ internal static class ApplicationDetailsReader
 }
 
 /// <summary>Retains one bounded already validated native observation without exposing additional fields through existing editor contracts.</summary>
-internal sealed record ApplicationDetailsSnapshot(ApplicationDetails? Details, string? Version, IReadOnlyList<string>? Scopes);
+internal sealed record ApplicationDetailsSnapshot(ApplicationDetails? Details, string? Version, IReadOnlyList<string>? Scopes, bool Refresh = false);

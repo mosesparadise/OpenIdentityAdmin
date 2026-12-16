@@ -220,8 +220,10 @@ internal sealed class ManagedBrowserRelyingParty(Func<string, string>? signAsser
     /// <summary>Rejects every missing, duplicated or extra token-response member before cryptographic verification.</summary>
     internal static void RequireResponse(JsonElement body, ManagedTokenProjection? projection)
     {
-        var fields = body.EnumerateObject().Select(field => TokenFields.Contains(field.Name, StringComparer.Ordinal) ? field.Name : UnexpectedField);
-        Assert.Equal(TokenFields, fields.Order(StringComparer.Ordinal));
+        var expected = projection?.Scope.Split(' ').Contains(OpenIddictConstants.Scopes.OfflineAccess) == true
+            ? TokenFields.Append(OpenIddictConstants.Parameters.RefreshToken).Order(StringComparer.Ordinal).ToArray() : TokenFields;
+        var fields = body.EnumerateObject().Select(field => expected.Contains(field.Name, StringComparer.Ordinal) ? field.Name : UnexpectedField);
+        Assert.Equal(expected, fields.Order(StringComparer.Ordinal));
         Assert.True(body.GetProperty(TypeField).GetString() == Bearer && body.GetProperty(ScopeField).GetString() == (projection?.Scope ?? OpenId) &&
             body.GetProperty(ExpiryField).GetInt64() is > 0 and <= LifetimeSeconds);
     }

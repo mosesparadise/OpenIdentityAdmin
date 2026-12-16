@@ -13,8 +13,10 @@
 - [x] Record the owner's [A-012 decision](../../docs/approval.md).
 - [x] OR06a · Reserve offline policy administration in the versioned PlatformAdministrator bundle. Verify fresh bootstrap, historic receipts, specialist isolation and downgrade protection.
 - [x] OR06b · Initialize independent disabled policies on upgrade, create and clone on both databases. Verify rollback, drift and replay.
-- [ ] OR07 · Implement the privileged, MFA-bound review and withdrawal operation, management contracts, BFF and accessible UI.
-- [ ] OR08 · Require separate account consent and personal withdrawal for the same eligible subjects.
-- [ ] OR09 · Link the offline session, current disclosure policy, narrowing and absolute expiry to the grant.
-- [ ] OR10 · Enforce single-use rotation and failure-safe issuance.
-- [ ] OR11 · Revoke the family on replay. Prove races, recovery and two-host enforcement before enabling refresh.
+- [x] OR07 · Implement the privileged, MFA-bound review and withdrawal operation, management contracts, BFF and accessible UI.
+- [x] OR08 · Require separate account consent and personal withdrawal for the same eligible subjects.
+- [x] OR09 · Link the offline session, current disclosure policy, narrowing and absolute expiry to the grant.
+- [x] OR10 · Enforce single-use rotation and failure-safe issuance.
+- [x] OR11 · Revoke the family on replay. Prove races, recovery and two-host enforcement before enabling refresh.
+
+[Verification and limitations](verification.md#or0711--internal-managed-renewal) · [Operator recovery](../../docs/operations/administrator-accounts.md#managed-offline-access) · Production remains outside A-012.

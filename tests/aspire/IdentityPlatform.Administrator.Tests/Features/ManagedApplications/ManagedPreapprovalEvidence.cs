@@ -18,7 +18,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 internal sealed class ManagedPreapprovalEvidence(ManagedCacheTestContext test)
 {
     private const string First = "first-party", External = "external", Explicit = "explicit", Force = "consent";
-    private const string Endpoint = "/api/v1/applications/", Suffix = "/consent-policy", Reason = "configuration";
+    private const string Endpoint = "/api/v1/applications/", Suffix = "/access-policy", Reason = "configuration";
     private const string Continue = "id=\"continue-link\"", Remember = "consent-remember", Once = "Allow sign-in once";
     private const string Approved = "Your organization approved", FirstAudit = "managed-first-party-sign-in", ExternalAudit = "managed-external-sign-in";
     private const string Refused = "managed-preapproval-denied";

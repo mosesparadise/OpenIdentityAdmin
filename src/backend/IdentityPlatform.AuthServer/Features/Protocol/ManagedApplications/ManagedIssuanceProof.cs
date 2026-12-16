@@ -30,7 +30,15 @@ internal sealed class ManagedIssuanceProof
         response = new(signIn, callback, ManagedResponseRules.Allows);
         expected = signIn.EndpointType == OpenIddictServerEndpointType.Authorization
             ? [OpenIddictConstants.TokenTypeIdentifiers.Private.AuthorizationCode]
-            : [OpenIddictConstants.TokenTypeIdentifiers.AccessToken, OpenIddictConstants.TokenTypeIdentifiers.IdentityToken];
+            : [OpenIddictConstants.TokenTypeIdentifiers.AccessToken];
+        if (signIn.GenerateIdentityToken)
+        {
+            expected.Add(OpenIddictConstants.TokenTypeIdentifiers.IdentityToken);
+        }
+        if (signIn.GenerateRefreshToken)
+        {
+            expected.Add(OpenIddictConstants.TokenTypeIdentifiers.RefreshToken);
+        }
         if (Find(signIn.Transaction) is not null || NativeIssuanceProof.Find(signIn.Transaction) is not null || ManagedCacheProof.Find(signIn.Transaction) is not null)
         {
             throw ProtocolStorageOwner.Unavailable();
@@ -79,7 +87,15 @@ internal sealed class ManagedIssuanceProof
     });
 
     /// <summary>Observes the actual native query/JSON formatter without sharing administrator publication permits.</summary>
-    internal ValueTask FormatAsync(OpenIddictServerEvents.BaseRequestContext context, Func<ValueTask> native) => GuardAsync(() => response.ObserveAsync(context, native));
+    internal ValueTask FormatAsync(OpenIddictServerEvents.BaseRequestContext context, Func<ValueTask> native) => GuardAsync(() =>
+    {
+        // Native formatting can omit scope when the requested subset is exact. Always report the committed ceiling.
+        if (signIn.Request.IsRefreshTokenGrantType() && !signIn.Response.HasParameter(OpenIddictConstants.Parameters.Scope))
+        {
+            signIn.Response.Scope = string.Join(' ', signIn.Principal!.GetScopes());
+        }
+        return response.ObserveAsync(context, native);
+    });
 
     /// <summary>Checks exact created rows, prepared principals and final native output after response callbacks finish.</summary>
     internal async ValueTask<bool> VerifyAsync(string application, CancellationToken token)
@@ -94,11 +110,13 @@ internal sealed class ManagedIssuanceProof
         foreach (var (type, entry) in tokens)
         {
             requirePrepared(type == OpenIddictConstants.TokenTypeIdentifiers.Private.AuthorizationCode ? signIn.AuthorizationCodePrincipal! :
+                type == OpenIddictConstants.TokenTypeIdentifiers.RefreshToken ? signIn.RefreshTokenPrincipal! :
                 type == OpenIddictConstants.TokenTypeIdentifiers.AccessToken ? signIn.AccessTokenPrincipal! : signIn.IdentityTokenPrincipal!, type);
             var matches = type switch
             {
                 OpenIddictConstants.TokenTypeIdentifiers.Private.AuthorizationCode => entry.Matches(signIn.AuthorizationCodePrincipal, signIn.AuthorizationCode),
                 OpenIddictConstants.TokenTypeIdentifiers.AccessToken => entry.Matches(signIn.AccessTokenPrincipal, signIn.AccessToken),
+                OpenIddictConstants.TokenTypeIdentifiers.RefreshToken => entry.Matches(signIn.RefreshTokenPrincipal, signIn.RefreshToken),
                 OpenIddictConstants.TokenTypeIdentifiers.IdentityToken => entry.Matches(signIn.IdentityTokenPrincipal, signIn.IdentityToken),
                 _ => false
             };

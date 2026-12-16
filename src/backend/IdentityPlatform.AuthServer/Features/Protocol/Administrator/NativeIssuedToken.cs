@@ -31,7 +31,7 @@ internal sealed class NativeIssuedToken
         principal = context.Principal;
         type = context.TokenType;
         preparedClaims = ProtocolTokenDescriptorSnapshot.Claims(principal, omitIdentifier: true);
-        reference = type is OpenIddictConstants.TokenTypeIdentifiers.Private.RequestToken or OpenIddictConstants.TokenTypeIdentifiers.Private.AuthorizationCode;
+        reference = type is OpenIddictConstants.TokenTypeIdentifiers.Private.RequestToken or OpenIddictConstants.TokenTypeIdentifiers.Private.AuthorizationCode or OpenIddictConstants.TokenTypeIdentifiers.RefreshToken;
         preparation = new(context.SecurityTokenDescriptor, context.Options.JsonWebTokenHandler, typeof(JsonWebTokenHandler), reference,
             context.Options.SigningCredentials, context.Options.EncryptionCredentials);
         if (!context.CreateTokenEntry || context.IsReferenceToken != reference || context.PersistTokenPayload != reference ||

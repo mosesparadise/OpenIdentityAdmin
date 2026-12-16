@@ -13,10 +13,12 @@ public sealed record ConsentChange(string Mode, [property: MaxLength(ConsentRule
 public sealed record ConsentReview(ApplicationDetails Application, string[] AdditionalScopes, string Mode, string PolicyVersion,
     string[] Subjects, bool Current, string ProposedMode, string[] ResolvedSubjects, string Review, DateTimeOffset ExpiresAt);
 
-/// <summary>Defines the sign-in-only consent contract shared by both authenticated surfaces.</summary>
+/// <summary>Defines the sign-in and offline consent contract shared by both authenticated surfaces.</summary>
 /// <example><code>if (!ConsentRules.Valid(input, commit: true)) return Results.BadRequest();</code></example>
 public static class ConsentRules
 {
+    public const string Offline = "offline";
+    public const string AccessSuffix = "/access-policy";
     public const string Suffix = "/consent-policy";
     public const string Explicit = "explicit", FirstParty = "first-party", External = "external";
     public const int AccountLimit = 16;
@@ -26,7 +28,7 @@ public static class ConsentRules
     /// <example><code>var valid = ConsentRules.Population("external", [localAccountId]);</code></example>
     public static bool Population(string mode, string[] subjects) => subjects is { Length: <= AccountLimit } &&
         (mode == External ? subjects.Length > 0 && subjects.All(UserProfileRules.IsId) &&
-            subjects.Distinct(StringComparer.Ordinal).Count() == subjects.Length : mode is FirstParty or Explicit && subjects.Length == 0);
+            subjects.Distinct(StringComparer.Ordinal).Count() == subjects.Length : mode is FirstParty or Explicit or Offline && subjects.Length == 0);
 
     /// <summary>Rejects ambiguous confirmations, fabricated reason vocabulary and requests with the wrong decision shape.</summary>
     /// <example><code>var previewAllowed = ConsentRules.Valid(input, commit: false);</code></example>

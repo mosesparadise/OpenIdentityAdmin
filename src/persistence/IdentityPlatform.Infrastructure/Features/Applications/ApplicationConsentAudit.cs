@@ -35,7 +35,7 @@ internal sealed class ApplicationConsentAudit
 }
 
 /// <summary>Freezes the approved registration and verified subject bindings independently of remembered user grants.</summary>
-internal sealed record ConsentDecision(Guid AuditId, long RegistrationRevision, long CredentialRevision, string Registration, ApprovedAccount[] Accounts, long ApprovedAtRevision = 0);
+internal sealed record ConsentDecision(Guid AuditId, long RegistrationRevision, long CredentialRevision, string Registration, ApprovedAccount[] Accounts, long ApprovedAtRevision = 0, bool Offline = false);
 
 /// <summary>Retains only the immutable account ID and a digest of the exact enrollment, authentication and factor generations.</summary>
 internal sealed record ApprovedAccount(string Id, string Binding);

@@ -22,6 +22,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     private const string Read = "applications.read";
     private const string Write = "applications.write";
     private const string Credentials = "applications.credentials";
+    private const string Offline = "applications.offline", Access = "/{id}/access-policy";
     private const string Preapprove = "applications.preapprove", Consent = "/{id}/consent-policy", ConsentSchema = "ConsentChange";
 
     private const string DeleteGrant = "users.delete", Deletion = "/deletion", DeletionJob = "/deletion-job", Resume = "/resume", Delete = "delete";
@@ -63,7 +64,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
 
-        string[][] permissions = [[Read], [Write], [Preapprove], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
+        string[][] permissions = [[Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
@@ -170,6 +171,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         foreach (var method in new[] { Get, Post, Put })
         {
             Assert.Equal(allowed.Contains(Preapprove), paths[collection + Consent]?[method] is not null);
+            Assert.Equal(allowed.Contains(Preapprove) && allowed.Contains(Offline), paths[collection + Access]?[method] is not null);
         }
         Assert.Equal(allowed.Contains(Preapprove), document[Components]?[Schemas]?[ConsentSchema] is not null);
         var read = allowed.Contains(Read);

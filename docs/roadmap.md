@@ -1,10 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M06-B offline access administration, 16 December 2026
+## Next — M06-C account and operator access management, 16 December 2026
 
-The owner approved [A-012](amendments/A-012-ordinary-refresh.md). [OR06](../specs/050-ordinary-refresh/tasks.md) reserves `applications.offline` for PlatformAdministrator and initializes independent, disabled decisions for confidential web clients. [Upgrade and recovery](operations/administrator-accounts.md#offline-access-authority-upgrade) · [Verification](../specs/050-ordinary-refresh/verification.md)
+Extend personal withdrawal beyond the offline grants available on the administrator security page. Cover current grants, administrator visibility into authorizations, token metadata and local sessions, subject revocation and measured cross-instance enforcement. Keep external validators and third-party sessions explicit in the limits.
 
-Next implement an audited, MFA-bound review and withdrawal operation. Refresh stays disabled pending separate account consent, personal withdrawal, fixed expiry and current authority checks, rotation and replay containment. The eight-hour cap applies to currently eligible administrators. A-011 remains limited to sign-in.
+## M06-B — Managed offline access, 16 December 2026
+
+[OR07–11](../specs/050-ordinary-refresh/tasks.md) implement [A-012](amendments/A-012-ordinary-refresh.md) for internal development. A reviewed confidential web application needs fresh account-holder approval for each family. Renewal rotates credentials, preserves the original deadline and permits scope reduction. Authenticated replay blocks and revokes that family. [Deployment and recovery](operations/administrator-accounts.md#managed-offline-access) cover both stores, personal withdrawal and the opt-in Development setting. The default remains disabled. See [verification and limits](../specs/050-ordinary-refresh/verification.md).
 
 ## Completed — M06-A managed consent trust, 16 December 2026
 
@@ -951,7 +953,7 @@ Prerequisites: milestones 003–005. Distinguish cookie, refresh, token-entry, a
 | Task | Deliverable and acceptance |
 | --- | --- |
 | M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). [049](../specs/049-consent-trust/verification.md) covers trusted first-party designation, external preapproval and withdrawal under [A-011](amendments/A-011-managed-consent-trust.md). |
-| M06-B | [050](../specs/050-ordinary-refresh/spec.md) covers existing denials and the permission and storage upgrade under [A-012](amendments/A-012-ordinary-refresh.md). Refresh activation, current authority and claims, narrowing, rotation, replay and concurrency remain open. Preserve separate administrator BFF requirements. |
+| M06-B | [050](../specs/050-ordinary-refresh/spec.md) covers explicit client review, account consent, current disclosure, narrowing, rotation, replay and personal withdrawal under [A-012](amendments/A-012-ordinary-refresh.md). Internal Development opt-in only. Preserve separate administrator BFF requirements. |
 | M06-C | User-owned grants and administrator authorization/token-metadata/local-session visibility; grant/subject revocation and cross-instance five-second enforcement with measured limits. |
 
 ## Milestone 007 — Device and protocol completion (partial)

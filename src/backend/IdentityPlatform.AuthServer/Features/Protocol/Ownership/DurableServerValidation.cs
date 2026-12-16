@@ -24,6 +24,13 @@ internal sealed class DurableServerValidation(IServiceScopeFactory factory, Open
         {
             return pilot.HandleAsync(context);
         }
+        if (context.Principal?.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.RefreshToken) == true &&
+            context.Transaction.Request?.IsRefreshTokenGrantType() == true)
+        {
+            // Defer status validation and any replay effect until the native client authentication dispatcher returns.
+            OfflineRedemption.Defer(context);
+            return ValueTask.CompletedTask;
+        }
         if (ManagedTokenBinding.Candidate(context.Principal))
         {
             return ValidateManagedAsync(context);

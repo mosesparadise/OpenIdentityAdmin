@@ -24,6 +24,12 @@ internal static class ManagedAuthenticationTime
             return null;
         }
         var proof = row.PasswordVerifiedAt ?? throw ProtocolStorageOwner.Unavailable();
+        return Attach(principal, proof);
+    }
+
+    /// <summary>Project only a verified original authentication time into the identity token.</summary>
+    internal static long Attach(ClaimsPrincipal principal, long proof)
+    {
         ((ClaimsIdentity)principal.Identity!).AddClaim(new Claim(OpenIddictConstants.Claims.AuthenticationTime,
             proof.ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64).SetDestinations(OpenIddictConstants.Destinations.IdentityToken));
         return proof;

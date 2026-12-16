@@ -17,10 +17,10 @@ internal static class ConsentTransport
 
     /// <summary>Retains only the server credential, canonical precondition and validated bytes; no redirects, cookies or mutation retries are introduced.</summary>
     internal static async Task<ConsentResult> SendAsync(HttpClient client, Uri target, BrowserAccessCredential access,
-        string id, ApplicationMutationRequest? mutation, CancellationToken token)
+        string id, ApplicationMutationRequest? mutation, bool accessPolicy, CancellationToken token)
     {
         using var request = new HttpRequestMessage(mutation?.Method ?? HttpMethod.Get,
-            new Uri(target.AbsoluteUri + Separator + Uri.EscapeDataString(id) + ConsentRules.Suffix));
+            new Uri(target.AbsoluteUri + Separator + Uri.EscapeDataString(id) + (accessPolicy ? ConsentRules.AccessSuffix : ConsentRules.Suffix)));
         request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access.Value);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(JsonType));
         if (mutation is not null)
@@ -39,11 +39,11 @@ internal static class ConsentTransport
         {
             return new((int)response.StatusCode, null, null);
         }
-        return await ParseAsync(response, id, mutation, token);
+        return await ParseAsync(response, id, mutation, accessPolicy, token);
     }
 
     /// <summary>Rejects malformed framing, foreign resource tags, account substitution and anything other than the exact successor version.</summary>
-    private static async Task<ConsentResult> ParseAsync(HttpResponseMessage response, string id, ApplicationMutationRequest? mutation, CancellationToken token)
+    private static async Task<ConsentResult> ParseAsync(HttpResponseMessage response, string id, ApplicationMutationRequest? mutation, bool accessPolicy, CancellationToken token)
     {
         var tag = response.Headers.ETag?.ToString();
         if (response.StatusCode != HttpStatusCode.OK || response.Headers.Location is not null || !ApplicationVersion.IsCanonical(tag) ||
@@ -59,7 +59,7 @@ internal static class ConsentTransport
             throw new InvalidDataException();
         }
         var output = ApplicationJson.Parse<ConsentReview>(bytes);
-        if (!Valid(output, id, mutation, tag!))
+        if (!accessPolicy && output.Mode == ConsentRules.Offline || !Valid(output, id, mutation, tag!))
         {
             throw new InvalidDataException();
         }

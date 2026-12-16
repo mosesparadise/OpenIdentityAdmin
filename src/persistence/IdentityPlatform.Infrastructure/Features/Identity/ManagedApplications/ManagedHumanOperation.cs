@@ -27,6 +27,11 @@ internal static class ManagedHumanOperation
             var registration = await ManagedHumanBinding.NativeAsync(scope, request, row, token);
             registration = await registration.ObserveAsync(scope, token);
             ProtocolStorageAmbient.Current!.Request.RestrictPublication(DateTimeOffset.FromUnixTimeSeconds(Math.Min(row.ExpiresAt, registration.ExpiresAt)));
+            if (request.Offline && (!registration.Offline || !request.ForceConsent || action == ManagedHumanAction.Remember) ||
+                !request.Offline && action == ManagedHumanAction.Offline)
+            {
+                throw ProtocolStorageOwner.Unavailable();
+            }
             var disclosure = await ManagedScopeDisclosure.ReadAsync(scope, row, token);
             var original = FactorBinding.Digest(row);
             var grant = registration.Consent is null ? await ManagedConsentGrant.SelectAsync(scope, row, action, request, token) : null;
@@ -35,6 +40,10 @@ internal static class ManagedHumanOperation
                 throw ProtocolStorageOwner.Unavailable();
             }
             var transition = await scope.Owner.RunAsync(current => ExecuteAsync(scope, locks, request, row, action, browser, proof, grant, registration.Consent, current), token, write: true);
+            if (transition.Accepted && action == ManagedHumanAction.Offline)
+            {
+                await OfflineApproval.SaveAsync(scope, row, registration, request, token);
+            }
             if (!registration.Matches(await ManagedHumanBinding.NativeAsync(scope, request, row, token)) ||
                 !await ManagedConsentGrant.CurrentAsync(scope, registration!, row, token))
             {
@@ -51,7 +60,8 @@ internal static class ManagedHumanOperation
                 await scope.Owner.RunAsync(current => new ValueTask(transition.Snapshot.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current)), token);
             }
             await transaction.CommitAsync(token);
-            result = new(transition.Accepted, row.State, row.Revision, registration.ClientId, row.ExpiresAt, transition.NeedsDummyWork, disclosure, registration.Consent is not null);
+            result = new(transition.Accepted, row.State, row.Revision, registration.ClientId, row.ExpiresAt, transition.NeedsDummyWork, disclosure, registration.Consent is not null,
+                request.Offline && row.MfaVerifiedAt is { } mfa ? OfflineSession.Deadline(mfa, registration.ExpiresAt) : null);
         }
         return result;
     }
@@ -165,7 +175,7 @@ internal static class ManagedHumanOperation
         {
             return account is not null && await authentication.MfaAsync(ceremony, account, row, request.Correlation, proof!);
         }
-        if (row.State == ManagedLoginState.PendingConsent && action is ManagedHumanAction.Approve or ManagedHumanAction.Deny or ManagedHumanAction.Remember)
+        if (row.State == ManagedLoginState.PendingConsent && action is ManagedHumanAction.Approve or ManagedHumanAction.Deny or ManagedHumanAction.Remember or ManagedHumanAction.Offline)
         {
             if (account is null || row.MfaVerifiedAt is null)
             {

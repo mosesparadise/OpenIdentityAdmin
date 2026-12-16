@@ -78,7 +78,8 @@ internal sealed class NativeTokenTransport(string clientId)
         if (registration.Profile == ApplicationKeyApproval.WebProfile)
         {
             return !publicCode && request is not null && request.Headers.Authorization.Count == 0 && request.Headers.Origin.Count == 0 &&
-                ManagedAssertionTransport.MatchesGrant(transaction, registration.ClientId, OpenIddictConstants.GrantTypes.AuthorizationCode) &&
+                ManagedAssertionTransport.MatchesGrant(transaction, registration.ClientId,
+                    transaction.Request?.IsRefreshTokenGrantType() == true ? OpenIddictConstants.GrantTypes.RefreshToken : OpenIddictConstants.GrantTypes.AuthorizationCode) &&
                 receipt is not null && receipt.MatchesWeb(transaction, registration);
         }
         if (receipt is not null || transaction.Request?.ClientAssertion is not null || ManagedAssertionTransport.Matches(transaction, registration.ClientId))

@@ -30,14 +30,18 @@ internal sealed class ConsentCommitObservation : DbTransactionInterceptor
     }
 
     /// <summary>Prove the same token is valid at both endpoints before timing, retaining independent clocks and actual TLS validation.</summary>
-    internal async Task WithdrawAsync(ManagedCacheTestContext test, string provider, string access, Func<Task<HttpResponseMessage>> withdraw)
+    internal async Task WithdrawAsync(ManagedCacheTestContext test, string provider, string access, Func<Task<HttpResponseMessage>> withdraw, Action<IServiceCollection>? configure = null)
     {
         var environment = test.Http.Environment;
         var journey = environment.Issuer.Account.Journey;
         using var endpoint = new BrowserHttpsEndpoint();
         var clock = new FactorClock(TimeProvider.System);
         await using var peer = await BrowserIssuerHost.CreateHttpsAsync(journey, provider, environment.Profile.Registration,
-            environment.Profile.ClientUri, endpoint, configure: services => services.AddSingleton<TimeProvider>(clock), managed: true);
+            environment.Profile.ClientUri, endpoint, configure: services =>
+            {
+                configure?.Invoke(services);
+                services.AddSingleton<TimeProvider>(clock);
+            }, managed: true);
         Assert.Same(clock, peer.Services.GetRequiredService<TimeProvider>());
         Assert.NotSame(clock, journey.Clock);
         using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = endpoint.Address };
