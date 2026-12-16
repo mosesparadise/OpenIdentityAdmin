@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
-using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Administrator.Tests.Fixtures.Governance;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Applications;
@@ -158,9 +157,8 @@ internal sealed class ManagedPreapprovalEvidence(ManagedCacheTestContext test)
     private async Task<ManagedTokenFlow> BeginAsync(string? prompt)
     {
         var journey = test.Http.Environment.Issuer.Account.Journey;
-        var accepted = await IssuerContinuationProviderFixture.AcceptedCodesAsync(journey);
-        await FactorOracle.PrepareUnusedCodeAsync(journey.Seed, accepted.ToHashSet(StringComparer.Ordinal), Token);
-        var flow = new ManagedTokenFlow(test);
+        var proof = await IssuerContinuationProviderFixture.PrepareStableCodeAsync(journey);
+        var flow = new ManagedTokenFlow(test, preparedFactor: proof);
         await flow.CacheAsync(prompt);
         return flow;
     }
