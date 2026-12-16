@@ -61,8 +61,21 @@ internal sealed class ConsentSuspension
         }
         marker.Through = sequence;
         await db.SaveChangesAsync(token);
-        var saved = await db.Set<ConsentSuspension>().AsNoTracking().SingleAsync(row => row.Subject == key, token);
-        if (saved.Subject != key || saved.Through != sequence)
+        await RequireSavedAsync(db, key, sequence, token);
+    }
+
+    /// <summary>Read after every audit callback while the original governance transaction still owns the subject.</summary>
+    internal static async Task RequireCurrentAsync(DbContext db, string subject, CancellationToken token)
+    {
+        var sequence = await SequenceAsync(db, token);
+        await RequireSavedAsync(db, FactorBinding.Digest(subject), sequence, token);
+    }
+
+    /// <summary>Reject a missing or modified suspension even if the initially tracked entity still appears correct.</summary>
+    private static async Task RequireSavedAsync(DbContext db, string key, long sequence, CancellationToken token)
+    {
+        var saved = await db.Set<ConsentSuspension>().AsNoTracking().SingleOrDefaultAsync(row => row.Subject == key, token);
+        if (db.Database.CurrentTransaction is null || sequence <= 0 || saved?.Subject != key || saved.Through != sequence)
         {
             throw ProtocolStorageOwner.Unavailable();
         }

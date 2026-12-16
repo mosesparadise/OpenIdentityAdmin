@@ -93,6 +93,14 @@ internal sealed class ManagedPreapprovalEvidence(ManagedCacheTestContext test)
     /// <summary>Submit a fresh preview and its exact confirmation using the real native administrator credential.</summary>
     private async Task ChangeAsync(string mode, string[] subjects)
     {
+        var confirm = await PreviewAsync(mode, subjects);
+        using var saved = await confirm();
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+    }
+
+    /// <summary>Keep the original ETag and review for a controlled race or a deliberately stale submission.</summary>
+    internal async Task<Func<Task<HttpResponseMessage>>> PreviewAsync(string mode, string[] subjects)
+    {
         var path = Endpoint + Uri.EscapeDataString(test.Id) + Suffix;
         using var read = await test.Http.CatalogueAsync(HttpMethod.Get, path);
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
@@ -107,8 +115,16 @@ internal sealed class ManagedPreapprovalEvidence(ManagedCacheTestContext test)
             Review = result.Review,
             Confirmed = true
         };
-        using var saved = await test.Http.CatalogueAsync(HttpMethod.Put, path, JsonSerializer.Serialize(confirmation, JsonSerializerOptions.Web), version);
-        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var body = JsonSerializer.Serialize(confirmation, JsonSerializerOptions.Web);
+        return () => test.Http.CatalogueAsync(HttpMethod.Put, path, body, version);
+    }
+
+    /// <summary>Recover the current policy through an independent authenticated read after an interrupted operation.</summary>
+    internal async Task<ConsentReview> ReadAsync()
+    {
+        using var response = await test.Http.CatalogueAsync(HttpMethod.Get, Endpoint + Uri.EscapeDataString(test.Id) + Suffix);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<ConsentReview>(Token))!;
     }
 
     /// <summary>Require MFA, an inert continuation, a distinct use audit and real signed tokens with the usual opaque subject.</summary>
@@ -116,7 +132,7 @@ internal sealed class ManagedPreapprovalEvidence(ManagedCacheTestContext test)
         await ManagedRememberedTests.ExchangeAsync(test, await ApprovedAsync(expected));
 
     /// <summary>Verify authorization before resuming the request or issuing any credentials.</summary>
-    private async Task<ManagedTokenFlow> ApprovedAsync(string expected)
+    internal async Task<ManagedTokenFlow> ApprovedAsync(string expected = FirstAudit)
     {
         var flow = await BeginAsync(null);
         using var response = await flow.CompleteFactorsAsync();
@@ -150,7 +166,7 @@ internal sealed class ManagedPreapprovalEvidence(ManagedCacheTestContext test)
     }
 
     /// <summary>Check suspension independently of native revocation, security stamps and the registration revision.</summary>
-    private async Task SuspendAsync()
+    internal async Task SuspendAsync()
     {
         await using var scope = test.Http.Scope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();

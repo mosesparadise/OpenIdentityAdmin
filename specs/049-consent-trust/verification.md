@@ -116,10 +116,41 @@ Two [hosted attempts](https://github.com/mosesparadise/OpenIdentityAdmin/actions
 
 Thirteen archive controls passed locally. The native APT index enumeration against a temporary configuration kept all four Ubuntu suites and excluded the synthetic vendor package feed. The check used no downloads.
 
-## Remaining evidence for A-011
+## CT06 · Continuing authority and recovery
 
-| Scenario | Acceptance evidence |
+[PR #225](https://github.com/mosesparadise/OpenIdentityAdmin/pull/225) delivered the issuer checks. This acceptance work uses disposable accounts and applications. The [recovery drill](../../docs/operations/administrator-accounts.md#recovery-drill) covers the operator response.
+
+| Item and requirements | Scenarios and independent observations |
 | --- | --- |
-| CT06 · FR-08/10/17/18, NFR-01/05/08 | Change or revoke the decision between MFA, code, exchange and UserInfo. Test concurrent writes, clone, retirement, credential changes, account recovery, grant revocation and cross-instance enforcement with independent clocks and redacted evidence. |
+| CT06a · FR-10/17, NFR-05 | `ManagedConsentContinuityTests.Given_WarmIssuerPeers…` warms a real access token on two independent HTTPS issuer hosts with the same canonical issuer and database. Each has its own service provider and clock. `ConsentCommitObservation` starts the monotonic clock in the provider callback for the selected withdrawal. Require both UserInfo calls to return the empty unauthorized challenge within five seconds of that commit. |
+| CT06b · FR-08/10/17 | The same withdrawal invalidates a completed MFA interaction before code issuance and a separate issued code before exchange. `Given_DesignatedClient…` requires an independently explicit disabled clone, real client disablement, grant job reconciliation and re-enablement, credential replacement and permanent retirement. Reopening the client never recovers an earlier exception. `AccountRecoveryHttpTests` checks the subject suspension alongside session, authorization and token revocation. |
+| CT06c · FR-08/17/18, NFR-01 | `Given_ReviewedPolicy…` changes only the subject suspension between preview and confirmation. The stale review receives 412. A fresh first-party and an external confirmation then compete at one version. Both requests must be visible as database waiters before release. Require one success, one precondition failure, one version advance, the winning population and one matching audit witness. |
+| CT06d · FR-17/18, NFR-08 | `ConsentPolicyUpgradeTests` inserts the historical JSON shape and its linked audit in the actual predecessor schema. Compare every pre-existing table and row by fingerprint. Verify an empty suspension table, absence of a new approval sequence, idempotent replay and guarded downgrade. |
+| CT06e · FR-08/17/19, NFR-01/08 | `Given_LegacyApproval…` uses a real HTTPS-created registration. Restoring the older representation with a matching witness blocks ordinary and forced requests without new native state. A new privileged decision restores the working exchange. `ApplicationScopeBrowserTests` exercises cancellation and keyboard confirmation of withdrawal, reads the updated policy and checks the same token before and after the UI operation. |
 
-Run each applicable case on PostgreSQL and SQL Server. Exercise the protected management and sign-in journeys with Chromium and WebKit, keyboard navigation, theme changes and accessibility checks. Include negative mutation controls and per-module coverage in one hosted attempt. These are planned checks for the approved capability.
+### Regression and review
+
+The security review highlighted the interval between writing a subject suspension and saving the final audit. In the original build, `AccountDisablementHttpTests` removed the tracked marker during the audit save and received HTTP 200 on **both** providers. The committed disablement could then lack the suspension required for future sign-in decisions. The handler now verifies the exact persisted subject digest and governance sequence again before commit. Account-changing authentication, passkey and governance transactions also retain the subject independently of the tracked marker and recheck it after their final writes.
+
+The acceptance case requires a failed write to return 503 and preserve the original account version, credentials, native statuses, session and audit state. A subsequent successful disablement must persist the marker. The test review requested an intact predecessor witness to distinguish missing history from malformed JSON. Architecture review called for real database waiters, warm independent issuer roots and commit-based timing. The scenarios above include each control.
+
+### Test selection and limits
+
+Native MTP discovery includes 3,281 administrator cases. Each provider has 165 managed application cases partitioned into admission (62), issuance (44), disclosure (43) and consent (16). The four consent drift cases run with admission. The consent group gains four continuity cases. These are separate, disjoint positive class filters. Existing deadlines, coverage floors and required reports remain in force.
+
+Timing covers online UserInfo denial on two separately hosted issuer roots within one test process. The same-provider peers use independent clocks backed by the host OS. The elapsed interval includes the management response and the last of the two complete denial checks. Code and exchange assertions follow that measurement. The result does not establish a production percentile, an offline JWT expiry bound or full platform load acceptance. Deliberate data drift is restricted to disposable tests.
+
+### Local verification · 16 December 2026
+
+The .NET SDK was 10.0.405. The fixtures used PostgreSQL 18 and SQL Server 2022. Commands used native MTP with `dotnet test --project <project> --no-restore --no-build --parallel none --filter-class` after building each test project. All 38 selected cases passed with zero skips.
+
+| Project and filter classes | Passed |
+| --- | ---: |
+| Persistence · `ConsentPolicyUpgradeTests` | 2 |
+| Administrator · `AccountDisablementHttpTests`, `AccountRecoveryHttpTests`, `Commands.RevocationTests`, `AdministratorPasskeyHttpTests`, `RecoveryFlowTests` | 20 |
+| Administrator · `ManagedConsentContinuityTests`, `ManagedRememberedTests`, `KeyedWebJourneyTests` | 14 |
+| Administrator · `ApplicationScopeBrowserTests` on Chromium 153.0.8010.12 | 2 |
+
+The first continuity run paired the new credential with a flow still using the old secret. Both providers correctly refused that exchange. The corrected fixture constructs the flow from the replacement registration. In the passing run, the interval to both complete UserInfo denials was **26.2 ms** for PostgreSQL and **25.3 ms** for SQL Server. The earlier measurements were 52.9 ms and 39.2 ms respectively. These are individual observations.
+
+The eight selection and scope suites passed 79 controls after adjusting the provider totals to include the new cases. `python3 scripts/test_mutations.py` passed 67 controls. `python3 scripts/check-static-analysis.py --self-test` passed after the final import cleanup, including the seeded analyzer and formatting controls. The hosted PR gate independently requires the two providers, Chromium and WebKit on the affected browser story, mutation runs, module coverage and final acceptance in one attempt. No manual or production run is claimed.

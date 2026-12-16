@@ -40,12 +40,8 @@ public sealed class AccountDisablementHttpTests(BootstrapFixture fixture)
         var tag = await ReadAsync(test, id, true);
         var before = await MembershipTestWire.StampsAsync(test, id);
         var evidence = await DisablementEvidence.SeedAsync(test, id);
-        fault.ArmedEvent = Audit;
-        await AccountEditorWire.DeniedAsync(SendAsync(test, id, Confirm, tag), HttpStatusCode.ServiceUnavailable);
-        Assert.Equal(1, fault.Fired);
-        Assert.Equal(tag, await ReadAsync(test, id, true));
+        await RequireRollbackAsync(test, fault, evidence, id, tag, flow.ExpectedSessionId!);
         Assert.Equal(before, await MembershipTestWire.StampsAsync(test, id));
-        await evidence.RequireAsync(test, id, flow.ExpectedSessionId!, revoked: false);
         var usable = pilot.Client.Prepare(prompt: OpenIddictConstants.PromptValues.None);
         using var positive = await browser.GetAsync(pilot.Client.StartUri(usable), token);
         Assert.Equal(1, usable.CallbackCount);
@@ -63,6 +59,22 @@ public sealed class AccountDisablementHttpTests(BootstrapFixture fixture)
         Assert.Equal(OpenIddictConstants.Errors.LoginRequired, silent.Error);
         Assert.True(string.IsNullOrEmpty(silent.Code));
         await PilotReplayJourney.RequireDeniedPasswordAsync(test.Environment, pilot.Client);
+    }
+
+    /// <summary>Fail at audit insertion and independently remove the pending suspension during a successful audit save.</summary>
+    private static async Task RequireRollbackAsync(ApplicationHttpFixture test, AccountEditorAuditFault fault,
+        DisablementEvidence evidence, string id, string tag, string session)
+    {
+        fault.ArmedEvent = Audit;
+        foreach (var drift in new[] { false, true })
+        {
+            fault.DropSuspension = drift;
+            var previous = fault.Fired;
+            await AccountEditorWire.DeniedAsync(SendAsync(test, id, Confirm, tag), HttpStatusCode.ServiceUnavailable);
+            Assert.Equal(previous + 1, fault.Fired);
+            Assert.Equal(tag, await ReadAsync(test, id, true));
+            await evidence.RequireAsync(test, id, session, revoked: false);
+        }
     }
 
     /// <summary>Exercises separate grants and preconditions, including a successful write by an actor without directory or profile authority.</summary>

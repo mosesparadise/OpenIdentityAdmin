@@ -87,12 +87,19 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await PresentationAsync(page);
         await ConsentAsync(page, environment.Profile.ClientUri, registration.Id);
         await WorkspacePresentation.RequireStorageAsync(page);
-        await ApplicationScopeConsentEvidence.PreapprovedAsync(environment, page, relyingParty, registration);
+        await ApplicationScopeConsentEvidence.PreapprovedAsync(environment, page, relyingParty, registration, async () =>
+        {
+            await page.GotoAsync(new Uri(environment.Profile.ClientUri, Applications).AbsoluteUri);
+            await Button(page, DetailsPrefix + registration.ClientId).ClickAsync();
+            await ConsentAsync(page, environment.Profile.ClientUri, registration.Id, withdraw: true);
+            await WorkspacePresentation.RequireStorageAsync(page);
+        });
     }
 
     /// <summary>Cancel the first review, confirm the next once by keyboard and observe the saved policy from a fresh read.</summary>
-    private static async Task ConsentAsync(IPage page, Uri origin, string id)
+    private static async Task ConsentAsync(IPage page, Uri origin, string id, bool withdraw = false)
     {
+        const string Explicit = "explicit", Restored = "Explicit consent";
         const string Open = "Review sign-in consent", Preview = "Preview consent change", Confirm = "Confirm consent change";
         const string Cancel = "Cancel consent review", Mode = "#consent-mode", Reason = "#consent-reason", Verified = "#consent-verified";
         const string First = "first-party", Configuration = "configuration", Accept = "#consent-confirm", Saved = "Trusted first-party";
@@ -102,8 +109,11 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         foreach (var cancel in new[] { true, false })
         {
             await Button(page, Open).PressAsync(Enter);
-            await page.Locator(Mode).SelectOptionAsync(First);
-            await page.Locator(Verified).CheckAsync();
+            await page.Locator(Mode).SelectOptionAsync(withdraw ? Explicit : First);
+            if (!withdraw)
+            {
+                await page.Locator(Verified).CheckAsync();
+            }
             await page.Locator(Reason).SelectOptionAsync(Configuration);
             await Button(page, Preview).PressAsync(Enter);
             await Assertions.Expect(page.Locator(Accept)).ToBeVisibleAsync();
@@ -120,7 +130,7 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await Button(page, Open).PressAsync(Enter);
         await Assertions.Expect(page.Locator(Strong).Filter(new()
         {
-            HasText = Saved
+            HasText = withdraw ? Restored : Saved
         })).ToBeVisibleAsync();
         submissions.RequireOnce();
     }

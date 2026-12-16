@@ -1,5 +1,6 @@
 using System.Data;
 using IdentityPlatform.Core.Features.Identity.Authentication;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.BrowserCompletion;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
@@ -36,6 +37,7 @@ internal sealed class CeremonyTransaction : IAsyncDisposable
     private readonly IDbContextTransaction transaction;
     private readonly IDisposable native;
     private readonly CancellationTokenSource deadline;
+    private string? suspendedSubject;
     private bool completed;
     private bool disposed;
     private readonly CeremonyConnection connection;
@@ -194,6 +196,22 @@ internal sealed class CeremonyTransaction : IAsyncDisposable
         }
     }
 
+    /// <summary>Keep the revoking subject independent of the change tracker until the final audited save.</summary>
+    internal async Task SuspendConsentAsync(string subject)
+    {
+        RequireCurrent();
+        if (!Plan.Governance || !Plan.Users.Contains(subject, StringComparer.Ordinal) || suspendedSubject is not null)
+        {
+            throw new FactorUnavailableException();
+        }
+        await ConsentSuspension.RevokeAsync(database, subject, Token);
+        suspendedSubject = subject;
+    }
+
+    /// <summary>Reconcile the durable marker before the final clock checks on each account-changing commit path.</summary>
+    private Task RequireSuspensionAsync() => suspendedSubject is null
+        ? Task.CompletedTask : ConsentSuspension.RequireCurrentAsync(database, suspendedSubject, Token);
+
     /// <summary>Commits a fixed audit event and all native/product writes before any caller may release authority.</summary>
     internal async Task CommitAsync(CeremonyEvent action, bool accepted, string userId, long now, CeremonyClock? clock = null)
     {
@@ -204,6 +222,7 @@ internal sealed class CeremonyTransaction : IAsyncDisposable
         }
         CeremonyAudit.Add(database, action, accepted, userId, now);
         await database.SaveChangesAsync(Token);
+        await RequireSuspensionAsync();
         RequireContinuationTime(clock);
         await transaction.CommitAsync(Token);
         completed = true;
@@ -222,6 +241,7 @@ internal sealed class CeremonyTransaction : IAsyncDisposable
         }
         CeremonyAudit.Add(database, action, true, account.User.Id, clock.Now);
         await database.SaveChangesAsync(Token);
+        await RequireSuspensionAsync();
         RequireCurrent();
         RequireContinuationTime(clock);
         if (!ticket.Current(time) || !clock.TryRead(account.Authentication, out var now))
@@ -283,6 +303,7 @@ internal sealed class CeremonyTransaction : IAsyncDisposable
         await capability.WriteAsync(database, this, clock.Now);
         var detail = permission?.AddAuditDetail(database);
         await database.SaveChangesAsync(Token);
+        await RequireSuspensionAsync();
         if (permission is not null)
         {
             await permission.RequireEvidenceAsync(database, detail!.AuditId, Token);

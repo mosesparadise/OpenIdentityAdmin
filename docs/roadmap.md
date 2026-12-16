@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## In progress — M06-A managed consent trust, 15 December 2026
+## Next — M06-B ordinary-client refresh, 16 December 2026
 
-The owner approved [A-011](amendments/A-011-managed-consent-trust.md). [PR #222](https://github.com/mosesparadise/OpenIdentityAdmin/pull/222) reserved `applications.preapprove` for PlatformAdministrator. The [policy upgrade](operations/administrator-accounts.md#explicit-consent-policy-upgrade) gives existing, new and cloned confidential web clients independent explicit decisions. Missing policy blocks issuance. [Privileged administration](operations/administrator-accounts.md#sign-in-consent-administration) supports first-party designation, external account approval and withdrawal. The issuer now honors reviewed sign-in exceptions after fresh password and MFA. Forced consent is one-time. Unmatched or suspended accounts cannot self-approve. Earlier exceptions require a new privileged review. [CT06](../specs/049-consent-trust/tasks.md) covers revocation races, enforcement latency and operational recovery before rollout. [Verification](../specs/049-consent-trust/verification.md) · [Explicit consent regressions](https://github.com/mosesparadise/OpenIdentityAdmin/pull/221). Personal grant management remains open under M06-C.
+Review eligible client profiles, explicit consent for offline access, absolute lifetimes and replay handling before enabling refresh. A-011 authorizes sign-in only. Personal grant management remains open under M06-C.
+
+## Completed — M06-A managed consent trust, 16 December 2026
+
+The owner approved [A-011](amendments/A-011-managed-consent-trust.md). [PR #222](https://github.com/mosesparadise/OpenIdentityAdmin/pull/222) reserved `applications.preapprove` for PlatformAdministrator. The [policy upgrade](operations/administrator-accounts.md#explicit-consent-policy-upgrade) gives existing, new and cloned confidential web clients independent explicit decisions. Missing policy blocks issuance. [Privileged administration](operations/administrator-accounts.md#sign-in-consent-administration) supports first-party designation, external account approval and withdrawal. The issuer now honors reviewed sign-in exceptions after fresh password and MFA. Forced consent is one-time. Unmatched or suspended accounts cannot self-approve. Earlier exceptions require a new privileged review. [Issuer enforcement](https://github.com/mosesparadise/OpenIdentityAdmin/pull/225) and [CT06](../specs/049-consent-trust/tasks.md) cover revocation, invalidation, concurrent confirmations, guarded migrations and recovery. A missing suspension at the final audit save now rolls the change back. Two warmed issuer hosts must deny a withdrawn token within five seconds. [Verification](../specs/049-consent-trust/verification.md) · [Explicit consent regressions](https://github.com/mosesparadise/OpenIdentityAdmin/pull/221).
 
 ## Completed — M06-A managed explicit consent, 14 December 2026
 
@@ -944,7 +948,7 @@ Prerequisites: milestones 003–005. Distinguish cookie, refresh, token-entry, a
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). Trusted first-party designation and external preapproval are approved for development under [A-011](amendments/A-011-managed-consent-trust.md). |
+| M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). [049](../specs/049-consent-trust/verification.md) covers trusted first-party designation, external preapproval and withdrawal under [A-011](amendments/A-011-managed-consent-trust.md). |
 | M06-B | Ordinary-client refresh eligibility, current claims/permissions, absolute lifetimes, scope narrowing, rotation/replay and concurrency; extend BFF-specific refresh behavior from 002. |
 | M06-C | User-owned grants and administrator authorization/token-metadata/local-session visibility; grant/subject revocation and cross-instance five-second enforcement with measured limits. |
 
