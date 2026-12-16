@@ -1,3 +1,4 @@
+using IdentityPlatform.Core.Features.Identity.Permissions;
 using IdentityPlatform.Core.Features.Roles;
 
 namespace IdentityPlatform.Host.Tests.Features.Roles;
@@ -62,6 +63,26 @@ public sealed class RolePermissionReviewTests
         Assert.False((review with
         {
             Allowed = ApplicationCatalogue.Append(Preapprove).Order(StringComparer.Ordinal).ToArray()
+        }).IsValid(RoleId));
+    }
+
+    /// <summary>Only the platform role receives offline review authority, and specialist editors cannot add it to their catalogue.</summary>
+    [Fact]
+    public void Given_OfflineAccessReview_When_DefaultRolesAndSpecialistEditsAreChecked_Then_OnlyPlatformHasAuthority()
+    {
+        const string offline = "applications.offline";
+        const string platform = "PlatformAdministrator";
+        var owners = AdministratorPermissions.Bundles.Where(pair => pair.Value.Contains(offline)).Select(pair => pair.Key);
+        Assert.Equal(platform, Assert.Single(owners));
+        var review = new RolePermissionReview(RoleId, ApplicationRole, ApplicationCatalogue, [], Deadline);
+        Assert.True(review.IsValid(RoleId));
+        Assert.False((review with
+        {
+            Granted = [offline]
+        }).IsValid(RoleId));
+        Assert.False((review with
+        {
+            Allowed = ApplicationCatalogue.Append(offline).Order(StringComparer.Ordinal).ToArray()
         }).IsValid(RoleId));
     }
 

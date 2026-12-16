@@ -2,7 +2,7 @@
 
 ## What these checks establish
 
-The managed issuer currently supports interactive sign-in. It does not issue ordinary refresh tokens. The [proposed policy](../../docs/amendments/A-012-ordinary-refresh.md) is pending. Test-only observations of native primitives do not constitute an active refresh flow.
+The managed issuer currently supports interactive sign-in. It does not issue ordinary refresh tokens. The owner approved [A-012](../../docs/amendments/A-012-ordinary-refresh.md) for internal development after [PR #227](https://github.com/mosesparadise/OpenIdentityAdmin/pull/227). Test-only observations of native primitives do not constitute an active refresh flow.
 
 | Check | Test and observable result |
 | --- | --- |
@@ -33,3 +33,34 @@ The selection and evidence suites passed 53 controls using `python3` with `scrip
 - Security review identified the need to reconcile durable redemption, explicit authorization revocation and failed publication. The [plan](plan.md) adds those cases and separate offline UserInfo checks after interaction cleanup.
 
 Hosted acceptance requires both provider jobs, the full coverage gate and final workflow acceptance. No production deployment, refresh activation or external security assessment is claimed.
+
+## OR06 · Authority and disabled defaults
+
+The approved permission `applications.offline` is exclusive to PlatformAdministrator. Version four bootstrap writes 28 platform permissions. Upgrades preserve the receipt version and the three specialist bundles. Both platforms reject a full role, permission substitution and malformed permission claim types. Every existing managed confidential web application receives its own disabled offline policy, including retired clients. The schema rejects enabled values, padded mode names and a changed revision. No application grant, consent exception or browser session activates offline access.
+
+### Local evidence · 16 December 2026
+
+.NET SDK 10.0.405 and EF tools 10.0.16. Generated `OfflineAccessAuthority` for both PlatformDbContext providers with the Migrator design-time factories. Used PostgreSQL 18 and SQL Server 2022. Build with `dotnet build <project> --no-restore -m:1 -nr:false`, then run `dotnet test --project <project> --no-restore --no-build --parallel none` with the indicated class or method filters.
+
+| Suite | Filters | Passed |
+| --- | --- | ---: |
+| Host | `RolePermissionReviewTests` | 12 |
+| Persistence | `DeviceKeyUpgradeTests`, `BrowserAuditMigrationTests`, `ConsentPolicyUpgradeTests` | 8 |
+| Administrator | Bootstrap creation and process scenarios, pre-factor and padded-owner receipt migration, recognized grant bundles and current population | 30 |
+| Administrator | `ApplicationCloneAtomicityTests`, `ApplicationCloneTests`, `ApplicationDetailsHttpTests`, `ApplicationRetirementReferenceTests`, `ManagedCacheHttpTests` | 38 |
+
+All 88 selected cases passed without skips. Repeated the 22 bootstrap process and persisted clone cases against the final build. All passed. The full build, formatting, code quality and seeded controls passed with `python3 scripts/check-static-analysis.py --self-test`. The new host assertion first failed against version three because the expected permission had no owner. The seeded clone faults delete either the source or destination decision after the audit save. The original state survives, no destination commits and an unmodified clone then succeeds. Emergency retirement still succeeds with both decisions missing.
+
+The Python suites for persistence, administrator, application and managed application selection, CI scope and verification evidence passed 67 controls. The mutation verifier passed 67 controls. The host inventory increases by one. No coverage, timing or selection check was relaxed.
+
+### Review dispositions
+
+- Architecture and security review identified the possibility of silently dropping surplus policy rows. Before downgrade, compare actual policy owners with eligible IDs in both directions and check the initial state. A machine-client row or missing web row now blocks rollback. Both provider tests compare full snapshots after refusal.
+- Security review identified padded claim types and SQL Server role references that could compare equal under provider rules. The migration rejects ambiguous bindings before changing the bundle. Tests exercise a mixed-case claim with leading and trailing whitespace and a padded SQL Server role ID.
+- Test review requested a same-size permission substitution. Replace a required permission with an unrelated value and verify all predecessor rows, role version, authority revision and migration history survive refusal. The strengthened eight-case persistence suite passed on both providers.
+
+[Operator instructions](../../docs/operations/administrator-accounts.md#offline-access-authority-upgrade) · [Remaining A-012 stages](tasks.md)
+
+### Grant target fixture
+
+The [first hosted run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49779441385) caught a setup failure on PostgreSQL and SQL Server. The missing-owner scenario in `GrantTargetHttpEvidence.PolicyDenialsAsync` tried to delete the lifecycle row while the offline policy still referenced it. Both providers enforced the new restrictive foreign key. The fixture now removes and restores the exact pair in dependency order with one save per change. The negative-operation snapshot also includes offline policies. Production constraints and grant behavior are unchanged. All eight local `GrantHttpTests` cases passed across the two providers after the correction, bringing the local selection to 96 passing cases. The code-quality controls passed again.

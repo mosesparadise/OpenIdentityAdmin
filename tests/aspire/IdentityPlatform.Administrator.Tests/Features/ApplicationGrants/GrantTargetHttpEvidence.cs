@@ -23,6 +23,7 @@ internal static class GrantTargetHttpEvidence
     private const string ReservedPilot = "identityplatform-pilot";
     private const string ReservedAdministrator = "identity-admin-bff";
     private const string PeerId = "different-grant-target";
+    private const int PolicyRows = 2;
     private const long OriginalRevision = 1;
 
     /// <summary>Uses both real HTTP surfaces for each negative; persisted defects are removed before valid acceptance proves current caller authority.</summary>
@@ -61,22 +62,24 @@ internal static class GrantTargetHttpEvidence
         }, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Temporarily removes managed ownership and restores the exact policy row without weakening relational constraints.</summary>
+    /// <summary>Temporarily removes managed ownership and restores both exact policy rows without weakening relational constraints.</summary>
     private static async Task PolicyDenialsAsync(ApplicationHttpFixture test, string id, string version)
     {
         var token = TestContext.Current.CancellationToken;
         await using var scope = test.Scope();
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var policy = await database.Set<ApplicationPolicy>().AsNoTracking().SingleAsync(row => row.ApplicationId == id, token);
-        Assert.Equal(1, await database.Set<ApplicationPolicy>().Where(row => row.ApplicationId == id).ExecuteDeleteAsync(token));
+        var offline = await database.Set<ApplicationOfflinePolicy>().AsNoTracking().SingleAsync(row => row.ApplicationId == id, token);
+        database.RemoveRange(offline, policy);
+        Assert.Equal(PolicyRows, await database.SaveChangesAsync(token));
         try
         {
             await DeniedAsync(test, id, version, HttpStatusCode.Conflict);
         }
         finally
         {
-            database.Add(policy);
-            await database.SaveChangesAsync(token);
+            database.AddRange(policy, offline);
+            Assert.Equal(PolicyRows, await database.SaveChangesAsync(token));
         }
     }
 
@@ -167,6 +170,7 @@ internal static class GrantTargetHttpEvidence
         {
             fields,
             policies,
+            Offline = await database.Set<ApplicationOfflinePolicy>().AsNoTracking().OrderBy(row => row.ApplicationId).ToArrayAsync(token),
             Consent = await database.Set<ApplicationConsentPolicy>().AsNoTracking().OrderBy(row => row.ApplicationId).ToArrayAsync(token),
             nativeGrants,
             audits

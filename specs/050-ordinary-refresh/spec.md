@@ -2,7 +2,7 @@
 
 **16 December 2026 · M06-B · 050-ordinary-refresh**
 
-[Release requirements](../../docs/approved-v0.2/00-prd.md) include refresh. [Prior decisions](../../docs/approval.md) reserve activation. This increment verifies current behavior and proposes [A-012](../../docs/amendments/A-012-ordinary-refresh.md) for the additional authority. No client gains offline access here.
+[Release requirements](../../docs/approved-v0.2/00-prd.md) include refresh. [Prior decisions](../../docs/approval.md) reserve activation. The owner approved [A-012](../../docs/amendments/A-012-ordinary-refresh.md) for internal development on 16 December 2026. Keep issuance disabled until all prerequisites pass.
 
 ## User scenarios and testing
 
@@ -31,3 +31,9 @@ All five controls run on both real providers. A denied request releases zero cre
 ## Assumptions
 
 Use existing disposable client registrations and the managed issuer. Keep administrator sessions, managed sign-in exceptions, device flow, browser-only clients and the pilot unchanged. [Plan](plan.md) · [Tasks](tasks.md) · [Evidence](verification.md)
+
+## Approved implementation
+
+OR06 reserves the authority and initializes a disabled policy for confidential web applications. Only PlatformAdministrator receives the dedicated permission. Previous receipts retain their exact identity. No upgrade may infer offline access from explicit, remembered, first-party or external sign-in. New registrations and clones start independently disabled.
+
+OR07 through OR11 cover the five [implementation stages](plan.md#implementation-boundaries-for-review). Operator review cannot replace the account holder’s explicit decision. Require personal withdrawal and complete two-provider acceptance before enabling ordinary refresh. Existing administrator sessions and the set of eligible subjects stay unchanged.

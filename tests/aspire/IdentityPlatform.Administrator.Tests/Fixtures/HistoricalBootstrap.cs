@@ -17,13 +17,16 @@ using Npgsql;
 
 namespace IdentityPlatform.Administrator.Tests.Fixtures;
 
-/// <summary>Creates populated version-one and version-two installations on their respective predecessor schemas.</summary>
+/// <summary>Creates populated version-one through version-three installations on their respective predecessor schemas.</summary>
 internal static class HistoricalBootstrap
 {
     private const string PostgreSql = "PostgreSql", LastPostgres = "20261208202147_GovernedRolePermissions", LastSql = "20261208202151_GovernedRolePermissions";
     private const string Password = "Password", Initialized = "administrator-initialization", Operator = "deployment-operator", Target = "user";
     private const string Pending = "enrollment-pending", OperatorReference = "synthetic-operator";
-    private const int OriginalVersion = 1, DeletionBundleVersion = 2, PreapprovalVersion = 3;
+    internal const int DeletionBundleVersion = 2;
+    private const int OriginalVersion = 1, PreapprovalVersion = 3, OfflineVersion = 4;
+    private const string OfflinePredecessor = "_ConsentSuspension", Preapprove = "applications.preapprove";
+    private const string OfflineDowngrade = "A newer bootstrap receipt prevents offline downgrade";
     private const string PermissionSuffix = "_ConsentPreapprovalPermission", ConsentSuffix = "_RememberedConsent", DeleteUsers = "users.delete";
     private const string PreapprovalDowngrade = "A newer bootstrap receipt prevents preapproval downgrade";
     private const string DowngradeRejected = "Account deletion evidence or a newer bootstrap receipt prevents downgrade";
@@ -32,20 +35,25 @@ internal static class HistoricalBootstrap
     private const int SqlServerRaised = 51000;
 
     /// <summary>Seeds the original catalogue, native identity, audit and receipt before upgrading to the schema used by the current journey services.</summary>
-    internal static async Task InitializeAsync(BootstrapDatabase lease, string provider, CancellationToken token, bool deletion = false)
+    internal static async Task InitializeAsync(BootstrapDatabase lease, string provider, CancellationToken token, int version = OriginalVersion)
     {
         await using var scope = lease.Administrator.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<PlatformDbContext>();
-        var version = deletion ? DeletionBundleVersion : OriginalVersion;
-        var target = deletion ? BeforePreapproval(db) : provider == PostgreSql ? LastPostgres : LastSql;
+        var target = version switch
+        {
+            OriginalVersion => provider == PostgreSql ? LastPostgres : LastSql,
+            DeletionBundleVersion => BeforePreapproval(db),
+            PreapprovalVersion => BeforeOffline(db),
+            _ => throw new ArgumentOutOfRangeException(nameof(version))
+        };
         await db.GetService<IMigrator>().MigrateAsync(target, token);
         await using (var transaction = await db.Database.BeginTransactionAsync(token))
         {
             var governance = await db.Set<AdministratorGovernance>().SingleAsync(token);
             Assert.False(governance.BootstrapConsumed);
             Assert.False(await db.Set<AdministratorBootstrapReceipt>().AnyAsync(token));
-            var user = await CreateIdentityAsync(db, services, lease, deletion);
+            var user = await CreateIdentityAsync(db, services, lease, version);
             governance.BootstrapConsumed = true;
             governance.Revision++;
             AddBootstrapEvidence(db, lease, user, version);
@@ -69,13 +77,17 @@ internal static class HistoricalBootstrap
         db.Database.GetMigrations().Single(name => name.EndsWith(ConsentSuffix, StringComparison.Ordinal));
 
     /// <summary>Uses the native predecessor stores for the credential, original permission claims and platform role membership.</summary>
-    private static async Task<PlatformUser> CreateIdentityAsync(PlatformDbContext db, IServiceProvider services, BootstrapDatabase lease, bool deletion)
+    private static async Task<PlatformUser> CreateIdentityAsync(PlatformDbContext db, IServiceProvider services, BootstrapDatabase lease, int version)
     {
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
         var bundles = BootstrapBundles.VersionOne();
-        if (deletion)
+        if (version >= DeletionBundleVersion)
         {
             bundles[BootstrapBundles.PlatformAdministrator] += ' ' + DeleteUsers;
+        }
+        if (version == PreapprovalVersion)
+        {
+            bundles[BootstrapBundles.PlatformAdministrator] += ' ' + Preapprove;
         }
         foreach (var (name, permissions) in bundles)
         {
@@ -121,8 +133,34 @@ internal static class HistoricalBootstrap
         });
     }
 
+    /// <summary>Identifies the last schema readable by the consent-only binary.</summary>
+    private static string BeforeOffline(PlatformDbContext db) =>
+        db.Database.GetMigrations().Single(name => name.EndsWith(OfflinePredecessor, StringComparison.Ordinal));
+
+    /// <summary>Exercises a real version-three receipt, upgrades, reconciles, then verifies its original downgrade boundary.</summary>
+    internal static async Task RequirePreapprovalUpgradeAsync(BootstrapDatabase lease, string provider, CancellationToken token)
+    {
+        await InitializeAsync(lease, provider, token, PreapprovalVersion);
+        await RequirePreapprovalDowngradeRejectedAsync(lease, token);
+    }
+
+    /// <summary>Refuses a rollback that would strand a current receipt and preserves all bootstrap records.</summary>
+    internal static async Task RequireOfflineDowngradeRejectedAsync(BootstrapDatabase lease, CancellationToken token)
+    {
+        await using var scope = lease.Administrator.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        Assert.Equal(OfflineVersion, await db.Set<AdministratorBootstrapReceipt>().Select(value => value.BundleVersion).SingleAsync(token));
+        var before = await BootstrapSnapshot.SnapshotAsync(lease);
+        var history = await db.Database.GetAppliedMigrationsAsync(token);
+        var error = await Assert.ThrowsAnyAsync<DbException>(() => db.GetService<IMigrator>().MigrateAsync(BeforeOffline(db), token));
+        Assert.True(error is PostgresException { SqlState: PostgreSqlRaised, MessageText: OfflineDowngrade } ||
+            error is SqlException { Number: SqlServerRaised, Message: OfflineDowngrade });
+        Assert.Equal(history, await db.Database.GetAppliedMigrationsAsync(token));
+        Assert.True(before == await BootstrapSnapshot.SnapshotAsync(lease));
+    }
+
     /// <summary>Protects version-three installations against rollback to a binary that cannot read their receipt.</summary>
-    internal static async Task RequirePreapprovalDowngradeRejectedAsync(BootstrapDatabase lease, CancellationToken token)
+    private static async Task RequirePreapprovalDowngradeRejectedAsync(BootstrapDatabase lease, CancellationToken token)
     {
         await using var scope = lease.Administrator.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();

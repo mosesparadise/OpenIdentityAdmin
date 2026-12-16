@@ -8,7 +8,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Applications;
 /// <summary>Checks the exact product decision independently of the native client descriptor and issuer.</summary>
 internal static class ConsentPolicyEvidence
 {
-    private const string Explicit = "explicit";
+    private const string Explicit = "explicit", Disabled = "disabled";
 
     /// <summary>Loads a single independent initial decision with exact application identity on either provider.</summary>
     internal static async Task RequireAsync(PlatformDbContext database, string id, CancellationToken token)
@@ -17,6 +17,10 @@ internal static class ConsentPolicyEvidence
         Assert.Equal(id, policy.ApplicationId);
         Assert.Equal(Explicit, policy.Mode);
         Assert.Equal(1, policy.Revision);
+        var offline = await database.Set<ApplicationOfflinePolicy>().AsNoTracking().SingleAsync(row => row.ApplicationId == id, token);
+        Assert.Equal(id, offline.ApplicationId);
+        Assert.Equal(Disabled, offline.Mode);
+        Assert.Equal(1, offline.Revision);
     }
 
     /// <summary>Removes only the explicit decision in disposable storage and proves the operation cannot silently repair it.</summary>

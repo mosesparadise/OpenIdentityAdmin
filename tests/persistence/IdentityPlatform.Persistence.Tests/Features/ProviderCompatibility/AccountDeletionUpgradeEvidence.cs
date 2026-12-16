@@ -13,13 +13,13 @@ internal static class AccountDeletionUpgradeEvidence
 {
     private const string PostgreSql = "PostgreSql", Platform = "PlatformAdministrator", Auditor = "Auditor", ClaimType = "identityplatform.permission";
     private const string Delete = "users.delete", ReadKeys = "keys.read", Subject = "old-subject", Actor = "operator-subject";
-    private const string Preapprove = "applications.preapprove", Unrelated = "unrelated";
-    private const int ClaimLimit = 128, UpgradedRevision = 2, DuplicateGrantCount = 2;
+    private const string Preapprove = "applications.preapprove", Offline = "applications.offline", Unrelated = "unrelated";
+    private const int ClaimLimit = 128, ConsentRevision = 2, UpgradedRevision = 3, DuplicateGrantCount = 2;
     private const string Legacy = "applications.read applications.write applications.credentials applications.disable scopes.read scopes.write " +
         "audiences.read audiences.write configuration.read configuration.evaluate users.read users.write users.disable users.unlock users.recovery " +
         "roles.read roles.write roles.permissions grants.read grants.revoke sessions.read sessions.revoke audit.read keys.read administrators.assign";
 
-    /// <summary>A damaged platform bundle aborts upgrade. Only the platform gains deletion and preapproval authority, preserving every specialist choice.</summary>
+    /// <summary>A damaged platform bundle aborts upgrade. Only the platform gains deletion, preapproval and offline authority, preserving every specialist choice.</summary>
     internal static async Task RequireAsync(string provider)
     {
         var prior = provider == PostgreSql ? DeviceKeyUpgradeTests.PgPermissions : DeviceKeyUpgradeTests.SqlPermissions;
@@ -36,43 +36,54 @@ internal static class AccountDeletionUpgradeEvidence
         await fixture.MigrateAsync(predecessor);
         var stamp = await db.Roles.Where(role => role.Id == platform.Id).Select(role => role.ConcurrencyStamp).SingleAsync(token);
         Assert.NotEqual(platform.ConcurrencyStamp, stamp);
-        await RequirePreapprovalGuardsAsync(db, fixture, platform.Id);
+        await RequireUpgradeGuardsAsync(db, fixture, platform.Id, Preapprove, Delete, 1);
         Assert.Equal(stamp, await db.Roles.Where(role => role.Id == platform.Id).Select(role => role.ConcurrencyStamp).SingleAsync(token));
+        var consent = provider == PostgreSql ? ConsentPolicyUpgradeTests.PgSuspension : ConsentPolicyUpgradeTests.SqlSuspension;
+        await fixture.MigrateAsync(consent);
+        var consentStamp = await db.Roles.Where(role => role.Id == platform.Id).Select(role => role.ConcurrencyStamp).SingleAsync(token);
+        Assert.NotEqual(stamp, consentStamp);
+        await RequireUpgradeGuardsAsync(db, fixture, platform.Id, Offline, Preapprove, ConsentRevision);
+        await RequireExactBundleAsync(db, fixture, platform.Id, provider);
+        Assert.Equal(consentStamp, await db.Roles.Where(role => role.Id == platform.Id).Select(role => role.ConcurrencyStamp).SingleAsync(token));
         await fixture.MigrateAsync(null);
-        await RequireGrantsAsync(db, platform, stamp, token);
+        await RequireGrantsAsync(db, platform, consentStamp, token);
+        await fixture.MigrateAsync(null);
+        await RequireGrantsAsync(db, platform, consentStamp, token);
+        await RequireUnambiguousDowngradeAsync(db, fixture, platform.Id, consent, Offline);
         await fixture.MigrateAsync(provider == PostgreSql ? DeviceKeyUpgradeTests.PgPreapproval : DeviceKeyUpgradeTests.SqlPreapproval);
-        await RequireUnambiguousDowngradeAsync(db, fixture, platform.Id, predecessor);
+        await RequireUnambiguousDowngradeAsync(db, fixture, platform.Id, predecessor, Preapprove);
         await fixture.MigrateAsync(prior);
-        Assert.False(await db.RoleClaims.AnyAsync(row => row.ClaimValue == Delete || row.ClaimValue == Preapprove, token));
+        Assert.False(await db.RoleClaims.AnyAsync(row => row.ClaimValue == Delete || row.ClaimValue == Preapprove || row.ClaimValue == Offline, token));
         await fixture.MigrateAsync(null);
         await RequireReservationAsync(db, fixture, prior);
         await AccountDeletionRestoreEvidence.RequireAsync(db, token);
     }
 
     /// <summary>Both providers preserve duplicate authority evidence and migration history rather than silently repairing it during rollback.</summary>
-    private static async Task RequireUnambiguousDowngradeAsync(PlatformDbContext db, ManagedSchemaFixture fixture, string role, string target)
+    private static async Task RequireUnambiguousDowngradeAsync(PlatformDbContext db, ManagedSchemaFixture fixture, string role, string target, string permission)
     {
-        var duplicate = Claim(role, Preapprove);
+        var duplicate = Claim(role, permission);
         db.Add(duplicate);
         await db.SaveChangesAsync(fixture.Token);
         var history = await db.Database.GetAppliedMigrationsAsync(fixture.Token);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(target));
         Assert.Equal(history, await db.Database.GetAppliedMigrationsAsync(fixture.Token));
-        Assert.Equal(DuplicateGrantCount, await db.RoleClaims.CountAsync(row => row.RoleId == role && row.ClaimValue == Preapprove, fixture.Token));
+        Assert.Equal(DuplicateGrantCount, await db.RoleClaims.CountAsync(row => row.RoleId == role && row.ClaimValue == permission, fixture.Token));
         db.Remove(duplicate);
         await db.SaveChangesAsync(fixture.Token);
     }
 
     /// <summary>Refuses a preexisting specialist exception, an over-capacity role and a missing predecessor grant without partial activation.</summary>
-    private static async Task RequirePreapprovalGuardsAsync(PlatformDbContext db, ManagedSchemaFixture fixture, string role)
+    private static async Task RequireUpgradeGuardsAsync(PlatformDbContext db, ManagedSchemaFixture fixture, string role,
+        string permission, string prerequisite, int revision)
     {
         var token = fixture.Token;
         var other = await db.Roles.Where(value => value.Name == Auditor).Select(value => value.Id).SingleAsync(token);
-        var unexpected = Claim(other, Preapprove);
+        var unexpected = Claim(other, permission);
         db.Add(unexpected);
         await db.SaveChangesAsync(token);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(null));
-        Assert.Equal(other, await db.RoleClaims.Where(row => row.ClaimValue == Preapprove).Select(row => row.RoleId).SingleAsync(token));
+        Assert.Equal(other, await db.RoleClaims.Where(row => row.ClaimValue == permission).Select(row => row.RoleId).SingleAsync(token));
         db.Remove(unexpected);
         var count = await db.RoleClaims.CountAsync(row => row.RoleId == role, token);
         var extra = Enumerable.Range(count, ClaimLimit - count).Select(_ =>
@@ -81,14 +92,47 @@ internal static class AccountDeletionUpgradeEvidence
         await db.SaveChangesAsync(token);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(null));
         db.RoleClaims.RemoveRange(extra);
-        var deletion = await db.RoleClaims.SingleAsync(row => row.RoleId == role && row.ClaimValue == Delete, token);
-        db.Remove(deletion);
+        var required = await db.RoleClaims.SingleAsync(row => row.RoleId == role && row.ClaimValue == prerequisite, token);
+        db.Remove(required);
         await db.SaveChangesAsync(token);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(null));
-        Assert.Equal(1, await db.Set<AdministratorGovernance>().Select(row => row.AuthorityRevision).SingleAsync(token));
-        Assert.False(await db.RoleClaims.AnyAsync(row => row.ClaimValue == Preapprove, token));
-        db.RoleClaims.Add(Claim(role, Delete));
+        Assert.Equal(revision, await db.Set<AdministratorGovernance>().Select(row => row.AuthorityRevision).SingleAsync(token));
+        Assert.False(await db.RoleClaims.AnyAsync(row => row.ClaimValue == permission, token));
+        db.RoleClaims.Add(Claim(role, prerequisite));
         await db.SaveChangesAsync(token);
+    }
+
+    /// <summary>Refuses a same-size substitution, an aliased permission type and SQL Server's padded role reference.</summary>
+    private static async Task RequireExactBundleAsync(PlatformDbContext db, ManagedSchemaFixture fixture, string role, string provider)
+    {
+        const string malformed = "\tIdentityPlatform.Permission ";
+        const string padding = " ";
+        var token = fixture.Token;
+        var claim = await db.RoleClaims.SingleAsync(row => row.RoleId == role && row.ClaimValue == Preapprove, token);
+        claim.ClaimValue = Unrelated;
+        await RequireRefusalAsync(db, fixture, provider);
+        claim.ClaimValue = Preapprove;
+        var extra = Claim(role, ReadKeys);
+        extra.ClaimType = malformed;
+        db.Add(extra);
+        await RequireRefusalAsync(db, fixture, provider);
+        db.Remove(extra);
+        if (provider != PostgreSql)
+        {
+            claim.RoleId = role + padding;
+            await RequireRefusalAsync(db, fixture, provider);
+            claim.RoleId = role;
+        }
+        await db.SaveChangesAsync(token);
+    }
+
+    /// <summary>Compares all stored rows and migration history after an incompatible predecessor is rejected.</summary>
+    private static async Task RequireRefusalAsync(PlatformDbContext db, ManagedSchemaFixture fixture, string provider)
+    {
+        await db.SaveChangesAsync(fixture.Token);
+        var before = await fixture.SnapshotAsync(provider);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(null));
+        ConsentPolicyUpgradeTests.RequireSame(before, await fixture.SnapshotAsync(provider));
     }
 
     /// <summary>Creates a v1 receipt and two recognized roles with an intentionally missing platform permission and a reduced specialist bundle.</summary>
@@ -124,7 +168,7 @@ internal static class AccountDeletionUpgradeEvidence
     private static async Task RequireGrantsAsync(PlatformDbContext db, IdentityRole platform, string? priorStamp, CancellationToken token)
     {
         var grants = await db.RoleClaims.AsNoTracking().Where(row => row.RoleId == platform.Id).Select(row => row.ClaimValue).ToArrayAsync(token);
-        Assert.Equal(Legacy.Split(' ').Append(Delete).Append(Preapprove).Order(StringComparer.Ordinal), grants.Order(StringComparer.Ordinal));
+        Assert.Equal(Legacy.Split(' ').Append(Delete).Append(Preapprove).Append(Offline).Order(StringComparer.Ordinal), grants.Order(StringComparer.Ordinal));
         Assert.Equal(ReadKeys, await db.RoleClaims.Where(row => row.RoleId != platform.Id).Select(row => row.ClaimValue).SingleAsync(token));
         Assert.NotEqual(priorStamp, await db.Roles.Where(role => role.Id == platform.Id).Select(role => role.ConcurrencyStamp).SingleAsync(token));
         Assert.Equal(UpgradedRevision, await db.Set<AdministratorGovernance>().Select(row => row.AuthorityRevision).SingleAsync(token));

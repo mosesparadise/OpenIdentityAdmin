@@ -12,9 +12,11 @@ namespace IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility;
 /// <summary>Verifies exact application ownership, initial authority and safe downgrade on both real stores.</summary>
 public sealed class ConsentPolicyUpgradeTests
 {
+    internal const string PgOffline = "20261216102854_OfflineAccessAuthority";
     internal const string PgSuspension = "20261215194725_ConsentSuspension";
     internal const string PgAdministration = "20261215145033_ConsentAdministration";
     internal const string PgMigration = "20261215115215_ExplicitApplicationConsent";
+    internal const string SqlOffline = "20261216102858_OfflineAccessAuthority";
     internal const string SqlSuspension = "20261215194730_ConsentSuspension";
     internal const string SqlAdministration = "20261215145039_ConsentAdministration";
     internal const string SqlMigration = "20261215115221_ExplicitApplicationConsent";
@@ -24,6 +26,8 @@ public sealed class ConsentPolicyUpgradeTests
     private const string AuditTable = "ApplicationConsentAudit", Decision = "{}";
     private const string AuditQuery = "SELECT * FROM \"platform\".\"ApplicationConsentAudit\"";
     private const string SuspensionTable = "ConsentSuspension", SuspensionQuery = "SELECT * FROM \"platform\".\"ConsentSuspension\"";
+    private const string OfflineTable = "ApplicationOfflinePolicy", OfflineQuery = "SELECT * FROM \"platform\".\"ApplicationOfflinePolicy\"";
+    private const string Disabled = "disabled", Enabled = "enabled", PaddedDisabled = "disabled ";
     private const string Explicit = "explicit", Initial = "1", Implicit = "implicit", Padded = "explicit ";
     private const int NextRevision = 2;
 
@@ -59,10 +63,51 @@ public sealed class ConsentPolicyUpgradeTests
         }
         await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, NextRevision), token));
         RequireSame(recreated, await fixture.SnapshotAsync(provider));
+        await RequireDisabledAsync(fixture, database, provider);
         await RequireSuspensionPreservedAsync(fixture, database, provider);
         await RequireDecisionPreservedAsync(fixture, selected, provider);
         await RequireMissingAsync(fixture, selected, provider, prior);
         await RequireLegacyAsync(fixture, database, provider);
+    }
+
+    /// <summary>Verifies exact initial rows, rejects opt-in or drift and proves that replay cannot silently repair a missing decision.</summary>
+    private static async Task RequireDisabledAsync(ManagedSchemaFixture fixture, PlatformDbContext database, string provider)
+    {
+        var token = fixture.Token;
+        var prior = provider == Postgres ? PgSuspension : SqlSuspension;
+        await RequireUnexpectedPolicyAsync(fixture, database, provider, prior);
+        var selected = database.Set<ApplicationOfflinePolicy>().Where(row => row.ApplicationId == ManagedSchemaRows.ApplicationId);
+        var before = await fixture.SnapshotAsync(provider);
+        foreach (var mode in new[] { Enabled, PaddedDisabled })
+        {
+            await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Mode, mode), token));
+        }
+        await Assert.ThrowsAnyAsync<DbException>(() => selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Revision, NextRevision), token));
+        RequireSame(before, await fixture.SnapshotAsync(provider));
+        Assert.Equal(1, await selected.ExecuteDeleteAsync(token));
+        var missing = await fixture.SnapshotAsync(provider);
+        await fixture.MigrateAsync(null);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
+        RequireSame(missing, await fixture.SnapshotAsync(provider));
+        database.Add(new ApplicationOfflinePolicy { ApplicationId = ManagedSchemaRows.ApplicationId });
+        await database.SaveChangesAsync(token);
+        RequireSame(before, await fixture.SnapshotAsync(provider));
+        await fixture.MigrateAsync(prior);
+        RequireSame(RemoveOffline(provider, before), await fixture.SnapshotAsync(provider));
+    }
+
+    /// <summary>Even a syntactically valid disabled policy on an ineligible machine registration prevents destructive rollback.</summary>
+    private static async Task RequireUnexpectedPolicyAsync(ManagedSchemaFixture fixture, PlatformDbContext database, string provider, string prior)
+    {
+        var machine = await database.Set<ApplicationPolicy>().SingleAsync(row => row.Profile == Machine, fixture.Token);
+        var extra = new ApplicationOfflinePolicy { ApplicationId = machine.ApplicationId };
+        database.Add(extra);
+        await database.SaveChangesAsync(fixture.Token);
+        var drift = await fixture.SnapshotAsync(provider);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
+        RequireSame(drift, await fixture.SnapshotAsync(provider));
+        database.Remove(extra);
+        await database.SaveChangesAsync(fixture.Token);
     }
 
     /// <summary>Restore the exact initial policy only after proving neither replay nor rollback repairs a missing one.</summary>
@@ -88,7 +133,7 @@ public sealed class ConsentPolicyUpgradeTests
         await fixture.MigrateAsync(null);
         var after = await fixture.SnapshotAsync(provider);
         Assert.Empty(after[SuspensionQuery]);
-        RequireSame(before, DeviceKeyUpgradeTests.RemoveMigration(after, provider == Postgres ? PgSuspension : SqlSuspension, [SuspensionTable]));
+        RequireSame(before, DeviceKeyUpgradeTests.RemoveMigration(RemoveOffline(provider, after), provider == Postgres ? PgSuspension : SqlSuspension, [SuspensionTable]));
         var saved = await db.Set<ApplicationConsentPolicy>().AsNoTracking().SingleAsync(row => row.ApplicationId == policy.ApplicationId, fixture.Token);
         var decision = await saved.ReadAsync(db, fixture.Token);
         Assert.NotNull(decision);
@@ -96,8 +141,9 @@ public sealed class ConsentPolicyUpgradeTests
         Assert.Equal(policy.Fingerprint(), saved.Fingerprint());
         await fixture.MigrateAsync(null);
         RequireSame(after, await fixture.SnapshotAsync(provider));
+        await fixture.MigrateAsync(provider == Postgres ? PgSuspension : SqlSuspension);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(previous));
-        RequireSame(after, await fixture.SnapshotAsync(provider));
+        RequireSame(RemoveOffline(provider, after), await fixture.SnapshotAsync(provider));
     }
 
     /// <summary>Write the exact historical JSON shape without the later optional property, plus the independently stored audit digest.</summary>
@@ -181,6 +227,10 @@ public sealed class ConsentPolicyUpgradeTests
         {
             return source;
         }
+        if (source.ContainsKey(OfflineQuery))
+        {
+            source = RemoveOffline(provider, source);
+        }
         if (source.ContainsKey(SuspensionQuery))
         {
             source = DeviceKeyUpgradeTests.RemoveMigration(source, provider == Postgres ? PgSuspension : SqlSuspension, [SuspensionTable]);
@@ -198,8 +248,19 @@ public sealed class ConsentPolicyUpgradeTests
         return DeviceKeyUpgradeTests.RemoveMigration(verified, provider == Postgres ? PgMigration : SqlMigration, [Table]);
     }
 
+    /// <summary>Derives expected offline defaults from the independent lifecycle data before removing the verified schema delta.</summary>
+    private static Dictionary<string, string[]> RemoveOffline(string provider, Dictionary<string, string[]> source)
+    {
+        var expected = source[ManagedApplicationUpgradeWitness.PolicyQuery].Select(row => JsonSerializer.Deserialize<string[]>(row)!)
+            .Where(fields => fields[1] is Web or Key)
+            .Select(fields => JsonSerializer.Serialize(new[] { fields[0], Disabled, Initial })).Order(StringComparer.Ordinal);
+        Assert.Equal(DatabaseSnapshot.Fingerprint(expected), DatabaseSnapshot.Fingerprint(source[OfflineQuery]));
+        var verified = new Dictionary<string, string[]>(source, StringComparer.Ordinal) { [OfflineQuery] = [] };
+        return DeviceKeyUpgradeTests.RemoveMigration(verified, provider == Postgres ? PgOffline : SqlOffline, [OfflineTable]);
+    }
+
     /// <summary>Checks the entire catalog and every row without disclosing fixture contents.</summary>
-    private static void RequireSame(Dictionary<string, string[]> expected, Dictionary<string, string[]> actual)
+    internal static void RequireSame(Dictionary<string, string[]> expected, Dictionary<string, string[]> actual)
     {
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), actual.Keys.Order(StringComparer.Ordinal));
         foreach (var (query, rows) in expected)

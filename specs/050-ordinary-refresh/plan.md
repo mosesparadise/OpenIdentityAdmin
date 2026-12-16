@@ -7,11 +7,11 @@ Use the existing Administrator Aspire fixture, native issuer endpoints and manag
 - OR04 and OR05 use the real client authentication mechanism and token endpoint. Verify the early transport error shape and the absence of side effects across the request pair. Require UserInfo to accept the original token. Keep the existing two-family replay test as a distinct positive control for native revocation.
 - Preserve disposable credentials only in memory. Use boolean assertions for credential-bearing values. Retain sanitized outcomes only.
 
-Review the [proposed policy](../../docs/amendments/A-012-ordinary-refresh.md) against protocol ownership, session separation, atomicity, revocation, replay and migration constraints. A new authorization that survives the initial interaction requires an owner decision. Keep product work separate until that decision. [Checklist](checklists/requirements.md)
+Apply the [approved policy](../../docs/amendments/A-012-ordinary-refresh.md) against protocol ownership, session separation, atomicity, revocation, replay and migration constraints. Keep the current issuance restrictions until the approved prerequisites pass. [Checklist](checklists/requirements.md)
 
 ## Implementation boundaries for review
 
-The following stages are proposed. None of these paths is enabled by the regression tests.
+The owner approved the following stages. None of these paths is enabled by the regression tests.
 
 | Stage | Design and acceptance on PostgreSQL and SQL Server |
 | --- | --- |
@@ -22,3 +22,7 @@ The following stages are proposed. None of these paths is enabled by the regress
 | Replay · FR-09/10, NFR-05 | Use two hosted issuers with deterministic waiters. Race duplicate requests and delayed issuance against withdrawal. Prove at most one replacement, explicit authorization and linked-token revocation, unrelated-family survival and a durable audit. Check first denial within five seconds. Exercise sign-out, reset, factor replacement, disablement and retirement. |
 
 [OpenIddict 7.7.2 characterization](../016-administrator-refresh/native-integration.md) shows why the last two stages need product checks. Native equality can pass even at zero clock skew. Disable reuse with a null reuse leeway, including for a missing redemption date. Observe native redemption status explicitly. Native replay can revoke linked tokens while leaving the authorization valid. Keep the new family blocked if the revocation commit is uncertain. Verify these outcomes again through actual authenticated HTTPS before enabling refresh.
+
+## OR06 · Upgrade authority and defaults
+
+Use version four of the platform permission catalogue. Keep receipts from versions one through three readable. Validate the exact previous grant set under the governance lock. Reserve room for one claim, change the role stamp and advance the authority revision once. Fail on conflicting claims or a newer receipt. Provision an independent disabled policy per managed confidential web registration, including retired registrations. Reconcile defaults after creation and cloning. Compare populated schema snapshots and reject missing or changed defaults on downgrade.

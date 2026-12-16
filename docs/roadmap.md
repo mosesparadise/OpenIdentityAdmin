@@ -1,10 +1,10 @@
 # Delivery roadmap and task register
 
-## Next — M06-B ordinary-client refresh decision, 16 December 2026
+## Next — M06-B offline access administration, 16 December 2026
 
-[A-012](amendments/A-012-ordinary-refresh.md) proposes five decisions for ordinary applications. Only reviewed confidential web clients would qualify. Each account holder would explicitly approve offline access. Currently eligible administrator accounts would have an eight-hour maximum. Every renewal would rotate the token. Confirmed reuse would revoke the affected grant.
+The owner approved [A-012](amendments/A-012-ordinary-refresh.md). [OR06](../specs/050-ordinary-refresh/tasks.md) reserves `applications.offline` for PlatformAdministrator and initializes independent, disabled decisions for confidential web clients. [Upgrade and recovery](operations/administrator-accounts.md#offline-access-authority-upgrade) · [Verification](../specs/050-ordinary-refresh/verification.md)
 
-[Five regression checks](../specs/050-ordinary-refresh/tasks.md) protect today's sign-in boundary. [Verification](../specs/050-ordinary-refresh/verification.md) distinguishes these checks from active rotation. Refresh remains disabled pending the owner's decision and implementation, including personal withdrawal under M06-C. A-011 continues to authorize sign-in only.
+Next implement an audited, MFA-bound review and withdrawal operation. Refresh stays disabled pending separate account consent, personal withdrawal, fixed expiry and current authority checks, rotation and replay containment. The eight-hour cap applies to currently eligible administrators. A-011 remains limited to sign-in.
 
 ## Completed — M06-A managed consent trust, 16 December 2026
 
@@ -951,7 +951,7 @@ Prerequisites: milestones 003–005. Distinguish cookie, refresh, token-entry, a
 | Task | Deliverable and acceptance |
 | --- | --- |
 | M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). [049](../specs/049-consent-trust/verification.md) covers trusted first-party designation, external preapproval and withdrawal under [A-011](amendments/A-011-managed-consent-trust.md). |
-| M06-B | [050](../specs/050-ordinary-refresh/spec.md) covers existing denials and [A-012](amendments/A-012-ordinary-refresh.md) proposes the policy. Refresh activation, current authority and claims, narrowing, rotation, replay and concurrency remain open. Preserve separate administrator BFF requirements. |
+| M06-B | [050](../specs/050-ordinary-refresh/spec.md) covers existing denials and the permission and storage upgrade under [A-012](amendments/A-012-ordinary-refresh.md). Refresh activation, current authority and claims, narrowing, rotation, replay and concurrency remain open. Preserve separate administrator BFF requirements. |
 | M06-C | User-owned grants and administrator authorization/token-metadata/local-session visibility; grant/subject revocation and cross-instance five-second enforcement with measured limits. |
 
 ## Milestone 007 — Device and protocol completion (partial)
