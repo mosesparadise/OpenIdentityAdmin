@@ -61,6 +61,7 @@ internal sealed class ApplicationEditorContract : IOpenApiDocumentTransformer
     /// <summary>Applies metadata only to the named actual operations; list, token and dormant production inventories retain their own contracts.</summary>
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
+        IdentityPlatform.Management.Features.Applications.ManagedRegistrationContract.Apply(document);
         Apply(document, Collection, HttpMethod.Post, CreateOperation);
         Apply(document, Collection + ApplicationEditorRules.NativeRegistrationSuffix, HttpMethod.Post, ApplicationNativeCreateEndpoint.Operation);
         Apply(document, Collection + ApplicationEditorRules.BrowserRegistrationSuffix, HttpMethod.Post, ApplicationNativeCreateEndpoint.BrowserOperation);

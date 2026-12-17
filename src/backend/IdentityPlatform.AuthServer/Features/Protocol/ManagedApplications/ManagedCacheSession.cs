@@ -9,7 +9,7 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 
 /// <summary>Owns one cache reservation, original authority and exact native prepared request principal.</summary>
 internal sealed class ManagedCacheSession(ProtocolStorageScope scope, OpenIddictServerEvents.ProcessSignInContext context,
-    ManagedAdmission admission, ManagedRegistration registration, ManagedLoginReservation reservation, string selector)
+    ManagedCacheAdmission admission, ManagedRegistration registration, ManagedLoginReservation reservation, string selector)
 {
     internal ManagedCacheProof Proof { get; } = new(scope, context);
 
@@ -21,14 +21,14 @@ internal sealed class ManagedCacheSession(ProtocolStorageScope scope, OpenIddict
     internal void Prepare()
     {
         if (!admission.Allows(context.Transaction, registration) || admission.Demand.Cached ||
-            context.EndpointType != OpenIddictServerEndpointType.Authorization || context.Principal?.Identity?.IsAuthenticated != false ||
+            context.EndpointType != (admission is ManagedPush ? OpenIddictServerEndpointType.PushedAuthorization : OpenIddictServerEndpointType.Authorization) || context.Principal?.Identity?.IsAuthenticated != false ||
             !context.GenerateRequestToken || !context.IncludeRequestToken || context.GenerateAuthorizationCode || context.IncludeAuthorizationCode ||
             context.GenerateAccessToken || context.IncludeAccessToken || context.GenerateIdentityToken || context.IncludeIdentityToken ||
             context.GenerateRefreshToken || context.IncludeRefreshToken || context.GenerateDeviceCode || context.IncludeDeviceCode ||
             context.GenerateUserCode || context.IncludeUserCode || context.GenerateIssuedToken || context.IncludeIssuedToken ||
             context.RequestTokenPrincipal is not { } principal || principal.GetClaim(OpenIddictConstants.Claims.Subject) is not null ||
             principal.GetAuthorizationId() is not null || principal.GetTokenId() is not null ||
-            principal.GetClaim(OpenIddictConstants.Claims.Private.RequestTokenType) != OpenIddictConstants.RequestTokenTypes.Private.CachedAuthorizationRequest ||
+            !ManagedPushBinding.Matches(principal, registration.RequirePar) ||
             !principal.GetPresenters().SequenceEqual([registration.ClientId], StringComparer.Ordinal))
         {
             throw ProtocolStorageOwner.Unavailable();

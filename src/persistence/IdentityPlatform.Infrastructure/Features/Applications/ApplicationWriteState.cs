@@ -131,7 +131,8 @@ internal sealed class ApplicationWriteState
     /// <summary>Builds only the fixed safe projection; callers publish it only after commit and real child cleanup.</summary>
     internal ApplicationDetails Details(DateTimeOffset authorityExpiry) => new(Id, clientId, displayName, redirects, profile,
         !retired, issuedAt is { } issued && expiresAt is { } expires ? new(DateTimeOffset.FromUnixTimeSeconds(issued), DateTimeOffset.FromUnixTimeSeconds(expires)) : null,
-        authorityExpiry, enabled, retired, Origins: profile == ApplicationEditorRules.BrowserProfile ? origins : null);
+        authorityExpiry, enabled, retired, Origins: profile == ApplicationEditorRules.BrowserProfile ? origins : null,
+        RequirePar: permissions.Contains(OpenIddictConstants.Permissions.Endpoints.PushedAuthorization));
 
     /// <summary>Projects the exact persisted permission expectation only after commit and cleanup, without changing existing editor wire contracts.</summary>
     internal ApplicationScopes Scopes(DateTimeOffset authorityExpiry) => new(Id, permissions

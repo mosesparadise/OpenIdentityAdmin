@@ -76,7 +76,7 @@ export class EditorController {
     const checked = profile === "keyed-machine" || profile === "machine" ? validateMachine(draft, this.now()) : profile === "device" ? validateDevice(draft) : profile === "browser" ? validateBrowser(draft) : profile === "native" ? validateNative(draft) : validate(draft, this.now());
     if (!checked.input || keyed && !publicKey?.key) return { ...checked.errors, ...publicKey?.errors };
     if (!this.currentSession()) { this.fail("expired", "not-sent"); return {}; }
-    const input = checked.input;
+    const input = profile === "par-web" ? { ...checked.input, requirePar: true } : checked.input;
     const confidential = (value: typeof input): value is CreateInput | MachineInput => "credentialExpiresAt" in value;
     const hasCallbacks = (value: typeof input): value is NativeInput => "redirectUris" in value;
     const operation = this.begin(keyed ? "create-key" : profile === "device" ? "create-device" : profile === "browser" ? "create-browser" : profile === "native" ? "create-native" : "create");

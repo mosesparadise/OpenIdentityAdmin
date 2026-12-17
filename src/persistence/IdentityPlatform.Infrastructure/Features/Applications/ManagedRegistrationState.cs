@@ -95,7 +95,10 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
         await manager.PopulateAsync(descriptor, application, token);
         return descriptor.ClientId == clientId && ManagedApplicationProfile.MatchesManagement(descriptor) && !string.IsNullOrEmpty(descriptor.ClientSecret)
             ? new(new(id!, clientId, policy.Revision, policy.CredentialRevision, expiresAt, policy.ObservedAt,
-                descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToArray()),
+                descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToArray())
+            {
+                RequirePar = ManagedApplicationProfile.RequiresPar(descriptor)
+            },
                 descriptor.Permissions.Order(StringComparer.Ordinal).ToImmutableArray(), ManagedApplicationProfile.Matches(descriptor)) : null;
     }
 

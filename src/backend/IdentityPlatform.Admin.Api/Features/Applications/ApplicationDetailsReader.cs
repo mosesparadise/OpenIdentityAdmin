@@ -79,7 +79,7 @@ internal static class ApplicationDetailsReader
         var retirement = await ApplicationRetirementReader.ReadAsync(database, policy, token);
         return new(new(row.Id, row.ClientId, row.DisplayName, descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToArray(),
             policy.Profile, !policy.Retired, credential, expiry, policy.Enabled,
-            policy.Retired, retirement, origins),
+            policy.Retired, retirement, origins, ManagedApplicationProfile.RequiresPar(descriptor)),
             ApplicationVersion.Create(row.Id, policy.Revision), descriptor.Permissions
                 .Where(value => value.StartsWith(OpenIddictConstants.Permissions.Prefixes.Scope, StringComparison.Ordinal))
                 .Select(value => value[OpenIddictConstants.Permissions.Prefixes.Scope.Length..]).Order(StringComparer.Ordinal).ToArray(),

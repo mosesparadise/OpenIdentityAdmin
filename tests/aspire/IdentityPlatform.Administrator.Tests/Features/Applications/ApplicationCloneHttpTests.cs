@@ -21,6 +21,7 @@ public sealed class ApplicationCloneHttpTests(BootstrapFixture fixture)
     private const string Display = "HTTP clone";
     private const string Format = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     private const string Wildcard = "*";
+    private const string Push = "\"requirePar\":true,";
     private const string Unknown = "\"secret\":\"forbidden\",";
     private const string Duplicate = "\"confirmed\":false,";
     private const string Empty = "{}";
@@ -36,7 +37,8 @@ public sealed class ApplicationCloneHttpTests(BootstrapFixture fixture)
     public async Task Given_GenuineAdministrator_When_CloneCrossesHttpsBoundary_Then_PreconditionsAndNewDestinationRemainBound(string provider, bool direct)
     {
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider);
-        using var create = await test.CreateAsync(ApplicationHttpTests.Input(test.Now));
+        var registration = ApplicationHttpTests.Input(test.Now);
+        using var create = await test.CreateAsync(direct ? registration : registration.Insert(1, Push));
         var source = await ApplicationHttpTests.CreatedAsync(create);
         var version = create.Headers.ETag!.ToString();
         var path = Path(source.Application.Id, direct);
@@ -47,6 +49,8 @@ public sealed class ApplicationCloneHttpTests(BootstrapFixture fixture)
         using var response = await test.CatalogueAsync(HttpMethod.Post, path, Input(test.Now), version, direct: direct, csrf: proof);
         var clone = await ApplicationHttpTests.CreatedAsync(response);
         Assert.NotEqual(source.Application.Id, clone.Application.Id);
+        Assert.Equal(!direct, source.Application.RequirePar);
+        Assert.Equal(source.Application.RequirePar, clone.Application.RequirePar);
         Assert.False(clone.Application.Enabled);
         Assert.Equal(Client, clone.Application.ClientId);
         Assert.Equal(Display, clone.Application.DisplayName);
@@ -104,6 +108,7 @@ public sealed class ApplicationCloneHttpTests(BootstrapFixture fixture)
             Assert.False(body.Contains(clone.ClientSecret, StringComparison.Ordinal));
             var read = JsonSerializer.Deserialize<ApplicationDetails>(body, JsonSerializerOptions.Web)!;
             Assert.False(read.Enabled);
+            Assert.Equal(clone.Application.RequirePar, read.RequirePar);
             Assert.Equal(clone.Application.Id, read.Id);
         }
     }

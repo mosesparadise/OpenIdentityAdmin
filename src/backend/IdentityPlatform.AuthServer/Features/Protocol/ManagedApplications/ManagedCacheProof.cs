@@ -1,5 +1,7 @@
 using IdentityPlatform.AuthServer.Features.Protocol.Administrator;
+using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
+using Microsoft.AspNetCore;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
 
@@ -13,6 +15,7 @@ internal sealed class ManagedCacheProof
     private readonly ProtocolStorageRequest request;
     private readonly OpenIddictServerEvents.ProcessSignInContext signIn;
     private readonly ManagedCacheResponse response;
+    private readonly NativeResponseCompletion? pushed;
     private NativeIssuedToken? entry;
     private bool generating;
 
@@ -24,6 +27,10 @@ internal sealed class ManagedCacheProof
         phase = scope.Owner.Capture(write: true);
         request = ProtocolStorageAmbient.Current!.Request;
         response = new(signIn);
+        if (signIn.EndpointType == OpenIddictServerEndpointType.PushedAuthorization)
+        {
+            pushed = new(signIn, string.Empty, AllowsPush);
+        }
         if (Find(signIn.Transaction) is not null || NativeIssuanceProof.Find(signIn.Transaction) is not null)
         {
             throw ProtocolStorageOwner.Unavailable();
@@ -77,12 +84,23 @@ internal sealed class ManagedCacheProof
     }
 
     /// <summary>Observes the actual installed self-redirect formatter, distinct from authorization-code query responses.</summary>
-    internal async ValueTask FormatAsync(OpenIddictServerEvents.ApplyAuthorizationResponseContext context, Func<ValueTask> native)
+    internal async ValueTask FormatAsync(OpenIddictServerEvents.BaseRequestContext context, Func<ValueTask> native)
     {
         try
         {
             RequireCurrent();
-            await response.ObserveAsync(context, native);
+            if (pushed is not null)
+            {
+                await pushed.ObserveAsync(context, native);
+            }
+            else if (context is OpenIddictServerEvents.ApplyAuthorizationResponseContext redirect)
+            {
+                await response.ObserveAsync(redirect, native);
+            }
+            else
+            {
+                throw ProtocolStorageOwner.Unavailable();
+            }
             RequireCurrent();
         }
         catch { request.Fail(); scope.Owner.Fail(); throw; }
@@ -92,8 +110,26 @@ internal sealed class ManagedCacheProof
     internal async ValueTask<bool> VerifyAsync(string application, CancellationToken token)
     {
         RequireCurrent();
-        return !generating && entry is not null && response.Current() && entry.Matches(signIn.RequestTokenPrincipal, signIn.RequestToken) &&
-            await entry.VerifyAsync(scope, scope.Services.GetRequiredService<IOpenIddictTokenManager>(), application, token) && response.Current();
+        return !generating && entry is not null && Current() && entry.Matches(signIn.RequestTokenPrincipal, signIn.RequestToken) &&
+            await entry.VerifyAsync(scope, scope.Services.GetRequiredService<IOpenIddictTokenManager>(), application, token) && Current();
+    }
+
+    /// <summary>Bind a native JSON reference and finite numeric lifetime to the only generated anonymous credential.</summary>
+    private static bool AllowsPush(OpenIddictServerEvents.ProcessSignInContext context) =>
+        NativeParResponse.Allows(context.Response, ManagedLoginRules.LifetimeSeconds) &&
+        !string.IsNullOrEmpty(context.RequestToken) &&
+        context.Response.RequestUri == OpenIddictConstants.RequestUris.Prefixes.Generic + context.RequestToken;
+
+    /// <summary>Backchannel success can publish neither browser cookies nor a redirect.</summary>
+    private bool Current()
+    {
+        if (pushed is null)
+        {
+            return response.Current();
+        }
+        var http = signIn.Transaction.GetHttpRequest()!.HttpContext;
+        return pushed.IsCurrent() && AllowsPush(signIn) && http.Response.StatusCode == StatusCodes.Status201Created &&
+            http.Response.Headers.SetCookie.Count == 0 && http.Response.Headers.Location.Count == 0;
     }
 
     /// <summary>Rejects a disposed, foreign or mutated native/HTTP epoch even when an exception was caught by another handler.</summary>

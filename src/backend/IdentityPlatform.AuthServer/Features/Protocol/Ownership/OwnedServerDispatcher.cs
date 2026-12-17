@@ -47,7 +47,7 @@ internal sealed class OwnedServerDispatcher(OpenIddictServerDispatcher native, P
         }
     }
 
-    /// <summary>Routes only explicitly enabled fixed-client issuance into a fresh child; all other native paths preserve their dispatcher.</summary>
+    /// <summary>Preserve device and logout ownership before selecting managed or fixed-client dispatch.</summary>
     private ValueTask DispatchNativeAsync<TContext>(TContext context) where TContext : OpenIddictServerEvents.BaseContext
     {
         if (Devices.DeviceNative.Owns(context.Transaction))
@@ -75,28 +75,12 @@ internal sealed class OwnedServerDispatcher(OpenIddictServerDispatcher native, P
         {
             return UserInfo.UserInfoAdmission.ValidateAsync(userInfo, () => native.DispatchAsync(userInfo));
         }
-        if (ManagedApplications.Setup.Managed(context, services))
-        {
-            if (context is OpenIddictServerEvents.ValidateAuthorizationRequestContext managedValidation)
-            {
-                return ManagedAdmission.ObserveAsync(managedValidation, () => native.DispatchAsync(managedValidation));
-            }
-            if (context is OpenIddictServerEvents.HandleAuthorizationRequestContext authorization &&
-                ManagedAdmission.Find(context.Transaction) is { } admission)
-            {
-                return admission.HandleAsync(authorization, () => native.DispatchAsync(authorization));
-            }
-            if (context is OpenIddictServerEvents.ValidateTokenRequestContext managedToken)
-            {
-                return ManagedTokenAdmission.ValidateAsync(managedToken, () => native.DispatchAsync(managedToken));
-            }
-            if (context is OpenIddictServerEvents.ProcessSignInContext managedSignIn)
-            {
-                return managedSignIn.EndpointType == OpenIddictServerEndpointType.Authorization && ManagedAdmission.Find(context.Transaction) is { Demand.Cached: false }
-                    ? services.GetRequiredService<ManagedCacheCoordinator>().RunAsync(managedSignIn)
-                    : services.GetRequiredService<ManagedIssuanceCoordinator>().RunAsync(managedSignIn);
-            }
-        }
+        return ManagedApplications.Setup.Managed(context, services) ? DispatchManagedAsync(context) : DispatchSharedAsync(context);
+    }
+
+    /// <summary>Handle fixed administrator issuance and shared error and token events before native dispatch.</summary>
+    private ValueTask DispatchSharedAsync<TContext>(TContext context) where TContext : OpenIddictServerEvents.BaseContext
+    {
         if (context is OpenIddictServerEvents.ProcessSignInContext signIn &&
             (signIn.EndpointType == OpenIddictServerEndpointType.PushedAuthorization ||
                 (signIn.EndpointType is OpenIddictServerEndpointType.Authorization or OpenIddictServerEndpointType.Token &&
@@ -116,5 +100,35 @@ internal sealed class OwnedServerDispatcher(OpenIddictServerDispatcher native, P
         }
         return context is OpenIddictServerEvents.GenerateTokenContext generation
             ? NativeTokenObservations.GenerateAsync(generation, () => native.DispatchAsync(context)) : native.DispatchAsync(context);
+    }
+
+    /// <summary>Delegates managed validation and issuance while leaving common error and token events to the shared dispatcher.</summary>
+    private ValueTask DispatchManagedAsync<TContext>(TContext context) where TContext : OpenIddictServerEvents.BaseContext
+    {
+        if (context is OpenIddictServerEvents.ValidatePushedAuthorizationRequestContext push)
+        {
+            return ManagedPush.ValidateAsync(push, () => native.DispatchAsync(push));
+        }
+        if (context is OpenIddictServerEvents.ValidateAuthorizationRequestContext managedValidation)
+        {
+            return ManagedAdmission.ObserveAsync(managedValidation, () => native.DispatchAsync(managedValidation));
+        }
+        if (context is OpenIddictServerEvents.HandleAuthorizationRequestContext authorization &&
+            ManagedAdmission.Find(context.Transaction) is { } admission)
+        {
+            return admission.HandleAsync(authorization, () => native.DispatchAsync(authorization));
+        }
+        if (context is OpenIddictServerEvents.ValidateTokenRequestContext managedToken)
+        {
+            return ManagedTokenAdmission.ValidateAsync(managedToken, () => native.DispatchAsync(managedToken));
+        }
+        if (context is OpenIddictServerEvents.ProcessSignInContext managedSignIn)
+        {
+            return managedSignIn.EndpointType == OpenIddictServerEndpointType.PushedAuthorization ||
+                managedSignIn.EndpointType == OpenIddictServerEndpointType.Authorization && ManagedAdmission.Find(context.Transaction) is { Demand.Cached: false }
+                ? services.GetRequiredService<ManagedCacheCoordinator>().RunAsync(managedSignIn)
+                : services.GetRequiredService<ManagedIssuanceCoordinator>().RunAsync(managedSignIn);
+        }
+        return DispatchSharedAsync(context);
     }
 }

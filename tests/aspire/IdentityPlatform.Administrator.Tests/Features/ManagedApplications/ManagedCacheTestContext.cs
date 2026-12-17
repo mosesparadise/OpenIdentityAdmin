@@ -65,6 +65,19 @@ internal sealed class ManagedCacheTestContext(ApplicationHttpFixture http, strin
     {
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Empty(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        RequireBinding(response);
+        Assert.True(response.Headers.Location?.GetLeftPart(UriPartial.Path) == new Uri(http.Environment.Profile.Issuer, NativeCacheProfile.Authorize).AbsoluteUri);
+        var query = QueryHelpers.ParseQuery(response.Headers.Location!.Query);
+        Assert.Equal(RedirectParameters, query.Count);
+        Assert.True(query.TryGetValue(RequestUri, out var reference) && reference.Count == 1 && !string.IsNullOrEmpty(reference[0]));
+        Assert.Equal(ClientIdentifier, query[ClientId].Single());
+        Assert.True(response.Headers.CacheControl?.NoStore == true);
+        return query.ToDictionary(pair => pair.Key, pair => pair.Value.Single()!, StringComparer.Ordinal);
+    }
+
+    /// <summary>Require only the host-bound correlation cookie on the actual first browser interaction.</summary>
+    internal static void RequireBinding(HttpResponseMessage response)
+    {
         var cookies = response.Headers.GetValues(SetCookie).ToArray();
         Assert.True(cookies.Length == 1);
         var cookie = cookies[0].Split(';', StringSplitOptions.TrimEntries);
@@ -76,13 +89,6 @@ internal sealed class ManagedCacheTestContext(ApplicationHttpFixture http, strin
         Assert.Contains(CookieLifetime, cookie, StringComparer.OrdinalIgnoreCase);
         Assert.Contains(SameSiteCookie, cookie, StringComparer.OrdinalIgnoreCase);
         Assert.DoesNotContain(DomainCookie, cookie.Select(value => value.Split('=')[0]), StringComparer.OrdinalIgnoreCase);
-        Assert.True(response.Headers.Location?.GetLeftPart(UriPartial.Path) == new Uri(http.Environment.Profile.Issuer, NativeCacheProfile.Authorize).AbsoluteUri);
-        var query = QueryHelpers.ParseQuery(response.Headers.Location!.Query);
-        Assert.Equal(RedirectParameters, query.Count);
-        Assert.True(query.TryGetValue(RequestUri, out var reference) && reference.Count == 1 && !string.IsNullOrEmpty(reference[0]));
-        Assert.Equal(ClientIdentifier, query[ClientId].Single());
-        Assert.True(response.Headers.CacheControl?.NoStore == true);
-        return query.ToDictionary(pair => pair.Key, pair => pair.Value.Single()!, StringComparer.Ordinal);
     }
 
     /// <summary>Reads committed native and product state independently through the shared fresh-scope snapshot implementation.</summary>

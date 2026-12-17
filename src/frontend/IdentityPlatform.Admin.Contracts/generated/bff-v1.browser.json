@@ -325,6 +325,10 @@
             "maxItems": 10,
             "minItems": 1,
             "type": "array"
+          },
+          "requirePar": {
+            "description": "Require an authenticated push to /connect/par for every sign-in. Only for client_secret_basic web creation. Omission keeps direct authorization.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -431,6 +435,9 @@
             },
             "maxItems": 10,
             "type": "array"
+          },
+          "requirePar": {
+            "type": "boolean"
           },
           "retired": {
             "default": false,

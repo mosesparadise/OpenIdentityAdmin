@@ -62,9 +62,19 @@ public sealed class ManagedJourneyTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_TwoGenuinelyCreatedManagedClients_When_CachedRequestsAndAuthenticatedCodesAreSubstituted_Then_BothOriginalClientBindingsRemainUsable(string provider)
     {
+        await RequireClientIsolationAsync(provider, pushed: false);
+        await RequireClientIsolationAsync(provider, pushed: true);
+    }
+
+    /// <summary>Run the original direct pair and repeat with required PAR so a request type check alone cannot hide a client binding regression.</summary>
+    private async Task RequireClientIsolationAsync(string provider, bool pushed)
+    {
         await using var first = await ManagedCacheTestContext.CreateAsync(fixture, provider);
-        using var created = await first.Http.CreateAsync(ApplicationHttpTests.Input(first.Http.Now, SecondClient, SecondCallback));
-        var second = new ManagedCacheTestContext(first.Http, await ApplicationHttpTests.CreatedAsync(created));
+        using var created = await first.Http.CreateAsync(pushed ? ManagedParEvidence.Registration(first.Http.Now, SecondClient, SecondCallback) :
+            ApplicationHttpTests.Input(first.Http.Now, SecondClient, SecondCallback));
+        var receipt = await ApplicationHttpTests.CreatedAsync(created);
+        Assert.Equal(pushed, receipt.Application.RequirePar);
+        var second = new ManagedCacheTestContext(first.Http, receipt);
         Assert.Equal(SecondClient, second.ClientIdentifier);
         Assert.Equal(SecondCallback, second.CallbackUri);
         Assert.True(first.Id != second.Id && first.ClientIdentifier != second.ClientIdentifier && first.CallbackUri != second.CallbackUri && first.Secret != second.Secret);
@@ -72,7 +82,14 @@ public sealed class ManagedJourneyTests(BootstrapFixture fixture)
         var firstFlow = new ManagedTokenFlow(first);
         var secondFlow = new ManagedTokenFlow(second);
         await firstFlow.CacheAsync();
-        await secondFlow.CacheAsync();
+        if (pushed)
+        {
+            await secondFlow.PushAsync();
+        }
+        else
+        {
+            await secondFlow.CacheAsync();
+        }
         await RejectCacheSwapAsync(first, firstFlow, second);
         await RejectCacheSwapAsync(second, secondFlow, first);
         await firstFlow.DecideAsync();
@@ -84,6 +101,10 @@ public sealed class ManagedJourneyTests(BootstrapFixture fixture)
         await ManagedJourneyEvidence.ExchangeAsync(first, firstFlow, firstCode);
         await ManagedJourneyEvidence.ExchangeAsync(second, secondFlow, secondCode);
         Assert.Equal(authority, await ManagedHumanEvidence.AuthorityAsync(first));
+        if (pushed)
+        {
+            await ManagedParEvidence.RequireBoundariesAsync(first, second, secondFlow.Resume);
+        }
     }
 
     /// <summary>Changes only the outer client identifier while retaining the rightful protected request and browser, then requires exact all-client persistence equality.</summary>

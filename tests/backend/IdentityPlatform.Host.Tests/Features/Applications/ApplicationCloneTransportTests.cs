@@ -75,6 +75,7 @@ public sealed class ApplicationCloneTransportTests
         Assert.Equal(Created, result.Status);
         Assert.Equal(Destination, result.Details!.Id);
         Assert.NotNull(result.Credential);
+        RequirePushPolicy(request, details);
         foreach (var changed in new[]
         {
             details with { Id = Source }, details with { Enabled = true }, details with { ClientId = Foreign },
@@ -85,6 +86,39 @@ public sealed class ApplicationCloneTransportTests
             Assert.Throws<InvalidDataException>(() => Parse(request, changed, 1));
         }
         Assert.Throws<InvalidDataException>(() => Parse(request, details, ChangedRevision));
+    }
+
+    /// <summary>Only the shared-secret web profile may advertise a required push in a managed projection.</summary>
+    private static void RequirePushPolicy(ApplicationMutationRequest request, ApplicationDetails details)
+    {
+        Assert.True(Parse(request, details with
+        {
+            RequirePar = true
+        }, 1).Details!.RequirePar);
+        var keyed = details with
+        {
+            Profile = ApplicationEditorRules.WebKeyProfile
+        };
+        Assert.True(ApplicationProxyResult.Valid(keyed));
+        Assert.False(ApplicationProxyResult.Valid(keyed with
+        {
+            RequirePar = true
+        }));
+        var readOnly = details with
+        {
+            Profile = null,
+            RedirectUris = [],
+            Credential = null,
+            Enabled = null,
+            Editable = false
+        };
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(readOnly, ApplicationJson.Options);
+        Assert.False(ApplicationProxyResult.ParseDetails(bytes, Destination, null).Details!.RequirePar);
+        var invalid = JsonSerializer.SerializeToUtf8Bytes(readOnly with
+        {
+            RequirePar = true
+        }, ApplicationJson.Options);
+        Assert.Throws<InvalidDataException>(() => ApplicationProxyResult.ParseDetails(invalid, Destination, null));
     }
 
     /// <summary>Unconfirmed or source-selected credential/configuration fields fail before a single upstream send can occur.</summary>

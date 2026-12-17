@@ -75,6 +75,16 @@ test('Given_new_form_When_submitted_twice_Then_only_one_native_token_and_mutatio
  owner.newForm();const first=owner.create(draft);assert.equal(states.at(-1).kind,'working');await owner.create(draft);pending.resolve(proof);await first;
  assert.equal(calls.token,1);assert.equal(posts,1);assert.equal(states.at(-1).secret,secret);assert.equal(states.at(-1).expires,now+60000);
  owner.dismiss();assert.equal(states.at(-1).kind,'details');assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);owner.dismiss();owner.list();assert.deepEqual(states.at(-1),{kind:'list'});
+ {
+ const sent=[];
+ const {owner,states}=setup(t,{create:async(body,csrf)=>{sent.push({body,csrf});return {...success,value:{...success.value,application:{...details,requirePar:true}}}}});
+ owner.newForm();
+ await owner.create(draft,'par-web');
+ assert.deepEqual(sent,[{body:{...input,requirePar:true},csrf:proof.value.requestToken}]);
+ assert.equal(states.at(-1).secret,secret);
+ assert.equal(states.at(-1).details.requirePar,true);
+ assert.equal(await created(success,{...input,requirePar:true},now),null);
+ }
 });
 
 test('Given_invalid_form_or_authority_When_submitted_Then_no_network_mutation_occurs',async t=>{
@@ -526,6 +536,9 @@ test('Given_clone_confirmation_When_validated_Then_only_new_identity_and_expiry_
 });
 test('Given_clone_output_When_identity_state_or_configuration_is_substituted_Then_only_exact_disabled_destination_is_accepted',async()=>{
  assert.equal((await cloned(cloneSuccess,cloneBase,cloneDraft,now)).secret,secret);
+ const pushBase={...cloneBase,details:{...cloneBase.details,requirePar:true}};
+ assert.equal(await cloned(cloneSuccess,pushBase,cloneDraft,now),null);
+ assert.equal((await cloned({...cloneSuccess,value:{...cloneSuccess.value,application:{...clonedDetails,requirePar:true}}},pushBase,cloneDraft,now)).details.requirePar,true);
  for(const result of [{...cloneSuccess,status:200},{...cloneSuccess,value:null},{...cloneSuccess,value:{...cloneSuccess.value,clientSecret:'bad'}},{...cloneSuccess,value:{...cloneSuccess.value,clientSecret:secret.slice(0,-2)+'B='}},{...cloneSuccess,etag:tag(clonedDetails.id).replace('-1"','-2"')}]) assert.equal(await cloned(result,cloneBase,cloneDraft,now),null);
  for(const changed of [{...clonedDetails,id:details.id},{...clonedDetails,enabled:true},{...clonedDetails,editable:false},{...clonedDetails,clientId:'foreign'},{...clonedDetails,displayName:'foreign'},{...clonedDetails,redirectUris:['https://foreign.example/callback']},{...clonedDetails,credential:{...clonedDetails.credential,expiresAt:'2031-01-01T00:00:00Z'}}]) assert.equal(await cloned({...cloneSuccess,value:{...cloneSuccess.value,application:changed},etag:tag(changed.id)},cloneBase,cloneDraft,now),null);
  assert.equal(await cloned(cloneSuccess,{...cloneBase,expires:now},cloneDraft,now),null);

@@ -26,11 +26,13 @@ export async function version(value: string | null | undefined, id: string, crea
 export async function observe(result: Result, id: string | null, now: number, input?: CreateInput | NativeInput | BrowserInput | MachineInput | DeviceInput, keyed = false): Promise<Observed | null> {
   const dto = result.value;
   const browser = !!dto && typeof dto === "object" && "profile" in dto && dto.profile === browserProfile;
-  if (!object(dto, browser ? [...fields, "origins"] : fields) || !text(dto.id, 400) || id !== null && dto.id !== id || !text(dto.clientId, 100) ||
+  const pushed = !!dto && typeof dto === "object" && "requirePar" in dto && dto.requirePar === true;
+  if (!object(dto, pushed ? [...fields, "requirePar"] : browser ? [...fields, "origins"] : fields) || !text(dto.id, 400) || id !== null && dto.id !== id || !text(dto.clientId, 100) ||
       !(dto.displayName === null || typeof dto.displayName === "string" && dto.displayName.length <= 200) ||
       typeof dto.retired !== "boolean" || typeof dto.editable !== "boolean" || !Array.isArray(dto.redirectUris)) return null;
   const expires = utc(dto.expiresAt);
   if (!(expires > now && expires <= now + 300000)) return null;
+  if (pushed && dto.profile !== "managed-web-v1" || input && pushed !== ("requirePar" in input && input.requirePar === true)) return null;
   const device = dto.profile === deviceProfile;
   const origins = dto.origins;
   if (browser && (!Array.isArray(origins) || origins.length < 1 || origins.length > 10 || !origins.every(browserOrigin) || new Set(origins).size !== origins.length)) return null;
@@ -56,7 +58,7 @@ export async function observe(result: Result, id: string | null, now: number, in
       : "origins" in input ? !browser || JSON.stringify(origins) !== JSON.stringify([...input.origins].sort()) : "redirectUris" in input ? dto.profile !== nativeProfile : !device)) return null;
   return { details: { id: dto.id, clientId: dto.clientId, displayName: dto.displayName as string | null,
     redirectUris: [...dto.redirectUris] as string[], profile: dto.profile as string | null, editable: dto.editable,
-    ...(browser ? { origins: [...origins as string[]] } : {}), credential, retired: dto.retired, retirement: dto.retirement === null ? null : { ...(dto.retirement as NonNullable<Details["retirement"]>) }, enabled: dto.enabled as boolean | null, expiresAt: dto.expiresAt as string }, expires, etag: result.etag ?? null };
+    ...(pushed ? { requirePar: true } : {}), ...(browser ? { origins: [...origins as string[]] } : {}), credential, retired: dto.retired, retirement: dto.retirement === null ? null : { ...(dto.retirement as NonNullable<Details["retirement"]>) }, enabled: dto.enabled as boolean | null, expiresAt: dto.expiresAt as string }, expires, etag: result.etag ?? null };
 }
 /** Accepts only the native one-time secret shape and exact creation response, independently of generated static types. */
 export async function created(result: Result, input: CreateInput | MachineInput, now: number): Promise<(Observed & { secret: string }) | null> {
@@ -77,7 +79,7 @@ function wholeUtc(value: unknown): number {
 async function successor(result: Result, base: Observed, now: number): Promise<Observed | null> {
   if (result.status !== 200 || base.expires <= now || !base.details.editable || !base.etag || !await version(base.etag, base.details.id, false)) return null;
   const next = await observe(result, base.details.id, now);
-  if (!next || !next.details.editable || next.details.clientId !== base.details.clientId || next.details.profile !== base.details.profile ||
+  if (!next || !next.details.editable || next.details.clientId !== base.details.clientId || next.details.profile !== base.details.profile || next.details.requirePar !== base.details.requirePar ||
       JSON.stringify(next.details.origins) !== JSON.stringify(base.details.origins) ||
       !next.etag || BigInt(next.etag.slice(66, -1)) !== BigInt(base.etag.slice(66, -1)) + 1n) return null;
   return next;
@@ -134,7 +136,7 @@ export async function cloned(result: Result, base: Observed, input: CloneInput, 
   const secret = result.value.clientSecret;
   if (btoa(atob(secret)) !== secret || atob(secret).length !== 32) return null;
   const next = await observe({ ...result, value: result.value.application }, null, now);
-  return next && next.details.editable && next.details.enabled === false && next.details.credential && next.details.profile === base.details.profile && next.details.id !== base.details.id &&
+  return next && next.details.editable && next.details.enabled === false && next.details.credential && next.details.profile === base.details.profile && next.details.requirePar === base.details.requirePar && next.details.id !== base.details.id &&
     await version(next.etag, next.details.id, true) && next.details.clientId === input.clientId && next.details.displayName === input.displayName &&
     sameCallbacks(next.details.redirectUris, base.details.redirectUris) && utc(next.details.credential!.expiresAt) === utc(input.credentialExpiresAt, true) &&
     utc(input.credentialExpiresAt, true) > now ? { ...next, secret } : null;

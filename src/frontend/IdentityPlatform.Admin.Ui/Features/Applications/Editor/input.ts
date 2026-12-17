@@ -2,7 +2,7 @@ import type { components } from "../../../../IdentityPlatform.Admin.Contracts/ge
 export type CloneInput = components["schemas"]["ApplicationClone"];
 export type CloneDraft = { confirmed: boolean; clientId: string; displayName: string; credentialExpiresAt: string };
 export type CreateInput = components["schemas"]["ApplicationCreate"];
-export type RegistrationType = "web" | "native" | "browser" | "device" | "machine" | "keyed-machine" | "keyed-web";
+export type RegistrationType = "web" | "par-web" | "native" | "browser" | "device" | "machine" | "keyed-machine" | "keyed-web";
 export const deviceProfile = "managed-device-v1";
 export type DeviceInput = components["schemas"]["ApplicationDeviceCreate"];
 export type MachineInput = components["schemas"]["ApplicationMachineCreate"];

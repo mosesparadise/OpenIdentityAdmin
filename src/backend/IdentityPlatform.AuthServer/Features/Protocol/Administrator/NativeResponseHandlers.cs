@@ -13,7 +13,9 @@ internal sealed class NativeJsonResponse<TContext>(OpenIddictServerAspNetCoreHan
     public ValueTask HandleAsync(TContext context) => NativeIssuanceProof.Find(context.Transaction) is { } proof
         ? proof.FormatAsync(context, () => native.HandleAsync(context)) : ManagedIssuanceProof.Find(context.Transaction) is { } managed
             ? managed.FormatAsync(context, () => native.HandleAsync(context)) : MachineIssuance.Find(context.Transaction) is { } machine
-            ? machine.FormatAsync(context, () => native.HandleAsync(context)) : NativeErrorFormatter.Find(context.Transaction) is { } error
+            ? machine.FormatAsync(context, () => native.HandleAsync(context)) :
+            context is OpenIddictServerEvents.ApplyPushedAuthorizationResponseContext && ManagedCacheProof.Find(context.Transaction) is { } push
+            ? push.FormatAsync(context, () => native.HandleAsync(context)) : NativeErrorFormatter.Find(context.Transaction) is { } error
             ? error.ObserveAsync(context, NativeErrorFormat.Json, () => native.HandleAsync(context)) : native.HandleAsync(context);
 }
 

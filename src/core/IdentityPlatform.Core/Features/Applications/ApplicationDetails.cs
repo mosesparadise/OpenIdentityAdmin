@@ -14,7 +14,8 @@ public sealed record ApplicationDetails(
     [property: System.Text.Json.Serialization.JsonRequired] bool Retired = false,
     [property: System.Text.Json.Serialization.JsonRequired] ApplicationRetirementReference? Retirement = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull),
-        MaxLength(BrowserOriginPolicy.MaximumOrigins)] IReadOnlyList<string>? Origins = null);
+        MaxLength(BrowserOriginPolicy.MaximumOrigins)] IReadOnlyList<string>? Origins = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool RequirePar = false);
 
 /// <summary>Exposes credential lifecycle metadata without the native hash, generated plaintext or arbitrary native properties.</summary>
 /// <example><code>var metadata = new ApplicationCredentialMetadata(issuedAt, expiresAt);</code></example>

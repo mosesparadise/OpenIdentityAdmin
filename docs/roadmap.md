@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M07-B pushed authorization requests
+## Next — M07-C token introspection
 
-Define PAR policy for eligible managed clients beyond the fixed BFF. Cover client authentication, request binding, expiry, reuse and rejection of unauthorized direct requests. Preserve the existing device and BFF journeys.
+Start with authenticated introspection. Define which callers may inspect which tokens, bind active results to current authority, and test minimal inactive responses on both databases. Revocation, wider UserInfo and RP-initiated logout follow.
+
+## M07-B — Managed pushed authorization requests, 17 December 2026
+
+[PA01–05](../specs/053-managed-par/tasks.md) add required PAR for selected shared-secret confidential web clients. The [operator procedure](operations/administrator-accounts.md#require-pushed-authorization-for-a-confidential-web-application) describes the creation choice, client transport and lifetime. See [verification and limits](../specs/053-managed-par/verification.md).
 
 ## M06-C — Subject revocation, 17 December 2026
 
@@ -971,7 +975,7 @@ Prerequisites: milestones 003–006. Implement earlier subsets when required by 
 | Task | Deliverable and acceptance |
 | --- | --- |
 | M07-A | PR149 delivers the milestone 004 client-credentials subset. A confidential service authenticates with HTTP Basic and receives a machine-subject access token for one assigned API audience. PR150 adds signed client assertions against the current registered public key. |
-| M07-B | PR152 delivers public device authorization, issuer-hosted confirmation, paced polling, denial, expiry and one-time redemption. The remaining work covers PAR policy and its negative cases beyond BFF use. |
+| M07-B | PR152 delivers public device authorization, issuer-hosted confirmation, paced polling, denial, expiry and one-time redemption. PA01–05 add client-specific mandatory PAR beyond the fixed BFF, including authentication, one-browser binding, expiry and direct-request denial. |
 | M07-C | Full introspection, revocation, UserInfo and RP-initiated logout with ownership, authentication, hints/redirects and CSRF rules. |
 | M07-D | Endpoint/grant/method/content-type/error/claims/interoperability matrix, reverse-proxy/rate-limit evidence, accurate discovery and applicable official conformance automation. Password, implicit and hybrid stay disabled. |
 
@@ -1009,14 +1013,14 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | Requirement | Owning tasks | Current product status |
 | --- | --- | --- |
 | FR-01 applications | M04-A/E | Selected managed-profile lifecycle delivered through PR118/PR120/PR122/PR124/PR138/PR139: catalogue, create/edit, enablement, revocation, cloning and user-selected permanent retirement with retained history; broader profiles and manual/external acceptance remain open |
-| FR-02 client profiles | M01-D, M02-B, M04-B/E, M07-A/B/D | Partial. The fixed pilot, managed confidential web profile (PR120), public native profile (PR143), public browser profile (PR146), confidential machine profile (PR149) and public device profile (PR152) are delivered. PR150 adds asymmetric authentication to the machine and confidential web profiles. |
+| FR-02 client profiles | M01-D, M02-B, M04-B/E, M07-A/B/D | Partial. The fixed pilot, managed confidential web profile (PR120), public native profile (PR143), public browser profile (PR146), confidential machine profile (PR149) and public device profile (PR152) are delivered. PR150 adds asymmetric authentication to the machine and confidential web profiles. PA01–05 add required PAR for shared-secret web registrations. |
 | FR-03 credentials | M04-C/E, M07-A | Partial. PR120 delivers expiring one-time shared secrets and explicit replacement. PR150 delivers public-key registration, rotation and replay-resistant client authentication. Broader credential lifecycle work remains open. |
 | FR-04 scopes/audiences/claims | M01-D, M03-A/B/C, M06-A/B | Approved managed-profile scope delivered in PR128/PR130/PR132/PR134: catalogue, assignment, current policy, explicit consent, finite email claims and UserInfo; broader profile/release gates remain open |
 | FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation, username/email edits, custom role assignment and removal, ordinary account disablement, sign-in unlock, recovery and configured claim assignment are accepted. [Controlled deletion](../specs/039-controlled-account-deletion/verification.md#hosted-acceptance) is accepted, including access cutoff, authority-loss recovery, retention and username reuse. |
 | FR-06 roles/permissions | M02-A/D, M05-A | Role discovery, creation, assignment and removal for ordinary users are accepted. Ordinary account claim assignment is accepted under FR-05. Issuer-confirmed permission removal and restoration are accepted for the three specialist roles. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Pilot login and lockout, administrator TOTP enrollment and restricted recovery, ordinary account address confirmation, administrator-assisted and optional self-service password reset, and optional public registration are accepted. Ordinary TOTP, recovery codes and passkey management are accepted. Administrator passkeys are accepted. [Complete loss of proof](operations/credential-loss.md) has no support override. |
 | FR-08 consent/grants | M06-A/C | Managed consent in [048](../specs/048-consent-policies/verification.md) extends PR134. PR124 covers application-wide grant revocation. Managed personal withdrawal is covered in [051](../specs/051-personal-access/verification.md). |
-| FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. Refresh and broader protocol work remain open |
+| FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. PA01–05 add mandatory PAR for selected managed clients. Broader protocol work remains open. |
 | FR-10 access visibility/revocation | M06-C | Application jobs in PR124, personal and operator controls in [051](../specs/051-personal-access/verification.md) and managed subject jobs in [052](../specs/052-subject-revocation/verification.md). External logout remains separate. |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
 | FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; operational search/export/retention and broader audit delivery remain open |

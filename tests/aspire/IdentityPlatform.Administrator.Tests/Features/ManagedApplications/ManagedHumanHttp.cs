@@ -35,7 +35,7 @@ internal static class ManagedHumanHttp
     }
 
     /// <summary>Requires an issuer-local account redirect with no new identity cookie or body, without logging opaque form material.</summary>
-    internal static async Task EntryAsync(HttpResponseMessage response)
+    internal static async Task EntryAsync(HttpResponseMessage response, bool pushed = false)
     {
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         BrowserFormHeaders.Referrer(response);
@@ -47,7 +47,14 @@ internal static class ManagedHumanHttp
         Assert.True(query.Count == 1 && query.TryGetValue(Flow, out var value) && value.Count == 1 && !string.IsNullOrEmpty(value[0]));
         Assert.Empty(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         Assert.True(response.Headers.CacheControl?.NoStore == true);
-        NoAuthorityCookie(response);
+        if (pushed)
+        {
+            ManagedCacheTestContext.RequireBinding(response);
+        }
+        else
+        {
+            NoAuthorityCookie(response);
+        }
     }
 
     /// <summary>Reads actual native form fields, verifying the same-origin security headers without retaining markup in failure output.</summary>
