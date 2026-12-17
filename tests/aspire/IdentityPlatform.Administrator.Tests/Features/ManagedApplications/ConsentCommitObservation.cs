@@ -66,7 +66,7 @@ internal sealed class ConsentCommitObservation : DbTransactionInterceptor
     }
 
     /// <summary>Read both responses concurrently and check the exact success projection or the empty bearer challenge.</summary>
-    private static Task CheckAsync(ManagedCacheTestContext test, string access, HttpClient peer, bool allowed) =>
+    internal static Task CheckAsync(ManagedCacheTestContext test, string access, HttpClient peer, bool allowed) =>
         Task.WhenAll(CheckHostAsync(test, access, test.Http.IssuerClient, allowed), CheckHostAsync(test, access, peer, allowed));
 
     /// <summary>Dispose each HTTP response even when the other issuer fails its independent assertion.</summary>

@@ -64,7 +64,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
 
-        string[][] permissions = [[GrantRead], [SessionRead], [Revoke], [Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
+        string[][] permissions = [[GrantRead], [GrantRead, Revoke], [SessionRead], [Revoke], [Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
@@ -101,7 +101,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
 
     private const string GrantRead = "grants.read", SessionRead = "sessions.read", Revoke = "grants.revoke";
     private const string BrowserPrefix = "/bff/api/v1", ApiPrefix = "/api/v1", EndGrant = "/{id}/revoke";
-    private const string Grants = "/authorizations", Tokens = "/tokens", Sessions = "/sessions", Invalid = "?pageSize=101";
+    private const string Subject = "/subject-revocations", Grants = "/authorizations", Tokens = "/tokens", Sessions = "/sessions", Invalid = "?pageSize=101";
     private const string Items = "items", Authorization = "authorizationId", Client = "client";
 
     /// <summary>Require separate live directory capabilities and no session identifiers on either transport.</summary>
@@ -175,6 +175,8 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     private static void RequireUserOperations(JsonObject paths, string[] allowed, bool browser)
     {
         var prefix = browser ? BrowserPrefix : ApiPrefix;
+        Assert.Equal(allowed.Contains(GrantRead), paths[prefix + Subject]?[Get] is not null);
+        Assert.Equal(allowed.Contains(GrantRead) && allowed.Contains(Revoke), paths[prefix + Subject]?[Post] is not null);
         Assert.Equal(allowed.Contains(GrantRead), paths[prefix + Grants]?[Get] is not null);
         Assert.Equal(allowed.Contains(GrantRead), paths[prefix + Tokens]?[Get] is not null);
         Assert.Equal(allowed.Contains(SessionRead), paths[prefix + Sessions]?[Get] is not null);

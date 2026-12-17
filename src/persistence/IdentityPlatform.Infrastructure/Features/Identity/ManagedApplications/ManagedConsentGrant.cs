@@ -1,4 +1,5 @@
 using System.Text.Json;
+using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
@@ -106,6 +107,11 @@ internal static class ManagedConsentGrant
     internal static async ValueTask<bool> CurrentAsync(ProtocolStorageScope scope, ManagedRegistration registration,
         ManagedLoginInteraction row, CancellationToken token)
     {
+        if (await scope.Owner.RunAsync(async current => await SubjectGrantTarget.PendingAsync(scope.Owner.Database,
+            row.AuthorizationId, row.ConsentAuthorizationId, current), token))
+        {
+            return false;
+        }
         if (registration.Consent is { } authority)
         {
             if (row.ConsentAuthorizationId is not null || row.DeviceEntryId is not null)
@@ -130,6 +136,12 @@ internal static class ManagedConsentGrant
         object grant, ManagedLoginInteraction row, CancellationToken token)
     {
         if (!await ProtocolStorageRows.ReloadAsync(scope, grant, token))
+        {
+            return false;
+        }
+        var id = await manager.GetIdAsync(grant, token);
+        if (id is null || await scope.Owner.RunAsync(async current =>
+            await SubjectGrantTarget.PendingAsync(scope.Owner.Database, id, null, current), token))
         {
             return false;
         }

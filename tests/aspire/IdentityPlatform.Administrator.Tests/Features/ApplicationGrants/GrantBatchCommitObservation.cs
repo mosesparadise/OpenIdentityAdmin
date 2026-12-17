@@ -15,10 +15,23 @@ internal sealed class GrantBatchCommitObservation : DbTransactionInterceptor
         get; set;
     }
     private long? committed;
+    private long? admission;
+
+    /// <summary>Measure admission separately from native cleanup.</summary>
+    internal void RequireAdmission()
+    {
+        Assert.NotNull(admission);
+        Assert.True(Stopwatch.GetElapsedTime(admission.Value) <= TimeSpan.FromSeconds(VisibilitySeconds));
+    }
 
     /// <summary>Ignores setup/admission and records exactly one native progress transaction without pausing or replacing commit.</summary>
     public override Task TransactionCommittedAsync(DbTransaction transaction, TransactionEndEventData data, CancellationToken cancellationToken = default)
     {
+        if (data.Context!.ChangeTracker.Entries<SubjectGrantJob>().Any(row => row.Entity.State == GrantJobState.Queued))
+        {
+            Assert.Null(admission);
+            admission = Stopwatch.GetTimestamp();
+        }
         if (Job != Guid.Empty && data.Context!.ChangeTracker.Entries<ApplicationGrantJob>()
             .Any(row => row.Entity.Id == Job && row.Entity.State == GrantJobState.Processing))
         {

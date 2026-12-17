@@ -43,14 +43,58 @@ export async function revoke(id: string, reason: Reason, deadline: number, signa
   const api = client(), init = options(signal);
   const unknown = "Revocation could not be confirmed. Refresh and check the status before trying again.";
   try {
-    const proof = await api.GET("/bff/api/v1/authorizations/antiforgery/token", init);
-    if (!object(proof.data, ["requestToken"]) || typeof proof.data.requestToken !== "string" ||
-        !/^[A-Za-z0-9_-]{1,4096}$/u.test(proof.data.requestToken) || Date.now() >= deadline) return "Sign in again before revoking access.";
+    const proof = await grantProof(api, init, deadline);
+    if (!proof) return "Sign in again before revoking access.";
     const { data, response } = await api.POST("/bff/api/v1/authorizations/{id}/revoke", { ...init,
-      params: { path: { id }, header: { "X-CSRF-TOKEN": proof.data.requestToken } }, body: { reason, confirmed: true } });
+      params: { path: { id }, header: { "X-CSRF-TOKEN": proof } }, body: { reason, confirmed: true } });
     if (response.status === 403) return "Revocation requires permission and recent MFA. Sign in again or contact an administrator.";
     if (response.status === 404) return "This authorization is no longer available.";
     return object(data, ["authorizationId", "status", "expiresAt"]) && data.authorizationId === id && data.status === "revoked" &&
       utc(data.expiresAt) > Date.now() && deadline > Date.now() ? "Authorization revoked." : unknown;
+  } catch { return unknown; }
+}
+
+async function grantProof(api: ReturnType<typeof client>, init: ReturnType<typeof options>, deadline: number) {
+    const proof = await api.GET("/bff/api/v1/authorizations/antiforgery/token", init);
+    if (!object(proof.data, ["requestToken"]) || typeof proof.data.requestToken !== "string" ||
+        !/^[A-Za-z0-9_-]{1,4096}$/u.test(proof.data.requestToken) || Date.now() >= deadline) return null;
+    return proof.data.requestToken;
+}
+
+const subjects = "/bff/api/v1/subject-revocations";
+export type Review = components["schemas"]["SubjectReview"];
+type Command = components["schemas"]["SubjectRevocation"];
+const version = /^"[0-9a-f]{64}-[1-9][0-9]{0,18}"$/u;
+const count = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 2000;
+
+function matches(value: Review, user: string, input?: Command) {
+  const now = Date.now();
+  if (!object(value, ["subject", "version", "grantCount", "job", "expiresAt"]) || value.subject !== user ||
+      !validText(user, 450) || !count(value.grantCount) || !version.test(value.version) ||
+      !(utc(value.expiresAt) > now && utc(value.expiresAt) <= now + 300000)) return false;
+  const job = value.job;
+  if (job === null) return !input;
+  return object(job, ["id", "state", "failure", "processed", "total", "version", "statusUrl"]) &&
+    guid.test(job.id) && version.test(job.version) && (!input?.resumeJobId || job.id === input.resumeJobId) &&
+    job.statusUrl === subjects + "?jobId=" + job.id && count(job.processed) && count(job.total) && job.processed <= job.total &&
+    ["queued", "processing", "succeeded", "stopped"].includes(job.state) &&
+    (job.state === "succeeded") === (job.processed === job.total) &&
+    (job.state === "stopped" ? ["authority", "clock", "target", "storage"].includes(job.failure) : job.failure === "none");
+}
+
+/** Read the latest job even after a lost response. Confirmation never causes an automatic retry. */
+export async function subjectReview(user: string, signal: AbortSignal, deadline: number, input?: Command): Promise<Review | string> {
+  const api = client(), init = options(signal);
+  const unknown = input ? "Result unknown. Refresh the review to check the latest job." : "Review unavailable. Try refreshing.";
+  try {
+    const proof = input && await grantProof(api, init, deadline);
+    if (input && !proof) return "Sign in again before revoking grants.";
+    const { response, data } = input && proof
+      ? await api.POST(subjects, { ...init, params: { header: { "Idempotency-Key": crypto.randomUUID(), "X-CSRF-TOKEN": proof } }, body: input })
+      : await api.GET(subjects, { ...init, params: { query: { user } } });
+    if (response.status === 404) return "No matching account or job. Check the user ID.";
+    if (response.status === 409) return "The grants or job changed. Refresh the review before confirming.";
+    if (response.status === 403 || response.status === 401) return "Check your permissions and sign in again with MFA.";
+    return response.status === (input ? 202 : 200) && data && matches(data, user, input) && Date.now() < deadline ? data : unknown;
   } catch { return unknown; }
 }

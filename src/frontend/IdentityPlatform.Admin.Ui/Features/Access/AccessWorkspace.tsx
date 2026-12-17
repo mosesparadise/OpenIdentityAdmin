@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SubjectPanel } from "./SubjectPanel";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
 import { read, revoke, routes, type Page, type Query, type Reason, type View } from "./client";
@@ -22,6 +23,7 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [subject, review] = useState<string>();
   const [selected, select] = useState<string>();
   const focus = useRef<HTMLHeadingElement>(null);
   const pending = useRef<AbortController | null>(null);
@@ -55,6 +57,10 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
     pending.current = null; setBusy(false);
     if (!controller.signal.aborted) reload({ ...query, cursor: undefined }, message);
   }
+
+  if (subject) return <SubjectPanel user={subject} expires={expires} close={() => {
+    review(undefined); reload({ ...query, cursor: undefined });
+  }} />;
 
   if (chosen) return <section className="applications-card" aria-busy={busy}>
     <h2 tabIndex={-1} ref={focus}>Revoke authorization</h2>
@@ -94,6 +100,15 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
       <Button type="reset" secondary onClick={() => reload({})}>Reset</Button>
     </form>
     <p>Use exact values. For a date range, choose both dates up to 31 days apart.</p>
+    {grants && <form className="application-filters" autoComplete="off" onSubmit={event => {
+      event.preventDefault();
+      const id = String(new FormData(event.currentTarget).get("subject"));
+      if (id !== id.trim()) setNotice("Enter the exact user ID without leading or trailing spaces.");
+      else review(id);
+    }}>
+      <div><label htmlFor="subject">User ID for grant review</label><input id="subject" name="subject" required maxLength={450} /></div>
+      <Button secondary type="submit">Review all grants</Button>
+    </form>}
     <div role="status" aria-atomic="true">{notice && <p>{notice}</p>}
       <p>{error || (!page ? "Loading…" : page.items.length ? "Newest first · " + page.items.length + " shown" : "No matching records")}</p>
     </div>
@@ -103,8 +118,10 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
         <tbody>{page.items.map((row, index) => <tr key={row.authorizationId ?? index} id={"item-" + index}>
           <td>{row.subject ?? "—"}</td>{!local && <td>{row.client}</td>}{grants && <td>{row.authorizationId}</td>}<td>{kind(row.kind)}</td><td>{row.status}</td>
           <td>{row.createdAt.slice(0, 19).replace("T", " ")}</td>
-          <td>{grants ? row.authorizationId && row.status !== "revoked" &&
-            <Button secondary aria-describedby={"item-" + index} onClick={() => { setNotice(""); select(row.authorizationId!); }}>Revoke</Button> :
+          <td>{grants ? <div className="actions">{row.subject &&
+            <Button secondary aria-describedby={"item-" + index} onClick={() => review(row.subject!)}>Review user</Button>}
+            {row.authorizationId && row.status !== "revoked" &&
+            <Button secondary aria-describedby={"item-" + index} onClick={() => { setNotice(""); select(row.authorizationId!); }}>Revoke</Button>}</div> :
             row.endsAt?.slice(0, 19).replace("T", " ") ?? "—"}</td>
         </tr>)}</tbody></table></div>}
     <div className="actions">

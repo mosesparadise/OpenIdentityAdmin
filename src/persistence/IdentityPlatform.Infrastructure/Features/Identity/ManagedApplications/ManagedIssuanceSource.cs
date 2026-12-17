@@ -1,4 +1,5 @@
 using IdentityPlatform.Core.Features.Identity.Authentication;
+using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
@@ -31,6 +32,10 @@ internal sealed class ManagedIssuanceSource(CeremonyAccount account, Administrat
         {
             var database = (PlatformDbContext)scope.Owner.Database;
             await using var lease = CeremonyTransaction.BorrowManaged(locks, database, scope.Services.GetRequiredService<NativeOperation>(), current);
+            if (await SubjectGrantTarget.PendingAsync(database, row.AuthorizationId, row.ConsentAuthorizationId, current))
+            {
+                return null;
+            }
             var account = await CeremonyAccount.TryLoadAsync(database, lease, row.UserId);
             if (account is null || !scope.Services.GetRequiredService<ManagedAuthentication>().CanUseAccount(lease, account, row, observe, completedDevice))
             {

@@ -60,6 +60,7 @@ public sealed class GrantHttpTests(BootstrapFixture fixture)
         Assert.Equal(1, await database.Set<ApplicationGrantApproval>().CountAsync(TestContext.Current.CancellationToken));
         Assert.True(await GrantBatchOperation.ExecuteAsync(test.Environment.Api!.Services.GetRequiredService<IServiceScopeFactory>(), Guid.Parse(first!.Job.Id), test.Environment.Issuer.Account.Journey.Clock, TestContext.Current.CancellationToken));
         Assert.Equal(GrantJobState.Succeeded, (await database.Set<ApplicationGrantJob>().AsNoTracking().SingleAsync(TestContext.Current.CancellationToken)).State);
+        await SubjectRecoveryEvidence.RequireAsync(test, id);
     }
 
     /// <summary>Rejects key/body/precondition aliases, missing native proof, foreign origins and absent bearer before any durable grant job exists.</summary>

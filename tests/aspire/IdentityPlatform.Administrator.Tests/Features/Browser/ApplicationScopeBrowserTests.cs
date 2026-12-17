@@ -86,6 +86,14 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await SaveAsync(page, environment.Profile.ClientUri, registration.Id, Empty);
         await RequireAsync(database, registration.Id, before.Policy.Revision + ClearedRevisionIncrement, false);
         await PresentationAsync(page);
+        await DecisionsAsync(environment, page, relyingParty, registration);
+        await SubjectBrowserEvidence.RequireAsync(environment, page, provider);
+    }
+
+    /// <summary>Withdraw a privileged decision, then leave the independently approved sign-in for subject revocation.</summary>
+    private static async Task DecisionsAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
+        ApplicationEditorRegistration registration)
+    {
         await ConsentAsync(page, environment.Profile.ClientUri, registration.Id);
         await WorkspacePresentation.RequireStorageAsync(page);
         await ApplicationScopeConsentEvidence.PreapprovedAsync(environment, page, relyingParty, registration, async () =>

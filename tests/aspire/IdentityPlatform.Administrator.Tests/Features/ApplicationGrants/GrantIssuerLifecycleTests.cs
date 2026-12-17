@@ -43,14 +43,15 @@ public sealed class GrantIssuerLifecycleTests(BootstrapFixture fixture)
         var accepted = await RevokeAndObserveAsync(test, other, peer.Services, commit);
         using var denied = await target.ExchangeAsync(oldCode, client: client);
         await ManagedTokenEvidence.ErrorAsync(denied, HttpStatusCode.BadRequest, InvalidGrant);
-        await ExchangeAsync(other, control, controlCode, client);
+        var first = await ExchangeAsync(other, control, controlCode, client);
         Assert.True(await GrantIssuerRevocation.BatchAsync(test, accepted.Id));
         await RequireCompleteAsync(test, accepted.Id);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, true, DisabledRevision);
         var proof = await IssuerContinuationProviderFixture.PrepareStableCodeAsync(test.Http.Environment.Issuer.Account.Journey);
         var fresh = new ManagedTokenFlow(test, preparedFactor: proof);
         await fresh.ApproveAsync();
-        await ExchangeAsync(test, fresh, await fresh.CodeAsync(), client);
+        var second = await ExchangeAsync(test, fresh, await fresh.CodeAsync(), client);
+        await SubjectEvidence.DenyAsync(test, other, first, second, client, commit);
     }
 
     /// <summary>Creates a second real managed registration, borrowing the same fixture lifetime without sharing grant ownership.</summary>
@@ -89,7 +90,7 @@ public sealed class GrantIssuerLifecycleTests(BootstrapFixture fixture)
     }
 
     /// <summary>Proves the peer's actual Basic/S256 exchange, signature, issuer, nonce, lifetime and native row bindings for the original flow.</summary>
-    private static async Task ExchangeAsync(ManagedCacheTestContext test, ManagedTokenFlow flow, string code, HttpClient peer)
+    private static async Task<string> ExchangeAsync(ManagedCacheTestContext test, ManagedTokenFlow flow, string code, HttpClient peer)
     {
         using var response = await flow.ExchangeAsync(code, client: peer);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -98,6 +99,7 @@ public sealed class GrantIssuerLifecycleTests(BootstrapFixture fixture)
         using var body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         var interaction = Assert.Single((await test.SnapshotAsync(applicationOnly: true)).Interactions, row => row.RequestId == flow.RequestId);
         await ManagedTokenOracle.ValidateAsync(test, flow, body.RootElement, interaction.UserId!, applicationOnly: true, multipleFlows: true);
+        return body.RootElement.GetProperty(OpenIddict.Abstractions.OpenIddictConstants.Parameters.AccessToken).GetString()!;
     }
 
     /// <summary>Requires a successful zero-remaining reconciliation with immutable acceptance and exact one-code/one-authorization progress before enabling.</summary>

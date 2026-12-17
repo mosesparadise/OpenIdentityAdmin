@@ -12,6 +12,7 @@ internal static class AccessEndpoint
     private const string Invalid = "Invalid access request.";
     private const string SignIn = "Sign in required.";
     private const string Forbidden = "Access denied. Withdrawal requires recent MFA.";
+    private const string Conflict = "The review is stale, this key was already used or a job is still active.";
     private const string Missing = "Authorization unavailable.";
     private const string Unavailable = "Access state unavailable. Refresh before resubmitting.";
 
@@ -21,7 +22,7 @@ internal static class AccessEndpoint
         var input = await InputAsync(http, id);
         var identity = await ApplicationHttpBoundary.AuthenticateAsync(http, budget, clock);
         var result = await AccessOperation.ExecuteAsync(http.RequestServices.GetRequiredService<IServiceScopeFactory>(),
-            identity, new(id, input), http.RequestServices.GetRequiredService<ApiResourceProfile>(), clock, budget);
+            identity, new WithdrawOne(id, input), http.RequestServices.GetRequiredService<ApiResourceProfile>(), clock, budget);
         await ApplicationHttpBoundary.PublishAsync(http, result, StatusCodes.Status200OK, null, budget, () => result.ExpiresAt > clock.GetUtcNow());
     }, Title);
 
@@ -58,12 +59,13 @@ internal static class AccessEndpoint
     }
 
     /// <summary>Exposes static outcomes without identifiers or database details.</summary>
-    private static string Title(int status) => status switch
+    internal static string Title(int status) => status switch
     {
         StatusCodes.Status400BadRequest => Invalid,
         StatusCodes.Status401Unauthorized => SignIn,
         StatusCodes.Status403Forbidden => Forbidden,
         StatusCodes.Status404NotFound => Missing,
+        StatusCodes.Status409Conflict => Conflict,
         _ => Unavailable
     };
 }

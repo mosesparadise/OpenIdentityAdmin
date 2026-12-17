@@ -29,9 +29,28 @@ internal sealed class GrantWorker(IServiceScopeFactory scopes, TimeProvider cloc
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
     }
 
+    /// <summary>Keep subject processing independent from application work and hide native failure details.</summary>
+    private async Task PollSubjectsAsync(CancellationToken token)
+    {
+        try
+        {
+            foreach (var job in await GrantJobQueue.ReadAsync(scopes, clock, token, subjects: true))
+            {
+                token.ThrowIfCancellationRequested();
+                try
+                {
+                    await SubjectBatch.ExecuteAsync(scopes, job, clock, token);
+                }
+                catch (Exception) when (!token.IsCancellationRequested) { BatchUnavailable(logger, null); }
+            }
+        }
+        catch (Exception) when (!token.IsCancellationRequested) { QueueUnavailable(logger, null); }
+    }
+
     /// <summary>A failed candidate cannot hide other queued work; errors expose neither entity identifiers nor native exception text.</summary>
     private async Task PollAsync(CancellationToken token)
     {
+        await PollSubjectsAsync(token);
         foreach (var job in await GrantJobQueue.ReadAsync(scopes, clock, token))
         {
             token.ThrowIfCancellationRequested();
