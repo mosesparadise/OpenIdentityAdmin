@@ -22,7 +22,7 @@ internal sealed record OfflineAuthority(OfflineSession Family, ManagedRegistrati
 
     /// <summary>Acquire governance before account serialization. The signed credential alone cannot resurrect an expired interaction.</summary>
     internal static async ValueTask<OfflineAuthority?> ReadAsync(ProtocolStorageScope scope, ClaimsPrincipal principal,
-        string client, string? requested, CancellationToken token, bool access = false)
+        string client, string? requested, CancellationToken token, bool access = false, bool requireOpenId = true)
     {
         var id = principal.GetAuthorizationId();
         if (string.IsNullOrEmpty(id) || principal.GetPresenters() is not [var presenter] || presenter != client ||
@@ -44,7 +44,7 @@ internal sealed record OfflineAuthority(OfflineSession Family, ManagedRegistrati
             .AcquireAsync(new CeremonyLockPlan(false, false, [], [family.UserId]), current)), token, write: true);
         var policy = OfflineApproval.Policy(family);
         var effective = Narrow(family, policy, requested);
-        if (effective.IsDefaultOrEmpty || access && !effective.Contains(OpenIddictConstants.Scopes.OpenId) || !await scope.Owner.RunAsync(async current =>
+        if (effective.IsDefaultOrEmpty || access && requireOpenId && !effective.Contains(OpenIddictConstants.Scopes.OpenId) || !await scope.Owner.RunAsync(async current =>
             await OfflineApproval.CurrentAsync(db, family, registration, scope.Owner.Clock, current), token) ||
             !await ManagedScopePolicy.TryVerifyAsync(scope, client, policy, token))
         {

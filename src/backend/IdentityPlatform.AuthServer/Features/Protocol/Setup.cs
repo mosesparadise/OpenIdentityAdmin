@@ -3,6 +3,7 @@ using IdentityPlatform.AuthServer.Features.Protocol.Administrator;
 using IdentityPlatform.AuthServer.Features.Protocol.Authorize;
 using IdentityPlatform.AuthServer.Features.Protocol.ClientAssertions;
 using IdentityPlatform.AuthServer.Features.Protocol.Hosting;
+using IdentityPlatform.AuthServer.Features.Protocol.Introspection;
 using IdentityPlatform.AuthServer.Features.Protocol.Keys;
 using IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 using IdentityPlatform.AuthServer.Features.Protocol.Ownership;
@@ -62,7 +63,7 @@ internal static class Setup
                 if (profiles.Managed)
                 {
                     options.AllowClientCredentialsFlow();
-                    options.AddManagedAssertions().AddManagedApplications().AddManagedUserInfo();
+                    options.AddManagedAssertions().AddManagedApplications().AddManagedUserInfo().AddManagedIntrospection();
                     options.SetDeviceAuthorizationEndpointUris(Devices.DeviceNative.AuthorizationPath)
                         .SetEndUserVerificationEndpointUris(Devices.DeviceNative.VerificationPath).AllowDeviceAuthorizationFlow()
                         .SetDeviceCodeLifetime(TimeSpan.FromSeconds(IdentityPlatform.Infrastructure.Features.Applications.DevicePollingWindow.LifetimeSeconds))

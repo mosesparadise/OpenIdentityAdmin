@@ -14,6 +14,15 @@ internal sealed class DurableServerValidation(IServiceScopeFactory factory, Open
     /// <summary>Delegates other profiles unchanged and commits fixed-profile native validation in its own bounded child.</summary>
     public ValueTask HandleAsync(OpenIddictServerEvents.ValidateTokenContext context)
     {
+        if (context.EndpointType == OpenIddictServerEndpointType.Introspection)
+        {
+            if (context.Principal?.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.AccessToken) != true)
+            {
+                context.Reject(OpenIddictConstants.Errors.InvalidToken);
+                return ValueTask.CompletedTask;
+            }
+            return native.HandleAsync(context);
+        }
         if (context.Principal is { } principal && principal.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.IdentityToken) &&
             principal.GetAudiences().Contains(AdministratorProtocolIdentity.ClientId, StringComparer.Ordinal))
         {

@@ -41,12 +41,9 @@ public sealed class ManagedUserInfoDenialTests(BootstrapFixture fixture)
         await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
         await ManagedConsentTest.SeedAsync(test);
         await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.Address, true);
-        var flow = new ManagedTokenFlow(test, Requested);
-        await flow.ApproveAsync();
-        using var exchange = await flow.ExchangeAsync(await flow.CodeAsync());
-        Assert.Equal(HttpStatusCode.OK, exchange.StatusCode);
-        using var body = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
-        var access = body.RootElement.GetProperty(AccessField).GetString()!;
+        var probe = change is UserInfoInvalidation.Token or UserInfoInvalidation.Grant or UserInfoInvalidation.Account
+            ? await IntrospectionEvidence.CreateAsync(test) : null;
+        var access = await IssueAsync(test, probe is not null);
         var subject = Assert.Single((await test.SnapshotAsync()).Interactions).UserId!;
         using var control = await ManagedConsentTest.ReadAsync(test, access);
         await ManagedConsentTest.RequireAsync(control, subject, ManagedConsentTest.Address, true);
@@ -54,7 +51,15 @@ public sealed class ManagedUserInfoDenialTests(BootstrapFixture fixture)
         {
             await RequireMissingPolicyDenialAsync(test, access);
         }
+        if (probe is not null)
+        {
+            await probe.ActiveAsync(access, subject);
+        }
         await InvalidateAsync(test, change, subject);
+        if (probe is not null)
+        {
+            await probe.InactiveAsync(access);
+        }
         var before = await ManagedUserInfoEvidence.CaptureAsync(test);
         using var denied = await ManagedConsentTest.ReadAsync(test, access);
         if (change == UserInfoInvalidation.ConsentText && denied.StatusCode == HttpStatusCode.OK)
@@ -65,6 +70,18 @@ public sealed class ManagedUserInfoDenialTests(BootstrapFixture fixture)
         }
         await ManagedConsentTest.DeniedAsync(denied);
         await before.RequireAsync(test, commits: 0);
+    }
+
+    /// <summary>Request the API scope only for callers exercising both independent online checks.</summary>
+    private static async Task<string> IssueAsync(ManagedCacheTestContext test, bool api)
+    {
+        const string ApiScopes = "email openid orders.read";
+        var flow = new ManagedTokenFlow(test, api ? ApiScopes : Requested);
+        await flow.ApproveAsync();
+        using var exchange = await flow.ExchangeAsync(await flow.CodeAsync());
+        Assert.Equal(HttpStatusCode.OK, exchange.StatusCode);
+        using var body = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        return body.RootElement.GetProperty(AccessField).GetString()!;
     }
 
     /// <summary>Denies the same previously accepted access token when the independent consent decision disappears.</summary>

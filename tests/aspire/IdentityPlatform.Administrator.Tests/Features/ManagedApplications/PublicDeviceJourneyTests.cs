@@ -48,9 +48,19 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
         var test = await RegisterAsync(http);
         await ManagedConsentTest.SeedAsync(test);
         using var device = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { BaseAddress = http.Environment.Profile.Issuer };
+        var probe = await IntrospectionEvidence.CreateAsync(test);
         await EditAndToggleAsync(test, device);
         await RequireRetirementAsync(http, device, provider);
         var subject = await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.Address, verified: true);
+        await RequireDecisionsAsync(test, device, probe, subject);
+        var expired = await PublicDeviceProtocol.IssueAsync(device, Scope, Client);
+        Advance(test, PublicDeviceProtocol.Lifetime);
+        await PublicDeviceProtocol.PollAsync(device, expired.Device, OpenIddictConstants.Errors.ExpiredToken, Client);
+    }
+
+    /// <summary>Verify each consent choice with the matching device code and the independent API credential.</summary>
+    private static async Task RequireDecisionsAsync(ManagedCacheTestContext test, HttpClient device, IntrospectionEvidence probe, string subject)
+    {
         foreach (var (approve, scopes) in new[] { (true, Scope), (true, FullScope), (false, FullScope) })
         {
             var pair = await PublicDeviceProtocol.IssueAsync(device, scopes, Client);
@@ -68,6 +78,7 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
             if (approve)
             {
                 await PublicDeviceProtocol.RequireTokensAsync(test.Http.Environment.Issuer.Account.Journey.Clock, device, tokens!.Value, Client, subject, scopes == FullScope);
+                await CheckResourceAsync(probe, tokens.Value, subject, scopes);
                 Advance(test);
                 await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant, Client);
                 var clock = test.Http.Environment.Issuer.Account.Journey.Clock;
@@ -77,9 +88,13 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
                 await ManagedProofCleanup.RequireAsync(test, interaction.CeremonyId, retained: false);
             }
         }
-        var expired = await PublicDeviceProtocol.IssueAsync(device, Scope, Client);
-        Advance(test, PublicDeviceProtocol.Lifetime);
-        await PublicDeviceProtocol.PollAsync(device, expired.Device, OpenIddictConstants.Errors.ExpiredToken, Client);
+    }
+
+    /// <summary>Only the device grant with an explicitly approved API scope can be introspected by that resource.</summary>
+    private static Task CheckResourceAsync(IntrospectionEvidence probe, System.Text.Json.JsonElement tokens, string subject, string scopes)
+    {
+        var access = tokens.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!;
+        return scopes == FullScope ? probe.ActiveAsync(access, subject) : probe.InactiveAsync(access);
     }
 
     /// <summary>Enrols through the browser's protected management route and checks the same identity on the bearer API.</summary>

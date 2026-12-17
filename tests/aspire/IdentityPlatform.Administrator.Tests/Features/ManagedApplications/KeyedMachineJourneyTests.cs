@@ -42,12 +42,16 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         await ManagedConsentTest.SeedAsync(test, machine: true);
         var id = Guid.NewGuid().ToString();
         var signed = Sign(http, initial, id);
-        await RequireIssuedAsync(http, signed, application.Id);
+        var probe = await IntrospectionEvidence.CreateAsync(test);
+        var first = await RequireIssuedAsync(http, signed, application.Id);
+        await probe.ActiveAsync(first);
         await RequireInvalidAsync(http, signed);
         await KeyedApplicationTest.RotateAsync(http, application, replacement, expiry);
+        await probe.InactiveAsync(first);
         await RequireInvalidAsync(http, Sign(http, initial));
         await RequireInvalidAsync(http, Sign(http, replacement, id));
-        await RequireIssuedAsync(http, Sign(http, replacement), application.Id);
+        var next = await RequireIssuedAsync(http, Sign(http, replacement), application.Id);
+        await probe.ActiveAsync(next);
         boundary.Arm();
         using var delayed = await MachineClientProtocol.SignedTokenAsync(http.IssuerClient, Client, Sign(http, replacement));
         await ManagedCacheTestContext.UnavailableAsync(delayed);
@@ -61,12 +65,14 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         material.Sign(http.Now.ToUnixTimeSeconds(), id, audience: http.IssuerClient.BaseAddress!.AbsoluteUri, clientId: Client);
 
     /// <summary>Requires the signed token to pass the sample resource server and its independent claims oracle.</summary>
-    private static async Task RequireIssuedAsync(ApplicationHttpFixture http, string signed, string id)
+    private static async Task<string> RequireIssuedAsync(ApplicationHttpFixture http, string signed, string id)
     {
         using var result = await MachineClientProtocol.SignedTokenAsync(http.IssuerClient, Client, signed);
         Assert.Equal(HttpStatusCode.OK, result.StatusCode);
         using var body = JsonDocument.Parse(await result.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
-        await MachineClientProtocol.VerifyAsync(http.IssuerClient, body.RootElement.GetProperty(Access).GetString()!, id);
+        var access = body.RootElement.GetProperty(Access).GetString()!;
+        await MachineClientProtocol.VerifyAsync(http.IssuerClient, access, id);
+        return access;
     }
 
     /// <summary>Confirms a formatted native authentication refusal after reuse or replacement.</summary>
