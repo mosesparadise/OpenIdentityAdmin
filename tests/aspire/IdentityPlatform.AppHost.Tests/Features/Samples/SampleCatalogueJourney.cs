@@ -12,6 +12,8 @@ internal static class SampleCatalogueJourney
     private const string Callback = "https://sample.dev.localhost:17446/callback";
     private const string Audiences = "audiences";
     private const string Scopes = "scopes";
+    private const string ScopeEndpoint = Administrator + "bff/api/v1/scopes";
+    private const string Enter = "Enter";
     private const string Applications = "applications";
     private const string CreateAudience = "Create audience";
     private const string CreateScope = "Create scope";
@@ -98,6 +100,8 @@ internal static class SampleCatalogueJourney
     {
         await page.GotoAsync(Administrator + Scopes);
         await Button(page, CreateScope).ClickAsync();
+        // Opening either form starts the audience lookup. Observe its result before changing the form type.
+        await Assertions.Expect(page.Locator(Audience)).ToContainTextAsync(Resource + ChoiceSeparator + Resource);
         await page.Locator(Name).FillAsync(name);
         await page.Locator(Display).FillAsync(name);
         await page.Locator(Consent).FillAsync(consent);
@@ -109,8 +113,12 @@ internal static class SampleCatalogueJourney
         else
         {
             await page.Locator(Disclosure).SelectOptionAsync(EmailDisclosure);
+            await Assertions.Expect(page.Locator(Disclosure)).ToHaveValueAsync(EmailDisclosure);
         }
-        await Button(page, CreateScope).ClickAsync();
+        await Assertions.Expect(page.Locator(Kind)).ToHaveValueAsync(kind);
+        var created = await page.RunAndWaitForResponseAsync(() => Button(page, CreateScope).PressAsync(Enter),
+            response => response.Request.Method == HttpMethod.Post.Method && response.Url == ScopeEndpoint);
+        Assert.Equal((int)System.Net.HttpStatusCode.Created, created.Status);
         await Heading(page, ScopeDetails).WaitForAsync();
     }
 
