@@ -11,7 +11,7 @@ public sealed record ApplicationCreate(
     [property: Required, MinLength(1), MaxLength(ApplicationProjection.DisplayNameLength)] string DisplayName,
     [property: Required, MinLength(1), MaxLength(ApplicationEditorRules.MaximumRedirects)] IReadOnlyList<string> RedirectUris,
     [property: Required] string CredentialExpiresAt,
-    bool RequirePar = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool RequirePar = false);
 
 /// <summary>Registers a native public client with administrator-approved app-linked HTTPS redirects.</summary>
 /// <example><code>var input = new ApplicationNativeCreate("mobile", "Mobile", ["https://mobile.example/signin"]);</code></example>

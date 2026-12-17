@@ -14,7 +14,7 @@
 
 Architecture and security review kept the paired permission and requirement in native registration metadata. The issuer checks the native request type, current client, credential and policy under governance. It clears the Basic secret from the request before token generation. An unclaimed push reserves capacity without a browser cookie. The first browser claim uses a conditional update under the original deadline. The interaction observation time advances before counting active browser slots.
 
-API and test review led to an optional generated field, explicit rejection on incompatible profiles, visible clone inheritance and separate checks for pending reuse, final replay and competing browsers. The lifecycle mutation fixture includes the new descriptor projection in both the control and the mutant. It still removes the same enabled checks.
+API and test review led to an optional generated field, explicit rejection on incompatible profiles, visible clone inheritance and separate checks for pending reuse, final replay and competing browsers. Hosted Chromium caught a keyed-web request shape mismatch. ApplicationCreate now omits the default false value on serialization, including when nested in keyed registration. ApplicationEditorPublicKey.RequireCreatedAsync retains its exact wire comparison. The lifecycle mutation fixture includes the new descriptor projection in both the control and the mutant. It still removes the same enabled checks.
 
 ## Local and hosted evidence
 
