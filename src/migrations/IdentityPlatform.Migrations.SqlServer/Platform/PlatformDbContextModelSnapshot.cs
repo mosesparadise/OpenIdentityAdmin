@@ -287,6 +287,120 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         });
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantApproval", b =>
+                {
+                    b.Property<Guid>("RequestKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AuditId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("RequestKey");
+
+                    b.HasIndex("AuditId")
+                        .IsUnique();
+
+                    b.HasIndex("JobId");
+
+                    b.ToTable("SubjectGrantApproval", "platform");
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("Approval")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Failure")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ObservedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Processed")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("State", "ObservedAt");
+
+                    b.HasIndex("Subject", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("SubjectGrantJob", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_SubjectGrantJob_Progress", "[Total] >= [Processed] AND [Processed] >= 0 AND [Revision] > 0 AND [Sequence] > 0 AND (([State] = 4 AND [Total] = [Processed]) OR ([State] IN (1,2,3) AND [Processed] < [Total])) AND (([State] = 3 AND [Failure] BETWEEN 1 AND 4) OR ([State] <> 3 AND [Failure] = 0))");
+                        });
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantTarget", b =>
+                {
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AuthorizationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<bool>("Processed")
+                        .HasColumnType("bit");
+
+                    b.HasKey("JobId", "AuthorizationId");
+
+                    b.HasIndex("AuthorizationId", "Processed");
+
+                    b.ToTable("SubjectGrantTarget", "platform");
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Applications.ApplicationAssertionUse", b =>
                 {
                     b.Property<string>("ApplicationId")
@@ -2828,6 +2942,30 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                     b.HasOne("IdentityPlatform.Infrastructure.Features.Applications.ApplicationPolicy", null)
                         .WithMany()
                         .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantApproval", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.Identity.Persistence.SecurityAuditIntent", null)
+                        .WithOne()
+                        .HasForeignKey("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantApproval", "AuditId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantJob", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantTarget", b =>
+                {
+                    b.HasOne("IdentityPlatform.Infrastructure.Features.ApplicationGrants.SubjectGrantJob", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

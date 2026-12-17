@@ -125,8 +125,9 @@ internal sealed class ApiMutationAuthority
     internal static async Task<ApiMutationAuthority> AcquireWithdrawalAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
         ApiIdentity identity, AccessCommand command, string callback, CancellationToken token)
     {
-        var observation = await ObserveAsync(scope, ownership, identity, GrantRevocationRules.Permission, true, callback, token);
-        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, GrantRevocationRules.Permission, true);
+        var read = command is WithdrawSubject ? IdentityPlatform.Core.Features.Access.AccessRoutes.GrantRead : null;
+        var observation = await ObserveAsync(scope, ownership, identity, GrantRevocationRules.Permission, true, callback, token, read);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, GrantRevocationRules.Permission, true, read);
     }
 
     /// <summary>Requires both current retirement permissions from one original grants/source observation and one fresh-MFA lifetime.</summary>

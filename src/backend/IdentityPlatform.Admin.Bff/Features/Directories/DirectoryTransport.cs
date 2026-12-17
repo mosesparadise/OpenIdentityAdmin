@@ -20,13 +20,14 @@ internal static class DirectoryTransport
     }
 
     /// <summary>Accepts a fixed destination constructed from a validated collection and parsed query.</summary>
-    internal static async Task<T> FetchAsync<T>(HttpClient client, Uri url, BrowserAccessCredential access, Func<byte[], T> parse, CancellationToken token)
+    internal static async Task<T> FetchAsync<T>(HttpClient client, Uri url, BrowserAccessCredential access, Func<byte[], T> parse, CancellationToken token, bool allowMissing = false)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access.Value);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(Json));
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
-        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden ||
+            allowMissing && response.StatusCode == HttpStatusCode.NotFound)
         {
             throw new ApplicationProxyRejected((int)response.StatusCode);
         }

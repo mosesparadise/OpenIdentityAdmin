@@ -25,7 +25,7 @@ public sealed record RevokeAccess(string Reason, bool Confirmed)
 
 /// <summary>Reports the persisted status after withdrawal or an authorized repeat.</summary>
 /// <example><code>var result = new RevokedAccess(id, "revoked", deadline);</code></example>
-public sealed record RevokedAccess(string AuthorizationId, string Status, DateTimeOffset ExpiresAt);
+public sealed record RevokedAccess(string AuthorizationId, string Status, DateTimeOffset ExpiresAt) : IDirectoryObservation;
 
 /// <summary>Names the shared versioned routes and separate read capabilities.</summary>
 internal static class AccessRoutes

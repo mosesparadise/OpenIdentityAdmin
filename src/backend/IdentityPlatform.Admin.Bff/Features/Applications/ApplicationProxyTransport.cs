@@ -27,6 +27,14 @@ internal sealed class ApplicationProxyTransport : IDisposable
     internal Task<RevokedAccess> RevokeAccessAsync(BrowserAccessCredential access, string id, RevokeAccess input, CancellationToken token) =>
         AccessTransport.SendAsync(client, target, access, id, input, token);
 
+    /// <summary>Read the latest subject decision set or a particular job.</summary>
+    internal Task<SubjectReview> SubjectAsync(BrowserAccessCredential access, SubjectQuery query, CancellationToken token) =>
+        SubjectTransport.ReadAsync(client, target, access, query, token);
+
+    /// <summary>Submit a single reviewed subject command.</summary>
+    internal Task<SubjectReview> SubjectAsync(BrowserAccessCredential access, Guid key, SubjectRevocation input, CancellationToken token) =>
+        SubjectTransport.SubmitAsync(client, target, access, key, input, token);
+
     private const string VersionRoot = "/api/v1";
 
     private const string RootPath = "/";

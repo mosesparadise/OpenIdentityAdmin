@@ -20,6 +20,16 @@ internal static class Setup
                 .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
                 .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         }
+        const string Review = "ReviewSubjectGrants", Submit = "RevokeSubjectGrants";
+        group.MapGet(SubjectQuery.Route, (Func<HttpContext, Task>)SubjectEndpoint.ReadAsync)
+            .WithName(Review).Produces<SubjectReview>().ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+        group.MapPost(SubjectQuery.Route, (Func<HttpContext, Task>)SubjectEndpoint.SubmitAsync)
+            .WithName(Submit).Accepts<SubjectRevocation>(Json).Produces<SubjectReview>(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         group.MapPost(AccessRoutes.Revoke, AccessEndpoint.RevokeAsync)
             .WithName(Withdraw).Accepts<RevokeAccess>(Json).Produces<RevokedAccess>()
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized)

@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Text.Json;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -12,11 +13,13 @@ namespace IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility;
 /// <summary>Verifies exact application ownership, initial authority and safe downgrade on both real stores.</summary>
 public sealed class ConsentPolicyUpgradeTests
 {
+    internal const string PgSubject = "20261217080017_SubjectRevocation";
     internal const string PgGrants = "20261216123544_OfflineGrants";
     internal const string PgOffline = "20261216102854_OfflineAccessAuthority";
     internal const string PgSuspension = "20261215194725_ConsentSuspension";
     internal const string PgAdministration = "20261215145033_ConsentAdministration";
     internal const string PgMigration = "20261215115215_ExplicitApplicationConsent";
+    internal const string SqlSubject = "20261217080022_SubjectRevocation";
     internal const string SqlGrants = "20261216123550_OfflineGrants";
     internal const string SqlOffline = "20261216102858_OfflineAccessAuthority";
     internal const string SqlSuspension = "20261215194730_ConsentSuspension";
@@ -72,11 +75,34 @@ public sealed class ConsentPolicyUpgradeTests
         await RequireLegacyAsync(fixture, database, provider);
     }
 
+    /// <summary>A populated job prevents rollback before any decision, audit linkage or history can disappear.</summary>
+    private static async Task RequireSubjectHistoryAsync(ManagedSchemaFixture fixture, PlatformDbContext database, string provider)
+    {
+        var job = new SubjectGrantJob
+        {
+            Subject = ManagedSchemaRows.Digest(),
+            Actor = ManagedSchemaRows.Digest(),
+            Approval = Guid.NewGuid(),
+            Snapshot = ManagedSchemaRows.Digest(),
+            Total = 1,
+            Sequence = 1
+        };
+        database.Add(job);
+        await database.SaveChangesAsync(fixture.Token);
+        var before = await fixture.SnapshotAsync(provider);
+        await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(provider == Postgres ? PgGrants : SqlGrants));
+        RequireSame(before, await fixture.SnapshotAsync(provider));
+        database.Remove(job);
+        await database.SaveChangesAsync(fixture.Token);
+    }
+
     /// <summary>Verifies exact initial rows, rejects opt-in or drift and proves that replay cannot silently repair a missing decision.</summary>
     private static async Task RequireDisabledAsync(ManagedSchemaFixture fixture, PlatformDbContext database, string provider)
     {
         var token = fixture.Token;
         var prior = provider == Postgres ? PgSuspension : SqlSuspension;
+        await RequireSubjectHistoryAsync(fixture, database, provider);
+        await fixture.MigrateAsync(provider == Postgres ? PgGrants : SqlGrants);
         await RequireUnexpectedPolicyAsync(fixture, database, provider, prior);
         var selected = database.Set<ApplicationOfflinePolicy>().Where(row => row.ApplicationId == ManagedSchemaRows.ApplicationId);
         var before = await fixture.SnapshotAsync(provider);
@@ -93,7 +119,7 @@ public sealed class ConsentPolicyUpgradeTests
         await selected.ExecuteUpdateAsync(update => update.SetProperty(row => row.Mode, Disabled).SetProperty(row => row.Revision, 1L), token);
         Assert.Equal(1, await selected.ExecuteDeleteAsync(token));
         var missing = await fixture.SnapshotAsync(provider);
-        await fixture.MigrateAsync(null);
+        await fixture.MigrateAsync(provider == Postgres ? PgGrants : SqlGrants);
         await Assert.ThrowsAnyAsync<DbException>(() => fixture.MigrateAsync(prior));
         RequireSame(missing, await fixture.SnapshotAsync(provider));
         database.Add(new ApplicationOfflinePolicy { ApplicationId = ManagedSchemaRows.ApplicationId });
@@ -258,6 +284,12 @@ public sealed class ConsentPolicyUpgradeTests
     /// <summary>Derives expected offline defaults from the independent lifecycle data before removing the verified schema delta.</summary>
     private static Dictionary<string, string[]> RemoveOffline(string provider, Dictionary<string, string[]> source)
     {
+        const string jobs = "SELECT * FROM \"platform\".\"SubjectGrantJob\"";
+        if (source.ContainsKey(jobs))
+        {
+            source = DeviceKeyUpgradeTests.RemoveMigration(source, provider == Postgres ? PgSubject : SqlSubject,
+                [nameof(SubjectGrantJob), nameof(SubjectGrantApproval), nameof(SubjectGrantTarget)]);
+        }
         const string sessions = "OfflineSession";
         const string sessionQuery = "SELECT * FROM \"platform\".\"OfflineSession\"";
         if (source.ContainsKey(sessionQuery))

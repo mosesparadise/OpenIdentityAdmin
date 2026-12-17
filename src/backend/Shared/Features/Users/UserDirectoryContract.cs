@@ -20,6 +20,7 @@ internal static class UserDirectoryContract
     internal static void Apply(OpenApiDocument document, bool browser)
     {
         Access(document, browser);
+        SubjectContract.Apply(document, browser, Proof);
         RoleCreationContract.Apply(document, browser);
         RolePermissionContract.Apply(document, browser);
         AccountDeletionContract.Apply(document, browser);
@@ -74,7 +75,7 @@ internal static class UserDirectoryContract
     }
 
     /// <summary>Publishes the bounded field grammar shared by the browser and API.</summary>
-    private static OpenApiParameter Field(string name) => new()
+    internal static OpenApiParameter Field(string name) => new()
     {
         Name = name,
         In = ParameterLocation.Query,

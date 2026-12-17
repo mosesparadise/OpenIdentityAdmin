@@ -64,6 +64,18 @@ internal static class ManagedWithdrawal
         return true;
     }
 
+    /// <summary>Revoke one frozen decision without recursively selecting later consent descendants.</summary>
+    internal static async ValueTask EndTargetAsync(ProtocolStorageScope scope, string subject, string actor,
+        string id, string app, CancellationToken token)
+    {
+        var row = await FindAsync(scope, (PlatformDbContext)scope.Owner.Database, id, token);
+        if (row?.Subject != subject || row.Application?.Id != app || row.Type is not (AuthorizationTypes.AdHoc or AuthorizationTypes.Permanent))
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        await RevokeAsync(scope, row, actor, token);
+    }
+
     /// <summary>Uses the native key and fails closed on database collation aliases.</summary>
     private static ValueTask<Grant?> FindAsync(ProtocolStorageScope scope, PlatformDbContext db, string id, CancellationToken token) =>
         scope.Owner.RunAsync(async current =>

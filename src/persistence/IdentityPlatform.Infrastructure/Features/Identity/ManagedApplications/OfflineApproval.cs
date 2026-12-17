@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
@@ -62,7 +63,8 @@ internal static class OfflineApproval
         TimeProvider clock, CancellationToken token)
     {
         var policy = Policy(family);
-        return registration.Offline && registration.Consent is null && family.ApplicationId == registration.ApplicationId &&
+        return !await SubjectGrantTarget.PendingAsync(db, family.AuthorizationId, null, token) &&
+            registration.Offline && registration.Consent is null && family.ApplicationId == registration.ApplicationId &&
             family.ApplicationId == policy.ApplicationId && registration.Revision == policy.ApplicationRevision && !family.Blocked &&
             family.CorrelationId != Guid.Empty && family.PasswordVerifiedAt <= family.AuthenticatedAt &&
             family.AuthenticatedAt <= family.ObservedAt && family.Revision > 0 &&

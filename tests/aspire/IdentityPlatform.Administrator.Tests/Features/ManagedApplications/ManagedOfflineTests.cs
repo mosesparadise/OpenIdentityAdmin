@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using IdentityPlatform.Administrator.Tests.Features.ApplicationGrants;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
@@ -152,6 +153,9 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
         await RequireRevocationAsync(test, active);
         using var original = await ManagedConsentTest.ReadAsync(test, single.RootElement.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!);
         Assert.Equal(HttpStatusCode.OK, original.StatusCode);
+        var later = await IssueAsync(test);
+        await SubjectEvidence.OfflineAsync(test, single.RootElement.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!,
+            () => RequireRevocationAsync(test, later));
     }
 
     /// <summary>Ensure a failed late audit cannot undo native consumption or commit any successor.</summary>

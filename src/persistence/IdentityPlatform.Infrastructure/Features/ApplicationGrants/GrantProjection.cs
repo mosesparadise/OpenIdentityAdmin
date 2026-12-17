@@ -34,7 +34,7 @@ internal static class GrantProjection
     }
 
     /// <summary>Maps only the closed durable state set, rejecting unknown database values.</summary>
-    private static string State(GrantJobState state) => state switch
+    internal static string State(GrantJobState state) => state switch
     {
         GrantJobState.Queued => Queued,
         GrantJobState.Processing => Processing,
@@ -44,7 +44,7 @@ internal static class GrantProjection
     };
 
     /// <summary>Publishes only a safe finite failure category without account details or native exceptions.</summary>
-    private static string Failure(GrantJobFailure failure) => failure switch
+    internal static string Failure(GrantJobFailure failure) => failure switch
     {
         GrantJobFailure.None => None,
         GrantJobFailure.Authority => Authority,

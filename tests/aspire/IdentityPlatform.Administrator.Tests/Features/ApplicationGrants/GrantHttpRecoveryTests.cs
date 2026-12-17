@@ -73,7 +73,11 @@ public sealed class GrantHttpRecoveryTests(BootstrapFixture fixture)
     }
 
     /// <summary>Removes actual persisted grants, runs the real worker stop, and restores only those claims without manufacturing a continuation.</summary>
-    internal static async Task StopAndRestoreAsync(ApplicationHttpFixture test, string id)
+    internal static Task StopAndRestoreAsync(ApplicationHttpFixture test, string id) =>
+        StopAndRestoreAsync(test, () => BatchAsync(test, id));
+
+    /// <summary>Require a durable stop before restoring delegated authority and disallow automatic recovery.</summary>
+    internal static async Task StopAndRestoreAsync(ApplicationHttpFixture test, Func<Task<bool>> batch)
     {
         var token = TestContext.Current.CancellationToken;
         string[] roles;
@@ -84,7 +88,7 @@ public sealed class GrantHttpRecoveryTests(BootstrapFixture fixture)
             Assert.NotEmpty(roles);
             Assert.Equal(roles.Length, await database.RoleClaims.Where(row => row.ClaimValue == Permission).ExecuteDeleteAsync(token));
         }
-        Assert.True(await BatchAsync(test, id));
+        Assert.True(await batch());
         await using (var scope = test.Scope())
         {
             var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
@@ -99,7 +103,7 @@ public sealed class GrantHttpRecoveryTests(BootstrapFixture fixture)
             }
             await database.SaveChangesAsync(token);
         }
-        Assert.False(await BatchAsync(test, id));
+        Assert.False(await batch());
     }
 
     /// <summary>Uses fresh Worker ownership against the actual HTTPS fixture's provider state without a browser receipt.</summary>
