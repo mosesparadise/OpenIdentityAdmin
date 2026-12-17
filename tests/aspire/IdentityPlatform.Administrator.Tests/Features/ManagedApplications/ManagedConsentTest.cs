@@ -120,8 +120,8 @@ internal static class ManagedConsentTest
         Assert.Empty(response.Headers.WwwAuthenticate);
         using var body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         Assert.True(body.RootElement.GetProperty(SubjectField).GetString() == subject);
-        Assert.True(body.RootElement.EnumerateObject().Select(field => field.Name).ToHashSet(StringComparer.Ordinal)
-            .SetEquals(email is null ? [SubjectField] : [SubjectField, EmailField, VerifiedField]));
+        string[] expected = email is null ? [SubjectField] : [EmailField, VerifiedField, SubjectField];
+        Assert.Equal(expected, body.RootElement.EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal).ToArray());
         if (email is not null)
         {
             Assert.True(body.RootElement.GetProperty(EmailField).GetString() == email);

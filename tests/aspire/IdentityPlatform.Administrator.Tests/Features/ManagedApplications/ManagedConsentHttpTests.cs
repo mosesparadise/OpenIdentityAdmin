@@ -49,15 +49,7 @@ public sealed class ManagedConsentHttpTests(BootstrapFixture fixture)
         await ManagedTokenOracle.ValidateAsync(test, flow, body.RootElement, row.UserId!, projection: new(requested, resource, email, email is null ? null : verified));
         await ManagedTokenEvidence.IssuanceAuditAsync(test);
         var access = body.RootElement.GetProperty(AccessField).GetString()!;
-        var probe = await IntrospectionEvidence.CreateAsync(test);
-        if (resource is null)
-        {
-            await probe.InactiveAsync(access);
-        }
-        else
-        {
-            await probe.ActiveAsync(access, row.UserId!);
-        }
+        var probe = await VerifyResourceAsync(test, access, resource, row.UserId!);
         await CurrentAsync(test, access, row.UserId!, email, verified);
         if (resource is not null && email is null)
         {
@@ -65,6 +57,25 @@ public sealed class ManagedConsentHttpTests(BootstrapFixture fixture)
         }
         using var denied = await test.Http.DirectGetAsync(ApplicationHttpFixture.ApiCollection, credential: access);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        if (requested == UserInfoDisclosure.OpenId)
+        {
+            await UserInfoDisclosure.VerifyAsync(test, access, subject);
+        }
+    }
+
+    /// <summary>Confirm API visibility independently of the identity scope and live UserInfo response.</summary>
+    private static async Task<IntrospectionEvidence> VerifyResourceAsync(ManagedCacheTestContext test, string access, string? resource, string subject)
+    {
+        var probe = await IntrospectionEvidence.CreateAsync(test);
+        if (resource is null)
+        {
+            await probe.InactiveAsync(access);
+        }
+        else
+        {
+            await probe.ActiveAsync(access, subject);
+        }
+        return probe;
     }
 
     /// <summary>Checks rendered plain-text consent against independently selected scope membership before the actual Allow submission.</summary>

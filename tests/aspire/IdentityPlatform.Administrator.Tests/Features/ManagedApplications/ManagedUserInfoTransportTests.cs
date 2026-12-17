@@ -47,12 +47,51 @@ public sealed class ManagedUserInfoTransportTests(BootstrapFixture fixture)
         await ManagedConsentTest.DeniedAsync(fixedProfile);
         await AmbiguousAsync(test, access, form: false);
         await AmbiguousAsync(test, access, form: true);
+        await RequireFramingAsync(test, access);
         using var control = await ManagedConsentTest.ReadAsync(test, access);
         await ManagedConsentTest.RequireAsync(control, subject, null, false);
         await before.RequireAsync(test, commits: 1);
+        await RequireBodylessAsync(test, access, subject);
         await ManagedUserInfoTokenEvidence.RequireAsync(test, access, subject);
         using var logout = await BrowserLogoutHttp.PostAsync(test.Http.Browser, await BrowserLogoutHttp.EntryAsync(test.Http.Browser));
         await BrowserLogoutHttp.CommittedAsync(logout);
+    }
+
+    /// <summary>Reject duplicate, case-folded, oversized and untyped form bodies before accepting a real bearer.</summary>
+    private static async Task RequireFramingAsync(ManagedCacheTestContext test, string access)
+    {
+        const string wrongCase = "Access_Token", formType = "application/x-www-form-urlencoded";
+        const int overflow = 16_385, oversizedValue = 8193;
+        using var contentLimit = new StringContent(new string('x', overflow), System.Text.Encoding.UTF8, formType);
+        using var large = await test.Http.IssuerClient.PostAsync(ManagedConsentTest.UserInfo, contentLimit, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, large.StatusCode);
+        Assert.True(large.Headers.CacheControl?.NoStore);
+        Assert.False(large.Headers.Contains(CookieHeader));
+        using var missing = await test.Http.IssuerClient.PostAsync(ManagedConsentTest.UserInfo, null, TestContext.Current.CancellationToken);
+        await ErrorAsync(missing, HttpStatusCode.Unauthorized, null);
+        foreach (var content in new HttpContent[]
+        {
+            new FormUrlEncodedContent([new(wrongCase, access)]),
+            new FormUrlEncodedContent([new(AccessField, access), new(AccessField, access)]),
+            new FormUrlEncodedContent([new(AccessField, new string('x', oversizedValue))]),
+            new ByteArrayContent([1])
+        })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, ManagedConsentTest.UserInfo) { Content = content };
+            using var response = await test.Http.IssuerClient.SendAsync(request, TestContext.Current.CancellationToken);
+            await ErrorAsync(response, HttpStatusCode.BadRequest, InvalidRequest);
+        }
+    }
+
+    /// <summary>Interoperate with bearer clients sending POST without form parameters or a Content-Type.</summary>
+    private static async Task RequireBodylessAsync(ManagedCacheTestContext test, string access, string subject)
+    {
+        var before = await ManagedUserInfoEvidence.CaptureAsync(test);
+        using var request = new HttpRequestMessage(HttpMethod.Post, ManagedConsentTest.UserInfo);
+        request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access);
+        using var response = await test.Http.IssuerClient.SendAsync(request, TestContext.Current.CancellationToken);
+        await ManagedConsentTest.RequireAsync(response, subject, null, false);
+        await before.RequireAsync(test, commits: 1);
     }
 
     /// <summary>Supplies a valid header together with a forbidden query or form token and requires rejection of the entire request.</summary>

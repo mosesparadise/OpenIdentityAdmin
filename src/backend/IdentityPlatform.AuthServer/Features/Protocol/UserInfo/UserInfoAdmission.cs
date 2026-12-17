@@ -13,6 +13,7 @@ internal sealed class UserInfoAdmission
 {
     private readonly OpenIddictServerEvents.ValidateUserInfoRequestContext validation;
     private readonly ClaimsPrincipal principal;
+    private readonly UserInfoTransport.BrowserBinding browser;
     private readonly string claims;
     private readonly string parameters;
     private OpenIddictServerEvents.HandleUserInfoRequestContext? handoff;
@@ -26,6 +27,8 @@ internal sealed class UserInfoAdmission
     private UserInfoAdmission(OpenIddictServerEvents.ValidateUserInfoRequestContext context)
     {
         validation = context;
+        browser = context.Transaction.GetProperty<UserInfoTransport.BrowserBinding>(typeof(UserInfoTransport.BrowserBinding).FullName!) ??
+            throw ProtocolStorageOwner.Unavailable();
         principal = context.AccessTokenPrincipal ?? throw ProtocolStorageOwner.Unavailable();
         claims = Claims(principal);
         parameters = ManagedConsumption.Parameters(context.Request);
@@ -71,7 +74,7 @@ internal sealed class UserInfoAdmission
     /// <summary>Rejects replaced validation, parameters, principal or handoff through the final publication boundary.</summary>
     internal void RequireCurrent()
     {
-        if (validation.IsRejected || validation.IsRequestHandled || validation.IsRequestSkipped ||
+        if (!browser.Matches(validation.Transaction) || validation.IsRejected || validation.IsRequestHandled || validation.IsRequestSkipped ||
             handoff is not { IsRequestSkipped: true, IsRequestHandled: false, IsRejected: false } ||
             !ReferenceEquals(validation.AccessTokenPrincipal, principal) || !ReferenceEquals(handoff.AccessTokenPrincipal, principal) ||
             !ReferenceEquals(validation.Request, handoff.Request) || claims != Claims(principal) || parameters != ManagedConsumption.Parameters(validation.Request) ||

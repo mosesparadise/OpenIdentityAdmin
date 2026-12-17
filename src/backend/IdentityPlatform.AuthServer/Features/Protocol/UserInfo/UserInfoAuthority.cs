@@ -22,7 +22,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
     /// <summary>Resolves the unique consent interaction from native authorization identity, never a public selector or copied email claim.</summary>
     internal static async ValueTask<UserInfoAuthority?> ReadAsync(ProtocolStorageScope scope, ClaimsPrincipal principal, CancellationToken token, bool requireOpenId = true)
     {
-        if (!Candidate(principal))
+        if (!Candidate(principal, requireOpenId))
         {
             return null;
         }
@@ -37,7 +37,8 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
             {
                 return null;
             }
-            return new UserInfoAuthority(authority.Registration, null, null, authority.Email, bound, authority, requireOpenId);
+            var limit = DateTimeOffset.FromUnixTimeSeconds(Math.Min(authority.Registration.ExpiresAt, authority.Family.ExpiresAt));
+            return new UserInfoAuthority(authority.Registration, null, null, authority.Email, bound < limit ? bound : limit, authority, requireOpenId);
         }
         var row = await scope.Owner.RunAsync(current => new ValueTask<ManagedLoginInteraction?>(scope.Owner.Database.Set<ManagedLoginInteraction>()
             .AsNoTracking().SingleOrDefaultAsync(value => value.AuthorizationId == authorization, current)), token);
@@ -55,17 +56,26 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
             return null;
         }
         var deadline = Math.Min(expiration.Value.ToUnixTimeSeconds(), device ? registration.ExpiresAt : Math.Min(row.ExpiresAt, registration.ExpiresAt));
-        var result = new UserInfoAuthority(registration, row, source.Snapshot(row), source.Email(row), DateTimeOffset.FromUnixTimeSeconds(deadline));
+        var result = new UserInfoAuthority(registration, row, source.Snapshot(row), source.Email(row), DateTimeOffset.FromUnixTimeSeconds(deadline), requireOpenId: requireOpenId);
         return await result.VerifyAsync(scope, principal, token) ? result : null;
     }
 
     /// <summary>Requires an authenticated managed access token with a single exact presenter and no fixed-profile or identity disclosure claims.</summary>
-    private static bool Candidate(ClaimsPrincipal principal) => principal.Identities.Count() == 1 &&
+    private static bool Candidate(ClaimsPrincipal principal, bool requireOpenId) => principal.Identities.Count() == 1 &&
         principal.Identity is ClaimsIdentity { IsAuthenticated: true, Actor: null } && principal.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.AccessToken) &&
         principal.GetPresenters() is [var client] && ManagedDemand.Candidate(client) &&
-        principal.GetClaim(OpenIddictConstants.Claims.ClientId) == client && !string.IsNullOrEmpty(principal.GetAuthorizationId()) &&
-        !string.IsNullOrEmpty(principal.GetTokenId()) && !string.IsNullOrEmpty(principal.GetClaim(OpenIddictConstants.Claims.Subject)) &&
+        Scalar(principal, OpenIddictConstants.Claims.ClientId) == client && Scalar(principal, OpenIddictConstants.Claims.Subject) is { Length: > 0 } &&
+        !string.IsNullOrEmpty(principal.GetAuthorizationId()) && !string.IsNullOrEmpty(principal.GetTokenId()) &&
+        (!requireOpenId || principal.HasScope(OpenIddictConstants.Scopes.OpenId)) &&
         !principal.HasClaim(claim => claim.Type is OpenIddictConstants.Claims.Email or OpenIddictConstants.Claims.EmailVerified or OpenIddictConstants.Claims.Role);
+
+    /// <summary>Reject ambiguous subjects and client IDs before resolving the persisted approval.</summary>
+    private static string? Scalar(ClaimsPrincipal principal, string type)
+    {
+        const int Ambiguous = 2;
+        return principal.FindAll(type).Take(Ambiguous).ToArray() is [var claim] &&
+            claim.Type == type && claim.ValueType == ClaimValueTypes.String ? claim.Value : null;
+    }
 
     /// <summary>Binds exact current application, subject, consumed consent, granted scopes and the original resource without substituting catalogue authority.</summary>
     private static bool Bound(ClaimsPrincipal principal, ManagedRegistration registration, ManagedLoginInteraction row)
@@ -105,7 +115,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
         if (offline is not null)
         {
             var active = await OfflineAuthority.ReadAsync(scope, principal, registration.ClientId, null, token, access: true, requireOpenId: requireOpenId);
-            return active is not null && Candidate(principal) && Expires > scope.Owner.Clock.GetUtcNow() &&
+            return active is not null && Candidate(principal, requireOpenId) && Expires > scope.Owner.Clock.GetUtcNow() &&
                 active.Family.Revision == offline.Family.Revision && active.Email == email && registration.Matches(active.Registration) &&
                 await NativeAsync(scope, principal, registration, token, offline: true) is { } bound && bound >= Expires;
         }
@@ -113,7 +123,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
         var currentRegistration = device ? (await DeviceClientRegistration.ReadLockedAsync(scope, registration.ClientId, token))?.State.Registration :
             await ManagedRegistration.ReadAsync(scope, registration.ClientId, token);
         await scope.Owner.RunAsync(current => new ValueTask(source!.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current, completedDevice: device)), token);
-        return Expires > scope.Owner.Clock.GetUtcNow() && Candidate(principal) && Bound(principal, registration, row) &&
+        return Expires > scope.Owner.Clock.GetUtcNow() && Candidate(principal, requireOpenId) && Bound(principal, registration, row) &&
             registration.Matches(currentRegistration) && await ManagedConsentGrant.CurrentAsync(scope, registration!, row, token) &&
             await ManagedScopePolicy.TryVerifyAsync(scope, registration.ClientId, ManagedScopeBinding.Read(row), token, device) &&
             await NativeAsync(scope, principal, registration, token) is { } current && current >= Expires;

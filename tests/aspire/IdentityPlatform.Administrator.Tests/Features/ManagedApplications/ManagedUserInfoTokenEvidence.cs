@@ -13,6 +13,8 @@ internal static class ManagedUserInfoTokenEvidence
     private const string Subject = "sub";
     private const string Expiration = "exp";
     private const string Issued = "iat";
+    private const string Scope = "scope";
+    private const string MissingOpenId = "orders.read";
     private const string Changed = "different-native-binding";
     private static readonly string[] Bindings = ["client_id", "oi_prst", Subject, Expiration];
 
@@ -33,6 +35,9 @@ internal static class ManagedUserInfoTokenEvidence
             changed[binding] = binding == Expiration ? JsonValue.Create(payload[Issued]!.GetValue<long>()) : JsonValue.Create(Changed);
             await DeniedAsync(test, changed, credentials, binding);
         }
+        var noOpenId = payload.DeepClone().AsObject();
+        noOpenId[Scope] = MissingOpenId;
+        await DeniedAsync(test, noOpenId, credentials, Scope);
         var nonhuman = payload.DeepClone().AsObject();
         Assert.True(nonhuman.Remove(Subject));
         await DeniedAsync(test, nonhuman, credentials, Subject);

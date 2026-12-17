@@ -1,0 +1,3 @@
+# Plan
+
+Use the existing managed-only route, named OpenIddict 7.7.2 server scheme and scoped policy under the issuance locks. Isolate bodyless bearer POST extraction and delegate native authentication. Bound forms before reading and reject ambiguous credential transports. Check the original signed subject, presenter and OpenID authority before profile projection. Revalidate the exact browser grant through publication. Prove disclosure using independently configured identity scopes, real client journeys and both providers. Preserve the separate API introspection policy after offline narrowing. No schema, registration, management contract or dependency changes. Constitution 1.1.0 applies.

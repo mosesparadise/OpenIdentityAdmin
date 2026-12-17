@@ -85,9 +85,12 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
                     using var wrong = await RevocationEvidence.SendAsync(device, Client, access, string.Empty);
                     Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
                     await probe.ActiveAsync(access, subject);
+                    await RequireCurrentProfileAsync(test, device, access, subject);
                     using var revoked = await RevocationEvidence.SendAsync(device, Client, access);
                     await RevocationEvidence.EmptyAsync(revoked);
                     await probe.InactiveAsync(access);
+                    using var denied = await ManagedConsentTest.ReadAsync(test, access, client: device);
+                    await ManagedConsentTest.DeniedAsync(denied);
                 }
                 Advance(test);
                 await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant, Client);
@@ -98,6 +101,14 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
                 await ManagedProofCleanup.RequireAsync(test, interaction.CeremonyId, retained: false);
             }
         }
+    }
+
+    /// <summary>Use the original device bearer after an email change and require the current unverified pair through POST.</summary>
+    private static async Task RequireCurrentProfileAsync(ManagedCacheTestContext test, HttpClient device, string access, string subject)
+    {
+        await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.ChangedAddress, false);
+        using var profile = await ManagedConsentTest.ReadAsync(test, access, post: true, form: true, client: device);
+        await ManagedConsentTest.RequireAsync(profile, subject, ManagedConsentTest.ChangedAddress, false);
     }
 
     /// <summary>Only the device grant with an explicitly approved API scope can be introspected by that resource.</summary>
