@@ -41,6 +41,11 @@ internal sealed class ApplicationMutationCommand
         get;
     }
 
+    internal bool RequirePar
+    {
+        get; private init;
+    }
+
     internal AdministratorPublicKey? PublicKey
     {
         get; private init;
@@ -78,7 +83,10 @@ internal sealed class ApplicationMutationCommand
             RedirectUris = input.RedirectUris?.ToArray()!
         };
         return ApplicationEditorRules.Validate(frozen, now).Count == 0 && ApplicationEditorRules.TryReadExpiry(frozen.CredentialExpiresAt, now, out var expiry)
-            ? new(ApplicationMutationKind.Create, null, null, frozen.ClientId, frozen.DisplayName, frozen.RedirectUris, expiry) : null;
+            ? new(ApplicationMutationKind.Create, null, null, frozen.ClientId, frozen.DisplayName, frozen.RedirectUris, expiry)
+            {
+                RequirePar = frozen.RequirePar
+            } : null;
     }
 
     /// <summary>Freezes an approved service identity and credential deadline without creating interactive grant capabilities.</summary>
@@ -92,7 +100,7 @@ internal sealed class ApplicationMutationCommand
 
     /// <summary>Freezes a confidential code client with exact S256 callbacks and a local public authentication key.</summary>
     internal static ApplicationMutationCommand? CreateWithKey(ApplicationCreate input, string publicKeyJson, DateTimeOffset now) =>
-        Keyed(Create(input, now), publicKeyJson, ApplicationMutationKind.CreateWebKey);
+        input.RequirePar ? null : Keyed(Create(input, now), publicKeyJson, ApplicationMutationKind.CreateWebKey);
 
     /// <summary>Uses only the validated original registration and the parsed public key for a new keyed application.</summary>
     private static ApplicationMutationCommand? Keyed(ApplicationMutationCommand? original, string json, ApplicationMutationKind kind) =>

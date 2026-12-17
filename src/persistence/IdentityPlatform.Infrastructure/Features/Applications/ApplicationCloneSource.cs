@@ -9,6 +9,7 @@ internal sealed class ApplicationCloneSource
 {
     private readonly ApplicationWriteState source;
     private readonly string consent;
+    private readonly bool requirePar;
     private readonly ImmutableArray<string> redirects;
     private readonly ImmutableArray<string> scopes;
 
@@ -18,6 +19,7 @@ internal sealed class ApplicationCloneSource
         this.consent = consent;
         this.source = source;
         this.scopes = scopes;
+        requirePar = ManagedApplicationProfile.RequiresPar(descriptor);
         redirects = descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToImmutableArray();
     }
 
@@ -43,6 +45,10 @@ internal sealed class ApplicationCloneSource
     internal void Apply(OpenIddictApplicationDescriptor destination)
     {
         destination.RedirectUris.UnionWith(redirects.Select(value => new Uri(value)));
+        if (requirePar)
+        {
+            ManagedApplicationProfile.RequirePar(destination);
+        }
         destination.Permissions.UnionWith(scopes.Select(name => OpenIddictConstants.Permissions.Prefixes.Scope + name));
     }
 

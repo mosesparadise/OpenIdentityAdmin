@@ -8,11 +8,11 @@ using OpenIddict.Server;
 namespace IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 
 /// <summary>Records only completed native validation; locked cache/decision children independently recheck current persisted policy.</summary>
-internal sealed class ManagedAdmission
+internal sealed class ManagedAdmission : ManagedCacheAdmission
 {
     private readonly OpenIddictServerEvents.ValidateAuthorizationRequestContext validation;
     private OpenIddictServerEvents.HandleAuthorizationRequestContext? handoff;
-    internal ManagedDemand Demand
+    internal override ManagedDemand Demand
     {
         get;
     }
@@ -105,8 +105,8 @@ internal sealed class ManagedAdmission
     internal bool HasHandoff => handoff is { IsRequestSkipped: true, IsRequestHandled: false, IsRejected: false } && Demand.Matches(handoff.Request);
 
     /// <summary>Requires original successful validation and exact currently locked native registration on both cache and resume paths.</summary>
-    internal bool Allows(OpenIddictServerTransaction transaction, ManagedRegistration? registration) =>
-        registration is not null && (!Demand.Offline || registration.Offline) && registration.ClientId == Demand.ClientId && registration.Redirects.Contains(Demand.Callback, StringComparer.Ordinal) &&
+    internal override bool Allows(OpenIddictServerTransaction transaction, ManagedRegistration? registration) =>
+        registration is not null && (!registration.RequirePar || Demand.Cached) && (!Demand.Offline || registration.Offline) && registration.ClientId == Demand.ClientId && registration.Redirects.Contains(Demand.Callback, StringComparer.Ordinal) &&
         ReferenceEquals(validation.Transaction, transaction) && ReferenceEquals(validation, transaction.GetProperty<OpenIddictServerEvents.ValidateAuthorizationRequestContext>(
             typeof(OpenIddictServerEvents.ValidateAuthorizationRequestContext).FullName!)) &&
         !validation.IsRejected && !validation.IsRequestHandled && !validation.IsRequestSkipped &&

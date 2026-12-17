@@ -1042,6 +1042,8 @@ export interface components {
             credentialExpiresAt: string;
             displayName: string;
             redirectUris: string[];
+            /** @description Require an authenticated push to /connect/par for every sign-in. Only for client_secret_basic web creation. Omission keeps direct authorization. */
+            requirePar?: boolean;
         };
         ApplicationCredentialMetadata: {
             /** Format: date-time */
@@ -1065,6 +1067,7 @@ export interface components {
             origins?: null | string[];
             profile: null | string;
             redirectUris: string[];
+            requirePar?: boolean;
             /** @default false */
             retired: boolean;
             retirement: null | components["schemas"]["ApplicationRetirementReference"];

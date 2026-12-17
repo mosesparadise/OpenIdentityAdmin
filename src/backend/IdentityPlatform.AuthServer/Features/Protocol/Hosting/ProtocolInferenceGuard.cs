@@ -11,6 +11,11 @@ internal sealed class ProtocolInferenceGuard(ProtocolHostRequest request, Protoc
     public async ValueTask HandleAsync(OpenIddictServerEvents.ProcessRequestContext context)
     {
         request.RequireInferred(context);
+        if (profiles is { Managed: true } && !request.IsPilot && ManagedPushTransport.Candidate(context))
+        {
+            await ManagedPushTransport.ValidateAsync(context);
+            return;
+        }
         if (profiles is { Managed: true } && !request.IsPilot && ManagedTokenTransport.Candidate(context))
         {
             await ManagedTokenTransport.ValidateAsync(context);

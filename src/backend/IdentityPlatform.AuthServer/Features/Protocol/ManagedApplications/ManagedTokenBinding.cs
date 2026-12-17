@@ -35,7 +35,7 @@ internal sealed class ManagedTokenBinding(ManagedRegistration registration, Mana
             .AsNoTracking().SingleOrDefaultAsync(value => value.SelectorDigest == digest, current)), token);
         if (registration is null || row is null || row.SelectorDigest != digest || row.ApplicationId != registration.ApplicationId ||
             row.ApplicationRevision != registration.Revision || !ManagedScopeBinding.MatchesDigest(row, principal.GetClaim(ManagedDemand.PolicyClaim)) || principal.GetClaim(ManagedDemand.RevisionClaim) != registration.Revision.ToString(CultureInfo.InvariantCulture) ||
-            ManagedLoginRules.Observe(scope.Owner.Clock, Math.Max(row.ObservedAt, registration.ObservedAt)) >= row.ExpiresAt || !Bound(principal, row, client, selector!))
+            ManagedLoginRules.Observe(scope.Owner.Clock, Math.Max(row.ObservedAt, registration.ObservedAt)) >= row.ExpiresAt || !Bound(principal, row, client, selector!, registration.RequirePar))
         {
             return null;
         }
@@ -49,10 +49,10 @@ internal sealed class ManagedTokenBinding(ManagedRegistration registration, Mana
     }
 
     /// <summary>Separates anonymous cached-request provenance from the exact consumed interaction's identity-only native authorization code.</summary>
-    private static bool Bound(ClaimsPrincipal principal, ManagedLoginInteraction row, string client, string selector) =>
+    private static bool Bound(ClaimsPrincipal principal, ManagedLoginInteraction row, string client, string selector, bool pushed) =>
         principal.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.Private.RequestToken)
             ? principal.GetTokenId() == row.RequestId && principal.GetAuthorizationId() is null && principal.GetClaim(OpenIddictConstants.Claims.Subject) is null &&
-                principal.GetClaim(OpenIddictConstants.Claims.Private.RequestTokenType) == OpenIddictConstants.RequestTokenTypes.Private.CachedAuthorizationRequest &&
+                ManagedPushBinding.Matches(principal, pushed) &&
                 principal.GetExpirationDate()?.ToUnixTimeSeconds() == row.RequestExpiresAt
             : row.State == ManagedLoginState.Consumed && principal.GetTokenId() == row.CodeId && principal.GetAuthorizationId() == row.AuthorizationId &&
                 ManagedPrincipal.Matches(principal, row, client, selector, protectedCode: true);

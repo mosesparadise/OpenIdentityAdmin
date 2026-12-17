@@ -46,8 +46,7 @@ internal static class ManagedFreshness
         }
         var binding = transaction.GetProperty<ManagedTokenBinding>(typeof(ManagedFreshness).FullName!);
         if (binding is null || !admission.Allows(transaction, binding.Registration) || binding.Row.DemandDigest != demand.Digest ||
-            ManagedBrowser.Read(transaction.GetHttpRequest()!.HttpContext) is not { } browser ||
-            binding.Row.BrowserDigest != ManagedLoginRules.Digest(browser))
+            !ManagedPushBinding.Allows(binding.Row, ManagedBrowser.Read(transaction.GetHttpRequest()!.HttpContext), binding.Registration.RequirePar))
         {
             throw ProtocolStorageOwner.Unavailable();
         }

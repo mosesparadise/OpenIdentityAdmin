@@ -75,6 +75,34 @@ public sealed class ApplicationCloneTransportTests
         Assert.Equal(Created, result.Status);
         Assert.Equal(Destination, result.Details!.Id);
         Assert.NotNull(result.Credential);
+        Assert.True(Parse(request, details with
+        {
+            RequirePar = true
+        }, 1).Details!.RequirePar);
+        var keyed = details with
+        {
+            Profile = ApplicationEditorRules.WebKeyProfile
+        };
+        Assert.True(ApplicationProxyResult.Valid(keyed));
+        Assert.False(ApplicationProxyResult.Valid(keyed with
+        {
+            RequirePar = true
+        }));
+        var readOnly = details with
+        {
+            Profile = null,
+            RedirectUris = [],
+            Credential = null,
+            Enabled = null,
+            Editable = false
+        };
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(readOnly, ApplicationJson.Options);
+        Assert.False(ApplicationProxyResult.ParseDetails(bytes, Destination, null).Details!.RequirePar);
+        var invalid = JsonSerializer.SerializeToUtf8Bytes(readOnly with
+        {
+            RequirePar = true
+        }, ApplicationJson.Options);
+        Assert.Throws<InvalidDataException>(() => ApplicationProxyResult.ParseDetails(invalid, Destination, null));
         foreach (var changed in new[]
         {
             details with { Id = Source }, details with { Enabled = true }, details with { ClientId = Foreign },

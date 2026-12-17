@@ -15,6 +15,7 @@ export function CloneForm({ base, submit, cancel }: { base: Observed & { scopes:
     event.preventDefault(); setErrors(await submit({ confirmed, clientId: draft.clientId, displayName: draft.displayName, credentialExpiresAt: draft.credentialExpiresAt }));
   }}>
     <p>Clone configuration from <strong>{base.details.clientId}</strong>. The new application starts disabled and gets a new one-time secret. User grants, consent, sessions and history are not copied.</p>
+    {base.details.requirePar && <p>The clone will also require pushed authorization requests (PAR) for every sign-in.</p>}
     <CreateFields mode="clone" draft={draft} errors={errors} setDraft={setDraft} summary={summary} />
     <div><h3>Assigned scopes to copy</h3>{base.scopes.length ? <ul>{base.scopes.map(scope => <li key={scope}>{scope}</li>)}</ul> : <p>No additional scopes.</p>}
       <p>These exact names and callbacks are copied from the reviewed source version. Every assigned scope must still be eligible when cloning commits.</p></div>

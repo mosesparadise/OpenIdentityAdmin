@@ -129,13 +129,25 @@ internal static class ApplicationEditorJourney
         catch { await concurrent.DisposeAsync(); throw; }
     }
 
+    /// <summary>Review the mandatory push choice and restore the direct web profile before the original browser journey.</summary>
+    private static async Task ReviewPushOptionAsync(IPage page, Func<IPage, Task>? presentation)
+    {
+        const string field = "#editor-profile", push = "par-web", web = "web", explanation = "Direct authorization requests are blocked.";
+        await page.Locator(field).SelectOptionAsync(push);
+        await Assertions.Expect(page.GetByText(explanation)).ToBeVisibleAsync();
+        await PresentationAsync(page, presentation);
+        await page.Locator(field).SelectOptionAsync(web);
+        await Assertions.Expect(page.GetByText(explanation)).ToHaveCountAsync(0);
+        await PresentationAsync(page, presentation);
+    }
+
     /// <summary>Requires local linked validation and a genuinely generated one-time secret without recording its value in diagnostics.</summary>
     private static async Task<(string Secret, string Version)> CreateAsync(IPage page, Uri origin, DateTimeOffset now, Func<IPage, Task>? presentation = null)
     {
         await page.GotoAsync(new Uri(origin, Applications).AbsoluteUri);
         await Button(page, CreateAction).ClickAsync();
         await HeadingAsync(page, CreateAction);
-        await PresentationAsync(page, presentation);
+        await ReviewPushOptionAsync(page, presentation);
         await Button(page, CreateAction).ClickAsync();
         await page.GetByRole(AriaRole.Alert).WaitForAsync();
         Assert.True(await page.GetByRole(AriaRole.Alert).EvaluateAsync<bool>(SummaryFocus));

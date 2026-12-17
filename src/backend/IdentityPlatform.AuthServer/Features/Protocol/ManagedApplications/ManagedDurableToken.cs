@@ -1,6 +1,7 @@
 using IdentityPlatform.AuthServer.Features.Protocol.Denials;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
+using Microsoft.AspNetCore;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
 
@@ -21,7 +22,9 @@ internal static class ManagedDurableToken
             var binding = validation.Principal is null || validation.TokenId != validation.Principal.GetTokenId() ||
                 validation.AuthorizationId != validation.Principal.GetAuthorizationId() || validation.Transaction.Request?.ClientId is not { } client
                 ? null : await ManagedTokenBinding.ReadAsync(scope, validation.Principal, client, token);
-            if (binding is null || validation.EndpointType == OpenIddictServerEndpointType.Token &&
+            if (binding is null || validation.EndpointType == OpenIddictServerEndpointType.Authorization && binding.Registration.RequirePar &&
+                !ManagedPushBinding.Allows(binding.Row, ManagedBrowser.Read(validation.Transaction.GetHttpRequest()!.HttpContext), true) ||
+                validation.EndpointType == OpenIddictServerEndpointType.Token &&
                 !NativeTokenTransport.MatchesRegistration(validation.Transaction, binding.Registration))
             {
                 validation.Reject(OpenIddictConstants.Errors.InvalidToken);

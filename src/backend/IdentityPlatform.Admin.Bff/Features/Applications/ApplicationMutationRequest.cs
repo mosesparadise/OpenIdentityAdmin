@@ -152,7 +152,7 @@ internal sealed class ApplicationMutationRequest
         ApplicationProxyAction.CreateBrowser => Require<ApplicationBrowserCreate>(bytes, input => ApplicationEditorRules.Validate(input).Count == 0),
         ApplicationProxyAction.CreateMachine => Require<ApplicationMachineCreate>(bytes, input => MachineClientRules.IsValid(input, now)),
         ApplicationProxyAction.CreateMachineKey => Require<ApplicationKeyMachineCreate>(bytes, input => input.Application is not null && MachineClientRules.IsValid(input.Application, now) && IsPublicKey(input.PublicKey)),
-        ApplicationProxyAction.CreateWebKey => Require<ApplicationKeyWebCreate>(bytes, input => input.Application is not null && ApplicationEditorRules.Validate(input.Application, now).Count == 0 && IsPublicKey(input.PublicKey)),
+        ApplicationProxyAction.CreateWebKey => Require<ApplicationKeyWebCreate>(bytes, input => input.Application is { RequirePar: false } && ApplicationEditorRules.Validate(input.Application, now).Count == 0 && IsPublicKey(input.PublicKey)),
         ApplicationProxyAction.ReplaceKey => Require<ApplicationKeyReplacement>(bytes, input => input.Confirm && ApplicationEditorRules.TryReadExpiry(input.CredentialExpiresAt, now, out _) && IsPublicKey(input.PublicKey)),
         ApplicationProxyAction.CreateDevice => Require<ApplicationDeviceCreate>(bytes, input => ApplicationEditorRules.Validate(input).Count == 0),
         ApplicationProxyAction.Clone => Require<ApplicationClone>(bytes, input => ApplicationCloneRules.IsValid(input, now)),
@@ -204,7 +204,7 @@ internal sealed class ApplicationMutationRequest
                 details.Enabled == true && details.Origins is not null && details.Origins.SequenceEqual(browser.Origins.Order(StringComparer.Ordinal), StringComparer.Ordinal),
             ApplicationNativeCreate native => revision == 1 && details.Profile == ApplicationEditorRules.NativeProfile && details.Credential is null &&
                 details.ClientId == native.ClientId && details.DisplayName == native.DisplayName && SameRedirects(details, native.RedirectUris) && details.Enabled == true,
-            ApplicationCreate create => revision == 1 && details.Profile == ApplicationEditorRules.Profile && details.ClientId == create.ClientId && details.DisplayName == create.DisplayName &&
+            ApplicationCreate create => revision == 1 && details.RequirePar == create.RequirePar && details.Profile == ApplicationEditorRules.Profile && details.ClientId == create.ClientId && details.DisplayName == create.DisplayName &&
                 SameRedirects(details, create.RedirectUris) && SameExpiry(details, create.CredentialExpiresAt) && details.Enabled == true,
             ApplicationClone clone => revision == 1 && details.Profile == ApplicationEditorRules.Profile && details.Id != Id && details.ClientId == clone.ClientId &&
                 details.DisplayName == clone.DisplayName && SameExpiry(details, clone.CredentialExpiresAt) && details.Enabled == false,

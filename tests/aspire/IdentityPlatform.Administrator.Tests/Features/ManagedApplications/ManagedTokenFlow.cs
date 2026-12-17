@@ -24,6 +24,7 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
     private const string Basic = "Basic";
     private const string CredentialSeparator = ":";
     private const int ResumeFields = 2;
+    private bool pushed;
     private readonly string verifier = NativeCacheProfile.Random();
     private Dictionary<string, string>? initial;
     internal Dictionary<string, string> Resume { get; private set; } = [];
@@ -53,6 +54,21 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
         }
         using var cached = await test.SendAsync(initial);
         Resume = await test.ResumeAsync(cached);
+        await IdentifyAsync();
+    }
+
+    /// <summary>Retain independent nonce, state and S256 proof across the real backchannel and browser legs.</summary>
+    internal async Task PushAsync()
+    {
+        initial = NativeCacheFlow.Initial(verifier, test.ClientIdentifier, test.CallbackUri);
+        Resume = await ManagedParEvidence.PushAsync(test, initial);
+        pushed = true;
+        await IdentifyAsync();
+    }
+
+    /// <summary>Resolve the request using the native manager independently of the HTTP response.</summary>
+    private async Task IdentifyAsync()
+    {
         await using var scope = test.Http.Scope();
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictTokenManager>();
         var reference = Resume[RequestUri];
@@ -91,7 +107,7 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
     internal async Task<HttpResponseMessage> CompleteFactorsAsync()
     {
         using var entry = await test.SendAsync(Resume);
-        await ManagedHumanHttp.EntryAsync(entry);
+        await ManagedHumanHttp.EntryAsync(entry, pushed);
         var form = await ManagedHumanHttp.FormAsync(test.Http.IssuerClient, entry.Headers.Location!);
         using var password = await ManagedHumanHttp.PasswordAsync(test, form);
         await ManagedHumanHttp.EntryAsync(password);

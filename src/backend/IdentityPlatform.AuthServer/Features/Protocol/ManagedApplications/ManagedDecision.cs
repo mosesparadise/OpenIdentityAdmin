@@ -17,7 +17,6 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 /// <summary>Validates a restored managed request without reusing issuer cookies or granting incomplete password/MFA/consent authority.</summary>
 internal static class ManagedDecision
 {
-    private const string SetCookie = "Set-Cookie";
 
     /// <summary>Requires actual native endpoint handoff, then checks current request/browser/policy in a fresh serialized child.</summary>
     internal static async Task<IResult> AuthorizeAsync(HttpContext http, ManagedAdmission admission)
@@ -41,7 +40,7 @@ internal static class ManagedDecision
         await ManagedRegistration.LockAsync(scope, token);
         var registration = await ManagedRegistration.ReadAsync(scope, admission.Demand.ClientId, token);
         if (!admission.Allows(outer.Transaction, registration) ||
-            principal.GetClaim(ManagedDemand.RevisionClaim) != registration!.Revision.ToString(CultureInfo.InvariantCulture))
+            !ManagedPushBinding.Matches(principal, registration!.RequirePar) || principal.GetClaim(ManagedDemand.RevisionClaim) != registration.Revision.ToString(CultureInfo.InvariantCulture))
         {
             throw ProtocolStorageOwner.Unavailable();
         }
@@ -62,6 +61,7 @@ internal static class ManagedDecision
             await transaction.CommitAsync(token);
             return new AuthorizationChoice(row.ExpiresAt, identity);
         }
+        var cookie = registration.RequirePar ? await ManagedPushBinding.ClaimAsync(http, scope, row, token) : null;
         var form = CreateForm(admission, outer, principal, row);
         var location = QueryHelpers.AddQueryString(ManagedFormProof.Path, ManagedFormProof.Field, ManagedFormProof.Protect(http, form));
         await Results.LocalRedirect(location).ExecuteAsync(http);
@@ -72,7 +72,7 @@ internal static class ManagedDecision
         {
             throw ProtocolStorageOwner.Unavailable();
         }
-        if (http.Response.StatusCode != StatusCodes.Status302Found || http.Response.Headers.Location != location || http.Response.Headers.ContainsKey(SetCookie))
+        if (http.Response.StatusCode != StatusCodes.Status302Found || http.Response.Headers.Location != location || http.Response.Headers.SetCookie.Count != (cookie is null ? 0 : 1) || http.Response.Headers.SetCookie.FirstOrDefault() != cookie)
         {
             throw ProtocolStorageOwner.Unavailable();
         }
@@ -114,11 +114,10 @@ internal static class ManagedDecision
         var authentication = outer.Transaction.GetProperty<OpenIddictServerEvents.ProcessAuthenticationContext>(
             typeof(OpenIddictServerEvents.ProcessAuthenticationContext).FullName!);
         var principal = authentication?.RequestTokenPrincipal;
-        browser = ManagedBrowser.Read(http)!;
+        browser = ManagedBrowser.Read(http) ?? string.Empty;
         if (!admission.HasHandoff || !outer.IsRequestSkipped || outer.IsRequestHandled || outer.IsRejected || !admission.Demand.Cached ||
             authentication is null || authentication.IsRejected || authentication.IsRequestHandled || authentication.IsRequestSkipped ||
-            principal is null || browser is null || !principal.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.Private.RequestToken) ||
-            principal.GetClaim(OpenIddictConstants.Claims.Private.RequestTokenType) != OpenIddictConstants.RequestTokenTypes.Private.CachedAuthorizationRequest ||
+            principal is null || !principal.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.Private.RequestToken) ||
             !principal.GetPresenters().SequenceEqual([admission.Demand.ClientId], StringComparer.Ordinal) ||
             !ManagedLoginRules.IsSecret(principal.GetClaim(ManagedDemand.SelectorClaim)))
         {
@@ -134,7 +133,7 @@ internal static class ManagedDecision
         var digest = ManagedLoginRules.Digest(selector);
         var row = await scope.Owner.RunAsync(current => new ValueTask<ManagedLoginInteraction?>(scope.Owner.Database.Set<ManagedLoginInteraction>()
             .AsNoTracking().SingleOrDefaultAsync(value => value.SelectorDigest == digest, current)), token);
-        if (row is null || row.SelectorDigest != digest || row.BrowserDigest != ManagedLoginRules.Digest(browser) ||
+        if (row is null || row.SelectorDigest != digest || !ManagedPushBinding.Allows(row, browser, registration.RequirePar) ||
             row.ApplicationId != registration.ApplicationId || row.ApplicationRevision != registration.Revision || row.RequestId != requestId ||
             row.RequestExpiresAt != expiration || row.ExpiresAt != expiration || row.DemandDigest != admission.Demand.Digest ||
             row.State is not (ManagedLoginState.PendingPassword or ManagedLoginState.Approved) || ManagedLoginRules.Observe(scope.Owner.Clock, row.ObservedAt) >= row.ExpiresAt)

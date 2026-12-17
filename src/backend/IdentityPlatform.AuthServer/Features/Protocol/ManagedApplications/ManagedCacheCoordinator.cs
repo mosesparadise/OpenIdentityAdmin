@@ -16,7 +16,9 @@ internal sealed class ManagedCacheCoordinator(IServiceScopeFactory factory)
     /// <summary>Requires completed real native validation before any write scope or anonymous cache capability is created.</summary>
     internal async ValueTask RunAsync(OpenIddictServerEvents.ProcessSignInContext context)
     {
-        var admission = ManagedAdmission.Find(context.Transaction) ?? throw ProtocolStorageOwner.Unavailable();
+        ManagedCacheAdmission admission = context.EndpointType == OpenIddictServerEndpointType.PushedAuthorization
+            ? ManagedPush.Find(context.Transaction) ?? throw ProtocolStorageOwner.Unavailable()
+            : ManagedAdmission.Find(context.Transaction) ?? throw ProtocolStorageOwner.Unavailable();
         var http = context.Transaction.GetHttpRequest()!.HttpContext;
         var original = ProtocolStorageAmbient.Current?.Request ?? throw ProtocolStorageOwner.Unavailable();
         if (admission.Demand.Silent || admission.Demand.Cached || context.ClientId != admission.Demand.ClientId || context.Principal?.Identity?.IsAuthenticated != false ||
@@ -35,7 +37,7 @@ internal sealed class ManagedCacheCoordinator(IServiceScopeFactory factory)
 
     /// <summary>Serializes managed admission with editor mutations, reserves before native saves, then seals and verifies before one commit.</summary>
     private static async ValueTask<long> CacheAsync(ProtocolStorageScope scope, ProtocolResponseChild response,
-        OpenIddictServerEvents.ProcessSignInContext context, ManagedAdmission admission, CancellationToken token)
+        OpenIddictServerEvents.ProcessSignInContext context, ManagedCacheAdmission admission, CancellationToken token)
     {
         await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
         await ManagedRegistration.LockAsync(scope, token);
@@ -46,8 +48,12 @@ internal sealed class ManagedCacheCoordinator(IServiceScopeFactory factory)
         }
         registration = await registration!.ObserveAsync(scope, token);
         var http = context.Transaction.GetHttpRequest()!.HttpContext;
-        var browser = ManagedBrowser.GetOrCreate(http);
+        if (admission is ManagedPush pushed)
+        {
+            await pushed.AuthenticateAsync(scope, registration, token);
+        }
         var selector = ManagedLoginRules.CreateSecret();
+        var browser = admission is ManagedPush ? selector : ManagedBrowser.GetOrCreate(http);
         var policy = await ManagedScopePolicy.CaptureAsync(scope, registration.ClientId, admission.Demand.Scopes, admission.Demand.Scopes, token);
         var reservation = await ManagedLoginReservation.CreateAsync(scope, registration!, selector, browser, admission.Demand.Digest,
             context.Options.TokenValidationParameters.ClockSkew, token, policy) ?? throw ProtocolStorageOwner.Unavailable();

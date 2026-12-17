@@ -15,6 +15,17 @@ internal static class ManagedApplicationProfile
     private static readonly string[] Requirements = [OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange];
     internal static string OpenIdPermissionsDigest => FactorBinding.Digest(Permissions.Order(StringComparer.Ordinal).ToArray());
 
+    /// <summary>Keep the endpoint and mandatory native enforcement inseparable for confidential secret web registrations.</summary>
+    internal static void RequirePar(OpenIddictApplicationDescriptor descriptor)
+    {
+        descriptor.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.PushedAuthorization);
+        descriptor.Requirements.Add(OpenIddictConstants.Requirements.Features.PushedAuthorizationRequests);
+    }
+
+    /// <summary>Read the designation only in conjunction with exact descriptor validation.</summary>
+    internal static bool RequiresPar(OpenIddictApplicationDescriptor descriptor) =>
+        descriptor.Requirements.Contains(OpenIddictConstants.Requirements.Features.PushedAuthorizationRequests);
+
     /// <summary>Builds a native descriptor from immutable validated intent without allowing arbitrary grants, scopes or settings.</summary>
     internal static OpenIddictApplicationDescriptor Create(ApplicationMutationCommand command, string? secret)
     {
@@ -44,13 +55,17 @@ internal static class ManagedApplicationProfile
         }
         result.Permissions.UnionWith(Permissions);
         result.Requirements.UnionWith(Requirements);
+        if (command.RequirePar)
+        {
+            RequirePar(result);
+        }
         result.RedirectUris.UnionWith(command.Redirects.Select(value => new Uri(value)));
         return result;
     }
 
     /// <summary>Rejects native configuration drift instead of adopting arbitrary registrations into the supported write profile.</summary>
     internal static bool Matches(OpenIddictApplicationDescriptor value) =>
-        MatchesManagement(value) && value.Permissions.SetEquals(Permissions);
+        MatchesManagement(value) && value.Permissions.SetEquals(RequiresPar(value) ? [.. Permissions, OpenIddictConstants.Permissions.Endpoints.PushedAuthorization] : Permissions);
 
     /// <summary>Allows only finite additional scope permissions for administration; this does not activate extended issuer eligibility.</summary>
     internal static bool MatchesManagement(OpenIddictApplicationDescriptor value) =>
@@ -98,9 +113,23 @@ internal static class ManagedApplicationProfile
         value.ConsentType == OpenIddictConstants.ConsentTypes.Explicit && ApplicationEditorRules.IsClientId(value.ClientId) &&
         ApplicationEditorRules.IsText(value.DisplayName, ApplicationProjection.DisplayNameLength) &&
         value.RedirectUris.Count is > 0 and <= ApplicationEditorRules.MaximumRedirects && value.RedirectUris.All(uri => callback(uri.OriginalString)) &&
-        value.Permissions.IsSupersetOf(Permissions) && AdditionalPermissions(value.Permissions, value.ClientType == OpenIddictConstants.ClientTypes.Confidential
-            ? [.. Permissions, OpenIddictConstants.Permissions.GrantTypes.RefreshToken] : Permissions) && value.Requirements.SetEquals(Requirements) && value.PostLogoutRedirectUris.Count == 0 &&
+        CodePermissions(value, hasKey) && value.PostLogoutRedirectUris.Count == 0 &&
         hasKey == (value.JsonWebKeySet is not null) && value.Properties.Count == 0 && value.Settings.Count == 0 && value.DisplayNames.Count == 0;
+
+    /// <summary>Reject either half of the PAR pair in isolation, and reject both on every other profile.</summary>
+    private static bool CodePermissions(OpenIddictApplicationDescriptor value, bool hasKey)
+    {
+        var confidential = value.ClientType == OpenIddictConstants.ClientTypes.Confidential;
+        var pushed = RequiresPar(value);
+        if (pushed && (!confidential || hasKey) || pushed != value.Permissions.Contains(OpenIddictConstants.Permissions.Endpoints.PushedAuthorization))
+        {
+            return false;
+        }
+        string[] allowed = confidential ? [.. Permissions, OpenIddictConstants.Permissions.GrantTypes.RefreshToken] : Permissions;
+        return value.Permissions.IsSupersetOf(Permissions) &&
+            AdditionalPermissions(value.Permissions, pushed ? [.. allowed, OpenIddictConstants.Permissions.Endpoints.PushedAuthorization] : allowed) &&
+            value.Requirements.SetEquals(pushed ? [.. Requirements, OpenIddictConstants.Requirements.Features.PushedAuthorizationRequests] : Requirements);
+    }
 
     /// <summary>Rejects extra endpoints/grants and reserved or oversized scope names without requiring disabled assignments to disappear.</summary>
     private static bool AdditionalPermissions(HashSet<string> permissions, string[] required)

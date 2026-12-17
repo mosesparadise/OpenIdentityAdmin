@@ -10,7 +10,7 @@ internal static class NativeParResponse
     private const int ParameterCount = 2;
 
     /// <summary>Rejects extra credential fields and malformed or unbounded lifetimes before issuance can commit.</summary>
-    internal static bool Allows(OpenIddictResponse response)
+    internal static bool Allows(OpenIddictResponse response, long maximum = AdministratorAssertion.LifetimeSeconds)
     {
         var parameters = response.GetParameters();
         if (parameters.Count != ParameterCount || !parameters.ContainsKey(OpenIddictConstants.Parameters.RequestUri) ||
@@ -20,6 +20,6 @@ internal static class NativeParResponse
         }
         var value = (JsonElement)lifetime;
         return value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var seconds) &&
-            seconds is > 0 and <= AdministratorAssertion.LifetimeSeconds;
+            seconds > 0 && seconds <= maximum;
     }
 }
