@@ -88,6 +88,21 @@ internal sealed class OfflineRedemption
         {
             return null;
         }
+        var session = await FamilyAsync(scope, principal, registration, authorization, deadline, token);
+        if (session is null)
+        {
+            return null;
+        }
+        var original = OfflineApproval.Original(OfflineApproval.Policy(session));
+        var names = context.Request.Scope?.Split(' ');
+        return (names is null ||
+            names.Length == names.Distinct(StringComparer.Ordinal).Count() && !names.Except(original, StringComparer.Ordinal).Any()) ? session : null;
+    }
+
+    /// <summary>Bind a protected refresh token to the exact original approval before redemption or voluntary revocation.</summary>
+    internal static async ValueTask<OfflineSession?> FamilyAsync(ProtocolStorageScope scope, ClaimsPrincipal principal,
+        ManagedRegistration registration, string authorization, DateTimeOffset deadline, CancellationToken token)
+    {
         var session = await scope.Owner.RunAsync(async current => await scope.Owner.Database.Set<OfflineSession>().AsNoTracking()
             .SingleOrDefaultAsync(row => row.AuthorizationId == authorization, current), token);
         if (session is null || session.Blocked || session.AuthorizationId != authorization || session.ApplicationId != registration.ApplicationId ||
@@ -98,9 +113,7 @@ internal sealed class OfflineRedemption
             return null;
         }
         var original = OfflineApproval.Original(OfflineApproval.Policy(session));
-        var names = context.Request.Scope?.Split(' ');
-        return principal.GetScopes().SequenceEqual(original, StringComparer.Ordinal) && (names is null ||
-            names.Length == names.Distinct(StringComparer.Ordinal).Count() && !names.Except(original, StringComparer.Ordinal).Any()) ? session : null;
+        return principal.GetScopes().SequenceEqual(original, StringComparer.Ordinal) ? session : null;
     }
 
     /// <summary>Require the current token and native validation. Reject a manager concurrency failure even if native processing could continue.</summary>

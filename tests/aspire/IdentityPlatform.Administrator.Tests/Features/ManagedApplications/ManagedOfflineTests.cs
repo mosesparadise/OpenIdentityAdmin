@@ -135,7 +135,12 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_OptionalOfflineAccess_When_DeclinedThenApprovedAndWithdrawn_Then_OnlyTheApprovedFamilyEnds(string provider)
     {
-        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, Enable);
+        var failure = new ManagedIssuanceSaveFault();
+        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, services =>
+        {
+            Enable(services);
+            failure.Configure(services);
+        });
         await ReviewAsync(test);
         var ordinary = new ManagedTokenFlow(test, Request);
         await ordinary.CacheAsync(OpenIddictConstants.PromptValues.Consent);
@@ -146,6 +151,12 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
         Assert.False(single.RootElement.TryGetProperty(OpenIddictConstants.Parameters.RefreshToken, out _));
         Assert.Equal(OpenIddictConstants.Scopes.OpenId, single.RootElement.GetProperty(OpenIddictConstants.Parameters.Scope).GetString());
         var active = await IssueAsync(test);
+        failure.Event = RevocationEvidence.FamilyAudit;
+        failure.Witness = () => Task.CompletedTask;
+        using var failed = await RevocationEvidence.SendAsync(test.Http.IssuerClient, test.ClientIdentifier, active.Refresh, test.Secret);
+        await ManagedCacheTestContext.UnavailableAsync(failed);
+        Assert.True(failure.Fired);
+        active = await RenewAsync(active);
         var page = await test.Http.IssuerClient.GetStringAsync(Security, Token);
         const string form = "<form ", closing = "</form>";
         var offline = Assert.Single(page.Split(form), part => part.Contains(Handle, StringComparison.Ordinal)).Split(closing)[0];
@@ -255,10 +266,36 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
         Assert.True(responses.Count(response => response.IsSuccessStatusCode) <= 1);
         Assert.Contains(responses, response => response.StatusCode == HttpStatusCode.BadRequest);
         await RequireReplayAsync(test, target);
+        await RaceRevocationAsync(test, client);
         var survivor = await RenewAsync(unrelated);
         var withdraw = await new ManagedPreapprovalEvidence(test).PreviewAsync(ConsentRules.Explicit, []);
         await observer.WithdrawAsync(test, provider, survivor.Access, withdraw, Enable);
         await RequireRevocationAsync(test, survivor);
+    }
+
+    /// <summary>Prove two issuer processes converge on one atomic family revocation and one client audit.</summary>
+    private static async Task RaceRevocationAsync(ManagedCacheTestContext test, HttpClient peer)
+    {
+        var original = await IssueAsync(test);
+        var http = test.Http.IssuerClient;
+        using var single = await RevocationEvidence.SendAsync(http, test.ClientIdentifier, original.Access, test.Secret);
+        await RevocationEvidence.EmptyAsync(single);
+        using var denied = await ManagedConsentTest.ReadAsync(test, original.Access);
+        await ManagedConsentTest.DeniedAsync(denied);
+        var next = await RenewAsync(original);
+        using var stale = await RevocationEvidence.SendAsync(http, test.ClientIdentifier, original.Refresh, test.Secret);
+        await RevocationEvidence.EmptyAsync(stale);
+        using var active = await ManagedConsentTest.ReadAsync(test, next.Access);
+        Assert.Equal(HttpStatusCode.OK, active.StatusCode);
+        var results = await ManagedConsentContinuityTests.CompeteAsync(test,
+            () => RevocationEvidence.SendAsync(http, test.ClientIdentifier, next.Refresh, test.Secret),
+            () => RevocationEvidence.SendAsync(peer, test.ClientIdentifier, next.Refresh, test.Secret));
+        using var left = results[0];
+        using var right = results[1];
+        await RevocationEvidence.EmptyAsync(left);
+        await RevocationEvidence.EmptyAsync(right);
+        await RevocationEvidence.AuditAsync(test, family: true);
+        await RequireRevocationAsync(test, next);
     }
 
     /// <summary>Re-read the entire native family, including any concurrently committed successor.</summary>

@@ -83,7 +83,7 @@ internal static class ManagedJourneyEvidence
     }
 
     /// <summary>Proves the rightful client's actual Basic/S256 exchange, signatures, recipient, original nonce and native audit bindings.</summary>
-    internal static async Task ExchangeAsync(ManagedCacheTestContext test, ManagedTokenFlow flow, string code, bool denyManagement = false)
+    internal static async Task<string> ExchangeAsync(ManagedCacheTestContext test, ManagedTokenFlow flow, string code, bool denyManagement = false)
     {
         using var response = await flow.ExchangeAsync(code);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -101,5 +101,6 @@ internal static class ManagedJourneyEvidence
                 credential: body.RootElement.GetProperty(AccessToken).GetString()!);
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
+        return body.RootElement.GetProperty(AccessToken).GetString()!;
     }
 }

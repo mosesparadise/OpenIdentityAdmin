@@ -22,7 +22,7 @@ internal static class DeviceResponse
     }
 
     /// <summary>Verify an exact, finite native JSON backchannel envelope before publication.</summary>
-    internal static void RequireBody(ProtocolResponseCapture capture, string? error, Dictionary<string, JsonElement> expected, Func<string, bool> allowed)
+    internal static void RequireBody(ProtocolResponseCapture capture, string? error, Dictionary<string, JsonElement> expected, Func<string, bool> allowed, bool allowEmpty = false)
     {
         var status = error switch
         {
@@ -34,7 +34,7 @@ internal static class DeviceResponse
         if (capture.StatusCode != status || !MediaTypeHeaderValue.TryParse(capture.Headers.ContentType.ToString(), out var media) ||
             !string.Equals(media.MediaType.Value, Media, StringComparison.OrdinalIgnoreCase) ||
             !capture.Headers.CacheControl.ToString().Contains(NoStore, StringComparison.OrdinalIgnoreCase) ||
-            capture.Headers.SetCookie.Count != 0 || capture.Headers.Location.Count != 0 || expected.Count == 0)
+            capture.Headers.SetCookie.Count != 0 || capture.Headers.Location.Count != 0 || !allowEmpty && expected.Count == 0)
         {
             throw ProtocolStorageOwner.Unavailable();
         }

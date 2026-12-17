@@ -59,6 +59,10 @@ public sealed class ManagedConsentHttpTests(BootstrapFixture fixture)
             await probe.ActiveAsync(access, row.UserId!);
         }
         await CurrentAsync(test, access, row.UserId!, email, verified);
+        if (resource is not null && email is null)
+        {
+            await RevocationEvidence.WebAsync(test, access, code, probe);
+        }
         using var denied = await test.Http.DirectGetAsync(ApplicationHttpFixture.ApiCollection, credential: access);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
     }

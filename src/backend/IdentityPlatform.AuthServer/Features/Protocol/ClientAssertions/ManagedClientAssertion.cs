@@ -13,7 +13,7 @@ internal sealed class ManagedAssertionCapture : IOpenIddictServerHandler<OpenIdd
     /// <summary>Accepts exactly one signature result associated with the original token request and its native key.</summary>
     public ValueTask HandleAsync(OpenIddictServerEvents.ValidateTokenContext context)
     {
-        if (context.EndpointType == OpenIddictServerEndpointType.Token && ManagedDemand.Candidate(context.Request?.ClientId) &&
+        if (context.EndpointType is OpenIddictServerEndpointType.Token or OpenIddictServerEndpointType.Revocation && ManagedDemand.Candidate(context.Request?.ClientId) &&
             context.ValidTokenTypes.SetEquals([OpenIddictConstants.TokenTypeIdentifiers.Private.ClientAssertion]))
         {
             var key = typeof(ManagedAssertionCapture).FullName!;
@@ -37,7 +37,7 @@ internal sealed class ManagedClientAssertion(IServiceScopeFactory factory) : IOp
     /// <summary>Rejects a stale or repeated proof and retains the receipt only while both original deadlines remain current after child disposal.</summary>
     public async ValueTask HandleAsync(OpenIddictServerEvents.ProcessAuthenticationContext context)
     {
-        if (context.EndpointType != OpenIddictServerEndpointType.Token || !ManagedDemand.Candidate(context.ClientId) || context.ClientAssertion is null)
+        if (context.EndpointType is not (OpenIddictServerEndpointType.Token or OpenIddictServerEndpointType.Revocation) || !ManagedDemand.Candidate(context.ClientId) || context.ClientAssertion is null)
         {
             return;
         }
@@ -48,7 +48,17 @@ internal sealed class ManagedClientAssertion(IServiceScopeFactory factory) : IOp
             return;
         }
         var stored = await ProtocolStorageChild.RunAsync(factory, (scope, token) => ApplicationAssertionLedger.ConsumeAsync(scope, assertion, token,
-            owner => NativeErrorOrigin.RecordPhase(context.Transaction, owner)));
+            owner =>
+            {
+                if (context.EndpointType == OpenIddictServerEndpointType.Revocation)
+                {
+                    context.Transaction.SetProperty(typeof(ManagedClientAssertion).FullName!, owner.Capture(write: true));
+                }
+                else
+                {
+                    NativeErrorOrigin.RecordPhase(context.Transaction, owner);
+                }
+            }));
         var receipt = stored is null ? null : new ManagedAssertionReceipt(context, proof, stored);
         if (receipt is null || !receipt.IsCurrent(context.Transaction))
         {
@@ -80,6 +90,6 @@ internal sealed class ManagedAssertionReceipt(OpenIddictServerEvents.ProcessAuth
     /// <summary>Requires the same native transaction, compact proof, principal, client and unexpired original evidence.</summary>
     internal bool IsCurrent(OpenIddictServerTransaction transaction) => ReferenceEquals(transaction, authentication.Transaction) &&
         ReferenceEquals(transaction.Request, request) && ReferenceEquals(authentication.Request, request) &&
-        authentication.EndpointType == OpenIddictServerEndpointType.Token && proof.IsCurrent(authentication) &&
+        authentication.EndpointType is OpenIddictServerEndpointType.Token or OpenIddictServerEndpointType.Revocation && proof.IsCurrent(authentication) &&
         stored.Allows(authentication.Options.TimeProvider, stored.ObservedAt);
 }

@@ -29,6 +29,14 @@ internal sealed class ProtocolResponseOutput
         body = source.Bytes.ToArray();
     }
 
+    /// <summary>Bind an already sealed native client denial in the parent capture to the same final publication checks as child output.</summary>
+    internal static ProtocolResponseOutput FromSealedDenial(HttpContext context, ProtocolStorageAmbient parent, ProtocolResponseCapture response)
+    {
+        var output = new ProtocolResponseOutput(context, parent, response, response) { copied = 1 };
+        output.RequireFrozenParent();
+        return output;
+    }
+
     /// <summary>Copies once into the original still-unstarted parent capture; the protocol coordinator must separately authorize final publication.</summary>
     internal async Task CopyToParentAsync(CancellationToken token)
     {

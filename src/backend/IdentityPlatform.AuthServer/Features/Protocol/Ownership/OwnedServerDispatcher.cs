@@ -50,11 +50,11 @@ internal sealed class OwnedServerDispatcher(OpenIddictServerDispatcher native, P
     /// <summary>Preserve device and logout ownership before selecting managed or fixed-client dispatch.</summary>
     private ValueTask DispatchNativeAsync<TContext>(TContext context) where TContext : OpenIddictServerEvents.BaseContext
     {
-        if (services.GetService<ProtocolHostRequest>() is { IsIntrospection: true } resource)
+        if (services.GetService<ProtocolHostRequest>() is { } resource && (resource.IsIntrospection || resource.IsRevocation))
         {
-            if (context is OpenIddictServerEvents.ProcessRequestContext introspection)
+            if (context is OpenIddictServerEvents.ProcessRequestContext management)
             {
-                resource.Track(introspection);
+                resource.Track(management);
             }
             return native.DispatchAsync(context);
         }

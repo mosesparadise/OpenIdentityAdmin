@@ -52,12 +52,29 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         await RequireInvalidAsync(http, Sign(http, replacement, id));
         var next = await RequireIssuedAsync(http, Sign(http, replacement), application.Id);
         await probe.ActiveAsync(next);
+        await SurrenderAsync(test, probe, replacement, next);
         boundary.Arm();
         using var delayed = await MachineClientProtocol.SignedTokenAsync(http.IssuerClient, Client, Sign(http, replacement));
         await ManagedCacheTestContext.UnavailableAsync(delayed);
         Assert.True(boundary.Advanced);
         await ManagedRetirementRaceTests.RetireAsync(test);
         await RequireInvalidAsync(http, Sign(http, replacement));
+    }
+
+    /// <summary>Signed revocation consumes its proof once across revocation and token requests.</summary>
+    private static async Task SurrenderAsync(ManagedCacheTestContext test, IntrospectionEvidence probe, NativeAssertionMaterial replacement, string next)
+    {
+        var http = test.Http;
+        using var unknown = await RevocationEvidence.SendAsync(http.IssuerClient, Client, NativeCacheProfile.Random(), assertion: Sign(http, replacement));
+        await RevocationEvidence.EmptyAsync(unknown);
+        var surrender = Sign(http, replacement);
+        using var revoked = await RevocationEvidence.SendAsync(http.IssuerClient, Client, next, assertion: surrender);
+        await RevocationEvidence.EmptyAsync(revoked);
+        using var replay = await RevocationEvidence.SendAsync(http.IssuerClient, Client, next, assertion: surrender);
+        Assert.Equal(HttpStatusCode.Unauthorized, replay.StatusCode);
+        await RequireInvalidAsync(http, surrender);
+        await probe.InactiveAsync(next);
+        await RevocationEvidence.AuditAsync(test);
     }
 
     /// <summary>Uses the current fixture time, the real canonical issuer and an optional retained request identifier.</summary>

@@ -63,9 +63,33 @@ public sealed class BrowserClientJourneyTests(BootstrapFixture fixture)
         var access = tokens.RootElement.GetProperty(Token).GetString()!;
         await UserInfoAsync(portal, access, subject);
         await UserInfoAsync(other, access, null);
+        await RequireRevocationAsync(test, portal, other, access, subject);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, enabled: false, revision: 1);
         await PreflightAsync(portal, allowed: false);
         await UserInfoAsync(portal, access, null);
+    }
+
+    /// <summary>Distinguish wrong origin, foreign token and genuine browser surrender without losing the disablement control.</summary>
+    private static async Task RequireRevocationAsync(ManagedCacheTestContext test, HttpClient portal, HttpClient other, string access, string subject)
+    {
+        using var denied = await RevocationEvidence.SendAsync(other, Client, access);
+        Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        Assert.False(denied.Headers.Contains(AllowOrigin));
+        using var foreign = await RevocationEvidence.SendAsync(other, SecondClient, access);
+        await RevocationEvidence.EmptyAsync(foreign);
+        Allowed(foreign, Other);
+        await UserInfoAsync(portal, access, subject);
+        var flow = new ManagedTokenFlow(test);
+        await flow.ApproveAsync();
+        using var exchange = await flow.ExchangeAsync(await flow.CodeAsync(), client: portal);
+        using var tokens = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        var next = tokens.RootElement.GetProperty(Token).GetString()!;
+        using var accepted = await RevocationEvidence.SendAsync(portal, Client, next);
+        await RevocationEvidence.EmptyAsync(accepted);
+        Allowed(accepted, Origin);
+        await UserInfoAsync(portal, next, null);
+        await UserInfoAsync(portal, access, subject);
+        await RevocationEvidence.AuditAsync(test);
     }
 
     /// <summary>Registers callback and origin on different hosts, asserting the protected management response retains both.</summary>
