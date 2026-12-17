@@ -1,6 +1,7 @@
 using IdentityPlatform.AuthServer.Features.Protocol.Denials;
 using IdentityPlatform.AuthServer.Features.Protocol.ManagedApplications;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.ProtocolTransport;
 using Microsoft.AspNetCore.Authentication;
@@ -58,7 +59,8 @@ internal static class UserInfoCoordinator
             return new(false, phase);
         }
         ProtocolStorageAmbient.Current!.Request.RestrictPublication(authority.Expires);
-        if (authority.Registration.Profile == ApplicationEditorRules.BrowserProfile)
+        var origin = http.Request.Headers.Origin.SingleOrDefault();
+        if (origin is not null)
         {
             ManagedBrowserCors.Publish(http, authority.Registration);
         }
@@ -67,12 +69,32 @@ internal static class UserInfoCoordinator
         await response.SealAsync();
         admission.RequireCurrent();
         projection.RequireCurrent(http);
+        RequireOrigin(http, origin, authority.Registration);
         if (!await authority.VerifyAsync(scope, admission.Principal, token))
         {
             return new(false, phase);
         }
         await transaction.CommitAsync(token);
         return new(true, phase);
+    }
+
+    /// <summary>Verify the original registered browser after callbacks. A non-browser result cannot become a cross-origin response.</summary>
+    private static void RequireOrigin(HttpContext http, string? origin, ManagedRegistration registration)
+    {
+        if (origin is null)
+        {
+            if (http.Request.Headers.Origin.Count != 0 || http.Response.Headers.AccessControlAllowOrigin.Count != 0 ||
+                http.Response.Headers.AccessControlAllowCredentials.Count != 0)
+            {
+                throw ProtocolStorageOwner.Unavailable();
+            }
+            return;
+        }
+        if (!ManagedBrowserCors.Allowed(http.Request, registration) || http.Request.Headers.Origin[0] != origin)
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
+        ManagedBrowserCors.RequireHeaders(http, origin);
     }
 
     /// <summary>Consumes a private success receipt only for the exact skipped native UserInfo request and original parent response.</summary>

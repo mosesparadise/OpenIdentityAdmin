@@ -20,7 +20,10 @@ public sealed class BrowserClientJourneyTests(BootstrapFixture fixture)
     private const string OriginHeader = "Origin";
     private const string RequestedMethod = "Access-Control-Request-Method";
     private const string RequestedHeaders = "Access-Control-Request-Headers";
-    private const string Get = "GET";
+    private const string Get = "GET", Post = "POST";
+    private const string Endpoint = "userinfo_endpoint", Claims = "claims_supported";
+    private const string SubjectClaim = "sub", EmailClaim = "email", VerifiedClaim = "email_verified";
+    private const string Cookie = "Cookie", Synthetic = "test=present";
     private const string AuthorizationHeader = "authorization";
     private const string Discovery = "/.well-known/openid-configuration";
     private const string JwksUri = "jwks_uri";
@@ -48,6 +51,8 @@ public sealed class BrowserClientJourneyTests(BootstrapFixture fixture)
         using var callback = Browser(http, CallbackOrigin);
         await PreflightAsync(portal, allowed: true);
         await PreflightAsync(other, allowed: true);
+        await PreflightAsync(portal, allowed: true, method: Post);
+        await PreflightAsync(callback, allowed: false, method: Post);
         await PreflightAsync(callback, allowed: false);
         await DiscoveryAsync(portal);
         var subject = await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.Address, verified: true);
@@ -63,6 +68,7 @@ public sealed class BrowserClientJourneyTests(BootstrapFixture fixture)
         var access = tokens.RootElement.GetProperty(Token).GetString()!;
         await UserInfoAsync(portal, access, subject);
         await UserInfoAsync(other, access, null);
+        await BrowserPostsAsync(portal, other, access, subject);
         await RequireRevocationAsync(test, portal, other, access, subject);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, enabled: false, revision: 1);
         await PreflightAsync(portal, allowed: false);
@@ -115,11 +121,11 @@ public sealed class BrowserClientJourneyTests(BootstrapFixture fixture)
         return client;
     }
 
-    /// <summary>Checks the ordinary GET bearer preflight with no client ID, bearer token or cookies.</summary>
-    private static async Task PreflightAsync(HttpClient client, bool allowed)
+    /// <summary>Checks the ordinary GET and POST bearer preflights with no client ID, bearer token or cookies.</summary>
+    private static async Task PreflightAsync(HttpClient client, bool allowed, string method = Get)
     {
         using var request = new HttpRequestMessage(HttpMethod.Options, UserInfo);
-        request.Headers.Add(RequestedMethod, Get);
+        request.Headers.Add(RequestedMethod, method);
         request.Headers.Add(RequestedHeaders, AuthorizationHeader);
         using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
         Assert.Equal(allowed ? HttpStatusCode.NoContent : HttpStatusCode.Forbidden, response.StatusCode);
@@ -139,12 +145,43 @@ public sealed class BrowserClientJourneyTests(BootstrapFixture fixture)
         using var discovery = await client.GetAsync(Discovery, TestContext.Current.CancellationToken);
         Allowed(discovery, Origin);
         using var metadata = JsonDocument.Parse(await discovery.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(new Uri(client.BaseAddress!, UserInfo).AbsoluteUri, metadata.RootElement.GetProperty(Endpoint).GetString());
+        var claims = metadata.RootElement.GetProperty(Claims).EnumerateArray().Select(value => value.GetString()).ToArray();
+        Assert.Contains(SubjectClaim, claims);
+        Assert.Contains(EmailClaim, claims);
+        Assert.Contains(VerifiedClaim, claims);
         var keys = new Uri(metadata.RootElement.GetProperty(JwksUri).GetString()!);
         Assert.Equal(client.BaseAddress!.Authority, keys.Authority);
         using var response = await client.GetAsync(keys, TestContext.Current.CancellationToken);
         Allowed(response, Origin);
         using var document = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         Assert.NotEmpty(document.RootElement.GetProperty(Keys).EnumerateArray());
+    }
+
+    /// <summary>Only the original credential-free registered browser may post an authorized bearer without a body.</summary>
+    private static async Task BrowserPostsAsync(HttpClient portal, HttpClient other, string access, string subject)
+    {
+        using var absent = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { BaseAddress = portal.BaseAddress };
+        foreach (var (client, cookie) in new[] { (absent, false), (other, false), (portal, true), (portal, false) })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, UserInfo);
+            request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access);
+            if (cookie)
+            {
+                request.Headers.Add(Cookie, Synthetic);
+            }
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+            if (client == portal && !cookie)
+            {
+                Allowed(response, Origin);
+                await ManagedConsentTest.RequireAsync(response, subject, null, false);
+            }
+            else
+            {
+                Denied(response);
+                await ManagedConsentTest.DeniedAsync(response);
+            }
+        }
     }
 
     /// <summary>Reads the same bearer token from independently registered origins and verifies the subject for the authorized reader.</summary>

@@ -17,8 +17,11 @@ internal static class Setup
         builder.SetUserInfoEndpointUris(ProtocolOptions.UserInfoPath);
         builder.RegisterClaims(OpenIddict.Abstractions.OpenIddictConstants.Claims.Email, OpenIddict.Abstractions.OpenIddictConstants.Claims.EmailVerified);
         builder.UseAspNetCore().EnableUserInfoEndpointPassthrough();
-        builder.AddEventHandler<ExtractUserInfoRequestContext>(handler => handler.UseInlineHandler(UserInfoTransport.ValidateAsync)
-            .SetOrder(ExtractGetOrPostRequest<ExtractUserInfoRequestContext>.Descriptor.Order - 1));
+        var extraction = ExtractGetOrPostRequest<ExtractUserInfoRequestContext>.Descriptor;
+        builder.RemoveEventHandler(extraction);
+        builder.Services.AddSingleton<ExtractGetOrPostRequest<ExtractUserInfoRequestContext>>();
+        builder.AddEventHandler(OpenIddictServerHandlerDescriptor.CreateBuilder<ExtractUserInfoRequestContext>().Import(extraction)
+            .UseSingletonHandler<UserInfoTransport>().SetType(OpenIddictServerHandlerType.Custom).Build());
         var passthrough = EnablePassthroughMode<HandleUserInfoRequestContext, RequireUserInfoEndpointPassthroughEnabled>.Descriptor;
         builder.RemoveEventHandler(passthrough);
         builder.Services.AddSingleton<EnablePassthroughMode<HandleUserInfoRequestContext, RequireUserInfoEndpointPassthroughEnabled>>();

@@ -81,7 +81,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
         await ManagedConsentTest.SeedAsync(test);
         var subject = await ManagedConsentTest.EmailAsync(test, ManagedConsentTest.Address, true);
         await ReviewAsync(test);
-        await RequireResourceOnlyAsync(test, await IssueAsync(test, Full));
+        await RequireResourceOnlyAsync(test, await IssueAsync(test, Full), subject);
         var first = await IssueAsync(test, Full);
         var clock = test.Http.Environment.Issuer.Account.Journey.Clock;
         clock.Now = clock.Now.AddMinutes(BeyondLoginMinutes);
@@ -113,11 +113,13 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     }
 
     /// <summary>Removing OpenID also removes the identity token and access to UserInfo.</summary>
-    private static async Task RequireResourceOnlyAsync(ManagedCacheTestContext test, Credentials original)
+    private static async Task RequireResourceOnlyAsync(ManagedCacheTestContext test, Credentials original, string subject)
     {
         var probe = await IntrospectionEvidence.CreateAsync(test);
         await probe.InactiveAsync(original.Refresh);
         await probe.ActiveAsync(original.Access);
+        using var allowed = await ManagedConsentTest.ReadAsync(test, original.Access, post: true);
+        await ManagedConsentTest.RequireAsync(allowed, subject, ManagedConsentTest.Address, true);
         using var narrowed = await original.Flow.RefreshAsync(original.Refresh, ManagedConsentTest.ApiScope);
         Assert.Equal(HttpStatusCode.OK, narrowed.StatusCode);
         using var body = JsonDocument.Parse(await narrowed.Content.ReadAsStringAsync(Token));
@@ -127,7 +129,9 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
         var access = body.RootElement.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!;
         await probe.ActiveAsync(access);
         await probe.InactiveAsync(original.Access);
-        using var denied = await ManagedConsentTest.ReadAsync(test, access);
+        using var previous = await ManagedConsentTest.ReadAsync(test, original.Access, post: true);
+        await ManagedConsentTest.DeniedAsync(previous);
+        using var denied = await ManagedConsentTest.ReadAsync(test, access, post: true, form: true);
         await ManagedConsentTest.DeniedAsync(denied);
     }
 
