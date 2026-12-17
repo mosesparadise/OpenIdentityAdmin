@@ -19,3 +19,9 @@ Architecture, security and test review identified the parent/child distinction, 
 Using .NET 10.0.405 and Node 24.19.0, the solution build and `python3 scripts/check-static-analysis.py --self-test` passed. Ran the four real generation tests, `python3 scripts/export_api_contracts.py`, contract generation, compatibility against the trusted main commit, 48 contract tests, UI build, regeneration and type checks and 190 frontend tests. The Aspire fixtures originally omitted the new routes. Registering them in both test hosts corrected the 404 responses. The repeated live permissions and remembered-grant withdrawal scenarios passed on PostgreSQL and SQL Server, including the five-second observation on each.
 
 Full hosted verification, including Chromium, WebKit, mutation and coverage, remains a merge gate. Use the PR checks for the reviewed revision. These checks do not establish production throughput, external validator behavior or logout at relying parties. See [operating instructions](../../docs/operations/administrator-accounts.md#review-and-withdraw-managed-access). Durable subject-wide jobs remain next.
+
+## Follow-up checks
+
+The cross-account and existing offline withdrawal cases passed with both databases. After correcting the isolated browser profile's development certificate access, rerun the two provider journeys with the enlarged native checkbox. Keep both browser engines in hosted verification.
+
+[Hosted contract verification](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/49939914046) reported GHSA-p4f5-76q4-ffq7 for the pinned Scalar reproduction tool. [The bounded assessment](../../eng/contracts/vendor/activation-review-2026-12-17.json) records the exact npm result and the development server's absence from the served profile. Independent review agreed with the scope. The existing comparison and artifact pins are unchanged. All nine supply-chain controls and the live npm and NuGet checks passed locally.

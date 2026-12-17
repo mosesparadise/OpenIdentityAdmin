@@ -1,0 +1,18 @@
+{
+  "vite": [
+    {
+      "id": 1253290,
+      "url": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
+      "title": "Vite: Network-exposed development server permits remote code execution",
+      "severity": "critical",
+      "vulnerable_versions": ">=8.3.0 <8.3.7",
+      "cwe": [
+        "CWE-116"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    }
+  ]
+}
