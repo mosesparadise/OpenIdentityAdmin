@@ -130,6 +130,18 @@ Serialize refresh requests per family. There is no retry grace period. A lost re
 
 Review the original approval correlation alongside `managed-offline-renewed`, `managed-offline-withdrawn` and `managed-offline-replayed`. Confirm the blocked state, native authorization status and every linked credential on the authoritative database. A block without completed revocation evidence requires reconciliation. Keep it blocked, use the existing grant revocation operation to finish containment, recheck on another issuer and preserve restricted evidence. Never reopen a spent credential or delete the replay history.
 
+### Review and withdraw managed access
+
+An enrolled administrator who signed in to a managed application can open **Account security** on the issuer at `/account/administrator/security`. Check the client, scopes, time and decision type. Withdrawing remembered consent ends all access issued through that decision. Withdrawing an individual grant does not remove a separate approval. Offline access keeps its dedicated withdrawal action. The account page uses the current administrator session. Ordinary account-page authentication does not qualify for managed sign-in.
+
+In **Access** at `/grants`, operators with `grants.read` can inspect the authorization and token records of managed clients. The fixed administrator client and pilot are outside this list. Use exact user and client IDs, recorded status and optional UTC dates. The first date is inclusive and the second exclusive, at most 31 days apart. Continue with unchanged filters or refresh after concurrent changes. A stored valid token can already be expired or ineligible. Payloads, token identifiers and token values are excluded.
+
+Local sessions require `sessions.read`. They record issuer sign-in, not a downstream application association. The administrator end time uses the earlier idle or absolute limit. An open record alone cannot establish account eligibility. Session handles, tickets, stamps and cookies are excluded.
+
+To end one authorization, match the subject, client and authorization ID, select **Revoke**, choose the account request or security review reason and confirm after recent MFA. The API checks `grants.revoke` and the original verification time. A failed audit rolls back the transaction. If the response is lost, refresh and check recorded state before any explicit repeat. A repeat on an already revoked decision returns its state without another transition. Check the authorization target and actor in the durable audit. Personal actions use `grant-withdrawn`. Operator actions use `grant-revoked-account-request` or `grant-revoked-security-review`.
+
+Revocation cannot recall previously released data or end an application's own session. The five-second check covers UserInfo on two warm issuer instances sharing a primary database. External validators that accept signed tokens offline can continue until token expiry. Subject-wide revocation, remote logout and reference-load acceptance are separate work.
+
 ### Sign-in consent administration
 
 Drain earlier issuers and writers before applying `ConsentAdministration` and then `ConsentSuspension` after `ExplicitApplicationConsent`. Check migration history, policy coverage and the versions of all replicas before resuming traffic. Existing explicit decisions remain valid. **An exception saved before this upgrade stays inactive until a privileged operator reviews and confirms it again.** Earlier decisions lack the sequence needed to establish whether a later revocation took precedence. Use the [acceptance evidence](../../specs/049-consent-trust/verification.md) and complete the recovery drill before a separately authorized rollout.

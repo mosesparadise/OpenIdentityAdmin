@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M06-C account and operator access management, 16 December 2026
+## Next — M06-C subject revocation
 
-Extend personal withdrawal beyond the offline grants available on the administrator security page. Cover current grants, administrator visibility into authorizations, token metadata and local sessions, subject revocation and measured cross-instance enforcement. Keep external validators and third-party sessions explicit in the limits.
+Add durable subject-wide grant revocation with bounded progress, idempotent admission, authority checks and explicit recovery. Measure enforcement for this operation and retain the limits for external validators and third-party sessions.
+
+## M06-C — Personal and operator access, 17 December 2026
+
+[AC01–05](../specs/051-personal-access/tasks.md) cover personal withdrawal, managed authorizations, bounded token metadata, issuer sessions and audited single-grant revocation. [Operator instructions](operations/administrator-accounts.md#review-and-withdraw-managed-access) distinguish recorded status from live authority. See [verification and limits](../specs/051-personal-access/verification.md).
 
 ## M06-B — Managed offline access, 16 December 2026
 
@@ -954,7 +958,7 @@ Prerequisites: milestones 003–005. Distinguish cookie, refresh, token-entry, a
 | --- | --- |
 | M06-A | Managed explicit, one-time and remembered consent, scope changes, prompts, maximum age and silent denial in [048](../specs/048-consent-policies/tasks.md). [049](../specs/049-consent-trust/verification.md) covers trusted first-party designation, external preapproval and withdrawal under [A-011](amendments/A-011-managed-consent-trust.md). |
 | M06-B | [050](../specs/050-ordinary-refresh/spec.md) covers explicit client review, account consent, current disclosure, narrowing, rotation, replay and personal withdrawal under [A-012](amendments/A-012-ordinary-refresh.md). Internal Development opt-in only. Preserve separate administrator BFF requirements. |
-| M06-C | User-owned grants and administrator authorization/token-metadata/local-session visibility; grant/subject revocation and cross-instance five-second enforcement with measured limits. |
+| M06-C | [AC01–05](../specs/051-personal-access/tasks.md) cover owned grants, administrator authorization, token and local session visibility and single-grant revocation. Durable subject revocation and its cross-instance checks remain open. |
 
 ## Milestone 007 — Device and protocol completion (partial)
 
@@ -1007,9 +1011,9 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation, username/email edits, custom role assignment and removal, ordinary account disablement, sign-in unlock, recovery and configured claim assignment are accepted. [Controlled deletion](../specs/039-controlled-account-deletion/verification.md#hosted-acceptance) is accepted, including access cutoff, authority-loss recovery, retention and username reuse. |
 | FR-06 roles/permissions | M02-A/D, M05-A | Role discovery, creation, assignment and removal for ordinary users are accepted. Ordinary account claim assignment is accepted under FR-05. Issuer-confirmed permission removal and restoration are accepted for the three specialist roles. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Pilot login and lockout, administrator TOTP enrollment and restricted recovery, ordinary account address confirmation, administrator-assisted and optional self-service password reset, and optional public registration are accepted. Ordinary TOTP, recovery codes and passkey management are accepted. Administrator passkeys are accepted. [Complete loss of proof](operations/credential-loss.md) has no support override. |
-| FR-08 consent/grants | M06-A/C | Managed consent in [048](../specs/048-consent-policies/verification.md) extends PR134. PR124 covers application-wide grant revocation. Other policies and personal grant management remain open. |
+| FR-08 consent/grants | M06-A/C | Managed consent in [048](../specs/048-consent-policies/verification.md) extends PR134. PR124 covers application-wide grant revocation. Managed personal withdrawal is covered in [051](../specs/051-personal-access/verification.md). |
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. Refresh and broader protocol work remain open |
-| FR-10 access visibility/revocation | M06-C | Partial: application-wide durable grant revocation and progress in PR124; user-owned grants, broader token/session visibility and subject revocation remain open |
+| FR-10 access visibility/revocation | M06-C | Partial: application-wide durable grant revocation and progress in PR124; personal grants, operator visibility and single-grant withdrawal in [051](../specs/051-personal-access/verification.md). Subject revocation remains open |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
 | FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; operational search/export/retention and broader audit delivery remain open |
 | FR-13 rules/dashboard | M08-B | Planned |

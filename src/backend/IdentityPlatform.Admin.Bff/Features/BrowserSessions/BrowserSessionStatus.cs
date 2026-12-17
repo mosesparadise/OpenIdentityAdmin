@@ -43,6 +43,10 @@ internal sealed class BrowserSessionRead(BrowserGenerationProof proof, BrowserCo
     internal BrowserRequestBinding? RoleBinding(DateTimeOffset now) => Status(now).Authenticated
         ? BrowserRequestBinding.ForRoles(proof.Digest, proof.Generation, browser, now) : null;
 
+    /// <summary>Derives grant withdrawal proof from the original authenticated session.</summary>
+    internal BrowserRequestBinding? GrantBinding(DateTimeOffset now) => Status(now).Authenticated
+        ? BrowserRequestBinding.ForGrants(proof.Digest, proof.Generation, browser, now) : null;
+
     /// <summary>Derives permission preparation proof from the same original authenticated browser snapshot.</summary>
     internal BrowserRequestBinding? RolePermissionBinding(DateTimeOffset now) => Status(now).Authenticated
         ? BrowserRequestBinding.ForRolePermissions(proof.Digest, proof.Generation, browser, now) : null;

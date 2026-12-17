@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using IdentityPlatform.Admin.Bff.Features.Access;
 using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
@@ -23,7 +24,7 @@ public sealed class BrowserSessionDocumentTests
     private const string TokenField = "requestToken";
     private const string TokenSchema = "ApplicationAntiforgeryToken";
 
-    private const int OperationCount = 52;
+    private const int OperationCount = 57;
     private const string ApplicationsPath = "/bff/api/v1/applications";
     private const string ListOperation = "ListBrowserApplications";
     private const string ReadPermission = "applications.read";
@@ -74,7 +75,7 @@ public sealed class BrowserSessionDocumentTests
         app.MapApplicationProxy();
         app.MapGrantProxy();
         app.MapCatalogueProxy();
-        app.MapUsersProxy().MapRolesProxy();
+        app.MapUsersProxy().MapRolesProxy().MapAccessProxy();
         app.MapOpenApi(DocumentPath).WithDocumentPerVersion();
         await app.StartAsync(TestContext.Current.CancellationToken);
         using var client = app.GetTestClient();

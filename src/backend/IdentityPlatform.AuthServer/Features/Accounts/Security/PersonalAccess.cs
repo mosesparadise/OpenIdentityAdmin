@@ -1,3 +1,4 @@
+using System.Text.Json;
 using IdentityPlatform.Database;
 using IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
@@ -7,14 +8,18 @@ using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.EntityFrameworkCore.Models;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace IdentityPlatform.AuthServer.Features.Accounts.Security;
 
-/// <summary>Shows just this authenticated administrator's offline families. Each withdrawal rechecks identity under the issuer locks.</summary>
+/// <summary>Describes a managed decision without exposing token, claim or session material.</summary>
+internal sealed record PersonalGrant(string Id, string Client, string Scopes, bool Remembered, DateTime CreatedAt);
+
+/// <summary>Lists decisions and withdraws a single selection under issuer session ownership.</summary>
 internal sealed record PersonalAccess(string Handle, string Client, long ExpiresAt)
 {
     /// <summary>Withdraw a single family or list the earliest live decisions. Untrusted form input never selects a subject.</summary>
-    internal static async Task<PersonalAccess[]> RunAsync(HttpContext http, JourneySession session, string? handle)
+    internal static async Task<(PersonalAccess[] Families, PersonalGrant[] Grants)> RunAsync(HttpContext http, JourneySession session, string? handle, string? grant = null)
     {
         var request = new ProtocolStorageRequest(http.RequestServices.GetRequiredService<TimeProvider>(), http.RequestAborted);
         try
@@ -29,10 +34,20 @@ internal sealed record PersonalAccess(string Handle, string Client, long Expires
                 var now = scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds();
                 var families = db.Set<OfflineSession>().AsNoTracking().Where(row => row.UserId == session.UserId &&
                     !row.Blocked && row.AuthorizationId != null && row.ExpiresAt > now);
+                if (grant is not null)
+                {
+                    if (await ManagedWithdrawal.EndAsync(scope, session.UserId, grant, null, token))
+                    {
+                        await RequireSessionAsync(scope, db, session, token);
+                        await transaction.CommitAsync(token);
+                    }
+                    return ([], []);
+                }
                 if (handle is null)
                 {
-                    return await scope.Owner.RunAsync(async current => await Visible(db, families)
+                    var visible = await scope.Owner.RunAsync(async current => await Visible(db, families)
                         .Take(ManagedLoginRules.AuthorizationLimit).ToArrayAsync(current), token);
+                    return (visible, await DecisionsAsync(scope, db, session.UserId, token));
                 }
                 var family = await scope.Owner.RunAsync(async current => await families.SingleOrDefaultAsync(row => row.SelectorDigest == handle, current), token);
                 if (family?.SelectorDigest == handle && family.UserId == session.UserId)
@@ -41,11 +56,31 @@ internal sealed record PersonalAccess(string Handle, string Client, long Expires
                     await RequireSessionAsync(scope, db, session, token);
                     await transaction.CommitAsync(token);
                 }
-                return Array.Empty<PersonalAccess>();
+                return ([], []);
             });
         }
         finally { await request.DrainAsync(); }
     }
+
+    private const string Separator = ", ";
+
+    /// <summary>Offers remembered approvals and active native families separately from the dedicated offline controls.</summary>
+    private static ValueTask<PersonalGrant[]> DecisionsAsync(ProtocolStorageScope scope, PlatformDbContext db, string subject,
+        CancellationToken token) => scope.Owner.RunAsync(async current =>
+    {
+        var now = scope.Owner.Clock.GetUtcNow().UtcDateTime;
+        var collation = db.GetDatabaseProvider().Model.IdentityOrdinalCollation;
+        var rows = await ManagedWithdrawal.Grants(db).Where(row => row.Subject == subject && row.Status == Statuses.Valid &&
+            (row.Type == AuthorizationTypes.Permanent || row.Type == AuthorizationTypes.AdHoc &&
+            !db.Set<OfflineSession>().Any(value => value.AuthorizationId == (collation == null ? row.Id : EF.Functions.Collate(row.Id!, collation))) &&
+            row.Tokens.Any(value => value.Status == Statuses.Valid && value.ExpirationDate > now)))
+            .OrderByDescending(row => row.CreationDate).ThenBy(row => row.Id)
+            .Select(row => new { row.Id, row.Application!.ClientId, row.Scopes, row.Type, row.CreationDate, row.Subject })
+            .Take(ManagedLoginRules.AuthorizationLimit).ToArrayAsync(current);
+        return rows.Where(row => row.Subject == subject && row.CreationDate.HasValue).Select(row =>
+            new PersonalGrant(row.Id!, row.ClientId!, string.Join(Separator, JsonSerializer.Deserialize<string[]>(row.Scopes!)!),
+                row.Type == AuthorizationTypes.Permanent, DateTime.SpecifyKind(row.CreationDate!.Value, DateTimeKind.Utc))).ToArray();
+    }, token);
 
     /// <summary>Compare native identifiers with the same ordinal semantics as the independent family records.</summary>
     private static IQueryable<PersonalAccess> Visible(PlatformDbContext db, IQueryable<OfflineSession> families)

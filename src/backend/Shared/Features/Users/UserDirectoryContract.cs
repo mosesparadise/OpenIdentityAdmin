@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using IdentityPlatform.Core.Features.Access;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
@@ -18,6 +19,7 @@ internal static class UserDirectoryContract
     /// <summary>Documents only the mapped route and keeps its original authority, cache and pagination requirements explicit.</summary>
     internal static void Apply(OpenApiDocument document, bool browser)
     {
+        Access(document, browser);
         RoleCreationContract.Apply(document, browser);
         RolePermissionContract.Apply(document, browser);
         AccountDeletionContract.Apply(document, browser);
@@ -26,6 +28,58 @@ internal static class UserDirectoryContract
         Describe(document, browser, browser ? RoleDirectoryRules.BrowserPath : RoleDirectoryRules.ApiPath, RoleDirectoryRules.Permission,
             RoleSearchDescription, nameof(RoleSummary), nameof(RolePage));
     }
+
+    private const string Reason = "reason", Confirmed = "confirmed";
+    private const string Proof = "Native antiforgery proof for grant withdrawal on this browser generation.";
+    private const string ProofSchema = "AccessAntiforgeryToken";
+    private const string Window = "Newest first. Exact filters. Supply both UTC boundaries (yyyy-MM-ddTHH:mm:ssZ), up to 31 days, end exclusive. Continue with unchanged filters.";
+
+    /// <summary>Publishes independent read capabilities and the confirmed MFA-bound single authorization command.</summary>
+    private static void Access(OpenApiDocument document, bool browser)
+    {
+        var prefix = browser ? AccessRoutes.Browser : AccessRoutes.Api;
+        foreach (var route in new[] { AccessRoutes.Grants, AccessRoutes.Tokens, AccessRoutes.Sessions })
+        {
+            if (document.Paths.TryGetValue(prefix + route, out var path) && path.Operations?.TryGetValue(HttpMethod.Get, out var get) == true)
+            {
+                UserContract.Describe(document, get, route == AccessRoutes.Sessions ? AccessRoutes.SessionRead : AccessRoutes.GrantRead, browser);
+                get.Description = Window;
+                get.Parameters = [Field(AccessQuery.User), Field(AccessQuery.State), Field(AccessQuery.Start), Field(AccessQuery.End),
+                    Field(AccessQuery.Cursor), Number(AccessQuery.PageSize, ApplicationListQuery.MaximumSize, ApplicationListQuery.DefaultSize)];
+                if (route != AccessRoutes.Sessions)
+                {
+                    get.Parameters.Add(Field(AccessQuery.Application));
+                }
+                UserContract.CloseSchema(document, nameof(AccessEntry));
+                UserContract.CloseSchema(document, nameof(AccessPage));
+            }
+        }
+        if (document.Paths.TryGetValue(prefix + AccessRoutes.Revoke, out var command) && command.Operations?.TryGetValue(HttpMethod.Post, out var post) == true)
+        {
+            UserContract.Describe(document, post, AccessRoutes.Withdraw, browser);
+            UserProfileContract.Mutation(post, HttpMethod.Post, browser, Proof);
+            UserContract.CloseSchema(document, nameof(RevokeAccess));
+            UserContract.CloseSchema(document, nameof(RevokedAccess));
+            if (document.Components?.Schemas?[nameof(RevokeAccess)] is OpenApiSchema { Properties: { } fields })
+            {
+                ((OpenApiSchema)fields[Reason]).Enum = [JsonValue.Create(RevokeAccess.Request), JsonValue.Create(RevokeAccess.Security)];
+                ((OpenApiSchema)fields[Confirmed]).Enum = [JsonValue.Create(true)];
+            }
+        }
+        if (browser && document.Paths.TryGetValue(prefix + AccessRoutes.Proof, out var proof) && proof.Operations?.TryGetValue(HttpMethod.Get, out var token) == true)
+        {
+            UserContract.Describe(document, token, AccessRoutes.Withdraw, browser, local: true);
+            UserContract.CloseSchema(document, ProofSchema);
+        }
+    }
+
+    /// <summary>Publishes the bounded field grammar shared by the browser and API.</summary>
+    private static OpenApiParameter Field(string name) => new()
+    {
+        Name = name,
+        In = ParameterLocation.Query,
+        Schema = new OpenApiSchema { Type = JsonSchemaType.String, MaxLength = name == AccessQuery.User ? AccessQuery.SubjectLength : AccessQuery.MaximumField }
+    };
 
     /// <summary>Declares the common paging grammar, actual authority and closed result shapes for a mapped Identity directory.</summary>
     private static void Describe(OpenApiDocument document, bool browser, string route, string permission, string search, string row, string page)

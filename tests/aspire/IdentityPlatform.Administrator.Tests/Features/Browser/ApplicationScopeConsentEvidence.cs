@@ -97,7 +97,98 @@ internal static class ApplicationScopeConsentEvidence
         var decisions = (await evidence.SnapshotAsync(applicationOnly: true)).Interactions.Where(value => value.ConsentAuthorizationId is not null).ToArray();
         Assert.Equal(RememberedInteractions, decisions.Length);
         Assert.Single(decisions.Select(value => value.ConsentAuthorizationId).Distinct());
+        await PersonalAsync(environment, page, transport, flow, remembered, reused);
+        await OperatorAsync(environment, page);
         await BrowserSecretOracle.StorageAsync(page, [.. flow.Secrets, .. cancelled.Secrets, .. remembered.Secrets, .. reused.Secrets]);
+    }
+
+    private const string Enter = "Enter", Space = "Space", Security = "/account/administrator/security";
+    private const string Remembered = "Remembered consent", Form = "form", Withdraw = "Withdraw access";
+    private const string Directory = "/grants", Tokens = "Token metadata", Sessions = "Local sessions", Grants = "Authorizations";
+    private const string Revoke = "Revoke", Confirm = "Confirm revocation", Choice = "#reason", Review = "security-review";
+    private const string Completed = "Authorization revoked.", Table = "tbody tr", Appearance = "Appearance";
+    private static readonly string[] Themes = ["light", "dark"];
+
+    /// <summary>Withdraw remembered consent by keyboard and require both dependent failures and a surviving independent grant.</summary>
+    private static async Task PersonalAsync(BrowserHttpsFixture environment, IPage page, HttpClient transport,
+        ManagedBrowserFlow independent, ManagedBrowserFlow remembered, ManagedBrowserFlow reused)
+    {
+        await page.GotoAsync(new Uri(environment.Profile.Issuer, Security).AbsoluteUri);
+        var form = page.Locator(Form).Filter(new()
+        {
+            HasText = Remembered
+        });
+        var button = form.GetByRole(AriaRole.Button, new()
+        {
+            Name = Withdraw,
+            Exact = true
+        });
+        await Assertions.Expect(button).ToBeVisibleAsync();
+        await BrowserLoginPresentation.PageAsync(page, dark: false);
+        await BrowserLoginPresentation.PageAsync(page, dark: true);
+        await form.GetByRole(AriaRole.Checkbox).PressAsync(Space);
+        await button.PressAsync(Enter);
+        await Assertions.Expect(button).ToHaveCountAsync(0);
+        foreach (var flow in new[] { remembered, reused, independent })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(environment.Profile.Issuer, ManagedConsentTest.UserInfo));
+            request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, flow.Body.GetProperty(AccessField).GetString());
+            using var response = await transport.SendAsync(request, TestContext.Current.CancellationToken);
+            if (ReferenceEquals(flow, independent))
+            {
+                await ManagedConsentTest.RequireAsync(response, environment.Issuer.Account.ActorId, null, false);
+            }
+            else
+            {
+                await ManagedConsentTest.DeniedAsync(response);
+            }
+        }
+    }
+
+    /// <summary>Exercise both themes, session and token tabs and the remaining grant's proof-bearing command.</summary>
+    private static async Task OperatorAsync(BrowserHttpsFixture environment, IPage page)
+    {
+        await page.GotoAsync(new Uri(environment.Profile.ClientUri, Directory).AbsoluteUri);
+        var revoke = page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Revoke,
+            Exact = true
+        });
+        await Assertions.Expect(revoke).ToHaveCountAsync(1);
+        foreach (var theme in Themes)
+        {
+            await page.GetByRole(AriaRole.Combobox, new()
+            {
+                Name = Appearance
+            }).SelectOptionAsync(theme);
+            await WorkspacePresentation.RequireStateAsync(page);
+        }
+        foreach (var name in new[] { Tokens, Sessions, Grants })
+        {
+            await page.GetByRole(AriaRole.Button, new()
+            {
+                Name = name,
+                Exact = true
+            }).PressAsync(Enter);
+            await Assertions.Expect(page.GetByRole(AriaRole.Table, new()
+            {
+                Name = name
+            }).Locator(Table).First).ToBeVisibleAsync();
+        }
+        await revoke.PressAsync(Enter);
+        await page.Locator(Choice).SelectOptionAsync(Review);
+        await WorkspacePresentation.RequireStateAsync(page);
+        await page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Confirm,
+            Exact = true
+        }).PressAsync(Enter);
+        await Assertions.Expect(page.GetByText(Completed, new()
+        {
+            Exact = true
+        })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(Table).First).ToBeVisibleAsync();
+        await Assertions.Expect(revoke).ToHaveCountAsync(0);
     }
 
     /// <summary>Uses the current UI registration and shared real account ceremony without replacing issuer forms or relying-party checks.</summary>

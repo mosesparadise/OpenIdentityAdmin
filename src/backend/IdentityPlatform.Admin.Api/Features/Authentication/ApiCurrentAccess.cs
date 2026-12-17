@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Api.Features.Applications;
+using IdentityPlatform.Core.Features.Access;
 using IdentityPlatform.Core.Features.Documentation;
 using IdentityPlatform.Core.Features.Identity.Governance;
 using IdentityPlatform.Core.Features.Roles;
@@ -98,6 +99,8 @@ internal static class ApiCurrentAccess
     /// <summary>Maps only fixed read surfaces; an unknown resource cannot fall through to another feature's grant.</summary>
     private static string Permission(ApiReadResource resource) => resource switch
     {
+        ApiReadResource.Access => AccessRoutes.GrantRead,
+        ApiReadResource.Sessions => AccessRoutes.SessionRead,
         ApiReadResource.Applications => ReadPermission,
         ApiReadResource.Scopes => ScopePermission,
         ApiReadResource.Audiences => AudiencePermission,
@@ -116,5 +119,5 @@ internal static class ApiCurrentAccess
 /// <summary>Enumerates fixed management read authority without accepting route-selected permission strings.</summary>
 internal enum ApiReadResource
 {
-    Applications, Scopes, Audiences, Users, UserProfile, Roles, RolePermissions, Disablement, AccountDeletion, Unlock, Recovery
+    Access, Sessions, Applications, Scopes, Audiences, Users, UserProfile, Roles, RolePermissions, Disablement, AccountDeletion, Unlock, Recovery
 }

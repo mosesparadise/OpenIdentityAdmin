@@ -1,3 +1,4 @@
+using IdentityPlatform.Admin.Api.Features.Access;
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
@@ -115,6 +116,14 @@ internal sealed class ApiMutationAuthority
     /// <summary>Admits only a validated grant intent with current persisted revocation permission and original fresh MFA bounds.</summary>
     internal static async Task<ApiMutationAuthority> AcquireGrantAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
         ApiIdentity identity, GrantIntent command, string callback, CancellationToken token)
+    {
+        var observation = await ObserveAsync(scope, ownership, identity, GrantRevocationRules.Permission, true, callback, token);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, GrantRevocationRules.Permission, true);
+    }
+
+    /// <summary>Admits only a validated grant intent with current persisted revocation permission and original fresh MFA bounds.</summary>
+    internal static async Task<ApiMutationAuthority> AcquireWithdrawalAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
+        ApiIdentity identity, AccessCommand command, string callback, CancellationToken token)
     {
         var observation = await ObserveAsync(scope, ownership, identity, GrantRevocationRules.Permission, true, callback, token);
         return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, GrantRevocationRules.Permission, true);

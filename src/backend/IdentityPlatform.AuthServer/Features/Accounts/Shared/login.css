@@ -39,3 +39,6 @@ footer { padding: 0 1rem 2rem; text-align: center; font-size: .75rem; color: var
 .card dd { margin-inline-start: 0; overflow-wrap: anywhere; }
 
 .passkey-link a, .administrator-passkey a:not(.primary), [data-ordinary-account] a:not(.primary) { color: var(--text); text-underline-offset: .16em; }
+
+.grant-confirm { display: flex; gap: .65rem; align-items: center; min-height: 44px; }
+.grant-confirm input { width: 24px; min-height: 24px; flex-shrink: 0; margin: 0; padding: 0; }

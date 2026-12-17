@@ -1,11 +1,13 @@
 using System.Net;
 using System.Net.Http.Headers;
+using IdentityPlatform.Admin.Bff.Features.Access;
 using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
 using IdentityPlatform.Admin.Bff.Features.Roles;
 using IdentityPlatform.Admin.Bff.Features.Users;
+using IdentityPlatform.Core.Features.Access;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Roles;
@@ -17,6 +19,14 @@ namespace IdentityPlatform.Admin.Bff.Features.Applications;
 /// <summary>Sends one bounded request to the fixed HTTPS API with only the protected session's credential.</summary>
 internal sealed class ApplicationProxyTransport : IDisposable
 {
+    /// <summary>Reads one bounded access projection using the fixed API origin.</summary>
+    internal Task<AccessPage> ReadAccessAsync(BrowserAccessCredential access, string route, AccessQuery query, CancellationToken token) =>
+        AccessTransport.ReadAsync(client, target, access, route, query, token);
+
+    /// <summary>Submits one confirmed withdrawal without retries.</summary>
+    internal Task<RevokedAccess> RevokeAccessAsync(BrowserAccessCredential access, string id, RevokeAccess input, CancellationToken token) =>
+        AccessTransport.SendAsync(client, target, access, id, input, token);
+
     private const string VersionRoot = "/api/v1";
 
     private const string RootPath = "/";

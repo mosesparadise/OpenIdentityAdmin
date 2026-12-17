@@ -16,7 +16,12 @@ internal static class DirectoryTransport
     internal static async Task<T> SendAsync<T>(HttpClient client, Uri target, string path, BrowserAccessCredential access, ApplicationListQuery query,
         Func<byte[], ApplicationListQuery, T> parse, CancellationToken token)
     {
-        var url = ApplicationProxyTransport.ListUri(new Uri(target, path), query);
+        return await FetchAsync(client, new Uri(ApplicationProxyTransport.ListUri(new Uri(target, path), query)), access, bytes => parse(bytes, query), token);
+    }
+
+    /// <summary>Accepts a fixed destination constructed from a validated collection and parsed query.</summary>
+    internal static async Task<T> FetchAsync<T>(HttpClient client, Uri url, BrowserAccessCredential access, Func<byte[], T> parse, CancellationToken token)
+    {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access.Value);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(Json));
@@ -36,6 +41,6 @@ internal static class DirectoryTransport
         {
             throw new InvalidDataException();
         }
-        return parse(bytes, query);
+        return parse(bytes);
     }
 }
