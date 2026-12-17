@@ -16,6 +16,7 @@ internal sealed class ProtocolHostRequest
     {
         get; private set;
     }
+    internal bool IsRevocation => mode == ProtocolHostMode.Owned && endpoint == OpenIddictServerEndpointType.Revocation;
     internal bool IsIntrospection => mode == ProtocolHostMode.Owned && endpoint == OpenIddictServerEndpointType.Introspection;
     internal bool IsPilot => mode == ProtocolHostMode.PilotProtocol;
 

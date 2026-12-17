@@ -79,6 +79,16 @@ public sealed class PublicDeviceJourneyTests(BootstrapFixture fixture)
             {
                 await PublicDeviceProtocol.RequireTokensAsync(test.Http.Environment.Issuer.Account.Journey.Clock, device, tokens!.Value, Client, subject, scopes == FullScope);
                 await CheckResourceAsync(probe, tokens.Value, subject, scopes);
+                if (scopes == FullScope)
+                {
+                    var access = tokens.Value.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!;
+                    using var wrong = await RevocationEvidence.SendAsync(device, Client, access, string.Empty);
+                    Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+                    await probe.ActiveAsync(access, subject);
+                    using var revoked = await RevocationEvidence.SendAsync(device, Client, access);
+                    await RevocationEvidence.EmptyAsync(revoked);
+                    await probe.InactiveAsync(access);
+                }
                 Advance(test);
                 await PublicDeviceProtocol.PollAsync(device, pair.Device, OpenIddictConstants.Errors.InvalidGrant, Client);
                 var clock = test.Http.Environment.Issuer.Account.Journey.Clock;

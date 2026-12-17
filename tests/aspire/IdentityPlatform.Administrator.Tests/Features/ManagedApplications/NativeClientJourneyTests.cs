@@ -39,7 +39,11 @@ public sealed class NativeClientJourneyTests(BootstrapFixture fixture)
         Assert.True(wrong.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized);
         var before = await ManagedHumanEvidence.DigestAsync(registration);
         await ManagedTokenFailureTests.RequireBoundExchangeAsync(registration, flow, code, before);
-        await ManagedJourneyEvidence.ExchangeAsync(registration, flow, code, denyManagement: true);
+        var first = await ManagedJourneyEvidence.ExchangeAsync(registration, flow, code, denyManagement: true);
+        using var surrender = await RevocationEvidence.SendAsync(http.IssuerClient, Client, first);
+        await RevocationEvidence.EmptyAsync(surrender);
+        using var denied = await ManagedConsentTest.ReadAsync(registration, first);
+        await ManagedConsentTest.DeniedAsync(denied);
         await VerifyScopeAssignmentAsync(registration);
     }
 

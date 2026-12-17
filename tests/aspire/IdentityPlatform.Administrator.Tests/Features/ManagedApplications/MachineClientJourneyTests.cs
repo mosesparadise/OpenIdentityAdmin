@@ -65,7 +65,23 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         await GovernedRoleSourceEvidence.RequireMachineAsync(http, machineAccess);
         using var deletion = await http.DirectGetAsync(DeletionWire.Path(http.Environment.Issuer.Account.ActorId) + DeletionWire.Review, credential: machineAccess);
         await UserDirectoryHttpTests.RequireProblemAsync(deletion, HttpStatusCode.Unauthorized);
+        await RevokeAsync(test, probe, machineAccess);
         await RequireLifecycleAsync(test, scopeId, probe, machineAccess, service);
+    }
+
+    /// <summary>One Basic request revokes exactly one access token and retains other current credentials.</summary>
+    private static async Task RevokeAsync(ManagedCacheTestContext test, IntrospectionEvidence probe, string original)
+    {
+        var client = test.Http.IssuerClient;
+        using var response = await MachineClientProtocol.TokenAsync(client, Client, Scope, test.Secret);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        var access = body.RootElement.GetProperty(Access).GetString()!;
+        await probe.ActiveAsync(access);
+        using var revoked = await RevocationEvidence.SendAsync(client, Client, access, test.Secret);
+        await RevocationEvidence.EmptyAsync(revoked);
+        await probe.InactiveAsync(access);
+        await probe.ActiveAsync(original);
+        await RevocationEvidence.AuditAsync(test);
     }
 
     /// <summary>Prove that old tokens stay inactive after restoration of a scope and during registration disablement.</summary>

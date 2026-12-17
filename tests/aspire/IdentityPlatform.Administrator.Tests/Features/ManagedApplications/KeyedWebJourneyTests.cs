@@ -78,7 +78,13 @@ public sealed class KeyedWebJourneyTests(BootstrapFixture fixture)
         using var exchange = await flow.RefreshAsync(refresh, assertion: Sign(material, test.Http));
         Assert.Equal(HttpStatusCode.OK, exchange.StatusCode);
         using var renewed = JsonDocument.Parse(await exchange.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
-        Assert.True(refresh != renewed.RootElement.GetProperty(OpenIddictConstants.Parameters.RefreshToken).GetString());
+        var next = renewed.RootElement.GetProperty(OpenIddictConstants.Parameters.RefreshToken).GetString()!;
+        Assert.True(refresh != next);
+        using var surrender = await RevocationEvidence.SendAsync(test.Http.IssuerClient, test.ClientIdentifier, next, assertion: Sign(material, test.Http));
+        await RevocationEvidence.EmptyAsync(surrender);
+        using var denied = await flow.RefreshAsync(next, assertion: Sign(material, test.Http));
+        await ManagedTokenEvidence.ErrorAsync(denied, HttpStatusCode.BadRequest, OpenIddictConstants.Errors.InvalidGrant);
+        await RevocationEvidence.AuditAsync(test, family: true);
     }
 
     /// <summary>Updates the registered callback with its current version and carries the saved callback into the next user-authorized exchange.</summary>

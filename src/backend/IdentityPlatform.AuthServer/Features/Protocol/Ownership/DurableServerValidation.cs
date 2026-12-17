@@ -14,6 +14,12 @@ internal sealed class DurableServerValidation(IServiceScopeFactory factory, Open
     /// <summary>Delegates other profiles unchanged and commits fixed-profile native validation in its own bounded child.</summary>
     public ValueTask HandleAsync(OpenIddictServerEvents.ValidateTokenContext context)
     {
+        if (context.EndpointType == OpenIddictServerEndpointType.Revocation &&
+            !context.ValidTokenTypes.Contains(OpenIddictConstants.TokenTypeIdentifiers.Private.ClientAssertion))
+        {
+            // Reading a spent token here must never trigger the redemption handler's family replay response.
+            return Revocation.RevocationSession.ValidateEntryAsync(context);
+        }
         if (context.EndpointType == OpenIddictServerEndpointType.Introspection)
         {
             if (context.Principal?.HasTokenType(OpenIddictConstants.TokenTypeIdentifiers.AccessToken) != true)

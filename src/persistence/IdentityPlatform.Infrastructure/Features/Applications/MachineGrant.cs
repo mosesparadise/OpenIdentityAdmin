@@ -66,7 +66,7 @@ internal sealed class MachineGrant(ManagedRegistration registration, ImmutableAr
     }
 
     /// <summary>Checks the current native credential and its approved material using the registration's sole authentication method.</summary>
-    private static async ValueTask<bool> AuthenticatedAsync(ProtocolStorageScope scope, ApplicationPolicy policy, OpenIddictApplicationDescriptor descriptor,
+    internal static async ValueTask<bool> AuthenticatedAsync(ProtocolStorageScope scope, ApplicationPolicy policy, OpenIddictApplicationDescriptor descriptor,
         IOpenIddictApplicationManager manager, object application, OpenIddictRequest request, ApplicationAssertionReceipt? assertion, CancellationToken token)
     {
         if (policy.Profile == MachineClientRules.Profile)

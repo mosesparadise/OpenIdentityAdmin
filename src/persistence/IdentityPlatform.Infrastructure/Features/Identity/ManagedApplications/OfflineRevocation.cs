@@ -11,6 +11,7 @@ namespace IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 /// <summary>Revokes exactly one verified native family, retaining spent entries and an independent audit for reconciliation.</summary>
 internal static class OfflineRevocation
 {
+    internal const string ClientRevocation = "managed-offline-client-revoked";
     internal const string Withdrawal = "managed-offline-withdrawn";
     internal const string Replay = "managed-offline-replayed";
     private const string Account = "account", Application = "application", Accepted = "accepted";
@@ -49,9 +50,9 @@ internal static class OfflineRevocation
         var audit = new SecurityAuditIntent
         {
             Event = reason,
-            ActorId = actor ?? family.UserId,
+            ActorId = reason == ClientRevocation ? family.ApplicationId : actor ?? family.UserId,
             RelatedCorrelationId = family.CorrelationId,
-            ActorType = Account,
+            ActorType = reason == ClientRevocation ? Application : Account,
             TargetType = Application,
             TargetId = family.ApplicationId,
             Outcome = Accepted,
