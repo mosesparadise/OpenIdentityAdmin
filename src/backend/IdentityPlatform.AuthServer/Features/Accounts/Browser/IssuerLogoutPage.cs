@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
 using IdentityPlatform.AuthServer.Features.Protocol.Administrator;
+using IdentityPlatform.AuthServer.Features.Protocol.ManagedLogout;
 using IdentityPlatform.DesignTokens;
 using OpenIddict.Abstractions;
 
@@ -38,6 +39,29 @@ internal static class IssuerLogoutPage
         Field(IssuerLogoutInput.Confirmation, confirmation) + Field(AdministratorBrowser.Antiforgery, antiforgery) +
         FormSuffix + CancelStart + HtmlEncoder.Default.Encode(new Uri(configuredReturn, CancelPath).AbsoluteUri) + CancelEnd,
         StatusCodes.Status200OK, configuredReturn);
+
+    private const string ManagedStart = "<p>Sign out of this issuer session for <bdi>";
+    private const string ManagedReturn = "</bdi>?</p><p>After sign-out, return to <bdi>";
+    private const string ManagedEnd = "</bdi>.</p><p>Other sessions and offline access stay active. Existing tokens may work until expiry.</p>";
+    private const string ManagedButtons = "<button type=\"submit\" name=\"" + ManagedLogoutInput.Decision + "\" value=\"" +
+        ManagedLogoutInput.Cancel + "\">Cancel</button><button type=\"submit\" name=\"" + ManagedLogoutInput.Decision +
+        "\" value=\"" + ManagedLogoutInput.Confirm + "\">Sign out this issuer session</button></form>";
+    private const string Cancelled = "Sign-out cancelled";
+    private const string StillActive = "<p>You can close this page. Your session was left unchanged.</p>";
+    private const string ManagedFailure = "<p>Return to your application and start sign-out again.</p>";
+
+    /// <summary>Show the registered client and exact inert return without echoing a token, state or subject.</summary>
+    internal static Task ManagedAsync(HttpContext http, OpenIddictRequest request, string confirmation, string antiforgery) => WriteAsync(http,
+        ConfirmationTitle, ManagedStart + HtmlEncoder.Default.Encode(request.ClientId!) + ManagedReturn +
+        HtmlEncoder.Default.Encode(request.PostLogoutRedirectUri!) + ManagedEnd + FormPrefix + IssuerLogoutInput.Path + TagEnd +
+        Field(IssuerLogoutInput.Confirmation, confirmation) + Field(AdministratorBrowser.Antiforgery, antiforgery) + ManagedButtons,
+        StatusCodes.Status200OK, new Uri(request.PostLogoutRedirectUri!));
+
+    /// <summary>Cancellation stays on the issuer without publishing a success redirect.</summary>
+    internal static Task CancelledAsync(HttpContext http) => WriteAsync(http, Cancelled, StillActive, StatusCodes.Status200OK);
+
+    /// <summary>Report an unconfirmed managed request locally without a caller-selected link.</summary>
+    internal static Task ManagedFailureAsync(HttpContext http) => WriteAsync(http, IncompleteTitle, ManagedFailure, StatusCodes.Status400BadRequest);
 
     /// <summary>Never interprets missing or mismatched authority as a successful remote revocation.</summary>
     internal static Task IncompleteAsync(HttpContext http) => WriteAsync(http, IncompleteTitle,

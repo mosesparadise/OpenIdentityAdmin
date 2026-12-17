@@ -30,6 +30,7 @@ internal sealed class ApplicationWriteState
     private readonly bool verifyConsent;
     private readonly bool enabled;
     private readonly bool retired;
+    private readonly string? logoutReturn;
     private readonly string? secret;
     private readonly string? originalHash;
     internal string Id
@@ -52,6 +53,7 @@ internal sealed class ApplicationWriteState
         this.cloneSource = cloneSource;
         this.origins = origins;
         permissions = descriptor.Permissions.Order(StringComparer.Ordinal).ToImmutableArray();
+        logoutReturn = descriptor.PostLogoutRedirectUris.SingleOrDefault()?.OriginalString;
         clientId = descriptor.ClientId!;
         displayName = descriptor.DisplayName!;
         redirects = descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToImmutableArray();
@@ -80,6 +82,7 @@ internal sealed class ApplicationWriteState
         await manager.PopulateAsync(descriptor, application, token);
         if (await manager.GetIdAsync(application, token) != Id || !await MatchesProfileAsync(scope, descriptor, token) ||
             !descriptor.Permissions.Order(StringComparer.Ordinal).SequenceEqual(permissions, StringComparer.Ordinal) ||
+            descriptor.PostLogoutRedirectUris.SingleOrDefault()?.OriginalString != logoutReturn ||
             descriptor.ClientId != clientId || descriptor.DisplayName != displayName ||
             !descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).SequenceEqual(redirects) ||
             (secret is null && descriptor.ClientSecret != originalHash) ||
@@ -132,7 +135,7 @@ internal sealed class ApplicationWriteState
     internal ApplicationDetails Details(DateTimeOffset authorityExpiry) => new(Id, clientId, displayName, redirects, profile,
         !retired, issuedAt is { } issued && expiresAt is { } expires ? new(DateTimeOffset.FromUnixTimeSeconds(issued), DateTimeOffset.FromUnixTimeSeconds(expires)) : null,
         authorityExpiry, enabled, retired, Origins: profile == ApplicationEditorRules.BrowserProfile ? origins : null,
-        RequirePar: permissions.Contains(OpenIddictConstants.Permissions.Endpoints.PushedAuthorization));
+        RequirePar: permissions.Contains(OpenIddictConstants.Permissions.Endpoints.PushedAuthorization), PostLogoutRedirectUri: logoutReturn);
 
     /// <summary>Projects the exact persisted permission expectation only after commit and cleanup, without changing existing editor wire contracts.</summary>
     internal ApplicationScopes Scopes(DateTimeOffset authorityExpiry) => new(Id, permissions

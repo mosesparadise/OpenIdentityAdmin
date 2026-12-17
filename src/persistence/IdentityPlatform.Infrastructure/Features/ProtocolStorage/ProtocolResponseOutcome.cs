@@ -9,5 +9,7 @@ internal enum ProtocolResponseOutcome
     NativeError,
     VerifiedNativeError,
     VerifiedIssuerLogout,
+    VerifiedLogoutPage,
+    VerifiedManagedLogout,
     VerifiedUserInfo
 }

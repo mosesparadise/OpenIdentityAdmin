@@ -26,7 +26,7 @@ export type LifecycleInput = components["schemas"]["ApplicationLifecycle"];
 export type ReplacementInput = components["schemas"]["ApplicationSecretReplacement"];
 export type EditDraft = Pick<Draft, "displayName" | "redirectUris">;
 export type ReplacementDraft = KeyFields & { confirmed: boolean; credentialExpiresAt: string };
-export type Draft = KeyFields & { origins?: string; clientId: string; displayName: string; redirectUris: string; credentialExpiresAt: string };
+export type Draft = KeyFields & { postLogoutRedirectUri?: string; origins?: string; clientId: string; displayName: string; redirectUris: string; credentialExpiresAt: string };
 export type Errors = Partial<Record<keyof Draft | "confirmed" | "reason", string>>;
 export const emptyDraft: Draft = { origins: "", clientId: "", displayName: "", redirectUris: "", credentialExpiresAt: "" };
 const whitespace = /[\s\u0085]/u;
@@ -71,7 +71,11 @@ export function validate(draft: Draft, now: number): { input?: CreateInput; erro
   if (redirectUris.length > 10 || redirectUris.some(value => !callback(value)) || new Set(redirectUris).size !== redirectUris.length)
     errors.redirectUris = "Enter 1–10 different, exact HTTPS callbacks, one per line, without spaces, credentials or fragments.";
   if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = "Enter a future UTC date and time as YYYY-MM-DDTHH:mm:ssZ.";
-  const input = { clientId: draft.clientId, displayName: draft.displayName, redirectUris, credentialExpiresAt: draft.credentialExpiresAt };
+  const destination = draft.postLogoutRedirectUri;
+  if (destination && (!callback(destination) || /[?#]/u.test(destination) || redirectUris.includes(destination)))
+    errors.postLogoutRedirectUri = "Enter a separate HTTPS URL without a query or fragment.";
+  const input = { clientId: draft.clientId, displayName: draft.displayName, redirectUris, credentialExpiresAt: draft.credentialExpiresAt,
+    ...(destination ? { postLogoutRedirectUri: destination } : {}) };
   if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = "The registration exceeds the 32 KiB request limit.";
   return Object.keys(errors).length ? { errors } : { errors, input };
 }

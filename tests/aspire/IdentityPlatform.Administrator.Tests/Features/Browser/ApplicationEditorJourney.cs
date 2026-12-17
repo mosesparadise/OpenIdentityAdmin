@@ -133,10 +133,15 @@ internal static class ApplicationEditorJourney
     private static async Task ReviewPushOptionAsync(IPage page, Func<IPage, Task>? presentation)
     {
         const string field = "#editor-profile", push = "par-web", web = "web", explanation = "Direct authorization requests are blocked.";
+        const string Logout = "#editor-postLogoutRedirectUri";
+        await page.Locator(Logout).FillAsync(Callback);
         await page.Locator(field).SelectOptionAsync(push);
+        await Assertions.Expect(page.Locator(Logout)).ToHaveValueAsync(string.Empty);
+        await page.Locator(Logout).FillAsync(UpdatedCallback);
         await Assertions.Expect(page.GetByText(explanation)).ToBeVisibleAsync();
         await PresentationAsync(page, presentation);
         await page.Locator(field).SelectOptionAsync(web);
+        await Assertions.Expect(page.Locator(Logout)).ToHaveValueAsync(string.Empty);
         await Assertions.Expect(page.GetByText(explanation)).ToHaveCountAsync(0);
         await PresentationAsync(page, presentation);
     }

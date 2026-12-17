@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
+using IdentityPlatform.AuthServer.Features.Protocol.ManagedLogout;
 using IdentityPlatform.Infrastructure.Features.Identity.Factors;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using Microsoft.AspNetCore.Http.Features;
@@ -38,17 +39,23 @@ internal static class IssuerLogoutInput
         if (HttpMethods.IsGet(request.Method))
         {
             return request.ContentType is null && request.ContentLength is null or 0 && request.Headers.TransferEncoding.Count == 0 &&
-                request.QueryString.Value?.Length <= MaximumBytes && Allows(request.Query, post: false) &&
+                request.QueryString.Value?.Length <= MaximumBytes && (Allows(request.Query, post: false) || ManagedLogoutInput.TryRead(http)) &&
                 await request.Body.ReadAsync(new byte[1], token) == 0;
         }
         if (!HttpMethods.IsPost(request.Method) || request.Query.Count != 0 ||
-            request.Headers.Origin.Count != 1 || request.Headers.Origin[0] != issuer.GetLeftPart(UriPartial.Authority) ||
+            request.Headers.Origin.Count != 1 ||
             request.ContentLength is not (> 0 and <= MaximumBytes) || request.Headers.TransferEncoding.Count != 0 ||
             !MediaTypeHeaderValue.TryParse(request.ContentType, out var media) || !media.MediaType.Equals(FormType, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
-        return await ReadFormAsync(http, token) is { } form && Allows(form, post: true);
+        if (await ReadFormAsync(http, token) is not { } form)
+        {
+            return false;
+        }
+        return request.Headers.Origin[0] == issuer.GetLeftPart(UriPartial.Authority)
+            ? Allows(form, post: true) || ManagedLogoutInput.TryRead(http, form)
+            : ManagedLogoutInput.TryInitiate(http, form);
     }
 
     /// <summary>Counts actual bytes before native parsing and replaces any pre-parsed form with the bounded original body.</summary>
@@ -77,7 +84,7 @@ internal static class IssuerLogoutInput
         using var reader = new FormReader(body)
         {
             KeyLengthLimit = MaximumProof,
-            ValueLengthLimit = MaximumProof,
+            ValueLengthLimit = ManagedLogoutInput.MaximumEnvelope,
             ValueCountLimit = Fields.Count + ConfirmationFields
         };
         var form = new FormCollection(await reader.ReadFormAsync(token));

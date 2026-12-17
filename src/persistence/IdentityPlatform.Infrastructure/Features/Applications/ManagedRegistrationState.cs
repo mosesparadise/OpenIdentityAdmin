@@ -97,6 +97,7 @@ internal sealed record ManagedRegistrationState(ManagedRegistration Registration
             ? new(new(id!, clientId, policy.Revision, policy.CredentialRevision, expiresAt, policy.ObservedAt,
                 descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToArray())
             {
+                PostLogoutRedirectUri = descriptor.PostLogoutRedirectUris.SingleOrDefault()?.OriginalString,
                 RequirePar = ManagedApplicationProfile.RequiresPar(descriptor)
             },
                 descriptor.Permissions.Order(StringComparer.Ordinal).ToImmutableArray(), ManagedApplicationProfile.Matches(descriptor)) : null;

@@ -1,0 +1,1 @@
+- [x] Verify the RP, browser and session independently. Require a protected POST, exact destination and a single audited transition. Preserve fixed administrator behavior and document limits.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../Components/Button";
 import { emptyDraft, type RegistrationType, type Draft, type Errors } from "./input";
-const labels: Record<keyof Errors, string> = { kid: "Public key ID", modulus: "RSA public modulus", exponent: "RSA public exponent", origins: "Allowed browser origins", reason: "Reason", confirmed: "Confirm replacement", clientId: "Client ID", displayName: "Display name", redirectUris: "HTTPS callbacks", credentialExpiresAt: "Secret expiry (UTC)" };
+const labels: Record<keyof Errors, string> = { postLogoutRedirectUri: "Sign-out return URL", kid: "Public key ID", modulus: "RSA public modulus", exponent: "RSA public exponent", origins: "Allowed browser origins", reason: "Reason", confirmed: "Confirm replacement", clientId: "Client ID", displayName: "Display name", redirectUris: "HTTPS callbacks", credentialExpiresAt: "Secret expiry (UTC)" };
 /** Presents explicit, bounded registration choices with linked errors and no default credential lifetime. */
 export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile: RegistrationType) => Promise<Errors>; cancel: () => void }) {
   const [profile, setProfile] = useState<RegistrationType>("web");
@@ -15,7 +15,7 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
       const next = event.target.value as RegistrationType;
       setProfile(next);
       setErrors({});
-      setDraft(previous => ({ ...previous, credentialExpiresAt: "", origins: "", kid: "", modulus: "", exponent: "", redirectUris: next === "device" || next === "machine" || next === "keyed-machine" ? "" : previous.redirectUris }));
+      setDraft(previous => ({ ...previous, postLogoutRedirectUri: "", credentialExpiresAt: "", origins: "", kid: "", modulus: "", exponent: "", redirectUris: next === "device" || next === "machine" || next === "keyed-machine" ? "" : previous.redirectUris }));
     }}>
       <option value="web">Confidential web application</option><option value="par-web">Confidential web application with required PAR</option><option value="keyed-web">Confidential web application with a public key</option><option value="machine">Machine client</option><option value="keyed-machine">Machine client with a public key</option><option value="browser">Public browser application</option><option value="native">Public native application</option><option value="device">Public device application</option>
     </select>
@@ -48,6 +48,9 @@ export function CreateFields({ draft, errors, setDraft, summary, mode = "create"
       <input {...field(name)} required spellCheck={false} maxLength={name === "kid" ? 128 : 8192} />
       <p id={`editor-${name}-help`}>{name === "kid" ? "Use the key identifier from the public JWK." : name === "modulus" ? "Copy the public JWK n value. Use an RSA key of at least 3072 bits." : "Copy the public JWK e value, commonly AQAB."}</p>{error(name)}
     </div>)}
+    {mode === "create" && !native && !keyed && !machine && <div><label htmlFor="editor-postLogoutRedirectUri">Sign-out return URL (optional)</label>
+      <input {...field("postLogoutRedirectUri")} maxLength={2048} spellCheck={false} />
+      <p id="editor-postLogoutRedirectUri-help">Enable issuer sign-out with a separate HTTPS URL without a query or fragment. Set this only at creation. Clones omit it.</p>{error("postLogoutRedirectUri")}</div>}
     {mode !== "edit" && !native && <div><label htmlFor="editor-credentialExpiresAt">{keyed ? "Key" : "Secret"} expiry (UTC) <span>(required)</span></label><input {...field("credentialExpiresAt")} maxLength={20} required spellCheck={false} placeholder="2030-12-31T23:59:59Z" />
       <p id="editor-credentialExpiresAt-help">Choose a future time in UTC: YYYY-MM-DDTHH:mm:ssZ. There is no default expiry or local-time conversion.</p>{error("credentialExpiresAt")}</div>}
   </>;

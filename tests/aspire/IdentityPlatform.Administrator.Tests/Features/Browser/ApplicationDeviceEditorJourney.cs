@@ -18,7 +18,7 @@ internal static class ApplicationDeviceEditorJourney
     private const string Device = "device";
     private const string Callback = "#editor-redirectUris";
     private const string StaleCallback = "https://client.example/callback";
-    private const string Inapplicable = "#editor-redirectUris,#editor-credentialExpiresAt,#editor-origins";
+    private const string Inapplicable = "#editor-postLogoutRedirectUri,#editor-redirectUris,#editor-credentialExpiresAt,#editor-origins";
     private const string ErrorLinks = "a[href='#editor-clientId'],a[href='#editor-displayName']";
     private const string Focused = "element => element === document.activeElement";
     private const string ClientInput = "#editor-clientId";

@@ -119,6 +119,10 @@ internal static class ApplicationMutationWriter
         }
         else if (command.Kind == ApplicationMutationKind.Edit)
         {
+            if (descriptor.PostLogoutRedirectUris.Any(uri => command.Redirects.Contains(uri.OriginalString, StringComparer.Ordinal)))
+            {
+                throw new ApplicationMutationRejected(ApplicationMutationFailure.InvalidEdit);
+            }
             descriptor.DisplayName = command.DisplayName;
             descriptor.RedirectUris.Clear();
             descriptor.RedirectUris.UnionWith(command.Redirects.Select(value => new Uri(value)));

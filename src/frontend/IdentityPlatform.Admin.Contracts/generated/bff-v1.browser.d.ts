@@ -1041,6 +1041,8 @@ export interface components {
             clientId: string;
             credentialExpiresAt: string;
             displayName: string;
+            /** @description Optional separate HTTPS sign-out return for shared-secret web applications. No query, fragment or sign-in callback. Set at creation only. */
+            postLogoutRedirectUri?: null | string;
             redirectUris: string[];
             /** @description Require an authenticated push to /connect/par for every sign-in. Only for client_secret_basic web creation. Omission keeps direct authorization. */
             requirePar?: boolean;
@@ -1065,6 +1067,7 @@ export interface components {
             expiresAt: string;
             id: string;
             origins?: null | string[];
+            postLogoutRedirectUri?: null | string;
             profile: null | string;
             redirectUris: string[];
             requirePar?: boolean;

@@ -50,7 +50,7 @@ internal static class ApplicationDetailsReader
             return new(new(row.Id, row.ClientId, row.DisplayName, [], null, false, null, expiry), null, null);
         }
         var withoutCallbacks = policy.Profile is ApplicationEditorRules.DeviceProfile or MachineClientRules.Profile or MachineClientRules.KeyProfile;
-        if (policy.Revision < 1 || policy.ObservedAt < 0 || !row.NativeProfile || (!withoutCallbacks && row.Redirects is null) || row.Redirects?.Length > NativeJsonBytes ||
+        if (policy.Revision < 1 || policy.ObservedAt < 0 || !row.NativeProfile || (!withoutCallbacks && row.Redirects is null) || row.Redirects?.Length > NativeJsonBytes || row.LogoutReturns?.Length > NativeJsonBytes ||
             row.Permissions is null || row.Permissions.Length > NativeNamesLength || (!withoutCallbacks && row.Requirements is null) || row.Requirements?.Length > NativeNamesLength)
         {
             throw new InvalidDataException();
@@ -79,7 +79,7 @@ internal static class ApplicationDetailsReader
         var retirement = await ApplicationRetirementReader.ReadAsync(database, policy, token);
         return new(new(row.Id, row.ClientId, row.DisplayName, descriptor.RedirectUris.Select(uri => uri.OriginalString).Order(StringComparer.Ordinal).ToArray(),
             policy.Profile, !policy.Retired, credential, expiry, policy.Enabled,
-            policy.Retired, retirement, origins, ManagedApplicationProfile.RequiresPar(descriptor)),
+            policy.Retired, retirement, origins, ManagedApplicationProfile.RequiresPar(descriptor), descriptor.PostLogoutRedirectUris.SingleOrDefault()?.OriginalString),
             ApplicationVersion.Create(row.Id, policy.Revision), descriptor.Permissions
                 .Where(value => value.StartsWith(OpenIddictConstants.Permissions.Prefixes.Scope, StringComparison.Ordinal))
                 .Select(value => value[OpenIddictConstants.Permissions.Prefixes.Scope.Length..]).Order(StringComparer.Ordinal).ToArray(),
@@ -138,7 +138,7 @@ internal static class ApplicationDetailsReader
         row.ApplicationType == null ? null : row.ApplicationType.Substring(0, ApplicationProjection.ClientTypeLength + Probe),
         row.ConsentType == null ? null : row.ConsentType.Substring(0, ApplicationProjection.ClientTypeLength + Probe),
         row.ClientSecret == null, row.ClientSecret != null && row.ClientSecret != string.Empty,
-        row.JsonWebKeySet != null, (row.PostLogoutRedirectUris == null || row.PostLogoutRedirectUris == EmptyArray) &&
+        row.JsonWebKeySet != null, row.PostLogoutRedirectUris == null ? null : row.PostLogoutRedirectUris.Substring(0, NativeJsonBytes + Probe),
         (row.Properties == null || row.Properties == EmptyObject) && (row.Settings == null || row.Settings == EmptyObject) &&
         (row.DisplayNames == null || row.DisplayNames == EmptyObject)));
 
@@ -146,6 +146,11 @@ internal static class ApplicationDetailsReader
     private static OpenIddictApplicationDescriptor Descriptor(Row row, bool withoutCallbacks)
     {
         var redirects = JsonSerializer.Deserialize<string[]>(row.Redirects ?? EmptyArray, ApplicationJson.Options) ?? throw new InvalidDataException();
+        var returns = JsonSerializer.Deserialize<string[]>(row.LogoutReturns ?? EmptyArray, ApplicationJson.Options) ?? throw new InvalidDataException();
+        if (returns.Length > 1 || returns.Any(value => !ApplicationEditorRules.IsLogoutReturn(value, redirects)))
+        {
+            throw new InvalidDataException();
+        }
         var permissions = JsonSerializer.Deserialize<string[]>(row.Permissions!, ApplicationJson.Options) ?? throw new InvalidDataException();
         var requirements = JsonSerializer.Deserialize<string[]>(row.Requirements ?? EmptyArray, ApplicationJson.Options) ?? throw new InvalidDataException();
         if ((withoutCallbacks ? redirects.Length != 0 : redirects.Length is < 1 or > ApplicationEditorRules.MaximumRedirects) || redirects.Any(value => !ApplicationEditorRules.IsRedirect(value)) ||
@@ -162,6 +167,7 @@ internal static class ApplicationDetailsReader
             ClientType = row.ClientType,
             ConsentType = row.ConsentType
         };
+        result.PostLogoutRedirectUris.UnionWith(returns.Select(value => new Uri(value)));
         result.RedirectUris.UnionWith(redirects.Select(value => new Uri(value)));
         result.Permissions.UnionWith(permissions);
         result.Requirements.UnionWith(requirements);
@@ -175,7 +181,7 @@ internal static class ApplicationDetailsReader
         await database.Set<PilotManifest>().AsNoTracking().AnyAsync(row => row.ApplicationId == id, token);
 
     /// <summary>Contains only bounded presentation/profile metadata; no native credential or arbitrary object is retained.</summary>
-    private sealed record Row(string Id, string ClientId, string? DisplayName, string? ClientType, string? Redirects, string? Permissions, string? Requirements, string? ApplicationType, string? ConsentType, bool NoSecret, bool HasSecret, bool HasKey, bool NativeProfile);
+    private sealed record Row(string Id, string ClientId, string? DisplayName, string? ClientType, string? Redirects, string? Permissions, string? Requirements, string? ApplicationType, string? ConsentType, bool NoSecret, bool HasSecret, bool HasKey, string? LogoutReturns, bool NativeProfile);
 }
 
 /// <summary>Retains one bounded already validated native observation without exposing additional fields through existing editor contracts.</summary>
