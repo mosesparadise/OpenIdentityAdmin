@@ -16,14 +16,21 @@ internal static class CatalogueNativeReferences
     private const string Escape = "\\";
 
     /// <summary>Includes unmanaged native scopes and escaped JSON encodings; only decoded ordinal resources count as a reference.</summary>
-    internal static Task<bool> AudienceAsync(IServiceProvider services, string resource, CancellationToken token)
+    internal static async Task<bool> AudienceAsync(IServiceProvider services, string resource, CancellationToken token)
     {
         var store = services.GetRequiredService<IOpenIddictScopeStore<OpenIddictEntityFrameworkCoreScope>>();
         var quoted = JsonSerializer.Serialize(resource);
         var candidates = store.ListAsync((rows, value) => rows.Where(row => row.Resources != null &&
                 (row.Resources.Contains(value) || row.Resources.Contains(Escape))).OrderBy(row => row.Id)
             .Take(MaximumCandidates + Overflow).Select(row => row.Resources!.Substring(0, MaximumJsonCharacters + Overflow)), quoted, token);
-        return ContainsAsync(candidates, resource, token);
+        if (await ContainsAsync(candidates, resource, token))
+        {
+            return true;
+        }
+        var applications = services.GetRequiredService<IOpenIddictApplicationManager>();
+        var registration = await applications.FindByClientIdAsync(resource, token);
+        return registration is not null && await applications.GetClientIdAsync(registration, token) == resource &&
+            await applications.HasPermissionAsync(registration, OpenIddictConstants.Permissions.Endpoints.Introspection, token);
     }
 
     /// <summary>Includes every retained native authorization status and exact application scope permission, not just currently valid grants.</summary>

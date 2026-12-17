@@ -12,7 +12,7 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.UserInfo;
 
 /// <summary>Reconstructs current managed bearer authority under governance and account locks without creating or consuming credentials.</summary>
 internal sealed class UserInfoAuthority(ManagedRegistration registration, ManagedLoginInteraction? row, ManagedHumanSnapshot? source,
-    ManagedEmailProjection? email, DateTimeOffset expires, OfflineAuthority? offline = null)
+    ManagedEmailProjection? email, DateTimeOffset expires, OfflineAuthority? offline = null, bool requireOpenId = true)
 {
     internal ManagedRegistration Registration => registration;
     internal string Subject => offline?.Family.UserId ?? row!.UserId!;
@@ -20,7 +20,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
     internal DateTimeOffset Expires => expires;
 
     /// <summary>Resolves the unique consent interaction from native authorization identity, never a public selector or copied email claim.</summary>
-    internal static async ValueTask<UserInfoAuthority?> ReadAsync(ProtocolStorageScope scope, ClaimsPrincipal principal, CancellationToken token)
+    internal static async ValueTask<UserInfoAuthority?> ReadAsync(ProtocolStorageScope scope, ClaimsPrincipal principal, CancellationToken token, bool requireOpenId = true)
     {
         if (!Candidate(principal))
         {
@@ -32,12 +32,12 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
         if (await scope.Owner.RunAsync(async current => await scope.Owner.Database.Set<OfflineSession>()
             .AnyAsync(value => value.AuthorizationId == authorization, current), token))
         {
-            var authority = await OfflineAuthority.ReadAsync(scope, principal, client, null, token, access: true);
+            var authority = await OfflineAuthority.ReadAsync(scope, principal, client, null, token, access: true, requireOpenId: requireOpenId);
             if (authority is null || await NativeAsync(scope, principal, authority.Registration, token, offline: true) is not { } bound)
             {
                 return null;
             }
-            return new UserInfoAuthority(authority.Registration, null, null, authority.Email, bound, authority);
+            return new UserInfoAuthority(authority.Registration, null, null, authority.Email, bound, authority, requireOpenId);
         }
         var row = await scope.Owner.RunAsync(current => new ValueTask<ManagedLoginInteraction?>(scope.Owner.Database.Set<ManagedLoginInteraction>()
             .AsNoTracking().SingleOrDefaultAsync(value => value.AuthorizationId == authorization, current)), token);
@@ -104,7 +104,7 @@ internal sealed class UserInfoAuthority(ManagedRegistration registration, Manage
     {
         if (offline is not null)
         {
-            var active = await OfflineAuthority.ReadAsync(scope, principal, registration.ClientId, null, token, access: true);
+            var active = await OfflineAuthority.ReadAsync(scope, principal, registration.ClientId, null, token, access: true, requireOpenId: requireOpenId);
             return active is not null && Candidate(principal) && Expires > scope.Owner.Clock.GetUtcNow() &&
                 active.Family.Revision == offline.Family.Revision && active.Email == email && registration.Matches(active.Registration) &&
                 await NativeAsync(scope, principal, registration, token, offline: true) is { } bound && bound >= Expires;

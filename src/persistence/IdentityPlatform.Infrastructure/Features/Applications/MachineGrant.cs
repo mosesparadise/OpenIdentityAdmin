@@ -15,7 +15,7 @@ internal sealed class MachineGrant(ManagedRegistration registration, ImmutableAr
     internal ManagedRegistration Registration => registration;
     internal ImmutableArray<string> Scopes => scopes;
     internal ImmutableArray<string> Resources => resources;
-    internal MachineTokenReferences References => selection.MachineReferences;
+    internal MachineTokenReferences References => selection.MachineReferences(registration.Revision);
     internal string Subject => MachineClientRules.Subject(registration.ApplicationId);
 
     /// <summary>Reads the current finite machine profile and repeats native secret validation under the lock shared with replacement.</summary>
@@ -81,6 +81,12 @@ internal sealed class MachineGrant(ManagedRegistration registration, ImmutableAr
         {
             return false;
         }
+        return await ApprovedKeyAsync(scope, policy, key, token);
+    }
+
+    /// <summary>Share the approved native signing key check with online access-token verification.</summary>
+    internal static async ValueTask<bool> ApprovedKeyAsync(ProtocolStorageScope scope, ApplicationPolicy policy, AdministratorPublicKey key, CancellationToken token)
+    {
         var approval = await scope.Owner.RunAsync(async current => await scope.Owner.Database.Set<ApplicationKeyApproval>().AsNoTracking()
             .SingleOrDefaultAsync(row => row.ApplicationId == policy.ApplicationId, current), token);
         return approval?.Matches(policy, key, key.KeyId, ApplicationKeyApproval.Material(key), ManagedLoginRules.Observe(scope.Owner.Clock, policy.ObservedAt)) == true;
@@ -114,7 +120,7 @@ internal sealed class MachineGrant(ManagedRegistration registration, ImmutableAr
     }
 
     /// <summary>Requires a current confidential machine credential and terminal-state exclusion independently of native authentication.</summary>
-    private static bool Eligible(ApplicationPolicy policy, string id, TimeProvider clock) =>
+    internal static bool Eligible(ApplicationPolicy policy, string id, TimeProvider clock) =>
         policy.Profile is MachineClientRules.Profile or ApplicationKeyApproval.MachineProfile && policy.ApplicationId == id && policy.Enabled && !policy.Retired &&
         policy.CredentialRevision > 0 && policy.Revision >= policy.CredentialRevision && policy.CredentialIssuedAt is { } issued &&
         issued >= 0 && issued <= policy.ObservedAt && policy.CredentialExpiresAt is { } expires && expires > ManagedLoginRules.Observe(clock, policy.ObservedAt);

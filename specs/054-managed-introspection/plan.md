@@ -1,0 +1,3 @@
+# Plan
+
+Use the existing OpenIddict 7.7.2 server and stores on both providers. Provision a separate introspection-only confidential client through the audited one-shot Migrator. Bind the exact resource name as client ID and store its catalogue ID, revision and credential deadline on the application. Authenticate with client_secret_basic. Dispatch the native introspection endpoint with exact POST framing, verify the parsed principal and live authority under governance, and limit publication to the frozen response within the original credentials' deadlines. Do not consume grants. No migration, management API or dependency changes. Constitution 1.1.0 applies.

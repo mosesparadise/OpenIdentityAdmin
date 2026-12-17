@@ -9,8 +9,9 @@ using OpenIddict.EntityFrameworkCore.Models;
 namespace IdentityPlatform.Infrastructure.Features.Applications;
 
 /// <summary>Stores the original catalogue identifiers with the native machine token so later reassignments cannot free those names for reuse.</summary>
-internal sealed class MachineTokenReferences(ImmutableArray<ApplicationScopeSelection.Entry> entries)
+internal sealed class MachineTokenReferences(ImmutableArray<ApplicationScopeSelection.Entry> entries, long revision)
 {
+    private const string RevisionPrefix = "managed_revision_";
     private const string ScopePrefix = "managed_scope_";
     private const string AudiencePrefix = "managed_audience_";
 
@@ -63,7 +64,7 @@ internal sealed class MachineTokenReferences(ImmutableArray<ApplicationScopeSele
     /// <summary>Separates the scope and audience namespaces, using only immutable original database identities.</summary>
     private HashSet<string> Markers()
     {
-        var keys = new HashSet<string>(StringComparer.Ordinal);
+        var keys = new HashSet<string>(StringComparer.Ordinal) { RevisionPrefix + revision.ToString(System.Globalization.CultureInfo.InvariantCulture) };
         foreach (var entry in entries)
         {
             keys.Add(ScopePrefix + ManagedLoginRules.Digest(entry.Scope.Id));

@@ -49,6 +49,15 @@ public sealed class ManagedConsentHttpTests(BootstrapFixture fixture)
         await ManagedTokenOracle.ValidateAsync(test, flow, body.RootElement, row.UserId!, projection: new(requested, resource, email, email is null ? null : verified));
         await ManagedTokenEvidence.IssuanceAuditAsync(test);
         var access = body.RootElement.GetProperty(AccessField).GetString()!;
+        var probe = await IntrospectionEvidence.CreateAsync(test);
+        if (resource is null)
+        {
+            await probe.InactiveAsync(access);
+        }
+        else
+        {
+            await probe.ActiveAsync(access, row.UserId!);
+        }
         await CurrentAsync(test, access, row.UserId!, email, verified);
         using var denied = await test.Http.DirectGetAsync(ApplicationHttpFixture.ApiCollection, credential: access);
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);

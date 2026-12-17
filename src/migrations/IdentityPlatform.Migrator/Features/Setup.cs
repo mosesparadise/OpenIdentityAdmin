@@ -2,6 +2,7 @@ using IdentityPlatform.Migrator.Composition;
 using IdentityPlatform.Migrator.Features.AdministratorProtocol;
 using IdentityPlatform.Migrator.Features.Bootstrap.Initialize;
 using IdentityPlatform.Migrator.Features.Database;
+using IdentityPlatform.Migrator.Features.Introspection;
 using IdentityPlatform.Migrator.Features.Operations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,7 @@ internal static class Setup
         {
             builder.Services.AddAdministratorBootstrap();
         }
-        else if (builder.Configuration.SelectedOperation() is MigratorOperation.AdministratorProtocol or MigratorOperation.BrowserRegistration)
+        else if (builder.Configuration.SelectedOperation() is MigratorOperation.AdministratorProtocol or MigratorOperation.BrowserRegistration or MigratorOperation.Introspection)
         {
             builder.Services.AddAdministratorProtocolInitialization();
         }
@@ -34,6 +35,7 @@ internal static class Setup
         var configuration = host.Services.GetRequiredService<IConfiguration>();
         return configuration.SelectedOperation() switch
         {
+            MigratorOperation.Introspection => host.RegisterIntrospectionAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.Administrator => host.InitializeAdministratorAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.AdministratorProtocol => host.InitializeAdministratorProtocolAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.BrowserRegistration => host.UpgradeAdministratorBrowserRegistrationAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),

@@ -115,13 +115,19 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     /// <summary>Removing OpenID also removes the identity token and access to UserInfo.</summary>
     private static async Task RequireResourceOnlyAsync(ManagedCacheTestContext test, Credentials original)
     {
+        var probe = await IntrospectionEvidence.CreateAsync(test);
+        await probe.InactiveAsync(original.Refresh);
+        await probe.ActiveAsync(original.Access);
         using var narrowed = await original.Flow.RefreshAsync(original.Refresh, ManagedConsentTest.ApiScope);
         Assert.Equal(HttpStatusCode.OK, narrowed.StatusCode);
         using var body = JsonDocument.Parse(await narrowed.Content.ReadAsStringAsync(Token));
         Assert.False(body.RootElement.TryGetProperty(OpenIddictConstants.Parameters.IdToken, out _));
         Assert.False(body.RootElement.TryGetProperty(OpenIddictConstants.Parameters.RefreshToken, out _));
         Assert.Equal(ManagedConsentTest.ApiScope, body.RootElement.GetProperty(OpenIddictConstants.Parameters.Scope).GetString());
-        using var denied = await ManagedConsentTest.ReadAsync(test, body.RootElement.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!);
+        var access = body.RootElement.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!;
+        await probe.ActiveAsync(access);
+        await probe.InactiveAsync(original.Access);
+        using var denied = await ManagedConsentTest.ReadAsync(test, access);
         await ManagedConsentTest.DeniedAsync(denied);
     }
 

@@ -18,7 +18,13 @@ internal static class DeviceResponse
     {
         var response = transaction.Response ?? throw ProtocolStorageOwner.Unavailable();
         var expected = response.GetParameters().ToDictionary(pair => pair.Key, pair => (JsonElement)pair.Value, StringComparer.Ordinal);
-        var status = response.Error switch
+        RequireBody(capture, response.Error, expected, name => Allowed(transaction.EndpointType, response.Error, name));
+    }
+
+    /// <summary>Verify an exact, finite native JSON backchannel envelope before publication.</summary>
+    internal static void RequireBody(ProtocolResponseCapture capture, string? error, Dictionary<string, JsonElement> expected, Func<string, bool> allowed)
+    {
+        var status = error switch
         {
             null => StatusCodes.Status200OK,
             OpenIddictConstants.Errors.InvalidClient => StatusCodes.Status401Unauthorized,
@@ -35,7 +41,7 @@ internal static class DeviceResponse
         using var json = JsonDocument.Parse(capture.Bytes);
         foreach (var field in json.RootElement.EnumerateObject())
         {
-            if (!Allowed(transaction.EndpointType, response.Error, field.Name) || !expected.Remove(field.Name, out var value) ||
+            if (!allowed(field.Name) || !expected.Remove(field.Name, out var value) ||
                 !JsonElement.DeepEquals(field.Value, value))
             {
                 throw ProtocolStorageOwner.Unavailable();

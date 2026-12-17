@@ -10,6 +10,7 @@ internal static class Setup
     private const string Upgrade = "upgrade";
     private const string Administrator = "initialize-administrator";
     private const string AdministratorProtocol = "initialize-administrator-protocol";
+    private const string Introspection = "register-introspection-client";
     private const string BrowserRegistration = "upgrade-administrator-browser-registration";
     private const string InvalidOperation = "Invalid migrator operation.";
     private const string ProvisionRoles = "LocalDevelopment:ProvisionRuntimeRoles";
@@ -20,6 +21,7 @@ internal static class Setup
     internal static MigratorOperation SelectedOperation(this IConfiguration configuration) => configuration[OperationSetting] switch
     {
         null or Upgrade => MigratorOperation.Upgrade,
+        Introspection => MigratorOperation.Introspection,
         Administrator => MigratorOperation.Administrator,
         AdministratorProtocol => MigratorOperation.AdministratorProtocol,
         BrowserRegistration => MigratorOperation.BrowserRegistration,
@@ -49,5 +51,5 @@ internal static class Setup
 /// <summary>Enumerates the mutually exclusive one-shot operations; no initialization is implied by schema upgrade.</summary>
 internal enum MigratorOperation
 {
-    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration
+    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration, Introspection
 }

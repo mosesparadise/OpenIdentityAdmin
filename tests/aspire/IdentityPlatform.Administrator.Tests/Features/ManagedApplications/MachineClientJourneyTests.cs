@@ -45,8 +45,14 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         var test = new ManagedCacheTestContext(http, service.Application.Id, Client, string.Empty, service.ClientSecret);
         using var denied = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, service.ClientSecret);
         await MachineClientProtocol.RequireErrorAsync(denied, HttpStatusCode.BadRequest, InvalidScope);
-        var scopeId = await ManagedConsentTest.SeedAsync(test, machine: true);
-        await RequireAudienceSelectionAsync(http, test.Id, service.ClientSecret);
+        IntrospectionEvidence? registration = null;
+        var scopeId = await ManagedConsentTest.SeedAsync(test, machine: true, beforeAssignment: async () =>
+        {
+            registration = await IntrospectionEvidence.CreateAsync(test);
+            await registration.RequireReferenceAsync();
+        });
+        var probe = registration ?? throw new InvalidOperationException();
+        await RequireAudienceSelectionAsync(http, test.Id, service.ClientSecret, probe);
         using var wrong = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, IncorrectCredential);
         await MachineClientProtocol.RequireErrorAsync(wrong, HttpStatusCode.Unauthorized, InvalidClient);
         using var identity = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, OpenId, service.ClientSecret);
@@ -55,35 +61,58 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         await MachineClientProtocol.RequireAccessAsync(http.IssuerClient, response, service.Application.Id);
         using var machine = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         var machineAccess = machine.RootElement.GetProperty(Access).GetString()!;
+        await probe.VerifyAsync(machineAccess, MachineClientRules.Subject(test.Id));
         await GovernedRoleSourceEvidence.RequireMachineAsync(http, machineAccess);
         using var deletion = await http.DirectGetAsync(DeletionWire.Path(http.Environment.Issuer.Account.ActorId) + DeletionWire.Review, credential: machineAccess);
         await UserDirectoryHttpTests.RequireProblemAsync(deletion, HttpStatusCode.Unauthorized);
+        await RequireLifecycleAsync(test, scopeId, probe, machineAccess, service);
+    }
+
+    /// <summary>Prove that old tokens stay inactive after restoration of a scope and during registration disablement.</summary>
+    private static async Task RequireLifecycleAsync(ManagedCacheTestContext test, string scopeId, IntrospectionEvidence probe, string machineAccess,
+        ApplicationCredentialOutput service)
+    {
+        var http = test.Http;
         var replacement = await RotateAsync(http, service);
-        await RequireRetainedScopeAsync(test, scopeId);
+        await probe.InactiveAsync(machineAccess);
+        using var fresh = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, replacement);
+        using var payload = JsonDocument.Parse(await fresh.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        var access = payload.RootElement.GetProperty(Access).GetString()!;
+        await probe.ActiveAsync(access);
+        await RequireRetainedScopeAsync(test, scopeId, probe, access);
+        await probe.InactiveAsync(access);
+        using var final = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, replacement);
+        using var content = JsonDocument.Parse(await final.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        var latest = content.RootElement.GetProperty(Access).GetString()!;
+        await probe.ActiveAsync(latest);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, enabled: false, revision: ReassignedRevision);
+        await probe.InactiveAsync(latest);
+        await probe.DisableAsync();
         using var disabled = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, replacement);
         await MachineClientProtocol.RequireErrorAsync(disabled, HttpStatusCode.Unauthorized, InvalidClient);
     }
 
     /// <summary>Checks separate signed tokens for distinct audiences and the issuer's refusal of a combined request.</summary>
-    private static async Task RequireAudienceSelectionAsync(ApplicationHttpFixture http, string id, string secret)
+    private static async Task RequireAudienceSelectionAsync(ApplicationHttpFixture http, string id, string secret, IntrospectionEvidence probe)
     {
         using var invoice = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, ManagedConsentTest.OtherApiScope, secret);
         Assert.Equal(HttpStatusCode.OK, invoice.StatusCode);
         using var invoiceBody = JsonDocument.Parse(await invoice.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         await MachineClientProtocol.VerifyAsync(http.IssuerClient, invoiceBody.RootElement.GetProperty(Access).GetString()!, id, InvoiceAudience, ManagedConsentTest.OtherApiScope);
+        await probe.InactiveAsync(invoiceBody.RootElement.GetProperty(Access).GetString()!);
         using var both = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope + ScopeSeparator + ManagedConsentTest.OtherApiScope, secret);
         await MachineClientProtocol.RequireErrorAsync(both, HttpStatusCode.BadRequest, InvalidScope);
     }
 
     /// <summary>Removes the live application assignment and observes the original issued token's retained scope through the protected API.</summary>
-    private static async Task RequireRetainedScopeAsync(ManagedCacheTestContext test, string scopeId)
+    private static async Task RequireRetainedScopeAsync(ManagedCacheTestContext test, string scopeId, IntrospectionEvidence probe, string access)
     {
         const string Scopes = "/api/v1/scopes/";
         const string Referenced = "referenced";
         using var clear = await test.Http.CatalogueAsync(HttpMethod.Put, ApplicationScopeHttpTests.Path(test.Id), ApplicationScopeHttpTests.Clear,
             ApplicationVersion.Create(test.Id, RotatedRevision), direct: false, csrf: await test.Http.TokenAsync());
         Assert.Equal(HttpStatusCode.OK, clear.StatusCode);
+        await probe.InactiveAsync(access);
         using var response = await test.Http.CatalogueAsync(HttpMethod.Get, Scopes + Uri.EscapeDataString(scopeId));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));

@@ -16,6 +16,7 @@ internal sealed class ProtocolHostRequest
     {
         get; private set;
     }
+    internal bool IsIntrospection => mode == ProtocolHostMode.Owned && endpoint == OpenIddictServerEndpointType.Introspection;
     internal bool IsPilot => mode == ProtocolHostMode.PilotProtocol;
 
     /// <summary>Copies only an already-validated pilot host identity into its fresh gate-owning generation scope.</summary>
