@@ -157,3 +157,7 @@
 }
 
 .integration-example { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.access-detail { margin: 24px 0 12px; overflow-wrap: anywhere; }
+.access-search > div { min-width: 0; max-width: 100%; }
+.access-search input { width: 188px; }

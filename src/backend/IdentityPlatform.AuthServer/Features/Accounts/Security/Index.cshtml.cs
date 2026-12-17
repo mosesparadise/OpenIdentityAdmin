@@ -13,7 +13,8 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.Security;
 public sealed class IndexModel : PageModel
 {
     internal PersonalAccess[] Access { get; private set; } = [];
-    private const string Family = "Family";
+    internal PersonalGrant[] Grants { get; private set; } = [];
+    private const string Family = "Family", Grant = "Grant", Confirmation = "Confirm", Accepted = "yes", Format = "D";
     internal bool Passkey
     {
         get; private set;
@@ -45,7 +46,7 @@ public sealed class IndexModel : PageModel
         ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(status.ExpiresAt);
         if (HttpContext.RequestServices.GetService<Protocol.Hosting.ProtocolProfiles>()?.Managed == true)
         {
-            Access = await PersonalAccess.RunAsync(HttpContext, status, null);
+            (Access, Grants) = await PersonalAccess.RunAsync(HttpContext, status, null);
         }
         return Page();
     }
@@ -55,12 +56,23 @@ public sealed class IndexModel : PageModel
     public async Task<IActionResult> OnPostAsync()
     {
         if (HttpContext.RequestServices.GetService<Protocol.Hosting.ProtocolProfiles>()?.Managed != true ||
-            HttpContext.Items[AdministratorCookieEvents.StatusKey] is not JourneySession session ||
-            await AdministratorBrowser.FormAsync(HttpContext, Family) is not { } form || !ManagedLoginRules.IsSecret(form[Family][0]))
+            HttpContext.Items[AdministratorCookieEvents.StatusKey] is not JourneySession session)
         {
             return BadRequest();
         }
-        await PersonalAccess.RunAsync(HttpContext, session, form[Family][0]);
+        if (await AdministratorBrowser.FormAsync(HttpContext, Grant, Confirmation) is { } choice &&
+            choice[Confirmation][0] == Accepted && Guid.TryParseExact(choice[Grant][0], Format, out var id) && id.ToString() == choice[Grant][0])
+        {
+            await PersonalAccess.RunAsync(HttpContext, session, null, id.ToString());
+        }
+        else if (await AdministratorBrowser.FormAsync(HttpContext, Family) is { } form && ManagedLoginRules.IsSecret(form[Family][0]))
+        {
+            await PersonalAccess.RunAsync(HttpContext, session, form[Family][0]);
+        }
+        else
+        {
+            return BadRequest();
+        }
         return LocalRedirect(AdministratorBrowser.SecurityPath);
     }
 }

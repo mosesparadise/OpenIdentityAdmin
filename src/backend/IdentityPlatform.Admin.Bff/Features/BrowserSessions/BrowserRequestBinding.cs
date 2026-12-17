@@ -8,6 +8,7 @@ internal sealed class BrowserRequestBinding
 {
     private const string Separator = ":";
     private const string Purpose = "browser-mutation-v1";
+    private const string GrantPurpose = "grant-withdrawal-v1";
     private const string RolePurpose = "role-mutation-v1";
     private const string RolePermissionPurpose = "role-permission-preparation-v1";
     private const string UserClaimPurpose = "user-claim-assignment-v1";
@@ -47,6 +48,10 @@ internal sealed class BrowserRequestBinding
     /// <summary>Binds role creation proof to the observed authenticated browser generation.</summary>
     internal static BrowserRequestBinding? ForRoles(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
         generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, RolePurpose) : null;
+
+    /// <summary>Binds grant withdrawal proof to the observed authenticated browser generation.</summary>
+    internal static BrowserRequestBinding? ForGrants(string digest, long generation, BrowserContext row, DateTimeOffset now) =>
+        generation > 0 && FromRead(digest, generation, row, now) is not null ? new(digest, generation, GrantPurpose) : null;
 
     /// <summary>Separates permission preparation from role creation using the authenticated durable browser generation.</summary>
     internal static BrowserRequestBinding? ForRolePermissions(string digest, long generation, BrowserContext row, DateTimeOffset now) =>

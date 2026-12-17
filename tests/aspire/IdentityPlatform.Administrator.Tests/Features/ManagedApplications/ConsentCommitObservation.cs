@@ -5,6 +5,7 @@ using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,14 +16,20 @@ internal sealed class ConsentCommitObservation : DbTransactionInterceptor
 {
     private const int LimitSeconds = 5;
     private const string Report = "Withdrawal to both issuer denials on {0} took {1} ms.";
+    private const string Event = "grant-revoked-account-request";
+    internal string? Authorization
+    {
+        get; set;
+    }
     private string? target;
     private long committed;
 
     /// <summary>Record the exact asynchronous commit for the explicit replacement, excluding registration, designation and preview.</summary>
     public override Task TransactionCommittedAsync(DbTransaction transaction, TransactionEndEventData data, CancellationToken cancellationToken = default)
     {
-        if (target is not null && data.Context!.ChangeTracker.Entries<ApplicationConsentPolicy>()
-            .Any(row => row.Entity.ApplicationId == target && row.Entity.Mode == ConsentRules.Explicit))
+        if (target is not null && (Authorization is null ? data.Context!.ChangeTracker.Entries<ApplicationConsentPolicy>()
+            .Any(row => row.Entity.ApplicationId == target && row.Entity.Mode == ConsentRules.Explicit) :
+            data.Context!.ChangeTracker.Entries<SecurityAuditIntent>().Any(row => row.Entity.TargetId == Authorization && row.Entity.Event == Event)))
         {
             Assert.Equal(0, Interlocked.CompareExchange(ref committed, Stopwatch.GetTimestamp(), 0));
         }

@@ -14,6 +14,21 @@
     <dt>@PasskeyText[Model.Passkey ? "Verified" : "AppVerified"]</dt><dd><time datetime="@Model.FactorVerifiedAt.ToString("O")">@Model.FactorVerifiedAt.ToString("u")</time></dd>
     <dt>Session expires</dt><dd><time datetime="@Model.ExpiresAt.ToString("O")">@Model.ExpiresAt.ToString("u")</time></dd>
   </dl>
+  @if (Model.Grants.Length > 0)
+  {
+    <h2>Application access</h2>
+    <p>Withdrawing remembered consent also ends access issued under that decision. An application may keep its own session.</p>
+    @foreach (var grant in Model.Grants)
+    {
+      <form asp-antiforgery="true" method="post" action="/account/administrator/security">
+        <p id="grant-@grant.Id"><strong>@grant.Client</strong> · @(grant.Remembered ? "Remembered consent" : "Individual grant")
+          · <time datetime="@grant.CreatedAt.ToString("O")">@grant.CreatedAt.ToString("u")</time><br />@grant.Scopes</p>
+        <input type="hidden" name="Grant" value="@grant.Id" />
+        <label class="grant-confirm"><input type="checkbox" name="Confirm" value="yes" required aria-describedby="grant-@grant.Id" /> Confirm withdrawal</label>
+        <button class="secondary" type="submit" aria-describedby="grant-@grant.Id">Withdraw access</button>
+      </form>
+    }
+  }
   @if (Model.Access.Length > 0)
   {
     <h2>Offline access</h2>

@@ -16,7 +16,7 @@ internal static class OfflineRevocation
     private const string Account = "account", Application = "application", Accepted = "accepted";
 
     /// <summary>Require native ownership before revoking linked tokens. A failed write cannot publish a completed withdrawal.</summary>
-    internal static async ValueTask EndAsync(ProtocolStorageScope scope, OfflineSession family, string reason, CancellationToken token)
+    internal static async ValueTask EndAsync(ProtocolStorageScope scope, OfflineSession family, string reason, CancellationToken token, string? actor = null)
     {
         var id = family.AuthorizationId ?? throw ProtocolStorageOwner.Unavailable();
         var manager = scope.Services.GetRequiredService<IOpenIddictAuthorizationManager>();
@@ -30,7 +30,7 @@ internal static class OfflineRevocation
             throw ProtocolStorageOwner.Unavailable();
         }
         await scope.Services.GetRequiredService<IOpenIddictTokenManager>().RevokeByAuthorizationIdAsync(id, token);
-        await scope.Owner.RunAsync(current => RecordAsync(scope, family, reason, current), token, write: true);
+        await scope.Owner.RunAsync(current => RecordAsync(scope, family, reason, current, actor), token, write: true);
         if (!await ProtocolStorageRows.ReloadAsync(scope, native, token) ||
             !await manager.HasStatusAsync(native, OpenIddictConstants.Statuses.Revoked, token))
         {
@@ -39,7 +39,7 @@ internal static class OfflineRevocation
     }
 
     /// <summary>Verify the complete persisted mutation independently after the last save callback.</summary>
-    private static async ValueTask RecordAsync(ProtocolStorageScope scope, OfflineSession family, string reason, CancellationToken token)
+    private static async ValueTask RecordAsync(ProtocolStorageScope scope, OfflineSession family, string reason, CancellationToken token, string? actor = null)
     {
         var db = scope.Owner.Database;
         db.Attach(family);
@@ -49,7 +49,7 @@ internal static class OfflineRevocation
         var audit = new SecurityAuditIntent
         {
             Event = reason,
-            ActorId = family.UserId,
+            ActorId = actor ?? family.UserId,
             RelatedCorrelationId = family.CorrelationId,
             ActorType = Account,
             TargetType = Application,

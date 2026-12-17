@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
@@ -38,6 +39,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
     private const string Sidebar = ".t-doc__sidebar";
     private const string BrowserDocument = "/openapi/bff-v1.json";
     private const string AdminDocument = "/openapi/v1.json";
+    private static readonly string[] AccessOperations = ["/authorizations", "/authorizations/{id}/revoke", "/tokens", "/sessions"];
     private const string BrowserCollection = "/bff/api/v1/applications";
     private const string AdminCollection = "/api/v1/applications";
     private const string Paths = "paths";
@@ -173,6 +175,16 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
             response => response.Request.IsNavigationRequest && response.Url == target);
     }
 
+    /// <summary>Requires the same management capabilities in the actual Scalar and Swagger documents.</summary>
+    private static void RequireAccess(JsonElement paths, bool browser)
+    {
+        const string api = "/api/v1", proxy = "/bff/api/v1";
+        foreach (var operation in AccessOperations)
+        {
+            Assert.True(paths.TryGetProperty((browser ? proxy : api) + operation, out _));
+        }
+    }
+
     /// <summary>Waits for a surface-specific positive read before checking whether the same rendered document still exposes a write.</summary>
     private static async Task RequireOperationsAsync(IPage page, string viewer, ViewerDocumentResponses documents, Dictionary<string, string> writeTags, bool browser, bool canCreate)
     {
@@ -182,6 +194,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
         var root = document.RootElement;
         var paths = root.GetProperty(Paths);
         const string access = "/{id}/access-policy";
+        RequireAccess(paths, browser);
         Assert.Equal(canCreate, paths.TryGetProperty(collection + Consent, out _));
         Assert.Equal(canCreate, paths.TryGetProperty(collection + access, out _));
         Assert.Equal(canCreate, paths.GetProperty(browser ? BrowserUser : ApiUser).TryGetProperty(Delete, out _));

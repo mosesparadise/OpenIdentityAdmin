@@ -64,10 +64,11 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
 
-        string[][] permissions = [[Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
+        string[][] permissions = [[GrantRead], [SessionRead], [Revoke], [Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
+            await AccessAsync(test, allowed);
             await RoleDirectoryContractJourney.VerifyAsync(test, allowed);
             using var direct = await test.DirectGetAsync(ApiDocument);
             var api = await RequireAsync(direct, ApplicationHttpFixture.ApiCollection, allowed, browser: false);
@@ -95,6 +96,52 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         {
             using var denied = await test.Browser.GetAsync(path, token);
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        }
+    }
+
+    private const string GrantRead = "grants.read", SessionRead = "sessions.read", Revoke = "grants.revoke";
+    private const string BrowserPrefix = "/bff/api/v1", ApiPrefix = "/api/v1", EndGrant = "/{id}/revoke";
+    private const string Grants = "/authorizations", Tokens = "/tokens", Sessions = "/sessions", Invalid = "?pageSize=101";
+    private const string Items = "items", Authorization = "authorizationId", Client = "client";
+
+    /// <summary>Require separate live directory capabilities and no session identifiers on either transport.</summary>
+    private static async Task AccessAsync(ApplicationHttpFixture test, string[] allowed)
+    {
+        if (!allowed.Any(value => value is GrantRead or SessionRead or Revoke))
+        {
+            return;
+        }
+        var token = TestContext.Current.CancellationToken;
+        foreach (var route in new[] { Grants, Tokens, Sessions })
+        {
+            var expected = allowed.Contains(route == Sessions ? SessionRead : GrantRead) ? HttpStatusCode.OK : HttpStatusCode.Forbidden;
+            using var direct = await test.DirectGetAsync(ApiPrefix + route);
+            using var browser = await test.Browser.GetAsync(BrowserPrefix + route, token);
+            foreach (var response in new[] { direct, browser })
+            {
+                Assert.Equal(expected, response.StatusCode);
+                if (expected != HttpStatusCode.OK)
+                {
+                    continue;
+                }
+                Assert.True(response.Headers.CacheControl?.NoStore);
+                var body = JsonNode.Parse(await response.Content.ReadAsByteArrayAsync(token))!;
+                var entries = body[Items]!.AsArray();
+                if (route != Sessions)
+                {
+                    Assert.Empty(entries);
+                    continue;
+                }
+                Assert.NotEmpty(entries);
+                Assert.All(entries, row =>
+                {
+                    Assert.Null(row![Authorization]);
+                    Assert.Null(row[Client]);
+                    Assert.DoesNotContain(test.SourceSession, row.ToJsonString(), StringComparison.Ordinal);
+                });
+            }
+            using var invalid = await test.Browser.GetAsync(BrowserPrefix + route + Invalid, token);
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         }
     }
 
@@ -127,6 +174,12 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     /// <summary>Checks that directory reads and private editor operations follow independent grants on each served contract.</summary>
     private static void RequireUserOperations(JsonObject paths, string[] allowed, bool browser)
     {
+        var prefix = browser ? BrowserPrefix : ApiPrefix;
+        Assert.Equal(allowed.Contains(GrantRead), paths[prefix + Grants]?[Get] is not null);
+        Assert.Equal(allowed.Contains(GrantRead), paths[prefix + Tokens]?[Get] is not null);
+        Assert.Equal(allowed.Contains(SessionRead), paths[prefix + Sessions]?[Get] is not null);
+        Assert.Equal(allowed.Contains(Revoke), paths[prefix + Grants + EndGrant]?[Post] is not null);
+        Assert.Equal(browser && allowed.Contains(Revoke), paths[prefix + Grants + UserProof]?[Get] is not null);
         var roles = browser ? RoleDirectoryContractJourney.BrowserPath : RoleDirectoryContractJourney.ApiPath;
         var roleWrite = allowed.Contains(RoleDirectoryContractJourney.RoleWrite);
         Assert.Equal(allowed.Contains(RoleDirectoryContractJourney.RoleRead), paths[roles]?[Get] is not null);

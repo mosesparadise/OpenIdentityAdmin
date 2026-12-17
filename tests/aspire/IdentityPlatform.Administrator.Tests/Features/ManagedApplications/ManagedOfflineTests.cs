@@ -140,10 +140,12 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
         Assert.Equal(OpenIddictConstants.Scopes.OpenId, single.RootElement.GetProperty(OpenIddictConstants.Parameters.Scope).GetString());
         var active = await IssueAsync(test);
         var page = await test.Http.IssuerClient.GetStringAsync(Security, Token);
+        const string form = "<form ", closing = "</form>";
+        var offline = Assert.Single(page.Split(form), part => part.Contains(Handle, StringComparison.Ordinal)).Split(closing)[0];
         var fields = new Dictionary<string, string>
         {
-            [Handle] = AdministratorJourney.Input(page, Handle),
-            [AdministratorJourney.Antiforgery] = AdministratorJourney.Input(page, AdministratorJourney.Antiforgery)
+            [Handle] = AdministratorJourney.Input(offline, Handle),
+            [AdministratorJourney.Antiforgery] = AdministratorJourney.Input(offline, AdministratorJourney.Antiforgery)
         };
         using var withdraw = await BrowserIssuerHttp.PostAsync(test.Http.IssuerClient, Security, fields);
         Assert.Equal(HttpStatusCode.Redirect, withdraw.StatusCode);

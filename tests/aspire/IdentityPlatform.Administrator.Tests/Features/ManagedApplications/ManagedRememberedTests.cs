@@ -55,9 +55,12 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_ExactRememberedScopes_When_ConsentPromptOrLargerRequestArrives_Then_ExplicitReviewIsRequired(string provider)
     {
-        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, clock: new FactorClock(TimeProvider.System));
+        var observer = new ConsentCommitObservation();
+        var fault = new WithdrawalFault();
+        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, clock: new FactorClock(TimeProvider.System),
+            configureApi: services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(observer, fault)));
         await ManagedConsentTest.SeedAsync(test);
-        await RememberAsync(test);
+        var access = await RememberAsync(test);
         var expanded = new ManagedTokenFlow(test, Extra);
         await expanded.CacheAsync();
         await expanded.DecideAsync(approve: false);
@@ -65,6 +68,7 @@ public sealed class ManagedRememberedTests(BootstrapFixture fixture)
         await forced.CacheAsync(Force);
         await forced.DecideAsync(approve: false);
         Assert.Equal(2, (await test.SnapshotAsync()).Authorizations);
+        await WithdrawalEvidence.VerifyAsync(test, provider, observer, fault, access);
         await new ManagedPreapprovalEvidence(test).ExternalAsync();
     }
 

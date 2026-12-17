@@ -1,3 +1,4 @@
+using IdentityPlatform.Admin.Api.Features.Access;
 using IdentityPlatform.Admin.Api.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Admin.Api.Features.Authentication;
@@ -93,7 +94,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
         app.UseRouting();
         app.UseEndpoints(routes =>
         {
-            routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles();
+            routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles().MapAccess();
             if (protectedDocuments)
             {
                 routes.MapProtectedApiDocument();

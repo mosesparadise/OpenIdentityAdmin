@@ -1,3 +1,4 @@
+using IdentityPlatform.Admin.Bff.Features.Access;
 using IdentityPlatform.Admin.Bff.Features.AdminUi;
 using IdentityPlatform.Admin.Bff.Features.ApiContracts;
 using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
@@ -37,7 +38,7 @@ internal static class Setup
             endpoints.MapPlatformHealthEndpoints();
             if (startup.Enabled)
             {
-                endpoints.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy().MapRolesProxy();
+                endpoints.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy().MapRolesProxy().MapAccessProxy();
             }
         });
         return app;
