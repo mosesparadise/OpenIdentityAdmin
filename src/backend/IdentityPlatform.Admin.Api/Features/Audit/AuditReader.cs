@@ -1,5 +1,6 @@
 using IdentityPlatform.Core.Features.Audit;
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ internal static class AuditReader
         }
         var rows = await source.OrderByDescending(row => row.OccurredAt).ThenByDescending(row => row.Id)
             .Take(query.Size + 1).ToListAsync(token);
-        var items = rows.Take(query.Size).Select(Project).ToArray();
+        var items = rows.Take(query.Size).Select(AuditProjection.Platform).ToArray();
         var next = rows.Count > query.Size ? query.Position(from, until, rows[query.Size - 1].OccurredAt, rows[query.Size - 1].Id) : null;
         return new(items, DateTimeOffset.FromUnixTimeSeconds(from), DateTimeOffset.FromUnixTimeSeconds(until), query.Size, next, expiry);
     }
@@ -57,14 +58,4 @@ internal static class AuditReader
         }
         return source;
     }
-
-    /// <summary>Never expose the source selector, digest, client name, unreviewed label or action-specific payload.</summary>
-    private static AuditEntry Project(SecurityAuditIntent row) => new(DateTimeOffset.FromUnixTimeSeconds(row.OccurredAt),
-        AuditRules.Actions.Contains(row.Event) ? row.Event : AuditRules.Withheld,
-        AuditRules.Outcomes.Contains(row.Outcome) ? row.Outcome : AuditRules.Withheld,
-        AuditRules.Actors.Contains(row.ActorType) ? row.ActorType : AuditRules.Withheld,
-        AuditRules.IdentifiedActors.Contains(row.ActorType) && AuditRules.Identifier(row.ActorId) ? row.ActorId : null,
-        AuditRules.Targets.Contains(row.TargetType) ? row.TargetType : AuditRules.Withheld,
-        AuditRules.IdentifiedTargets.Contains(row.TargetType) && AuditRules.Identifier(row.TargetId) ? row.TargetId : null,
-        AuditRules.Correlation(row.CorrelationId), row.RelatedCorrelationId is { } related ? AuditRules.Correlation(related) : null);
 }

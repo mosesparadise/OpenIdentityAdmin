@@ -2,6 +2,7 @@ using IdentityPlatform.Database;
 using IdentityPlatform.Infrastructure.Features.AccountRecovery;
 using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
+using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Catalogue;
 using IdentityPlatform.Infrastructure.Features.Identity.BrowserCompletion;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
@@ -28,6 +29,7 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         base.OnModelCreating(builder);
         builder.HasDefaultSchema(PlatformSchema);
         RecoveryModel.Configure(builder);
+        AuditDispatch.Configure(builder, DatabaseStore.Platform, ProviderOptions.Provider(options).Model);
         IdentityPlatform.Infrastructure.Features.Registration.RegistrationRequest.Configure(builder);
         OrdinarySignInWindow.Configure(builder);
         AccountDeletionJob.Configure(builder, ProviderOptions.Provider(options).Model.SessionOrdinalCollation);

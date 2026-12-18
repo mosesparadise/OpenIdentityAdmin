@@ -1,0 +1,83 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using IdentityPlatform.Core.Features.Audit;
+using IdentityPlatform.Infrastructure.Features.Protection;
+
+namespace IdentityPlatform.Infrastructure.Features.AuditDelivery;
+
+/// <summary>Publish one closed, deterministic document per journal event to an operator-owned private directory.</summary>
+internal sealed class AuditSpool(string directory)
+{
+    private const string Domain = "audit-handoff-v1/", Extension = ".json", Partial = ".partial-", Separator = "/";
+    private const UnixFileMode Private = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+    private const int Version = 1;
+
+    /// <summary>Use an event key, never the potentially shared operation correlation, for receiver deduplication.</summary>
+    internal static string Key(AuditDispatch dispatch) => Convert.ToHexString(SHA256.HashData(
+        Encoding.UTF8.GetBytes(Domain + dispatch.Journal + Separator + dispatch.EventId)));
+
+    /// <summary>Recover a lost acknowledgement only when every byte of the existing private file matches.</summary>
+    internal async Task PublishAsync(AuditDispatch dispatch, AuditEntry entry, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var key = Key(dispatch);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            version = Version,
+            id = key,
+            journal = dispatch.Journal.ToString(),
+            audit = entry
+        }, JsonSerializerOptions.Web);
+        var root = PrivateStorage.RequireDirectory(directory);
+        var destination = Path.Combine(root, key + Extension);
+        if (!File.Exists(destination))
+        {
+            await CreateAsync(destination, bytes, token);
+        }
+        token.ThrowIfCancellationRequested();
+        var actual = PrivateStorage.ReadBoundedFile(PrivateStorage.RequireCredentialFile(destination));
+        if (!actual.AsSpan().SequenceEqual(bytes))
+        {
+            throw new InvalidDataException();
+        }
+        AuditDirectory.Flush(root);
+    }
+
+    /// <summary>Expose complete bytes with no replacement. A racing publisher must pass the same replay check.</summary>
+    private static async Task CreateAsync(string destination, byte[] bytes, CancellationToken token)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            throw new PlatformNotSupportedException();
+        }
+        var temporary = destination + Partial + Guid.NewGuid();
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.CreateNew,
+            Access = FileAccess.Write,
+            Share = FileShare.None,
+            UnixCreateMode = Private,
+            Options = FileOptions.Asynchronous
+        };
+        var stream = new FileStream(temporary, options);
+        try
+        {
+            await using (stream)
+            {
+                await stream.WriteAsync(bytes, token);
+                stream.Flush(flushToDisk: true);
+            }
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                File.Move(temporary, destination, overwrite: false);
+            }
+            catch (IOException) when (File.Exists(destination)) { }
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+}

@@ -8,6 +8,10 @@ internal static class AuditInvestigationIndexes
     internal const string PostgresMigration = "20261218074727_AuditInvestigation", SqlMigration = "20261218074747_AuditInvestigation";
     internal const string PostgresSessions = "20261218115441_SessionAuditInvestigation";
     internal const string SqlSessions = "20261218115459_SessionAuditInvestigation";
+    internal const string PostgresPlatformDelivery = "20261218133716_AuditDelivery";
+    internal const string PostgresSessionsDelivery = "20261218133732_AuditDelivery";
+    internal const string SqlPlatformDelivery = "20261218133748_AuditDelivery";
+    internal const string SqlSessionsDelivery = "20261218133802_AuditDelivery";
     private const string Postgres = "PostgreSql", Schema = "platform", Journal = "SecurityAuditIntent";
     private const string Separator = ", ", Ordinary = "CREATE INDEX ";
     private const int PgName = 4, SqlName = 3, Definition = 6;
@@ -22,8 +26,31 @@ internal static class AuditInvestigationIndexes
     internal static Dictionary<string, string[]> Predecessor(string provider, Dictionary<string, string[]> snapshot)
     {
         var pg = provider == Postgres;
-        var result = DeviceKeyUpgradeTests.RemoveMigration(snapshot, pg ? PostgresMigration : SqlMigration, []);
+        RequireDeliveryIndex(pg, snapshot, Schema);
+        var prior = DeviceKeyUpgradeTests.RemoveMigration(snapshot, pg ? PostgresPlatformDelivery : SqlPlatformDelivery, [Ledger]);
+        var result = DeviceKeyUpgradeTests.RemoveMigration(prior, pg ? PostgresMigration : SqlMigration, []);
         return CheckIndexes(pg, result, Schema, Journal, Expected);
+    }
+
+    private const string Ledger = "AuditDispatch", DueIndex = "IX_AuditDispatch_Journal_DueAt_EventId";
+    private static readonly string[] DueKeys = ["Journal", "DueAt", "EventId"];
+
+    /// <summary>Check the queue index independently in each schema even when the index names coincide.</summary>
+    private static void RequireDeliveryIndex(bool pg, Dictionary<string, string[]> snapshot, string schema)
+    {
+        var query = pg ? MigrationCompatibilityTests.PostgresIndexes : MigrationCompatibilityTests.SqlIndexes;
+        var matches = snapshot[query].Select(raw => JsonSerializer.Deserialize<string?[]>(raw)!)
+            .Where(row => row[0] == schema && row[1] == Ledger && row[pg ? PgName : SqlName] == DueIndex).ToArray();
+        if (pg)
+        {
+            var definition = Assert.Single(matches)[Definition]!;
+            Assert.StartsWith(Ordinary, definition);
+            Assert.EndsWith($"({string.Join(Separator, DueKeys.Select(column => $"\"{column}\""))})", definition);
+        }
+        else
+        {
+            RetirementUpgradeIndexes.RequireSql((Ledger, DueIndex, false, DueKeys), matches, snapshot[DatabaseSnapshot.Columns], schema);
+        }
     }
 
     private const string Sessions = "bff", Browser = "BrowserSessionAudit", Tickets = "AdminSessionAudit";
@@ -33,6 +60,7 @@ internal static class AuditInvestigationIndexes
     /// <summary>Validate the session indexes separately, retaining both migrations for the sessions history check.</summary>
     internal static Dictionary<string, string[]> SessionPredecessor(string provider, Dictionary<string, string[]> snapshot)
     {
+        RequireDeliveryIndex(provider == Postgres, snapshot, Sessions);
         var result = CheckIndexes(provider == Postgres, new(snapshot), Sessions, Browser,
             new()
             {
