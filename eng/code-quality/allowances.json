@@ -11554,26 +11554,6 @@
       "Finding": {
         "Rule": "CQ002",
         "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/DatabaseRowLock.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.DatabaseRowLock.WaitForRuntimeAsync(CancellationToken)",
-        "Fingerprint": "2B79F6B944B74979452A8DDE516EEFDC4222D6FEA10FE7E63108FF8A3A5ADA63"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/DatabaseRowLock.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.DatabaseRowLock.WaitForRuntimeAsync(CancellationToken)",
-        "Fingerprint": "2B79F6B944B74979452A8DDE516EEFDC4222D6FEA10FE7E63108FF8A3A5ADA63"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Fixtures/DatabaseRowLock.cs",
         "Symbol": "IdentityPlatform.Issuer.Tests.Fixtures.DatabaseRowLock.DrainAsync(BlockedCommand,CancellationToken)",
         "Fingerprint": "6754CF5C8AA94DFA5E838DF0026C11C5F10853D76EE6E29AFEC05850A9B7D83C"
       },
