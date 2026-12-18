@@ -25,7 +25,7 @@ public sealed class AuditIntegrityTests
     private const string PlatformName = "Platform", Browser = "Browser", Ticket = "Ticket", Private = "private-canary", Missing = "/unused";
     private const string ActionName = "UserCreated", Accepted = "Accepted", User = "User";
     private const string Event = "11111111-1111-1111-1111-111111111111";
-    private const string Key = "8266EDC6281BB125D92EE4B539CCA1325726BD1E57F44F45080FC4EC15DAC6D5";
+    private const string ExpectedDispatchDigest = "8266EDC6281BB125D92EE4B539CCA1325726BD1E57F44F45080FC4EC15DAC6D5";
     private const string Document = """
         {"version":1,"id":"8266EDC6281BB125D92EE4B539CCA1325726BD1E57F44F45080FC4EC15DAC6D5","journal":"Platform","audit":{"occurredAt":"1970-01-01T00:00:00+00:00","action":"UserCreated","outcome":"Accepted","actorType":"User","actorId":null,"targetType":"User","targetId":null,"correlation":"private-canary","relatedCorrelation":null}}
         """;
@@ -46,7 +46,7 @@ public sealed class AuditIntegrityTests
     public void Given_PublishedFormat_When_Encoding_Then_TheVersionOneFixtureMatchesExactly()
     {
         var entry = new AuditEntry(DateTimeOffset.UnixEpoch, ActionName, Accepted, User, null, User, null, Private, null);
-        Assert.Equal(Key, AuditSpool.Key(Dispatch));
+        Assert.Equal(ExpectedDispatchDigest, AuditSpool.Key(Dispatch));
         Assert.Equal(Document, Encoding.UTF8.GetString(AuditSpool.Encode(Dispatch, entry)));
     }
 
