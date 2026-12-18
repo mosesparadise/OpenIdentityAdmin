@@ -1,4 +1,5 @@
 using IdentityPlatform.AuthServer.Features.Pilot;
+using IdentityPlatform.AuthServer.Features.Protocol.Administrator;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
@@ -13,6 +14,31 @@ internal static class ProtocolOptions
     internal const string UserInfoPath = "/connect/userinfo";
     internal const string KeysPath = "/connect/jwks";
     internal const string ParPath = "/connect/par";
+
+    private const string TokenAlgorithms = "token_endpoint_auth_signing_alg_values_supported";
+    private const string ParAlgorithms = "pushed_authorization_request_endpoint_auth_signing_alg_values_supported";
+
+    /// <summary>Advertise the narrower credential policies of the administrator and managed routes after native defaults.</summary>
+    internal static void AddProfileDiscovery(this OpenIddictServerBuilder server, bool managed)
+    {
+        server.RegisterClaims(AdministratorPrincipal.SessionId, OpenIddictConstants.Claims.AuthenticationMethodReference);
+        server.AddEventHandler<OpenIddictServerEvents.HandleConfigurationRequestContext>(handler => handler.UseInlineHandler(context =>
+        {
+            var algorithms = System.Text.Json.JsonSerializer.SerializeToElement(new[] { Microsoft.IdentityModel.Tokens.SecurityAlgorithms.RsaSha256 });
+            context.Metadata[TokenAlgorithms] = algorithms;
+            context.Metadata[ParAlgorithms] = algorithms;
+            var pushed = context.PushedAuthorizationEndpointAuthenticationMethods;
+            pushed.Clear();
+            pushed.Add(OpenIddictConstants.ClientAuthenticationMethods.PrivateKeyJwt);
+            if (managed)
+            {
+                pushed.Add(OpenIddictConstants.ClientAuthenticationMethods.ClientSecretBasic);
+                context.DeviceAuthorizationEndpointAuthenticationMethods.Clear();
+                context.DeviceAuthorizationEndpointAuthenticationMethods.Add(OpenIddictConstants.ClientAuthenticationMethods.None);
+            }
+            return ValueTask.CompletedTask;
+        }).SetOrder(int.MaxValue - 1));
+    }
 
     /// <summary>Preserves the fixed S256/query/code profile and restricts explicit consent prompts to managed deployments.</summary>
     internal static void Configure(OpenIddictServerOptions options, ProtocolProfiles profiles)

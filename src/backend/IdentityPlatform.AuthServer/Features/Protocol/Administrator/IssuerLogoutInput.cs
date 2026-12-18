@@ -45,7 +45,7 @@ internal static class IssuerLogoutInput
         if (!HttpMethods.IsPost(request.Method) || request.Query.Count != 0 ||
             request.Headers.Origin.Count != 1 ||
             request.ContentLength is not (> 0 and <= MaximumBytes) || request.Headers.TransferEncoding.Count != 0 ||
-            !MediaTypeHeaderValue.TryParse(request.ContentType, out var media) || !media.MediaType.Equals(FormType, StringComparison.OrdinalIgnoreCase))
+            !HasFormType(request))
         {
             return false;
         }
@@ -57,6 +57,10 @@ internal static class IssuerLogoutInput
             ? Allows(form, post: true) || ManagedLogoutInput.TryRead(http, form)
             : ManagedLogoutInput.TryInitiate(http, form);
     }
+
+    /// <summary>Check the media type without creating a form feature before the bounded body reader.</summary>
+    internal static bool HasFormType(HttpRequest request) =>
+        MediaTypeHeaderValue.TryParse(request.ContentType, out var media) && media.MediaType.Equals(FormType, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Counts actual bytes before native parsing and replaces any pre-parsed form with the bounded original body.</summary>
     private static async Task<IFormCollection?> ReadFormAsync(HttpContext http, CancellationToken token)

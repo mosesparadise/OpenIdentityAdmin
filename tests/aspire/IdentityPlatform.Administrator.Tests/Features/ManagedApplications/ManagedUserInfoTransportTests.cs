@@ -109,7 +109,7 @@ public sealed class ManagedUserInfoTransportTests(BootstrapFixture fixture)
     }
 
     /// <summary>Requires exact finite native RFC bearer challenges and empty no-store responses without reflecting credentials.</summary>
-    private static async Task ErrorAsync(HttpResponseMessage response, HttpStatusCode status, string? error)
+    internal static async Task ErrorAsync(HttpResponseMessage response, HttpStatusCode status, string? error)
     {
         Assert.Equal(status, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore == true);

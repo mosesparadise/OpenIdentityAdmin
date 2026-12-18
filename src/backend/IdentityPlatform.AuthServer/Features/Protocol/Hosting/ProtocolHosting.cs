@@ -79,6 +79,11 @@ internal static class ProtocolHosting
                 var request = scope.Services.GetRequiredService<ProtocolHostRequest>();
                 request.Bind(http, endpoint, ProtocolHostMode.Owned);
                 var cors = scope.Services.GetRequiredService<ProtocolProfiles>().Managed;
+                if (ProtocolEndpoint.RejectTransport(http, endpoint))
+                {
+                    await deviceOutput.FreezeAsync(http);
+                    return ProtocolResponseOutcome.ReadOnly;
+                }
                 if (cors && request.IsRevocation)
                 {
                     return await Revocation.RevocationSession.RunAsync(http, scope, next, request, deviceOutput, token);
