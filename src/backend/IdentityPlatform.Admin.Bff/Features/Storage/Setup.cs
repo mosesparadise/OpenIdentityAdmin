@@ -1,6 +1,7 @@
 using IdentityPlatform.Admin.Bff.Composition;
 using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Health;
+using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 
@@ -30,6 +31,11 @@ internal static class Setup
         services.AddHealthChecks().Add(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration(
             StorageCheck, services => new SchemaReadinessCheck<AdminSessionDbContext>(services,
                 SchemaCatalog.Sessions(provider)), failureStatus: null, tags: [ReadinessTag], timeout: TimeSpan.FromSeconds(ReadinessSeconds)));
-        return services.AddAuditDelivery<AdminSessionDbContext>(configuration);
+        if (services.AddAuditDelivery<AdminSessionDbContext>(configuration))
+        {
+            services.AddSessionDiagnostics();
+            services.AddOpenTelemetry().WithMetrics(metrics => metrics.AddMeter(QueueMetrics.Sessions));
+        }
+        return services;
     }
 }

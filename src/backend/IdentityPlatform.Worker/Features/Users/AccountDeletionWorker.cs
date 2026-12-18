@@ -1,9 +1,10 @@
+using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Features.Users;
 
 namespace IdentityPlatform.Worker.Features.Users;
 
 /// <summary>Polls durable jobs without retaining scopes, live receipts, native entities or submitted credentials between batches.</summary>
-internal sealed class AccountDeletionWorker(IServiceScopeFactory scopes, TimeProvider clock, ILogger<AccountDeletionWorker> logger) : BackgroundService
+internal sealed class AccountDeletionWorker(IServiceScopeFactory scopes, TimeProvider clock, ILogger<AccountDeletionWorker> logger, QueueMetrics metrics) : BackgroundService
 {
     private Guid? after;
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
@@ -34,6 +35,7 @@ internal sealed class AccountDeletionWorker(IServiceScopeFactory scopes, TimePro
     private async Task PollAsync(CancellationToken token)
     {
         var jobs = await AccountDeletionQueue.ReadAsync(scopes, clock, after, token);
+        metrics.Poll(WorkQueue.AccountDeletion);
         after = jobs.Length == 0 ? null : jobs[^1];
         foreach (var job in jobs)
         {

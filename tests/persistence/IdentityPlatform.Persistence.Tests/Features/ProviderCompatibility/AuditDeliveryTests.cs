@@ -2,6 +2,7 @@ using System.Data.Common;
 using System.Text.Json;
 using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
+using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Features.Sessions.Browser;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -127,24 +128,28 @@ public sealed class AuditDeliveryTests
             var spool = new AuditSpool(directory.FullName);
             var clock = new Clock();
             var scopes = fixture.Services.GetRequiredService<IServiceScopeFactory>();
-            using var worker = new AuditDeliveryWorker<PlatformDbContext>(scopes, clock, spool, NullLogger<AuditDeliveryWorker<PlatformDbContext>>.Instance);
-            using var bff = new AuditDeliveryWorker<AdminSessionDbContext>(scopes, clock, spool, NullLogger<AuditDeliveryWorker<AdminSessionDbContext>>.Instance);
+            using var witness = new DeliveryMeasurements();
+            using var platformMetrics = new QueueMetrics(QueueMetrics.Worker, clock, WorkQueue.Platform);
+            using var sessionMetrics = new QueueMetrics(QueueMetrics.Sessions, clock, WorkQueue.Browser, WorkQueue.Ticket);
+            using var worker = new AuditDeliveryWorker<PlatformDbContext>(scopes, clock, spool, NullLogger<AuditDeliveryWorker<PlatformDbContext>>.Instance, platformMetrics);
+            using var bff = new AuditDeliveryWorker<AdminSessionDbContext>(scopes, clock, spool, NullLogger<AuditDeliveryWorker<AdminSessionDbContext>>.Instance, sessionMetrics);
             await RequireBackoffAsync(db, worker, clock, directory.FullName, row.Id, token);
             Assert.Empty(await sessions.Set<AuditDispatch>().AsNoTracking().ToArrayAsync(token));
-            await RequireHostedAsync(bff, sessions, token);
+            await RequireHostedAsync(bff, sessions, witness, token);
             await bff.PollAsync(token);
             Assert.Equal(2, await sessions.Set<AuditDispatch>().CountAsync(value => value.DeliveredAt != null, token));
             RequireFiles(directory, row);
             using var stop = new CancellationTokenSource();
             await stop.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => worker.PollAsync(stop.Token));
+            witness.RequireRecovery();
             await RequireGuardAsync(sessions, prior, token);
         }
         finally { directory.Delete(true); }
     }
 
     /// <summary>Start the actual background loop and cancel its idle delay after both journal acknowledgements.</summary>
-    private static async Task RequireHostedAsync(AuditDeliveryWorker<AdminSessionDbContext> bff, AdminSessionDbContext db, CancellationToken token)
+    private static async Task RequireHostedAsync(AuditDeliveryWorker<AdminSessionDbContext> bff, AdminSessionDbContext db, DeliveryMeasurements witness, CancellationToken token)
     {
         const int expected = 2, waitMilliseconds = 100, timeoutSeconds = 30;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -152,7 +157,7 @@ public sealed class AuditDeliveryTests
         await bff.StartAsync(token);
         try
         {
-            while (await db.Set<AuditDispatch>().CountAsync(row => row.DeliveredAt != null, deadline.Token) != expected)
+            while (!witness.SessionConfirmed || await db.Set<AuditDispatch>().CountAsync(row => row.DeliveredAt != null, deadline.Token) != expected)
             {
                 await Task.Delay(waitMilliseconds, deadline.Token);
             }
@@ -196,6 +201,8 @@ public sealed class AuditDeliveryTests
             const int first = 5;
             var delay = attempt == Attempts ? Hour : first << (attempt - 1);
             Assert.Equal(clock.Seconds + delay, failed.DueAt);
+            Assert.Equal(new QueueSample(1, false, 0, clock.Seconds),
+                await QueueSample.ReadAsync(db, WorkQueue.Platform, clock.Seconds, token));
             clock.Seconds += delay - 1;
             await worker.PollAsync(token);
             Assert.Equal(failed.Revision, (await rows.SingleAsync(row => row.EventId == id, token)).Revision);
@@ -207,6 +214,8 @@ public sealed class AuditDeliveryTests
         await worker.PollAsync(token);
         Assert.Equal(PlatformCount, await rows.CountAsync(row => row.DeliveredAt != null && row.DueAt == null, token));
         Assert.Equal(PlatformCount, await db.Set<SecurityAuditIntent>().CountAsync(token));
+        Assert.Equal(new QueueSample(0, false, 0, clock.Seconds),
+            await QueueSample.ReadAsync(db, WorkQueue.Platform, clock.Seconds, token));
     }
 
     /// <summary>Check the actual handoff bytes for leaked selectors, event IDs, bindings and private values.</summary>

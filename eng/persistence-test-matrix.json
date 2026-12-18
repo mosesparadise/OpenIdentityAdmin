@@ -1794,6 +1794,44 @@
           "value": "SqlServer"
         }
       ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.OperationalDiagnosticsTests.Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "OperationalDiagnosticsTests",
+        "methodName": "Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.OperationalDiagnosticsTests.Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "OperationalDiagnosticsTests",
+        "methodName": "Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
     }
   },
   "PostgreSql": [
@@ -1843,7 +1881,8 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConsentPolicyUpgradeTests.Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DeviceKeyUpgradeTests.Given_DeviceAndKeyState_When_UpgradingAndRotating_Then_TheCadenceAndUsedAssertionSurvive(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_CompetingDispatchers_When_PublicationLosesAcknowledgement_Then_OnlyCurrentLeaseCanComplete(provider: \"PostgreSql\")",
-    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_SeparateJournals_When_AFileConflicts_Then_OtherEventsProgressAndRetryRecovers(provider: \"PostgreSql\")"
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_SeparateJournals_When_AFileConflicts_Then_OtherEventsProgressAndRetryRecovers(provider: \"PostgreSql\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.OperationalDiagnosticsTests.Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Persistence.Tests.Features.DatabaseFailureTests.Partial_initialization_can_resume_and_outages_fail_safely_within_deadline(provider: SqlServer)",
@@ -1892,6 +1931,7 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConsentPolicyUpgradeTests.Given_MixedRegistrations_When_ConsentIsUpgraded_Then_OnlyWebClientsReceiveExplicitPolicies(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DeviceKeyUpgradeTests.Given_DeviceAndKeyState_When_UpgradingAndRotating_Then_TheCadenceAndUsedAssertionSurvive(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_CompetingDispatchers_When_PublicationLosesAcknowledgement_Then_OnlyCurrentLeaseCanComplete(provider: \"SqlServer\")",
-    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_SeparateJournals_When_AFileConflicts_Then_OtherEventsProgressAndRetryRecovers(provider: \"SqlServer\")"
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_SeparateJournals_When_AFileConflicts_Then_OtherEventsProgressAndRetryRecovers(provider: \"SqlServer\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.OperationalDiagnosticsTests.Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported(provider: \"SqlServer\")"
   ]
 }

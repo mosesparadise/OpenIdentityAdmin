@@ -24,6 +24,8 @@ Files can arrive out of order. Use the event's UTC time for investigation. The s
 
 ## Monitor progress
 
+See [queue diagnostics and the recovery drill](queue-diagnostics.md) for metric definitions, alert thresholds and handling of unavailable observations.
+
 The default warning level reports failed handoffs. For counts of completed handoffs, set the logging level for `IdentityPlatform.Infrastructure.Features.AuditDelivery` to `Information` in each enabled host. The worker reports a journal and count or a fixed failure category. Keep sensitive database logging off. Alert on repeated errors or absent progress with pending work. At steady idle the worker waits 15 seconds between cycles. During catch-up the delay can fall to one second.
 
 The ledger uses UTC Unix seconds. Journal 1 means Platform, 2 means Browser, and 3 means Ticket. The query below shows outstanding claims and retries in PostgreSQL. For Sessions replace `"platform"` with `"bff"`. For SQL Server use the same query with quoted identifiers enabled or replace double quotes with brackets.

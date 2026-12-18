@@ -1,5 +1,6 @@
 using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Health;
+using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Worker.Composition;
 
@@ -22,7 +23,9 @@ internal static class Setup
         builder.Services.AddHealthChecks().Add(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration(
             StorageCheck, services => new SchemaReadinessCheck<PlatformDbContext>(services,
                 SchemaCatalog.Platform(provider)), failureStatus: null, tags: [ReadinessTag], timeout: TimeSpan.FromSeconds(ReadinessSeconds)));
-        builder.Services.AddAuditDelivery<PlatformDbContext>(builder.Configuration);
+        var delivery = builder.Services.AddAuditDelivery<PlatformDbContext>(builder.Configuration);
+        builder.Services.AddWorkerDiagnostics(delivery);
+        builder.Services.AddOpenTelemetry().WithMetrics(metrics => metrics.AddMeter(QueueMetrics.Worker));
         return builder;
     }
 }

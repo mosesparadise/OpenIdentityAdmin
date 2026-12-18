@@ -1,9 +1,10 @@
 using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
+using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 
 namespace IdentityPlatform.Worker.Features.ApplicationGrants;
 
 /// <summary>Polls durable jobs without retaining scopes, live receipts, native entities or submitted credentials between batches.</summary>
-internal sealed class GrantWorker(IServiceScopeFactory scopes, TimeProvider clock, ILogger<GrantWorker> logger) : BackgroundService
+internal sealed class GrantWorker(IServiceScopeFactory scopes, TimeProvider clock, ILogger<GrantWorker> logger, QueueMetrics metrics) : BackgroundService
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
     private static readonly Action<ILogger, Exception?> QueueUnavailable = LoggerMessage.Define(LogLevel.Warning, new EventId(2101, nameof(QueueUnavailable)), Unavailable);
@@ -34,7 +35,9 @@ internal sealed class GrantWorker(IServiceScopeFactory scopes, TimeProvider cloc
     {
         try
         {
-            foreach (var job in await GrantJobQueue.ReadAsync(scopes, clock, token, subjects: true))
+            var subjects = await GrantJobQueue.ReadAsync(scopes, clock, token, subjects: true);
+            metrics.Poll(WorkQueue.SubjectGrants);
+            foreach (var job in subjects)
             {
                 token.ThrowIfCancellationRequested();
                 try
@@ -51,7 +54,9 @@ internal sealed class GrantWorker(IServiceScopeFactory scopes, TimeProvider cloc
     private async Task PollAsync(CancellationToken token)
     {
         await PollSubjectsAsync(token);
-        foreach (var job in await GrantJobQueue.ReadAsync(scopes, clock, token))
+        var applications = await GrantJobQueue.ReadAsync(scopes, clock, token);
+        metrics.Poll(WorkQueue.ApplicationGrants);
+        foreach (var job in applications)
         {
             token.ThrowIfCancellationRequested();
             try

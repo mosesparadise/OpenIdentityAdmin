@@ -13,12 +13,12 @@ internal static class Setup
     private const string Invalid = "Audit delivery requires a valid enable flag and a private Linux directory.";
 
     /// <summary>Leave ordinary hosts and native export inert unless the operator explicitly enables delivery.</summary>
-    internal static IServiceCollection AddAuditDelivery<T>(this IServiceCollection services, IConfiguration configuration) where T : DbContext
+    internal static bool AddAuditDelivery<T>(this IServiceCollection services, IConfiguration configuration) where T : DbContext
     {
         var raw = configuration[Enabled];
         if (raw is null || bool.TryParse(raw, out var enabled) && !enabled)
         {
-            return services;
+            return false;
         }
         if (!enabled)
         {
@@ -32,6 +32,7 @@ internal static class Setup
         catch (Exception) { throw new InvalidOperationException(Invalid); }
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(new AuditSpool(directory));
-        return services.AddHostedService<AuditDeliveryWorker<T>>();
+        services.AddHostedService<AuditDeliveryWorker<T>>();
+        return true;
     }
 }
