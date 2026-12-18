@@ -28,19 +28,19 @@
   "profiles": {
     "unit": {
       "Core": 94,
-      "Host": 2532,
+      "Host": 2547,
       "Architecture": 5,
       "AppHost": 118
     },
     "PostgreSql": {
-      "Persistence": 48,
+      "Persistence": 49,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
       "Administrator": 1506
     },
     "SqlServer": {
-      "Persistence": 48,
+      "Persistence": 49,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,

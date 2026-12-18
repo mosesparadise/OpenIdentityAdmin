@@ -1,5 +1,6 @@
 using IdentityPlatform.Migrator.Composition;
 using IdentityPlatform.Migrator.Features.AdministratorProtocol;
+using IdentityPlatform.Migrator.Features.AuditRetention;
 using IdentityPlatform.Migrator.Features.Bootstrap.Initialize;
 using IdentityPlatform.Migrator.Features.Database;
 using IdentityPlatform.Migrator.Features.Introspection;
@@ -33,13 +34,15 @@ internal static class Setup
     internal static Task<int> RunFeaturesAsync(this IHost host)
     {
         var configuration = host.Services.GetRequiredService<IConfiguration>();
-        return configuration.SelectedOperation() switch
+        return host.Services.GetRequiredService<SelectedCommand>().Operation switch
         {
             MigratorOperation.Introspection => host.RegisterIntrospectionAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.Administrator => host.InitializeAdministratorAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.AdministratorProtocol => host.InitializeAdministratorProtocolAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.BrowserRegistration => host.UpgradeAdministratorBrowserRegistrationAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
-            _ => host.UpgradeDatabaseAsync()
+            MigratorOperation.Retention => host.PlanRetentionAsync(),
+            MigratorOperation.Upgrade => host.UpgradeDatabaseAsync(),
+            _ => throw new InvalidOperationException()
         };
     }
 }

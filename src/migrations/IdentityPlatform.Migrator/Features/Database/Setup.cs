@@ -19,7 +19,7 @@ internal static class Setup
     {
         var provider = DatabaseProviderRegistration.Providers.Select(builder.Configuration[ProviderSetting]);
         var platform = builder.Configuration[PlatformConnectionSetting] ?? "";
-        if (builder.Configuration.SelectedOperation() != MigratorOperation.Upgrade)
+        if (builder.Configuration.SelectedOperation() is not (MigratorOperation.Upgrade or MigratorOperation.Retention))
         {
             builder.Services.AddIdentityPersistence(provider, platform);
         }
