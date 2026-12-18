@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -7,6 +8,7 @@ namespace IdentityPlatform.Migrator.Features.Operations;
 internal static class Setup
 {
     private const string OperationSetting = "Operation";
+    private const string Retention = "audit-retention-plan";
     private const string Upgrade = "upgrade";
     private const string Administrator = "initialize-administrator";
     private const string AdministratorProtocol = "initialize-administrator-protocol";
@@ -20,6 +22,7 @@ internal static class Setup
     /// <summary>Rejects unknown operations instead of silently initializing or upgrading a database.</summary>
     internal static MigratorOperation SelectedOperation(this IConfiguration configuration) => configuration[OperationSetting] switch
     {
+        Retention => MigratorOperation.Retention,
         null or Upgrade => MigratorOperation.Upgrade,
         Introspection => MigratorOperation.Introspection,
         Administrator => MigratorOperation.Administrator,
@@ -34,7 +37,9 @@ internal static class Setup
     /// <summary>Keeps initialization logs finite and prevents either initialization operation from also changing runtime privileges.</summary>
     internal static HostApplicationBuilder AddOperationConfiguration(this HostApplicationBuilder builder)
     {
-        if (builder.Configuration.SelectedOperation() != MigratorOperation.Upgrade)
+        var command = builder.Configuration.SelectedOperation();
+        builder.Services.AddSingleton(new SelectedCommand(command));
+        if (command != MigratorOperation.Upgrade)
         {
             if (builder.Configuration[ProvisionRoles] is not (null or Disabled))
             {
@@ -51,5 +56,8 @@ internal static class Setup
 /// <summary>Enumerates the mutually exclusive one-shot operations; no initialization is implied by schema upgrade.</summary>
 internal enum MigratorOperation
 {
-    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration, Introspection
+    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration, Introspection, Retention
 }
+
+/// <summary>Keep the requested operation fixed even if a configuration source reloads after startup.</summary>
+internal sealed record SelectedCommand(MigratorOperation Operation);

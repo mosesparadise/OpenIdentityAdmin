@@ -1,0 +1,3 @@
+# Delivery plan
+
+Add an explicit one-shot operation to the existing dual-store Migrator. Pin operation selection at composition. Use the PRD's proposed 365-day audit default with strict range validation. Check both migration histories through the existing read-only readiness queries. Read at most 129 ordered events per journal and classify the first 128. Project minimal keys and checks, compare ledger partitions and detect protected references across both stores before writing any output. Use store-native timestamp units and a single bounded deadline. Test with disposable PostgreSQL and SQL Server, fixed clocks, an unconfigured store, conflicting identifiers, cutoff ties and unchanged witnesses.

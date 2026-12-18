@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M08-A audit retention planning
+## Next — M08-A audit handoff integrity
 
-Define configurable retention periods and protected dependencies. Start with a read-only eligibility report and a dry run on both providers. Preserve pending handoffs and referenced history. Deployment owners must approve applicable legal and business periods before enabling deletion. Tamper evidence, downstream forwarding and representative workload testing remain open.
+Check acknowledged private files against the journal and ledger in a bounded read-only verification pass. Report missing or changed handoffs safely, preserve suspect files and exercise recovery on both providers. Independent tamper evidence, downstream forwarding and representative workload testing remain open. Retention enforcement requires deployment-owner approval of periods, dependency treatment and legal holds.
+
+## M08-A — Audit retention planning, 18 December 2026
+
+[RP01–05](../specs/064-audit-retention-planning/tasks.md) cover the retention period, bounded journal windows, delivery state, relational and operational evidence holds, and the dual-provider dry run. The explicit Migrator command reports aggregate counts only. No deletion or production policy is enabled. See the [operator guide](operations/audit-retention.md) and [verification record](../specs/064-audit-retention-planning/verification.md).
 
 ## M08-A — Operational diagnostics, 18 December 2026
 
@@ -1025,7 +1029,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts and recovery drill delivered. Downstream forwarding, retention and tamper evidence remain open. |
+| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drill and read-only retention planning delivered. Downstream forwarding, retention enforcement and tamper evidence remain open. |
 | M08-B | Unsafe-redirect/PKCE/scope/expiry/lifetime rules, deduplicated findings/resolution, dashboards, bounded jobs, leases/concurrent workers and cleanup. |
 | M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
 
@@ -1063,7 +1067,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. PA01–05 add mandatory PAR for selected managed clients. IN01–05 add authenticated introspection for managed API access. RV01–05 add managed token revocation. UI01–05 complete the approved managed UserInfo profile. LO01–05 add managed web logout. IO01–05 cover managed interoperability. Deployment and official conformance results remain open. |
 | FR-10 access visibility/revocation | M06-C | Application jobs in PR124, personal and operator controls in [051](../specs/051-personal-access/verification.md) and managed subject jobs in [052](../specs/052-subject-revocation/verification.md). External logout remains separate. |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
-| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics and alerts delivered. Retention, forwarding and broader operational logging remain open |
+| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts and retention planning delivered. Retention enforcement, forwarding and broader operational logging remain open |
 | FR-13 rules/dashboard | M08-B | Planned |
 | FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
 | FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Partial: credential/protection adapter |
@@ -1086,7 +1090,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | NFR-07 availability | M09-B/C/E | Deployment/operating evidence required |
 | NFR-08 no secret leakage | Every feature, M02, M04-C/E, M09-D/E/F | Scoped evidence exists |
 | NFR-09 usability/accessibility | Every UI, M09-A | Partial: pilot keyboard/reflow/automated accessibility; qualified manual assessment and timed journeys pending |
-| NFR-10 retention | M08-A/B, M09-E | Planned |
+| NFR-10 retention | M08-A/B, M09-E | Partial. Audit dry run delivered. Deployment policy approval, legal holds, enforcement and operational log retention remain open. |
 | NFR-11 traceability/coverage | Every task, M01-C, M09-F | Partial |
 | NFR-12 visual/browser regression | Feature/nightly gates, M09-A/F | T027 pilot browser work is merged with its reproduced WebKit defect corrected; PR #12 reverified all six browser cells. Wider product/manual acceptance remains planned |
 | NFR-13 independent assurance | M01-C, M07-D, M09-D | Planned; Basic OP external dependency |
