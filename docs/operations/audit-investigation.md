@@ -63,4 +63,4 @@ Apply the `SessionAuditInvestigation` Sessions migration on each provider before
 
 The BFF accepts `journal=browser` or `journal=ticket` on `GET /bff/api/v1/audit-events`. Omit the parameter for Platform events. A cursor belongs to one journal, filter set and time window. The direct API searches only Platform events. Its `GET /api/v1/audit-events/session-access` endpoint returns only an authorization deadline.
 
-External delivery, retention, tamper evidence and broader operational diagnostics remain separate roadmap work.
+For controlled file handoff and retry, see [Audit delivery](audit-delivery.md). Downstream forwarding, retention, tamper evidence and broader operational diagnostics remain separate roadmap work.

@@ -1,4 +1,5 @@
 using IdentityPlatform.Database;
+using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
 using IdentityPlatform.Infrastructure.Features.Sessions.Browser;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,7 @@ public sealed class AdminSessionDbContext(DbContextOptions<AdminSessionDbContext
         base.OnModelCreating(modelBuilder);
         const string SessionSchema = "bff";
         modelBuilder.HasDefaultSchema(SessionSchema);
+        AuditDispatch.Configure(modelBuilder, DatabaseStore.Sessions, ProviderOptions.Provider(options).Model);
         AdminSessionModel.Configure(modelBuilder, ProviderOptions.Provider(options).Model);
         AdministratorProtocolModel.ConfigureSessions(modelBuilder, ProviderOptions.Provider(options).Model);
         BrowserSessionModel.Configure(modelBuilder, ProviderOptions.Provider(options).Model);

@@ -23,6 +23,37 @@ namespace IdentityPlatform.Migrations.PostgreSql.Sessions
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.AuditDelivery.AuditDispatch", b =>
+                {
+                    b.Property<int>("Journal")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("DeliveredAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DueAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Journal", "EventId");
+
+                    b.HasIndex("Journal", "DueAt", "EventId");
+
+                    b.ToTable("AuditDispatch", "bff", t =>
+                        {
+                            t.HasCheckConstraint("CK_AuditDispatch_State", "\"Journal\" IN (2, 3) AND \"Attempts\" BETWEEN 1 AND 6 AND ((\"DueAt\" IS NULL AND \"DeliveredAt\" IS NOT NULL) OR (\"DueAt\" IS NOT NULL AND \"DeliveredAt\" IS NULL))");
+                        });
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator.AdministratorClientStateBudget", b =>
                 {
                     b.Property<int>("Id")

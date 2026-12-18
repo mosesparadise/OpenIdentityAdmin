@@ -1,34 +1,18 @@
 using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Core.Features.Audit;
+using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Sessions.Browser;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using Microsoft.EntityFrameworkCore;
 using static IdentityPlatform.Core.Features.Audit.SessionAuditRules;
+using static IdentityPlatform.Infrastructure.Features.AuditDelivery.AuditProjection;
 
 namespace IdentityPlatform.Admin.Bff.Features.Audit;
 
 /// <summary>Read only the requested BFF journal between two live platform authorization checks.</summary>
 internal static class SessionAuditReader
 {
-    private const string Actor = "unattributed", BrowserTarget = "browser-session", TicketTarget = "session-ticket";
-    private static readonly Dictionary<BrowserMutation, string> BrowserActions = new()
-    {
-        [BrowserMutation.Start] = Started,
-        [BrowserMutation.Reserve] = Reserved,
-        [BrowserMutation.Establish] = Established,
-        [BrowserMutation.Deny] = Denied,
-        [BrowserMutation.Logout] = Logout,
-        [BrowserMutation.RemotePending] = Pending,
-        [BrowserMutation.Return] = Returned
-    };
-    private static readonly Dictionary<SessionMutation, string> TicketActions = new()
-    {
-        [SessionMutation.Create] = Created,
-        [SessionMutation.Renew] = Renewed,
-        [SessionMutation.Revoke] = Revoked
-    };
-
     /// <summary>Project only seek keys, operation and correlation material in SQL.</summary>
     private sealed class Row<T>
     {
@@ -128,9 +112,8 @@ internal static class SessionAuditReader
             source = source.Where(row => row.OccurredAt < boundary || row.OccurredAt == boundary && row.Id.CompareTo(query.Id) < 0);
         }
         var rows = await source.OrderByDescending(row => row.OccurredAt).ThenByDescending(row => row.Id).Take(query.Size + 1).ToListAsync(token);
-        var items = rows.Take(query.Size).Select(row => new AuditEntry(new(row.OccurredAt, TimeSpan.Zero),
-            actions[row.Operation], Committed, Actor, null, target, null, AuditRules.Correlation(row.Correlation),
-            row.Related is { } related ? AuditRules.Correlation(related) : null)).ToArray();
+        var items = rows.Take(query.Size).Select(row => AuditProjection.Session(row.OccurredAt,
+            actions[row.Operation], target, row.Correlation, row.Related)).ToArray();
         var next = rows.Count > query.Size ? query.Position(from, until, rows[query.Size - 1].OccurredAt, rows[query.Size - 1].Id) : null;
         return new(items, DateTimeOffset.FromUnixTimeSeconds(from), DateTimeOffset.FromUnixTimeSeconds(until), query.Size, next, expiry);
     }

@@ -1,0 +1,1 @@
+- [x] Approved boundaries, opt-in destination, failure semantics and two-provider evidence identified. No changes to protocol or browser operations.

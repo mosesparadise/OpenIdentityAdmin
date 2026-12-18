@@ -1,0 +1,3 @@
+# Delivery plan
+
+Keep both database grants intact. Map a separate delivery ledger in each schema. The Worker handles platform events. The BFF handles browser and ticket events. Discover missing work by journal and event ID and seek due retries independently. Persist a fenced lease before writing. Publish deterministic private JSON with a no-overwrite rename, verify replay bytes and acknowledge conditionally. Bound each cycle and isolate failures. Observe progress and degraded delivery without logging payloads or paths. Test paired schema upgrades, competing instances, stale completions, file conflicts and recovery using real providers.
