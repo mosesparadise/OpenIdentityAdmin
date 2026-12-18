@@ -4,9 +4,28 @@ Sign in to the administrator workspace and open **Audit history** at `/audit`. T
 
 1. Start with the last seven days or enter both UTC bounds. The start is inclusive and the end is exclusive. Use whole seconds and a maximum of 31 days.
 2. Choose an exact action or outcome, or enter the full actor or target GUID. Case matters for event labels. For example, choose `ApplicationCreated` and enter the application's platform ID as the target. A client ID, username or email address is not a platform ID.
-3. Select **Search**. Editing a filter hides the previous results. **Clear filters** starts a fresh seven-day search.
+3. Select **Search**. Editing a filter clears the previous results. **Clear filters** starts a fresh seven-day search.
 4. Compare the **Correlation** and **Related** values across events. Matching references indicate shared or linked operations. Each event has its own outcome. A reference is derived from the internal correlation ID and cannot be submitted as a recovery or registration code.
 5. Use **Next page** or **Previous page** to read more. Results expire at the earlier of the browser and API deadlines. Search again to recheck access.
+
+## Diagnose a search
+
+Choose **Open report and export** from any results page. The report starts with the newest match for the applied filters and the exact UTC interval shown on the search. It reads up to 100 events. **Latest 100 matches. More events exist.** means the totals describe only that sample. Narrow the search window when you need more detail. **Back to events** rereads the original page.
+
+- **Events by action** and **Events by outcome** show the count for each exact label. A lowercase outcome and a capitalized outcome may come from different event producers.
+- **Activity by UTC date** shows active days in chronological order. Each bar shows that day's share of the sample. Select a day to inspect its events.
+- **Trace reference** or **Trace related reference** finds events with that value in either reference field. This follows one link within the current report. An absent match cannot rule out events outside the sample or in a separate store.
+
+Each selection replaces the preceding one. **Show all events** clears the selection. **Show more events** expands the visible list without changing the selected count.
+
+## Save a selection
+
+Review the **Selected events** count before using **Download JSON** or **Download CSV**. The file includes every selected row, including collapsed rows. Each download rechecks the original search against current permissions. If access expires or the sample changes, run the search again and review the new selection. A download request does not establish that the browser saved the file.
+
+- `audit-events.json` contains the UTC interval, the full sample size, a truncation flag and an `events` array for the selection. Compare the array length with `sampleSize` to distinguish a selection from the full sample.
+- `audit-events.csv` contains one header and one row per selected event. It omits sample metadata. Blank optional fields correspond to null values in JSON. Import identifiers and references as text to preserve them exactly.
+
+The files use the same nine fields displayed in the report. Browser session data, expiry times, filters and cursors are excluded. Even redacted files can link activity to an account. Save only what is needed, restrict access to the file and remove it under the applicable deletion policy. Signing out or withdrawing access cannot recall a downloaded copy.
 
 ## API clients
 
@@ -28,4 +47,4 @@ Apply the `AuditInvestigation` Platform migration with the existing migrator. It
 
 The source is the Platform security audit journal. A null ID means no public identifier is available. Private registration selectors, session digests, raw correlation IDs, protocol client names and operation payloads stay out of the projection. A label of `withheld` means its vocabulary has not been approved for display.
 
-This view excludes separate browser session-store delivery records. Export, external delivery, retention, tamper evidence and diagnostic tooling remain separate roadmap work.
+This view excludes separate browser session-store delivery records. External delivery, retention, tamper evidence and broader operational diagnostics remain separate roadmap work.

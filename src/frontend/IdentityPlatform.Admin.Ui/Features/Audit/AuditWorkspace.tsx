@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { AuditEvents, AuditReport, stamp } from "./AuditReport";
+import { reportQuery } from "./report";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
 import { actions, outcomes, read, identifier, signIn, type Page, type Query } from "./client";
@@ -23,19 +25,24 @@ export function AuditWorkspace({ session, check }: { session: SessionState; chec
   return <History key={session.subject} expires={session.expires} />;
 }
 
-const stamp = (text: string) => text.slice(0, 19).replace("T", " ");
 function History({ expires }: { expires: number }) {
   const [search, setSearch] = useState<{ query: Query; cursors: string[] }>({ query: {}, cursors: [] });
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<Page | string>();
   const heading = useRef<HTMLHeadingElement>(null);
   const { query, cursors } = search;
+  const report = query.pageSize !== undefined;
   const page = !draft && typeof result === "object" ? result : undefined;
   const deadline = Math.min(expires, page ? Date.parse(page.expiresAt) : expires);
 
+  function edit(message: string) {
+    setResult(undefined);
+    setDraft(message);
+  }
+
   function load(query: Query, cursors: string[] = []) {
     if ((query.actor && !identifier(query.actor)) || (query.target && !identifier(query.target))) {
-      setDraft("Enter a nonzero GUID for each ID or leave it blank.");
+      edit("Enter a nonzero GUID for each ID or leave it blank.");
       heading.current?.focus();
       return;
     }
@@ -45,26 +52,32 @@ function History({ expires }: { expires: number }) {
     heading.current?.focus();
   }
   useEffect(() => {
+    if (draft) return;
     const controller = new AbortController();
-    void read({ ...query, cursor: cursors.at(-1) }, controller.signal).then(value => {
+    void read({ ...query, cursor: report ? undefined : cursors.at(-1) }, controller.signal).then(value => {
       if (!controller.signal.aborted && Date.now() < expires) setResult(value);
     }).catch(() => { if (!controller.signal.aborted) setResult("Audit history is unavailable."); });
     return () => controller.abort();
-  }, [search, expires]);
+  }, [search, expires, draft]);
   useEffect(() => {
     const timer = window.setTimeout(() => setResult("Audit results expired. Search again to check access."), Math.max(0, deadline - Date.now()));
     return () => window.clearTimeout(timer);
   }, [deadline]);
 
+  function discard(message: string) {
+    setResult(message);
+    heading.current?.focus();
+  }
+
   function turn(positions: string[]) {
-    if (page) load({ ...query, from: page.from.slice(0, 19) + "Z", until: page.until.slice(0, 19) + "Z" }, positions);
+    if (page) load({ ...query, pageSize: undefined, from: page.from.slice(0, 19) + "Z", until: page.until.slice(0, 19) + "Z" }, positions);
   }
   return <section className="applications-card audit">
     <h2>Search platform events</h2>
     <p>Leave both dates blank for the last seven days, or choose up to 31 days. The end time is excluded.</p>
     <p id="audit-help">Use full IDs with hyphens, for example 12345678-1234-1234-1234-123456789abc.</p>
     <form className="application-filters audit-filters" autoComplete="off"
-      onChange={() => setDraft("Filters changed. Search to see matching events.")} onSubmit={event => {
+      onChange={() => edit("Filters changed. Search to see matching events.")} onSubmit={event => {
       event.preventDefault(); load(filters(event.currentTarget));
     }} onReset={() => load({})}>
       <div><label htmlFor="from">From (UTC)</label><input type="datetime-local" step="1" name="from" id="from" /></div>
@@ -77,26 +90,21 @@ function History({ expires }: { expires: number }) {
       <div><label htmlFor="target">Target ID</label><input name="target" id="target" aria-describedby="audit-help" spellCheck={false} /></div>
       <div className="actions"><Button type="submit">Search</Button><Button type="reset" secondary>Clear filters</Button></div>
     </form>
-    <h2 tabIndex={-1} ref={heading}>Events</h2>
+    <h2 tabIndex={-1} ref={heading}>{report && !draft ? "Audit report" : "Events"}</h2>
     <p role="status">{draft || (typeof result === "string" ? result : !page ? "Loading events…" :
-      (page.items.length ? "Page " + (cursors.length + 1) : "No matching events") +
+      (!page.items.length ? "No matching events" : !report ? "Page " + (cursors.length + 1) :
+        page.nextCursor ? "Latest 100 matches. More events exist." : "All matches (" + page.items.length + ")") +
         " · " + stamp(page.from) + " to " + stamp(page.until) + " UTC")}</p>
     {!draft && result === signIn && <Button asChild><a href="/bff/login">Sign in again</a></Button>}
-    {page && <>
-      <ol aria-label="Audit events">{page.items.map((row, index) => <li key={index}>
-        <div className="audit-summary"><h3>{row.action}</h3><span>{row.outcome}</span>
-          <time dateTime={row.occurredAt}>{stamp(row.occurredAt)} UTC</time></div>
-        <dl>
-          <dt>Actor</dt><dd>{row.actorType} {row.actorId}</dd>
-          <dt>Target</dt><dd>{row.targetType} {row.targetId}</dd>
-          <dt>Correlation</dt><dd><code>{row.correlation}</code></dd>
-          {row.relatedCorrelation && <><dt>Related</dt><dd><code>{row.relatedCorrelation}</code></dd></>}
-        </dl>
-      </li>)}</ol>
+    {page && (report ? <AuditReport page={page} query={query} deadline={deadline} close={() => turn(cursors)} discard={discard} /> : <>
+      {page.items.length > 0 && <div className="actions">
+        <Button secondary onClick={() => load(reportQuery(query, page), cursors)}>Open report and export</Button>
+      </div>}
+      <AuditEvents rows={page.items} />
       <div className="actions">
         {cursors.length > 0 && <Button secondary onClick={() => turn(cursors.slice(0, -1))}>Previous page</Button>}
         {page.nextCursor && <Button onClick={() => turn([...cursors, page.nextCursor!])}>Next page</Button>}
       </div>
-    </>}
+    </>)}
   </section>;
 }

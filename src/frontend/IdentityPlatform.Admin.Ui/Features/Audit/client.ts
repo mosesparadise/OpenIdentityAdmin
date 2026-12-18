@@ -5,6 +5,7 @@ import { utc } from "../Applications/Editor/input";
 import { object } from "../Collection/observation";
 
 export type Page = components["schemas"]["AuditPage"];
+export const reportSize = 100;
 export type Query = NonNullable<operations["ListBrowserAuditEvents"]["parameters"]["query"]>;
 declare const AUDIT_ACTIONS: NonNullable<Query["action"]>[];
 declare const AUDIT_OUTCOMES: NonNullable<Query["outcome"]>[];
@@ -26,18 +27,19 @@ function identity(type: string, id: string | null, identified: string[], anonymo
 
 function valid(page: Page, query: Query, now: number) {
   if (!object(page, ["items", "pageSize", "nextCursor", "expiresAt", "from", "until"])) return false;
-  const start = utc(page.from), end = utc(page.until);
+  const start = utc(page.from), end = utc(page.until), size = query.pageSize ?? 25;
   let previous = end;
-  return start >= 0 && start < end && end - start <= 31 * 86400000 &&
+  return start >= 0 && start < end && start % 1000 === 0 && end % 1000 === 0 &&
+    end - start <= (query.from ? 31 : 7) * 86400000 &&
     (!query.from || start === utc(query.from)) && (!query.until || end === utc(query.until)) &&
-    utc(page.expiresAt) > now && utc(page.expiresAt) <= now + 300000 && page.pageSize === 25 &&
+    utc(page.expiresAt) > now && utc(page.expiresAt) <= now + 300000 && (size === 25 || size === reportSize) && page.pageSize === size &&
     Array.isArray(page.items) && page.items.length <= page.pageSize &&
     (page.nextCursor === null || (page.items.length === page.pageSize && typeof page.nextCursor === "string" &&
       page.nextCursor !== query.cursor && /^\d{1,12}\.\d{1,12}\.\d{1,12}\.[0-9a-f]{32}\.[0-9A-F]{64}$/u.test(page.nextCursor))) &&
     page.items.every(row => {
       if (!object(row, ["occurredAt", "action", "outcome", "actorType", "actorId", "targetType", "targetId", "correlation", "relatedCorrelation"])) return false;
       const instant = utc(row.occurredAt);
-      if (!(instant >= start && instant < end && instant <= previous)) return false;
+      if (!(instant % 1000 === 0 && instant >= start && instant < end && instant <= previous)) return false;
       previous = instant;
       return (row.action === "withheld" || actions.some(value => value === row.action)) &&
         (row.outcome === "withheld" || outcomes.some(value => value === row.outcome)) &&

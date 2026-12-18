@@ -1,0 +1,1 @@
+- [x] Report scope, truncation, linked references, private field exclusion, reauthorization, stale data, cancellation, expiry, responsive presentation and provider evidence are explicit.

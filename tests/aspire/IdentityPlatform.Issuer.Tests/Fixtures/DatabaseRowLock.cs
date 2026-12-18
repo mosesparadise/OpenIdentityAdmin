@@ -69,24 +69,38 @@ public sealed class DatabaseRowLock : IAsyncDisposable
         }
     }
 
+    private const string PostgreSql = "PostgreSql", BlockerParameter = "blocker";
+    private const int WaitSeconds = 4, CommandSeconds = 5, PollMilliseconds = 25;
+    private const string PostgresWait = "SELECT pid, CASE WHEN ltrim(query) LIKE 'UPDATE%' THEN 1 ELSE 0 END FROM pg_stat_activity WHERE datname=current_database() AND usename='platform_runtime' AND @blocker = ANY(pg_blocking_pids(pid))";
+    private const string SqlWait = "SELECT CAST(r.session_id AS int), CASE WHEN r.command='UPDATE' THEN 1 ELSE 0 END FROM sys.dm_exec_requests r JOIN sys.dm_exec_sessions s ON r.session_id=s.session_id WHERE r.blocking_session_id=@blocker AND s.login_name='platform_runtime'";
+
+    /// <summary>Confirm a PostgreSQL waiter in a fresh statement before reporting which command the held lock blocked.</summary>
     public async Task<BlockedCommand> WaitForRuntimeAsync(CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        deadline.CancelAfter(TimeSpan.FromSeconds(4));
+        deadline.CancelAfter(TimeSpan.FromSeconds(WaitSeconds));
+        int? observed = null;
         while (true)
         {
             await using var command = observations.Database.GetDbConnection().CreateCommand();
-            command.CommandTimeout = 5;
-            command.CommandText = provider == "PostgreSql" ?
-                "SELECT pid, CASE WHEN ltrim(query) LIKE 'UPDATE%' THEN 1 ELSE 0 END FROM pg_stat_activity WHERE usename='platform_runtime' AND @blocker = ANY(pg_blocking_pids(pid))" :
-                "SELECT CAST(r.session_id AS int), CASE WHEN r.command='UPDATE' THEN 1 ELSE 0 END FROM sys.dm_exec_requests r JOIN sys.dm_exec_sessions s ON r.session_id=s.session_id WHERE r.blocking_session_id=@blocker AND s.login_name='platform_runtime'";
-            AddParameter(command, "blocker", blocker);
+            command.CommandTimeout = CommandSeconds;
+            command.CommandText = provider == PostgreSql ? PostgresWait : SqlWait;
+            AddParameter(command, BlockerParameter, blocker);
             await using var reader = await command.ExecuteReaderAsync(deadline.Token);
             if (await reader.ReadAsync(deadline.Token))
             {
-                return new(reader.GetInt32(0), reader.GetInt32(1) == 1);
+                var session = reader.GetInt32(0);
+                // pg_stat_activity can snapshot the previous command before pg_blocking_pids sees the live wait.
+                // Read that same blocked PID again in a separate autocommit statement, accepting either command kind.
+                if (provider != PostgreSql || observed == session)
+                {
+                    return new(session, reader.GetInt32(1) == 1);
+                }
+                observed = session;
+                continue;
             }
-            await Task.Delay(25, deadline.Token);
+            observed = null;
+            await Task.Delay(PollMilliseconds, deadline.Token);
         }
     }
 

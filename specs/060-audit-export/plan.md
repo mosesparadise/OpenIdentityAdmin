@@ -1,0 +1,3 @@
+# Implementation plan
+
+Use the generated v1 BFF client for one explicit 100-row read with the applied time boundaries and filters, without the list cursor. Enforce response size, window, ordering, finite labels, ID types, references and deadlines. Aggregate only the returned sample. Use exact local selections and text totals with accessible controls. Exports compare the complete reviewed sample with one fresh read and use an explicit nine-field projection. Abort pending work on navigation. Keep download URLs ephemeral. Check the real workspace and files on PostgreSQL and SQL Server, Chromium and WebKit. The existing API, Swagger UI and Scalar contracts stay unchanged.

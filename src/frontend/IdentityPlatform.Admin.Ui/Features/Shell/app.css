@@ -181,3 +181,14 @@
   .audit dl { grid-template-columns: 1fr; }
   .audit time { margin-left: 0; }
 }
+
+.audit-report p { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.audit-days { margin: 12px 0 28px; display: grid; gap: 4px; }
+.audit-days button { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 44px; cursor: pointer;
+  background: var(--page); border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+.audit-days button:hover, .audit-days button[aria-pressed="true"] { border-color: var(--accent); }
+.audit-days time { margin: 0; color: var(--text); }
+.audit-days progress { flex: 1; min-width: 0; width: 0; height: 12px; accent-color: var(--accent); }
+.audit-selection { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.audit-report dd .button { display: flex; margin: 6px 0; }
+.audit-report .button:disabled { cursor: wait; }
