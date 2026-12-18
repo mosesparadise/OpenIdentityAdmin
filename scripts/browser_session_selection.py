@@ -3,7 +3,7 @@ from administrator_group_selection import administrator_execution_invocations, g
 
 
 def browser_session_invocations(matrix, provider, group=None):
-    """Require the unchanged three browser-session groups and both-provider counts."""
+    """Require the four browser-session groups and both-provider counts."""
     return group_invocations(matrix, provider, 'BrowserSessions', group)
 
 

@@ -256,21 +256,6 @@
     "Product": {
       "classes": [
         "BrowserBindingMutationTests",
-        "BrowserCallbackAdmissionTests",
-        "BrowserCallbackAuditTests",
-        "BrowserCallbackErrorTests",
-        "BrowserCallbackFailureTests",
-        "BrowserCallbackMutationTests",
-        "BrowserCallbackRaceTests",
-        "BrowserCallbackReplacementTests",
-        "BrowserCallbackTests",
-        "BrowserLoginAuditTests",
-        "BrowserLoginDisposalTests",
-        "BrowserLoginFailureTests",
-        "BrowserLoginNativeTests",
-        "BrowserLoginRaceTests",
-        "BrowserLoginReplacementTests",
-        "BrowserLoginTests",
         "BrowserLogoutCookieTests",
         "BrowserLogoutFailureTests",
         "BrowserLogoutFramingTests",
@@ -289,8 +274,31 @@
         "BrowserSessionStatusTests"
       ],
       "counts": {
-        "PostgreSql": 98,
-        "SqlServer": 98
+        "PostgreSql": 54,
+        "SqlServer": 54
+      }
+    },
+    "SignIn": {
+      "classes": [
+        "BrowserCallbackAdmissionTests",
+        "BrowserCallbackAuditTests",
+        "BrowserCallbackErrorTests",
+        "BrowserCallbackFailureTests",
+        "BrowserCallbackMutationTests",
+        "BrowserCallbackRaceTests",
+        "BrowserCallbackReplacementTests",
+        "BrowserCallbackTests",
+        "BrowserLoginAuditTests",
+        "BrowserLoginDisposalTests",
+        "BrowserLoginFailureTests",
+        "BrowserLoginNativeTests",
+        "BrowserLoginRaceTests",
+        "BrowserLoginReplacementTests",
+        "BrowserLoginTests"
+      ],
+      "counts": {
+        "PostgreSql": 44,
+        "SqlServer": 44
       }
     },
     "Lifecycle": {

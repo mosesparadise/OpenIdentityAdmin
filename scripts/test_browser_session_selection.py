@@ -35,8 +35,8 @@ class BrowserSessionSelectionTests(unittest.TestCase):
         self.assertEqual(3303, len(self.catalogue))
         for provider in ('PostgreSql', 'SqlServer'):
             self.verify(provider)
-            self.assertEqual([('Foundations', 167), ('Product', 98), ('Lifecycle', 57)], browser_session_invocations(self.matrix, provider))
-            for group, count in (('Foundations', 167), ('Product', 98), ('Lifecycle', 57)):
+            self.assertEqual([('Foundations', 167), ('Product', 54), ('SignIn', 44), ('Lifecycle', 57)], browser_session_invocations(self.matrix, provider))
+            for group, count in (('Foundations', 167), ('Product', 54), ('SignIn', 44), ('Lifecycle', 57)):
                 self.assertEqual([(group, count)], browser_session_invocations(self.matrix, provider, group))
             self.assertEqual(322, sum(map(len, self.groups[provider].values())))
             groups = list(self.groups[provider].values())
@@ -44,18 +44,20 @@ class BrowserSessionSelectionTests(unittest.TestCase):
                 for other in groups[index + 1:]:
                     self.assertFalse(group.keys() & other.keys())
         self.assertEqual(41, len(self.matrix['browser_session_groups']['Foundations']['classes']))
-        self.assertEqual(32, len(self.matrix['browser_session_groups']['Product']['classes']))
+        self.assertEqual(17, len(self.matrix['browser_session_groups']['Product']['classes']))
+        self.assertEqual(15, len(self.matrix['browser_session_groups']['SignIn']['classes']))
         self.assertEqual(20, len(self.matrix['browser_session_groups']['Lifecycle']['classes']))
 
     def test_Given_UngroupedInvocation_When_Expanded_Then_AllGroupsAreExecutedAndNoStoryDisappears(self):
         for provider, total in (('PostgreSql', 1506), ('SqlServer', 1611)):
-            expected = [('BrowserSessions', 'Foundations', 167), ('BrowserSessions', 'Product', 98), ('BrowserSessions', 'Lifecycle', 57)]
+            expected = [('BrowserSessions', 'Foundations', 167), ('BrowserSessions', 'Product', 54), ('BrowserSessions', 'SignIn', 44), ('BrowserSessions', 'Lifecycle', 57)]
             self.assertEqual(expected, administrator_execution_invocations(self.matrix, provider, 'BrowserSessions'))
             all_stories = administrator_execution_invocations(self.matrix, provider)
             self.assertEqual(expected, [item for item in all_stories if item[0] == 'BrowserSessions'])
             self.assertEqual(total, sum(item[2] for item in all_stories))
             self.assertEqual(set(self.matrix['administrator_stories']), {item[0] for item in all_stories})
-            self.assertEqual([expected[1]], administrator_execution_invocations(self.matrix, provider, 'BrowserSessions', 'Product'))
+            for item in expected:
+                self.assertEqual([item], administrator_execution_invocations(self.matrix, provider, 'BrowserSessions', item[1]))
             with self.assertRaises(ValueError): administrator_execution_invocations(self.matrix, provider, 'ProtocolAdmission', 'Product')
 
     def test_Given_ManifestDrift_When_Validated_Then_OmissionsOverlapsUnknownClassesAndCountsFail(self):
@@ -113,7 +115,7 @@ class BrowserSessionSelectionTests(unittest.TestCase):
 
     def test_Given_ReviewedClasses_When_Filtered_Then_EachProviderHasPositiveExactClassClauses(self):
         for provider in ('PostgreSql', 'SqlServer'):
-            for group in ('Foundations', 'Product', 'Lifecycle'):
+            for group in ('Foundations', 'Product', 'SignIn', 'Lifecycle'):
                 expression = browser_session_filter(self.matrix, provider, group)
                 self.assertTrue(expression.startswith('Provider=' + provider + '&Category!=Browser&('))
                 actual = expression.split('&(', 1)[1][:-1].split('|')

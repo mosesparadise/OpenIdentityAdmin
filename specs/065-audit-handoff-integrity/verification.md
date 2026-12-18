@@ -30,3 +30,11 @@ Linux x64, .NET SDK 10.0.405, Docker 28.4.0 and the fixture's pinned PostgreSQL 
 - The focused Host run included the integrity, delivery configuration, retention configuration, Migrator configuration, Migrator store selection and administrator registration input tests. All 74 passed with no skips. `dotnet test --project tests/architecture/IdentityPlatform.Architecture.Tests --no-build` passed all five.
 - Complete native persistence inventory verification matched `eng/persistence-test-matrix.json`. The matrix requires 50 persistence scenarios per provider and 2,564 Host cases. The 17 selection, evidence, coverage and mutation-tool suites passed 255 checks. `python3 scripts/check_code_quality.py` passed after naming the test constants.
 - `python3 scripts/check-static-analysis.py --self-test` passed the full solution build with zero warnings and errors, formatting, style, quality checks and rejection of all three seeded defects.
+
+## CI execution deadline
+
+[Run 50400663838](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50400663838/job/155502355699) reached the 660-second process deadline in the SQL Server BrowserSessions Product group. The artifact contained an unfinished results stream. That run cannot establish acceptance. The same step took 484–619 seconds across the six preceding successful pull requests.
+
+The [test runner](../../docs/engineering/project-layout.md#administrator-browser-sessions) now separates login and callback tests into SignIn. Both providers retain the original 98 identities across Product (54) and SignIn (44). Each invocation retains the 660-second deadline and each job retains its 20-minute limit. This adds one invocation per provider and increases the required coverage reports from 122 to 124. No coverage floor changes.
+
+Local native discovery matched all 3,303 administrator identities. For each provider the new filters selected exactly the previous Product identity set without overlap, and all four groups accounted for 322 browser session cases. The browser matrix, browser session selection, administrator selection, coverage identity, bounds, gate and CI scope suites passed 120 checks.
