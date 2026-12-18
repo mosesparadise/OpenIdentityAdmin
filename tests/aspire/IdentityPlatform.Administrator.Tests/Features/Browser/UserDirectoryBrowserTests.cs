@@ -83,6 +83,7 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
         await BrowserHttpsJourney.PasswordAsync(environment, page);
         await BrowserHttpsJourney.FactorAsync(environment, page);
         await HeadingAsync(page, SignedIn);
+        await AuditBrowserJourney.RequireAsync(page, environment.Issuer.Account, RequirePresentationAsync);
     }
 
     /// <summary>Opens the Users workspace through its navigation link and requires live directory authority.</summary>

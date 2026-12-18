@@ -1,0 +1,63 @@
+import createClient from "openapi-fetch";
+import type { paths, components, operations } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
+import { bounded } from "../Applications/Editor/client";
+import { utc } from "../Applications/Editor/input";
+import { object } from "../Collection/observation";
+
+export type Page = components["schemas"]["AuditPage"];
+export type Query = NonNullable<operations["ListBrowserAuditEvents"]["parameters"]["query"]>;
+declare const AUDIT_ACTIONS: NonNullable<Query["action"]>[];
+declare const AUDIT_OUTCOMES: NonNullable<Query["outcome"]>[];
+export const actions = AUDIT_ACTIONS;
+export const outcomes = AUDIT_OUTCOMES;
+
+const guid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
+export function identifier(value: string) {
+  return guid.test(value) && value !== "00000000-0000-0000-0000-000000000000";
+}
+const reference = (value: unknown) => typeof value === "string" && /^[0-9A-F]{64}$/u.test(value);
+const actors = ["User", "account", "application", "machine"];
+const targets = ["User", "Role", "Application", "application", "Scope", "Audience", "administrator-account", "pilot-account", "SubjectGrantJob"];
+const otherActors = ["anonymous", "Visitor", "protocol-client", "local-operator", "withheld"];
+const otherTargets = ["Registration", "authorization", "administrator-browser-login", "local-session-digest", "withheld"];
+function identity(type: string, id: string | null, identified: string[], anonymous: string[]) {
+  return identified.includes(type) ? id === null || (typeof id === "string" && identifier(id)) : anonymous.includes(type) && id === null;
+}
+
+function valid(page: Page, query: Query, now: number) {
+  if (!object(page, ["items", "pageSize", "nextCursor", "expiresAt", "from", "until"])) return false;
+  const start = utc(page.from), end = utc(page.until);
+  let previous = end;
+  return start >= 0 && start < end && end - start <= 31 * 86400000 &&
+    (!query.from || start === utc(query.from)) && (!query.until || end === utc(query.until)) &&
+    utc(page.expiresAt) > now && utc(page.expiresAt) <= now + 300000 && page.pageSize === 25 &&
+    Array.isArray(page.items) && page.items.length <= page.pageSize &&
+    (page.nextCursor === null || (page.items.length === page.pageSize && typeof page.nextCursor === "string" &&
+      page.nextCursor !== query.cursor && /^\d{1,12}\.\d{1,12}\.\d{1,12}\.[0-9a-f]{32}\.[0-9A-F]{64}$/u.test(page.nextCursor))) &&
+    page.items.every(row => {
+      if (!object(row, ["occurredAt", "action", "outcome", "actorType", "actorId", "targetType", "targetId", "correlation", "relatedCorrelation"])) return false;
+      const instant = utc(row.occurredAt);
+      if (!(instant >= start && instant < end && instant <= previous)) return false;
+      previous = instant;
+      return (row.action === "withheld" || actions.some(value => value === row.action)) &&
+        (row.outcome === "withheld" || outcomes.some(value => value === row.outcome)) &&
+        identity(row.actorType, row.actorId, actors, otherActors) && identity(row.targetType, row.targetId, targets, otherTargets) &&
+        (!query.actor || row.actorId === query.actor) && (!query.target || row.targetId === query.target) &&
+        (!query.action || row.action === query.action) && (!query.outcome || row.outcome === query.outcome) &&
+        reference(row.correlation) && (row.relatedCorrelation === null || reference(row.relatedCorrelation));
+    });
+}
+
+export const signIn = "Sign in again to view audit history.";
+/** Read one authorized page without browser persistence or upstream error text. */
+export async function read(query: Query, signal: AbortSignal): Promise<Page | string> {
+  const client = createClient<paths>({ baseUrl: window.location.origin, fetch: bounded });
+  const { response, data } = await client.GET("/bff/api/v1/audit-events", {
+    credentials: "same-origin", cache: "no-store", redirect: "error", params: { query },
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])
+  });
+  if (response.status === 403) return "You do not have permission to view audit history.";
+  if (response.status === 401) return signIn;
+  if (response.status === 400) return "Use full object IDs and enter both UTC dates in order, up to 31 days apart.";
+  return response.status === 200 && data && valid(data, query, Date.now()) ? data : "Audit history is unavailable.";
+}

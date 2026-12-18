@@ -23,6 +23,7 @@ public sealed class LocalDemoHostTests(LocalDemoFixture fixture) : IClassFixture
     private const string AlivePath = "/alive";
     private const string UnknownPath = "/unknown";
     private const string UnknownApiPath = "/bff/api/v1/unknown";
+    private const string WorkspaceAudit = "/audit";
     private const string WorkspaceRoles = "/roles";
     private const string ScalarPath = "/scalar";
     private const string SwaggerPath = "/swagger";
@@ -31,7 +32,7 @@ public sealed class LocalDemoHostTests(LocalDemoFixture fixture) : IClassFixture
     private const string InvalidCallback = "/bff/callback?unexpected=synthetic";
     private const string SetCookieHeader = "Set-Cookie";
     private const int ClientErrorThreshold = 400;
-    private static readonly string[] ProtectedPaths = ["/bff/api/v1/users", "/bff/api/v1/roles", "/openapi/v1.json", "/openapi/bff-v1.json", "/docs/scalar/", "/docs/swagger/index.html"];
+    private static readonly string[] ProtectedPaths = ["/bff/api/v1/audit-events", "/bff/api/v1/users", "/bff/api/v1/roles", "/openapi/v1.json", "/openapi/bff-v1.json", "/docs/scalar/", "/docs/swagger/index.html"];
     /// <summary>Live operational and unknown routes cannot trigger unowned native authentication, even when the demo is enabled.</summary>
     [Theory]
     [InlineData(false)]
@@ -55,7 +56,7 @@ public sealed class LocalDemoHostTests(LocalDemoFixture fixture) : IClassFixture
                 using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
                 Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
             }
-            foreach (var path in new[] { WorkspacePath, WorkspaceSession, WorkspaceUsers, WorkspaceRoles, WorkspaceAsset })
+            foreach (var path in new[] { WorkspacePath, WorkspaceSession, WorkspaceUsers, WorkspaceRoles, WorkspaceAudit, WorkspaceAsset })
             {
                 using var workspace = await client.GetAsync(path, TestContext.Current.CancellationToken);
                 Assert.Equal(enabled ? HttpStatusCode.OK : HttpStatusCode.NotFound, workspace.StatusCode);

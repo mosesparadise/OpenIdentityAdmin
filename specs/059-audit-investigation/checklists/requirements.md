@@ -1,0 +1,1 @@
+- [x] Distinguish protected platform investigation, independent delivery records, denied and expired reads, UTC search, redaction, continuation stability and migration evidence.

@@ -2143,6 +2143,12 @@ namespace IdentityPlatform.Migrations.PostgreSql.Platform
 
                     b.HasIndex("OccurredAt");
 
+                    b.HasIndex("OccurredAt", "Id");
+
+                    b.HasIndex("ActorId", "OccurredAt", "Id");
+
+                    b.HasIndex("TargetId", "OccurredAt", "Id");
+
                     b.ToTable("SecurityAuditIntent", "platform");
                 });
 
