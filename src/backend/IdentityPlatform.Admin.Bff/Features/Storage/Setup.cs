@@ -4,7 +4,6 @@ using IdentityPlatform.Infrastructure.Features.Health;
 using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
-using OpenTelemetry.Metrics;
 
 namespace IdentityPlatform.Admin.Bff.Features.Storage;
 

@@ -3,7 +3,6 @@ using IdentityPlatform.Infrastructure.Features.Health;
 using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Worker.Composition;
-using OpenTelemetry.Metrics;
 
 namespace IdentityPlatform.Worker.Features.Storage;
 
