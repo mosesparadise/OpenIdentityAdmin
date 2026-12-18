@@ -1,0 +1,8 @@
+[
+  "Given a later audit page, a report freezes the applied filters without a cursor",
+  "Given case-distinct outcomes and linked operations, diagnostics select exact matches in journal order",
+  "Given a selection, both file formats omit private fields and prevent spreadsheet execution",
+  "Given malformed, private or mismatched projections, the browser rejects the entire report",
+  "Given denial, expiry, cancellation or changed data, a download never creates a file",
+  "Given an unchanged fresh read, dispatch one file and revoke its temporary URL"
+]

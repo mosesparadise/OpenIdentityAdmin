@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M08-A audit export and diagnostics
+## Next — M08-A session-store audit coverage
 
-Define bounded export and diagnostics using the same restricted projection. Keep session-store coverage, delivery and outbox recovery, retention, tamper evidence and representative workload testing open.
+Extend restricted investigation to the separate administrator session audit records. Preserve store ownership, live authorization and redaction. Delivery and outbox recovery, broader operational diagnostics, retention, tamper evidence and representative workload testing remain open.
+
+## M08-A — Audit reports and export, 18 December 2026
+
+[AR01–05](../specs/060-audit-export/tasks.md) cover action and outcome counts, UTC activity, linked references, JSON downloads and spreadsheet-safe CSV downloads. Reports cover up to 100 matches in the applied Platform search. See the [operator guide](operations/audit-investigation.md) and [verification record](../specs/060-audit-export/verification.md).
 
 ## M08-A — Platform audit investigation, 18 December 2026
 
@@ -1009,7 +1013,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M08-A | Platform audit search, redaction and investigation delivered. Export, diagnostics, separate session events, delivery/outbox behavior, retention and tamper evidence remain open. |
+| M08-A | Platform audit search, bounded diagnostics and restricted JSON/CSV export delivered. Separate session events, operational diagnostics, delivery/outbox behavior, retention and tamper evidence remain open. |
 | M08-B | Unsafe-redirect/PKCE/scope/expiry/lifetime rules, deduplicated findings/resolution, dashboards, bounded jobs, leases/concurrent workers and cleanup. |
 | M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
 
@@ -1047,7 +1051,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. PA01–05 add mandatory PAR for selected managed clients. IN01–05 add authenticated introspection for managed API access. RV01–05 add managed token revocation. UI01–05 complete the approved managed UserInfo profile. LO01–05 add managed web logout. IO01–05 cover managed interoperability. Deployment and official conformance results remain open. |
 | FR-10 access visibility/revocation | M06-C | Application jobs in PR124, personal and operator controls in [051](../specs/051-personal-access/verification.md) and managed subject jobs in [052](../specs/052-subject-revocation/verification.md). External logout remains separate. |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
-| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted platform investigation delivered. Export, retention and broader audit delivery remain open |
+| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform investigation, sample diagnostics and export delivered. Session-store coverage, retention and broader audit delivery remain open |
 | FR-13 rules/dashboard | M08-B | Planned |
 | FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
 | FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Partial: credential/protection adapter |

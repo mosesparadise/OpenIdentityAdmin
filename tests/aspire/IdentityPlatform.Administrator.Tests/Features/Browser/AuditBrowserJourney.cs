@@ -11,7 +11,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 internal static class AuditBrowserJourney
 {
     private const string Audit = "Audit history", Action = "Action", ActorLabel = "Actor ID", Created = "UserCreated";
-    private const string Actor = "2ad5c9b0-d145-48fc-9ad2-d1ea71267e90", User = "User", Accepted = "Accepted";
+    internal const string Actor = "2ad5c9b0-d145-48fc-9ad2-d1ea71267e90", User = "User", Accepted = "Accepted";
     private const string Search = "Search", Next = "Next page", Previous = "Previous page", Rows = "ol[aria-label='Audit events'] > li";
     private const string Forbidden = "You do not have permission to view audit history.";
     private const int PageSize = 25;
@@ -19,19 +19,7 @@ internal static class AuditBrowserJourney
     /// <summary>Filter tied records, revisit the first page, and ensure a denied refresh removes every previously visible record.</summary>
     internal static async Task RequireAsync(IPage page, GovernanceScenario scenario, Func<IPage, Task> presentation)
     {
-        await using var scope = scenario.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
-        db.AddRange(Enumerable.Range(0, PageSize + 1).Select(_ => new SecurityAuditIntent
-        {
-            Event = Created,
-            ActorType = User,
-            ActorId = Actor,
-            TargetType = User,
-            TargetId = Guid.NewGuid().ToString(),
-            Outcome = Accepted,
-            OccurredAt = scenario.Journey.Clock.Now.ToUnixTimeSeconds()
-        }));
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await SeedAsync(scenario);
         await GrantState.SetMembershipsAsync(scenario, GrantCases.Auditor);
         await page.GetByRole(AriaRole.Link, new()
         {
@@ -53,13 +41,41 @@ internal static class AuditBrowserJourney
         await Assertions.Expect(rows.First).ToContainTextAsync(Actor);
         Assert.DoesNotContain(Actor, page.Url);
         await presentation(page);
+        await AuditReportJourney.TraceAsync(page, presentation);
+        await Assertions.Expect(rows).ToHaveCountAsync(1);
         await ClickAsync(page, Previous);
         await Assertions.Expect(rows).ToHaveCountAsync(PageSize);
+        await AuditReportJourney.ExportAsync(page);
         await GrantState.SetMembershipsAsync(scenario, GrantCases.Identity);
+        await AuditReportJourney.DenyAsync(page);
+        await Assertions.Expect(rows).ToHaveCountAsync(0);
         await ClickAsync(page, Search);
         await Assertions.Expect(page.GetByText(Forbidden)).ToBeVisibleAsync();
         await Assertions.Expect(rows).ToHaveCountAsync(0);
         await GrantState.SetMembershipsAsync(scenario, GrantCases.Platform);
+    }
+
+    /// <summary>Seed two UTC dates and a shared reference linked to an earlier event.</summary>
+    private static async Task SeedAsync(GovernanceScenario scenario)
+    {
+        await using var scope = scenario.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var correlation = Guid.NewGuid();
+        var now = scenario.Journey.Clock.Now;
+        db.AddRange(Enumerable.Range(0, PageSize + 1).Select(index => new SecurityAuditIntent
+        {
+            Event = Created,
+            ActorType = User,
+            ActorId = Actor,
+            TargetType = User,
+            TargetId = Guid.NewGuid().ToString(),
+            Outcome = Accepted,
+            OccurredAt = (index == PageSize ? now.AddDays(-1) : now).ToUnixTimeSeconds(),
+            CorrelationId = index == PageSize ? Guid.NewGuid() : correlation,
+            RelatedCorrelationId = index == PageSize ? correlation : null
+        }));
+        AuditReportJourney.Seed(db, now);
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
     /// <summary>Never put a pasted non-ID in the URL, even for an otherwise authorized search.</summary>
@@ -84,7 +100,7 @@ internal static class AuditBrowserJourney
     }
 
     /// <summary>Use each visible navigation or search control by its accessible name.</summary>
-    private static Task ClickAsync(IPage page, string label) =>
+    internal static Task ClickAsync(IPage page, string label) =>
         page.GetByRole(AriaRole.Button, new()
         {
             Name = label,
