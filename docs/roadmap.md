@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M07-D protocol interoperability
+## Next — M08-A audit investigation
 
-Build the endpoint, grant and transport matrix against discovery. Verify methods, content types, errors and claims, then cover proxy and rate-limit behavior and applicable conformance automation. External certification and publication remain separate.
+Start restricted audit search and investigation with permission checks, redacted results, deterministic paging and provider evidence. Track export, delivery, retention and tamper evidence within M08-A.
+
+## M07-D — Protocol interoperability, 18 December 2026
+
+[IO01–05](../specs/058-protocol-interoperability/tasks.md) cover endpoint-specific discovery, supported grants and claims, transport and error handling, direct TLS forwarding isolation, local admission limits and private Config OP automation. See the [endpoint matrix](operations/protocol-interoperability.md), [runner prerequisites](operations/config-op.md) and [verification record](../specs/058-protocol-interoperability/verification.md). Live suite evidence, deployment proxy tests, distributed capacity and certification remain open.
 
 ## M07-C — Managed RP-initiated logout, 17 December 2026
 
@@ -993,7 +997,7 @@ Prerequisites: milestones 003–006. Implement earlier subsets when required by 
 | M07-A | PR149 delivers the milestone 004 client-credentials subset. A confidential service authenticates with HTTP Basic and receives a machine-subject access token for one assigned API audience. PR150 adds signed client assertions against the current registered public key. |
 | M07-B | PR152 delivers public device authorization, issuer-hosted confirmation, paced polling, denial, expiry and one-time redemption. PA01–05 add client-specific mandatory PAR beyond the fixed BFF, including authentication, one-browser binding, expiry and direct-request denial. |
 | M07-C | IN01–05 deliver audience-bound managed access-token introspection. RV01–05 add client revocation of individual access tokens and offline families. UI01–05 complete the approved managed UserInfo profile. LO01–05 add RP-initiated logout for explicitly registered shared-secret web clients, including browser ownership, native ID token hints, exact redirects, confirmation and CSRF protection. |
-| M07-D | Endpoint/grant/method/content-type/error/claims/interoperability matrix, reverse-proxy/rate-limit evidence, accurate discovery and applicable official conformance automation. Password, implicit and hybrid stay disabled. |
+| M07-D | IO01–05 deliver the [managed interoperability matrix](operations/protocol-interoperability.md), endpoint-specific metadata, forwarding isolation and local rate checks, and the [Config OP runner](operations/config-op.md). Password, implicit and hybrid stay disabled. Verify the actual deployment and run official plans before release. |
 
 ## Milestone 008 — Audit and configuration health (planned)
 
@@ -1036,7 +1040,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-06 roles/permissions | M02-A/D, M05-A | Role discovery, creation, assignment and removal for ordinary users are accepted. Ordinary account claim assignment is accepted under FR-05. Issuer-confirmed permission removal and restoration are accepted for the three specialist roles. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Pilot login and lockout, administrator TOTP enrollment and restricted recovery, ordinary account address confirmation, administrator-assisted and optional self-service password reset, and optional public registration are accepted. Ordinary TOTP, recovery codes and passkey management are accepted. Administrator passkeys are accepted. [Complete loss of proof](operations/credential-loss.md) has no support override. |
 | FR-08 consent/grants | M06-A/C | Managed consent in [048](../specs/048-consent-policies/verification.md) extends PR134. PR124 covers application-wide grant revocation. Managed personal withdrawal is covered in [051](../specs/051-personal-access/verification.md). |
-| FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. PA01–05 add mandatory PAR for selected managed clients. IN01–05 add authenticated introspection for managed API access. RV01–05 add managed token revocation. UI01–05 complete the approved managed UserInfo profile. LO01–05 add managed web logout. M07-D interoperability and external conformance remain open. |
+| FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. PA01–05 add mandatory PAR for selected managed clients. IN01–05 add authenticated introspection for managed API access. RV01–05 add managed token revocation. UI01–05 complete the approved managed UserInfo profile. LO01–05 add managed web logout. IO01–05 cover managed interoperability. Deployment and official conformance results remain open. |
 | FR-10 access visibility/revocation | M06-C | Application jobs in PR124, personal and operator controls in [051](../specs/051-personal-access/verification.md) and managed subject jobs in [052](../specs/052-subject-revocation/verification.md). External logout remains separate. |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
 | FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; operational search/export/retention and broader audit delivery remain open |
@@ -1052,7 +1056,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-22 engineering | Every task, M01-G | Ongoing |
 | FR-23 AI instructions | M01-A; evaluation per feature | Initial install/evaluation done; ongoing use |
 | FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; controlled mail and federation fixtures exercise account journeys. The actual Windows walkthrough remains open |
-| FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified; no assessed controls or certification |
+| FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified. Private Config OP automation available. Official results and assessed controls remain open |
 | NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist; independent assessment pending |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
 | NFR-03 reference workload | M09-C | Planned |

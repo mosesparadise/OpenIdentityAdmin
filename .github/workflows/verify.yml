@@ -55,6 +55,7 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check_assurance.py
       - run: python3 scripts/test_assurance.py
+      - run: python3 scripts/test_config_op.py
   static-analysis:
     needs: scope
     if: needs.scope.outputs.scope == 'full'

@@ -61,7 +61,7 @@ internal static class AccountProtection
 
     /// <summary>Identifies account and protocol paths independently of which feature supplied the endpoint.</summary>
     private static bool Protected(HttpContext context) => context.Request.Path.StartsWithSegments(AccountPolicy.AccountPrefix) ||
-        context.Request.Path.StartsWithSegments(AccountPolicy.ProtocolPrefix);
+        context.Request.Path.StartsWithSegments(AccountPolicy.ProtocolPrefix) || context.Request.Path.StartsWithSegments(AccountPolicy.MetadataPrefix);
 
     /// <summary>Returns a fixed denial without request data or exception details.</summary>
     private static async ValueTask WriteDenialAsync(OnRejectedContext context, CancellationToken cancellationToken)

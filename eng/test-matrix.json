@@ -37,14 +37,14 @@
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
-      "Administrator": 1503
+      "Administrator": 1506
     },
     "SqlServer": {
       "Persistence": 45,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,
-      "Administrator": 1608
+      "Administrator": 1611
     }
   },
   "browser": {
@@ -123,8 +123,8 @@
       "SqlServer": 182
     },
     "ManagedApplications": {
-      "PostgreSql": 173,
-      "SqlServer": 173
+      "PostgreSql": 176,
+      "SqlServer": 176
     },
     "ApplicationGrants": {
       "PostgreSql": 94,
@@ -387,6 +387,7 @@
         "ManagedTokenClaimTests",
         "ManagedTokenDriftTests",
         "ManagedTokenPublicationTests",
+        "ManagedInteroperabilityTests",
         "ManagedLogoutTests",
         "ManagedUserInfoDenialTests",
         "ManagedUserInfoPublicationTests",
@@ -395,8 +396,8 @@
         "BrowserClientJourneyTests"
       ],
       "counts": {
-        "PostgreSql": 46,
-        "SqlServer": 46
+        "PostgreSql": 49,
+        "SqlServer": 49
       }
     },
     "Consent": {

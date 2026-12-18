@@ -185,7 +185,7 @@ internal sealed class ManagedTokenFlow(ManagedCacheTestContext test, string requ
     }
 
     /// <summary>Sends a single form with the selected client authentication method and no automatic retries.</summary>
-    private async Task<HttpResponseMessage> SendTokenAsync(Dictionary<string, string> parameters, string? secret = null,
+    internal async Task<HttpResponseMessage> SendTokenAsync(Dictionary<string, string> parameters, string? secret = null,
         HttpClient? client = null, string? clientId = null, string? assertion = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, NativeCacheProfile.Token);

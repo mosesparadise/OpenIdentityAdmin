@@ -60,7 +60,7 @@ internal static class Setup
                 services.AddSingleton(administrator);
                 options.SetPushedAuthorizationEndpointUris(ProtocolOptions.ParPath);
                 options.AddServerStoreSelection().AddAdministratorAssertions().AddAdministratorAccountIssuance();
-                options.AddProtocolHosting();
+                options.AddProtocolHosting().AddProfileDiscovery(profiles.Managed);
                 if (profiles.Managed)
                 {
                     options.AllowClientCredentialsFlow();

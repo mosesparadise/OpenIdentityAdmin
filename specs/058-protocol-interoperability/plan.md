@@ -1,0 +1,3 @@
+# Implementation
+
+Measure actual HTTPS metadata against independent expectations for each endpoint. Narrow advertisement in OpenIddict configuration events without changing authentication. Use the existing administrator-bootstrap fixture and real protected application registration. Check discovery and public keys, transport denials and persisted state, forwarding isolation and deterministic local limiter exhaustion. Tie the managed grant and claim matrix to existing positive tests. Add private Config OP automation and negative controls based on the official plan at the A-001 revision. Keep official results and internal regression evidence distinct.

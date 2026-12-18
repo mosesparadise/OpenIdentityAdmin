@@ -4,6 +4,7 @@ namespace IdentityPlatform.AuthServer.Features.Accounts.Shared;
 internal static class AccountPolicy
 {
     internal const string AccountPrefix = "/account";
+    internal const string MetadataPrefix = "/.well-known";
     internal const string ProtocolPrefix = "/connect";
     internal const string AssetsPrefix = "/assets";
     internal const string Alive = "/alive";

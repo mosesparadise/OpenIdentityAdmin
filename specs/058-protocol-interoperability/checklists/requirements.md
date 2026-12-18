@@ -1,0 +1,1 @@
+- [x] Distinguish optional flows, profile authority, both database variants, transport failures, local limits and external certification prerequisites.
