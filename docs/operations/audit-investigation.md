@@ -1,0 +1,31 @@
+# Investigate platform events
+
+Sign in to the administrator workspace and open **Audit history** at `/audit`. The API checks the current `audit.read` grant for every search and page. Auditor and PlatformAdministrator have it by default. Having access to Users, Access or the documentation does not grant audit access.
+
+1. Start with the last seven days or enter both UTC bounds. The start is inclusive and the end is exclusive. Use whole seconds and a maximum of 31 days.
+2. Choose an exact action or outcome, or enter the full actor or target GUID. Case matters for event labels. For example, choose `ApplicationCreated` and enter the application's platform ID as the target. A client ID, username or email address is not a platform ID.
+3. Select **Search**. Editing a filter hides the previous results. **Clear filters** starts a fresh seven-day search.
+4. Compare the **Correlation** and **Related** values across events. Matching references indicate shared or linked operations. Each event has its own outcome. A reference is derived from the internal correlation ID and cannot be submitted as a recovery or registration code.
+5. Use **Next page** or **Previous page** to read more. Results expire at the earlier of the browser and API deadlines. Search again to recheck access.
+
+## API clients
+
+On enabled management hosts, use a bearer-authenticated `GET /api/v1/audit-events`. The workspace uses same-origin cookies at `GET /bff/api/v1/audit-events`. Swagger UI and Scalar list the available filter values for authorized readers.
+
+```http
+GET /api/v1/audit-events?action=ApplicationCreated&from=2026-12-01T00%3A00%3A00Z&until=2026-12-08T00%3A00%3A00Z&pageSize=25 HTTP/1.1
+```
+
+Send each parameter once. Optional `actor` and `target` values are nonzero lowercase GUIDs with hyphens. Use `outcome` to narrow results. The default page size is 25, with a range of 1–100. Continue with `cursor` set to the response's `nextCursor` and unchanged filters and page size. Stop at null. The cursor preserves the UTC interval and includes a checksum to catch mixed searches. It conveys no authority.
+
+Events are ordered by descending UTC second, then descending event ID in the database's native order. Continuation seeks below the last row. This is a live journal. Start a fresh search to see new events or late arrivals above the current position. Avoid caching responses or recording query strings in diagnostics.
+
+A 400 indicates invalid filters or continuation. Sign in again on 401. Check the current grant on 403. For 503, verify API availability and the Platform migration state before retrying the read.
+
+## Coverage and rollout
+
+Apply the `AuditInvestigation` Platform migration with the existing migrator. It adds time, actor and target indexes and preserves the existing time index and audit rows. Schedule index creation for a suitable maintenance window on populated stores.
+
+The source is the Platform security audit journal. A null ID means no public identifier is available. Private registration selectors, session digests, raw correlation IDs, protocol client names and operation payloads stay out of the projection. A label of `withheld` means its vocabulary has not been approved for display.
+
+This view excludes separate browser session-store delivery records. Export, external delivery, retention, tamper evidence and diagnostic tooling remain separate roadmap work.

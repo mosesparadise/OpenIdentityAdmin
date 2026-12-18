@@ -87,6 +87,9 @@ public sealed class ConsentPolicyUpgradeTests
             Total = 1,
             Sequence = 1
         };
+        var indexed = await fixture.SnapshotAsync(provider);
+        await fixture.MigrateAsync(provider == Postgres ? PgSubject : SqlSubject);
+        RequireSame(AuditInvestigationIndexes.Predecessor(provider, indexed), await fixture.SnapshotAsync(provider));
         database.Add(job);
         await database.SaveChangesAsync(fixture.Token);
         var before = await fixture.SnapshotAsync(provider);
@@ -287,6 +290,7 @@ public sealed class ConsentPolicyUpgradeTests
         const string jobs = "SELECT * FROM \"platform\".\"SubjectGrantJob\"";
         if (source.ContainsKey(jobs))
         {
+            source = AuditInvestigationIndexes.Predecessor(provider, source);
             source = DeviceKeyUpgradeTests.RemoveMigration(source, provider == Postgres ? PgSubject : SqlSubject,
                 [nameof(SubjectGrantJob), nameof(SubjectGrantApproval), nameof(SubjectGrantTarget)]);
         }

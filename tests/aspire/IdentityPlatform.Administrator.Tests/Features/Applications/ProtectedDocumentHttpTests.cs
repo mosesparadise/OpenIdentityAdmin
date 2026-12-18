@@ -19,6 +19,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     private const string InternalExpiry = "X-Documentation-Expires";
     private const string MediaType = "application/json";
     private const string Servers = "servers", ServerUrl = "url";
+    private const string AuditRead = "audit.read", AuditSchema = "AuditPage";
     private const string Read = "applications.read";
     private const string Write = "applications.write";
     private const string Credentials = "applications.credentials";
@@ -53,21 +54,19 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     {
         await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, protectedDocuments: true);
         var token = TestContext.Current.CancellationToken;
-        using var anonymous = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = test.Browser.BaseAddress };
-        using (var denied = await test.DirectGetAsync(ApiDocument, authenticated: false))
-        {
-            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
-        }
-        foreach (var path in new[] { ApiDocument, BrowserDocument })
-        {
-            using var denied = await anonymous.GetAsync(path, token);
-            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
-        }
-
-        string[][] permissions = [[GrantRead], [GrantRead, Revoke], [SessionRead], [Revoke], [Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
+        await RequireAnonymousDenialAsync(test);
+        string[][] permissions = [[AuditRead], [GrantRead], [GrantRead, Revoke], [SessionRead], [Revoke], [Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
         foreach (var allowed in permissions)
         {
             await SetGrantsAsync(test, allowed);
+            if (allowed.Contains(AuditRead))
+            {
+                await AuditContractJourney.VerifyAsync(test, provider);
+            }
+            else if (allowed.SequenceEqual([GrantRead]))
+            {
+                await AuditContractJourney.DeniedAsync(test, HttpStatusCode.Forbidden);
+            }
             await AccessAsync(test, allowed);
             await RoleDirectoryContractJourney.VerifyAsync(test, allowed);
             using var direct = await test.DirectGetAsync(ApiDocument);
@@ -90,6 +89,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         Assert.Equal(1, await database.Set<AdministratorSession>().Where(row => row.PublicId == test.SourceSession)
             .ExecuteUpdateAsync(set => set.SetProperty(row => row.Revoked, true), token));
+        await AuditContractJourney.DeniedAsync(test, HttpStatusCode.Unauthorized);
         using var closed = await test.DirectGetAsync(ApiDocument);
         Assert.Equal(HttpStatusCode.Unauthorized, closed.StatusCode);
         foreach (var path in new[] { ApiDocument, BrowserDocument })
@@ -97,6 +97,24 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             using var denied = await test.Browser.GetAsync(path, token);
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
         }
+    }
+
+    /// <summary>Anonymous requests have no protected documents or journal access.</summary>
+    private static async Task RequireAnonymousDenialAsync(ApplicationHttpFixture test)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var anonymous = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = test.Browser.BaseAddress };
+        using (var denied = await test.DirectGetAsync(ApiDocument, authenticated: false))
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        }
+        foreach (var path in new[] { ApiDocument, BrowserDocument, AuditContractJourney.Browser })
+        {
+            using var denied = await anonymous.GetAsync(path, token);
+            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        }
+        using var audit = await test.DirectGetAsync(AuditContractJourney.Api, authenticated: false);
+        Assert.Equal(HttpStatusCode.Unauthorized, audit.StatusCode);
     }
 
     private const string GrantRead = "grants.read", SessionRead = "sessions.read", Revoke = "grants.revoke";
@@ -223,6 +241,8 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         var document = (await JsonNode.ParseAsync(content, cancellationToken: TestContext.Current.CancellationToken))!.AsObject();
         var paths = document[Paths]!.AsObject();
         RequireUserOperations(paths, allowed, browser);
+        Assert.Equal(allowed.Contains(AuditRead), paths[browser ? AuditContractJourney.Browser : AuditContractJourney.Api]?[Get] is not null);
+        Assert.Equal(allowed.Contains(AuditRead), document[Components]?[Schemas]?[AuditSchema] is not null);
         foreach (var method in new[] { Get, Post, Put })
         {
             Assert.Equal(allowed.Contains(Preapprove), paths[collection + Consent]?[method] is not null);

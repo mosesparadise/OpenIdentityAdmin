@@ -90,6 +90,9 @@ public static class LoginModelConfiguration
         audit.Property(value => value.TargetId).HasMaxLength(UserIdLength);
         audit.Property(value => value.Outcome).HasMaxLength(LabelLength);
         audit.HasIndex(value => value.OccurredAt);
+        audit.HasIndex(value => new { value.OccurredAt, value.Id });
+        audit.HasIndex(value => new { value.ActorId, value.OccurredAt, value.Id });
+        audit.HasIndex(value => new { value.TargetId, value.OccurredAt, value.Id });
     }
 
     /// <summary>Preserves the existing ordinal mapping and storage boundaries.</summary>

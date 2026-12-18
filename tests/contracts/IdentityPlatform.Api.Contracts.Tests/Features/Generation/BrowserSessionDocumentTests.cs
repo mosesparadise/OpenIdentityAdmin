@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Bff.Features.Access;
 using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.Applications;
+using IdentityPlatform.Admin.Bff.Features.Audit;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.Roles;
@@ -24,7 +25,7 @@ public sealed class BrowserSessionDocumentTests
     private const string TokenField = "requestToken";
     private const string TokenSchema = "ApplicationAntiforgeryToken";
 
-    private const int OperationCount = 58;
+    private const int OperationCount = 59;
     private const string ApplicationsPath = "/bff/api/v1/applications";
     private const string ListOperation = "ListBrowserApplications";
     private const string ReadPermission = "applications.read";
@@ -61,6 +62,7 @@ public sealed class BrowserSessionDocumentTests
     [Fact]
     public async Task Given_DormantProductStatus_When_NativeContractIsGenerated_Then_OnlyMinimalVersionedMetadataIsExported()
     {
+        AuditProjectionChecks.Require();
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
             ContentRootPath = Path.Combine(ContractFixtureConfiguration.RepositoryRoot(), Project),
@@ -75,7 +77,7 @@ public sealed class BrowserSessionDocumentTests
         app.MapApplicationProxy();
         app.MapGrantProxy();
         app.MapCatalogueProxy();
-        app.MapUsersProxy().MapRolesProxy().MapAccessProxy();
+        app.MapUsersProxy().MapRolesProxy().MapAccessProxy().MapAuditProxy();
         app.MapOpenApi(DocumentPath).WithDocumentPerVersion();
         await app.StartAsync(TestContext.Current.CancellationToken);
         using var client = app.GetTestClient();

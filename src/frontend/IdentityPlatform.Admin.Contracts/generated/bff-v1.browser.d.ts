@@ -428,6 +428,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bff/api/v1/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search redacted platform audit events
+         * @description Exact action, outcome and object IDs. Defaults to the last 7 days. Supply both UTC seconds (yyyy-MM-ddTHH:mm:ssZ), up to 31 days, end exclusive. Continue with unchanged filters.
+         */
+        get: operations["ListBrowserAuditEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bff/api/v1/authorizations": {
         parameters: {
             query?: never;
@@ -1186,6 +1206,30 @@ export interface components {
             enabled: boolean;
             owner: string;
             resource: string;
+        };
+        AuditEntry: {
+            action: string;
+            actorId: null | string;
+            actorType: string;
+            correlation: string;
+            /** Format: date-time */
+            occurredAt: string;
+            outcome: string;
+            relatedCorrelation: null | string;
+            targetId: null | string;
+            targetType: string;
+        };
+        AuditPage: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            from: string;
+            items: components["schemas"]["AuditEntry"][];
+            nextCursor: null | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: date-time */
+            until: string;
         };
         BrowserRolePermissionPending: {
             /** Format: uri */
@@ -5021,6 +5065,78 @@ export interface operations {
             };
             /** @description Precondition Required */
             428: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListBrowserAuditEvents: {
+        parameters: {
+            query?: {
+                /** @description Use a nonzero lowercase GUID with hyphens (8-4-4-4-12). */
+                actor?: string;
+                /** @description Use a nonzero lowercase GUID with hyphens (8-4-4-4-12). */
+                target?: string;
+                action?: "AdministratorBundleAssigned" | "AdministratorBundleRemoved" | "AdministratorDisabled" | "AdministratorEnabled" | "AdministratorGrantAdded" | "AdministratorGrantRemoved" | "AdministratorResumed" | "AdministratorSuspended" | "ApplicationCloned" | "ApplicationConsentWithdrawn" | "ApplicationCreated" | "ApplicationDisabled" | "ApplicationEdited" | "ApplicationEnabled" | "ApplicationExternalPreapproved" | "ApplicationFirstPartyDesignated" | "ApplicationGrantRevocationAccepted" | "ApplicationGrantRevocationAdvanced" | "ApplicationGrantRevocationContinued" | "ApplicationGrantRevocationStopped" | "ApplicationGrantRevocationSucceeded" | "ApplicationOfflineApproved" | "ApplicationOfflineWithdrawn" | "ApplicationPublicKeyRegistered" | "ApplicationPublicKeyReplaced" | "ApplicationRetired" | "ApplicationScopesAssigned" | "ApplicationSecretReplaced" | "AssignedToUser" | "AudienceCreated" | "AudienceEdited" | "CatalogueDeleted" | "CatalogueDeletionAdmitted" | "CatalogueDeletionRejected" | "OrdinaryAuthenticatorEnrolled" | "OrdinaryAuthenticatorRecovered" | "OrdinaryAuthenticatorReplaced" | "OrdinaryFederationLinked" | "OrdinaryFederationRemoved" | "OrdinaryPasskeyAdded" | "OrdinaryPasskeyRemoved" | "OrdinaryPasskeyReplaced" | "OrdinaryRecoveryCodesRegenerated" | "OrdinarySessionEnded" | "OrdinarySessionStarted" | "RegistrationCompleted" | "RegistrationRequested" | "RemovedFromUser" | "RoleCreated" | "ScopeCreated" | "ScopeEdited" | "SelfServiceResetRequested" | "UserClaimAssigned" | "UserCreated" | "UserDeletionAccepted" | "UserDeletionCompleted" | "UserDeletionPaused" | "UserDeletionResumed" | "UserDisabledForOffboarding" | "UserDisabledForSecurity" | "UserPasswordRecovered" | "UserProfileUpdated" | "UserRecoveryAddressConfirmationRequested" | "UserRecoveryAddressConfirmed" | "UserRecoveryRequested" | "UserRoleAssigned" | "UserRoleRemoved" | "UserUnlocked" | "administrator-browser-attach" | "administrator-browser-audit-link" | "administrator-browser-complete" | "administrator-browser-start" | "administrator-enrollment" | "administrator-factor" | "administrator-logout" | "administrator-passkey-added" | "administrator-passkey-login" | "administrator-passkey-removed" | "administrator-passkey-replaced" | "administrator-password" | "administrator-recovery" | "administrator-regeneration" | "administrator-replacement" | "authorization-decision" | "grant-revoked-account-request" | "grant-revoked-security-review" | "grant-withdrawn" | "machine-token-issued" | "managed-access-client-revoked" | "managed-code-issued" | "managed-consent" | "managed-consent-remembered" | "managed-consent-reused" | "managed-external-sign-in" | "managed-first-party-sign-in" | "managed-mfa" | "managed-offline-approved" | "managed-offline-client-revoked" | "managed-offline-renewed" | "managed-offline-replayed" | "managed-offline-withdrawn" | "managed-password" | "managed-preapproval-denied" | "managed-preapproval-review" | "managed-session-ended" | "managed-token-issued" | "password-verification" | "pilot-initialization" | "session-replacement" | "subject-grants-advanced" | "subject-grants-revoked" | "subject-grants-stopped" | "subject-resume-account-request" | "subject-resume-security-review" | "subject-revoke-account-request" | "subject-revoke-security-review";
+                outcome?: "Accepted" | "Denied" | "Rejected" | "accepted" | "approved-for-native-processing" | "authority" | "clock" | "created" | "denied" | "revoked" | "session-created" | "storage" | "target" | "verified-no-op";
+                from?: string;
+                until?: string;
+                cursor?: string;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     "Cache-Control": "no-store";
                     [name: string]: unknown;

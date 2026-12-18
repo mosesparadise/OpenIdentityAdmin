@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Api.Features.Access;
 using IdentityPlatform.Admin.Api.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Api.Features.Applications;
+using IdentityPlatform.Admin.Api.Features.Audit;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
 using IdentityPlatform.Admin.Api.Features.Roles;
 using IdentityPlatform.Admin.Api.Features.Users;
@@ -19,7 +20,7 @@ namespace IdentityPlatform.Api.Contracts.Tests.Features.Generation;
 public sealed class ApplicationDocumentTests
 {
     private const int QueryFields = 3;
-    private const int PathCount = 45;
+    private const int PathCount = 46;
     private const int MaximumIdentifier = 400;
     private const int MaximumClientId = 100;
     private const int MaximumDisplayName = 200;
@@ -76,7 +77,7 @@ public sealed class ApplicationDocumentTests
         app.MapApplications();
         app.MapGrantRevocations();
         app.MapCatalogue();
-        app.MapUsers().MapRoles().MapAccess();
+        app.MapUsers().MapRoles().MapAccess().MapAudit();
         app.MapOpenApi(DocumentPath).WithDocumentPerVersion();
         await app.StartAsync(TestContext.Current.CancellationToken);
         using var client = app.GetTestClient();

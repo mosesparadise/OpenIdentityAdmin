@@ -1,0 +1,3 @@
+# Implementation
+
+Add paired additive Platform indexes. Use a bounded, descending timestamp and event ID seek on SecurityAuditIntent inside the existing authorized read transaction. Bind the public continuation to a fixed time window, filters and page size. Validate bounded projections in the BFF and use its generated contract in React. Register GET /audit-events in both management v1 documents and check permission-filtered Swagger UI and Scalar. Keep filters and results in memory. Exercise direct bearer and cookie denial, tied timestamps, hostile stored fields, changed grants, browser presentation and provider upgrade witnesses.

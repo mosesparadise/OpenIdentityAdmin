@@ -984,6 +984,107 @@
         ],
         "type": "object"
       },
+      "AuditEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actorType": {
+            "type": "string"
+          },
+          "correlation": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "relatedCorrelation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurredAt",
+          "action",
+          "outcome",
+          "actorType",
+          "actorId",
+          "targetType",
+          "targetId",
+          "correlation",
+          "relatedCorrelation"
+        ],
+        "type": "object"
+      },
+      "AuditPage": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pageSize": {
+            "format": "int32",
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "until": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "from",
+          "until",
+          "pageSize",
+          "nextCursor",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
       "BrowserRolePermissionPending": {
         "additionalProperties": false,
         "properties": {
@@ -9328,6 +9429,327 @@
         "x-required-permission": "audiences.write"
       }
     },
+    "/bff/api/v1/audit-events": {
+      "get": {
+        "description": "Exact action, outcome and object IDs. Defaults to the last 7 days. Supply both UTC seconds (yyyy-MM-ddTHH:mm:ssZ), up to 31 days, end exclusive. Continue with unchanged filters.",
+        "operationId": "ListBrowserAuditEvents",
+        "parameters": [
+          {
+            "description": "Use a nonzero lowercase GUID with hyphens (8-4-4-4-12).",
+            "in": "query",
+            "name": "actor",
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Use a nonzero lowercase GUID with hyphens (8-4-4-4-12).",
+            "in": "query",
+            "name": "target",
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "schema": {
+              "enum": [
+                "AdministratorBundleAssigned",
+                "AdministratorBundleRemoved",
+                "AdministratorDisabled",
+                "AdministratorEnabled",
+                "AdministratorGrantAdded",
+                "AdministratorGrantRemoved",
+                "AdministratorResumed",
+                "AdministratorSuspended",
+                "ApplicationCloned",
+                "ApplicationConsentWithdrawn",
+                "ApplicationCreated",
+                "ApplicationDisabled",
+                "ApplicationEdited",
+                "ApplicationEnabled",
+                "ApplicationExternalPreapproved",
+                "ApplicationFirstPartyDesignated",
+                "ApplicationGrantRevocationAccepted",
+                "ApplicationGrantRevocationAdvanced",
+                "ApplicationGrantRevocationContinued",
+                "ApplicationGrantRevocationStopped",
+                "ApplicationGrantRevocationSucceeded",
+                "ApplicationOfflineApproved",
+                "ApplicationOfflineWithdrawn",
+                "ApplicationPublicKeyRegistered",
+                "ApplicationPublicKeyReplaced",
+                "ApplicationRetired",
+                "ApplicationScopesAssigned",
+                "ApplicationSecretReplaced",
+                "AssignedToUser",
+                "AudienceCreated",
+                "AudienceEdited",
+                "CatalogueDeleted",
+                "CatalogueDeletionAdmitted",
+                "CatalogueDeletionRejected",
+                "OrdinaryAuthenticatorEnrolled",
+                "OrdinaryAuthenticatorRecovered",
+                "OrdinaryAuthenticatorReplaced",
+                "OrdinaryFederationLinked",
+                "OrdinaryFederationRemoved",
+                "OrdinaryPasskeyAdded",
+                "OrdinaryPasskeyRemoved",
+                "OrdinaryPasskeyReplaced",
+                "OrdinaryRecoveryCodesRegenerated",
+                "OrdinarySessionEnded",
+                "OrdinarySessionStarted",
+                "RegistrationCompleted",
+                "RegistrationRequested",
+                "RemovedFromUser",
+                "RoleCreated",
+                "ScopeCreated",
+                "ScopeEdited",
+                "SelfServiceResetRequested",
+                "UserClaimAssigned",
+                "UserCreated",
+                "UserDeletionAccepted",
+                "UserDeletionCompleted",
+                "UserDeletionPaused",
+                "UserDeletionResumed",
+                "UserDisabledForOffboarding",
+                "UserDisabledForSecurity",
+                "UserPasswordRecovered",
+                "UserProfileUpdated",
+                "UserRecoveryAddressConfirmationRequested",
+                "UserRecoveryAddressConfirmed",
+                "UserRecoveryRequested",
+                "UserRoleAssigned",
+                "UserRoleRemoved",
+                "UserUnlocked",
+                "administrator-browser-attach",
+                "administrator-browser-audit-link",
+                "administrator-browser-complete",
+                "administrator-browser-start",
+                "administrator-enrollment",
+                "administrator-factor",
+                "administrator-logout",
+                "administrator-passkey-added",
+                "administrator-passkey-login",
+                "administrator-passkey-removed",
+                "administrator-passkey-replaced",
+                "administrator-password",
+                "administrator-recovery",
+                "administrator-regeneration",
+                "administrator-replacement",
+                "authorization-decision",
+                "grant-revoked-account-request",
+                "grant-revoked-security-review",
+                "grant-withdrawn",
+                "machine-token-issued",
+                "managed-access-client-revoked",
+                "managed-code-issued",
+                "managed-consent",
+                "managed-consent-remembered",
+                "managed-consent-reused",
+                "managed-external-sign-in",
+                "managed-first-party-sign-in",
+                "managed-mfa",
+                "managed-offline-approved",
+                "managed-offline-client-revoked",
+                "managed-offline-renewed",
+                "managed-offline-replayed",
+                "managed-offline-withdrawn",
+                "managed-password",
+                "managed-preapproval-denied",
+                "managed-preapproval-review",
+                "managed-session-ended",
+                "managed-token-issued",
+                "password-verification",
+                "pilot-initialization",
+                "session-replacement",
+                "subject-grants-advanced",
+                "subject-grants-revoked",
+                "subject-grants-stopped",
+                "subject-resume-account-request",
+                "subject-resume-security-review",
+                "subject-revoke-account-request",
+                "subject-revoke-security-review"
+              ],
+              "maxLength": 160,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "outcome",
+            "schema": {
+              "enum": [
+                "Accepted",
+                "Denied",
+                "Rejected",
+                "accepted",
+                "approved-for-native-processing",
+                "authority",
+                "clock",
+                "created",
+                "denied",
+                "revoked",
+                "session-created",
+                "storage",
+                "target",
+                "verified-no-op"
+              ],
+              "maxLength": 160,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "maxLength": 160,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "schema": {
+              "maxLength": 160,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "maxLength": 160,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 25,
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Forbidden",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            },
+            "description": "Service Unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "summary": "Search redacted platform audit events",
+        "tags": [
+          "AuditEndpoint"
+        ],
+        "x-downstream-api-version": 1,
+        "x-required-permission": "audit.read"
+      }
+    },
     "/bff/api/v1/authorizations": {
       "get": {
         "description": "Newest first. Exact filters. Supply both UTC boundaries (yyyy-MM-ddTHH:mm:ssZ), up to 31 days, end exclusive. Continue with unchanged filters.",
@@ -17207,6 +17629,9 @@
     },
     {
       "name": "SubjectEndpoint"
+    },
+    {
+      "name": "AuditEndpoint"
     }
   ]
 }

@@ -31,9 +31,13 @@ async function notices() {
   return content.replaceAll("\r\n", "\n").trimEnd() + "\n";
 }
 try {
+  // Ship only the approved filter choices from the generated browser contract.
+  const contract = JSON.parse(await readFile(path.join(root, "../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser.json"), "utf8"));
+  const audit = contract.paths["/bff/api/v1/audit-events"].get.parameters;
+  const choices = name => JSON.stringify(audit.find(field => field.name === name).schema.enum);
   const result = await build({ absWorkingDir: root, entryPoints: ["main.tsx"], outfile: "app.js", bundle: true,
     minify: true, platform: "browser", target: ["es2022"], format: "iife", jsx: "automatic", write: false,
-    define: { "process.env.NODE_ENV": '"production"' }, legalComments: "external", sourcemap: false });
+    define: { AUDIT_ACTIONS: choices("action"), AUDIT_OUTCOMES: choices("outcome"), "process.env.NODE_ENV": '"production"' }, legalComments: "external", sourcemap: false });
   execFileSync(process.execPath, [path.join(root, "node_modules/@tailwindcss/cli/dist/index.mjs"),
     "-i", "Features/Shell/app.css", "-o", path.join(scratch, "app.css"), "--minify"], { cwd: root, stdio: "pipe" });
   const files = new Map(result.outputFiles.map(file => [path.basename(file.path), file.contents]));
