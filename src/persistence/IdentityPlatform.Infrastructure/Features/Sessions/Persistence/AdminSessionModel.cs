@@ -44,6 +44,7 @@ internal static class AdminSessionModel
     {
         var audit = builder.Entity<AdminSessionAudit>();
         audit.Property(row => row.Id).ValueGeneratedNever();
+        audit.HasIndex(row => new { row.OccurredAt, row.Id });
         audit.HasIndex(row => row.CorrelationId).IsUnique();
         audit.HasIndex(row => new { row.Digest, row.OccurredAt });
         Text(audit.Property(row => row.Digest), SessionTicketLimits.DigestLength, dialect);

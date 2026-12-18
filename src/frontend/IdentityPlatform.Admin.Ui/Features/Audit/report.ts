@@ -8,7 +8,7 @@ export type Format = "json" | "csv";
 /** Start at the newest match, even when the operator arrived from a later search page. */
 export function reportQuery(query: Query, page: Page): Query {
   const { actor, target, action, outcome } = query;
-  return { actor, target, action, outcome, pageSize: reportSize,
+  return { actor, target, action, outcome, ...(query.journal && { journal: query.journal }), pageSize: reportSize,
     from: page.from.slice(0, 19) + "Z", until: page.until.slice(0, 19) + "Z" };
 }
 
@@ -46,23 +46,23 @@ function cell(value: string | null) {
 }
 
 /** Export a closed set of columns. No paging position, authority deadline or request metadata is a file field. */
-export function serialize(page: Page, format: Format, selection?: Selection) {
+export function serialize(page: Page, format: Format, selection?: Selection, journal?: Query["journal"]) {
   const rows = matching(page.items, selection);
   if (!rows.length) throw new Error("Empty selection");
   if (format === "json") {
-    return JSON.stringify({ from: page.from, until: page.until, sampleSize: page.items.length,
+    return JSON.stringify({ journal, from: page.from, until: page.until, sampleSize: page.items.length,
       truncated: page.nextCursor !== null, events: rows.map(project) }, null, 2);
   }
   return [columns.join(","), ...rows.map(row => columns.map(column => cell(row[column])).join(","))].join("\r\n") + "\r\n";
 }
 
-function save(contents: string, format: Format) {
+function save(contents: string, format: Format, journal: Query["journal"]) {
   const type = format === "csv" ? "text/csv;charset=utf-8" : "application/json";
   const link = document.createElement("a");
   const url = URL.createObjectURL(new Blob([contents], { type }));
   try {
     link.href = url;
-    link.download = "audit-events." + format;
+    link.download = (journal ? "audit-" + journal + "." : "audit-events.") + format;
     document.body.append(link);
     link.click();
   } finally {
@@ -82,7 +82,7 @@ export async function download(page: Page, query: Query, selection: Selection | 
       JSON.stringify(page.items.map(project)) !== JSON.stringify(current.items.map(project))) {
     return "The matching events changed. Search again and review the new report before downloading.";
   }
-  const contents = serialize(current, format, selection);
+  const contents = serialize(current, format, selection, query.journal);
   if (signal.aborted || Date.now() >= Math.min(deadline, Date.parse(current.expiresAt))) return expired;
-  save(contents, format);
+  save(contents, format, query.journal);
 }

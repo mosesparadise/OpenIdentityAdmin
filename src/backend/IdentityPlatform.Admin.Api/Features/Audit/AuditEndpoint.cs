@@ -25,11 +25,25 @@ internal static class AuditEndpoint
             http.RequestServices.GetRequiredService<ApiResourceProfile>(), clock, ApiReadResource.Audit,
             (_, db, expiry, token) => AuditReader.ReadAsync(db, query, clock.GetUtcNow(), expiry, token), budget.Token);
         await ApplicationHttpBoundary.PublishAsync(http, page, StatusCodes.Status200OK, null, budget, () => page.ExpiresAt > clock.GetUtcNow());
-    }, status => status switch
+    }, Title);
+
+    /// <summary>Check live audit authority without querying or accepting session data.</summary>
+    internal static Task AccessAsync(HttpContext http) => ApplicationHttpBoundary.RunAsync(http, async (budget, clock) =>
+    {
+        await ApiReadRequest.RequireReadAsync(http, SessionAuditRules.Path, collection: false);
+        var identity = await ApplicationHttpBoundary.AuthenticateAsync(http, budget, clock);
+        var access = await ApiDirectoryRead.ProjectAsync(http.RequestServices.GetRequiredService<IServiceScopeFactory>(), identity,
+            http.RequestServices.GetRequiredService<ApiResourceProfile>(), clock, ApiReadResource.Audit,
+            (_, _, expiry, _) => Task.FromResult(new SessionAuditAccess(expiry)), budget.Token);
+        await ApplicationHttpBoundary.PublishAsync(http, access, StatusCodes.Status200OK, null, budget, () => access.ExpiresAt > clock.GetUtcNow());
+    }, Title);
+
+    /// <summary>Keep errors independent of the authority or data source.</summary>
+    private static string Title(int status) => status switch
     {
         StatusCodes.Status400BadRequest => Invalid,
         StatusCodes.Status401Unauthorized => SignIn,
         StatusCodes.Status403Forbidden => Forbidden,
         _ => Unavailable
-    });
+    };
 }

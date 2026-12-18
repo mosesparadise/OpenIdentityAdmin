@@ -4,5 +4,6 @@
   "Given a selection, both file formats omit private fields and prevent spreadsheet execution",
   "Given malformed, private or mismatched projections, the browser rejects the entire report",
   "Given denial, expiry, cancellation or changed data, a download never creates a file",
-  "Given an unchanged fresh read, dispatch one file and revoke its temporary URL"
+  "Given an unchanged fresh read, dispatch one file and revoke its temporary URL",
+  "Given session events, keep journal scope, tick precision and redaction through the report recheck"
 ]

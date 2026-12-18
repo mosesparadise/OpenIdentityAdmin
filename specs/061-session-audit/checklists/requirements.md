@@ -1,0 +1,1 @@
+- [x] Preserve store ownership and existing Platform semantics. Validate authorization and separate filters on every page and export. Verify precision, ties, redaction and migration evidence across both engines.

@@ -5,6 +5,7 @@ using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.Audit;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
+using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
 using IdentityPlatform.Admin.Bff.Features.Roles;
 using IdentityPlatform.Admin.Bff.Features.Users;
@@ -24,6 +25,10 @@ internal sealed class ApplicationProxyTransport : IDisposable
     /// <summary>Request one authenticated platform audit page at the fixed management origin.</summary>
     internal Task<AuditPage> ReadAuditAsync(BrowserAccessCredential access, AuditQuery query, CancellationToken token) =>
         AuditTransport.ReadAsync(client, target, access, query, token);
+
+    /// <summary>Check the same bearer against the fixed live audit authority endpoint.</summary>
+    internal Task<SessionAuditAccess> ReadSessionAuditAccessAsync(BrowserAccessCredential access, CancellationToken token) =>
+        DirectoryTransport.FetchAsync(client, new Uri(target, SessionAuditRules.Path), access, ApplicationJson.Parse<SessionAuditAccess>, token);
 
     /// <summary>Reads one bounded access projection using the fixed API origin.</summary>
     internal Task<AccessPage> ReadAccessAsync(BrowserAccessCredential access, string route, AccessQuery query, CancellationToken token) =>

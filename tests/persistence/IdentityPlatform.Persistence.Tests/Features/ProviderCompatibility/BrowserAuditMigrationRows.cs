@@ -12,6 +12,9 @@ internal static class BrowserAuditMigrationRows
     private const string SessionsQuery = "SELECT * FROM \"bff\".\"BrowserSessionAudit\" ORDER BY \"Id\"";
     private const string PlatformInsert = "INSERT INTO \"platform\".\"SecurityAuditIntent\" (\"Id\", \"Event\", \"ActorType\", \"ActorId\", \"TargetType\", \"TargetId\", \"Outcome\", \"CorrelationId\", \"OccurredAt\") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8})";
     private const string SessionsInsert = "INSERT INTO \"bff\".\"BrowserSessionAudit\" (\"Id\", \"CorrelationId\", \"Generation\", \"OccurredAt\", \"Operation\", \"Subject\", \"SourceSession\") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6})";
+    private const string TicketQuery = "SELECT * FROM \"bff\".\"AdminSessionAudit\" ORDER BY \"Id\"";
+    private const string TicketInsert = "INSERT INTO \"bff\".\"AdminSessionAudit\" (\"Id\", \"CorrelationId\", \"Digest\", \"Revision\", \"OccurredAt\", \"Operation\", \"Outcome\") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6})";
+    private const int DigestLength = 64;
     private const string Event = "synthetic-previous-audit";
     private const string Actor = "account";
     private const string Subject = "synthetic-existing-account";
@@ -39,6 +42,8 @@ internal static class BrowserAuditMigrationRows
             await platform.Database.ExecuteSqlRawAsync(PlatformInsert,
                 [Guid.NewGuid(), Event, Actor, authenticated ? Subject : NullText(platform, ActorParameter), Target,
                     authenticated ? Subject : NullText(platform, TargetParameter), Outcome, Guid.NewGuid(), Occurred], token);
+            await sessions.Database.ExecuteSqlRawAsync(TicketInsert,
+                [Guid.NewGuid(), Guid.NewGuid(), new string('A', DigestLength), 1L, Occurred, 1, 1], token);
             await sessions.Database.ExecuteSqlRawAsync(SessionsInsert,
                 [Guid.NewGuid(), Guid.NewGuid(), 1L, Occurred, 1, authenticated ? Subject : NullText(sessions, SubjectParameter),
                     authenticated ? Source : NullText(sessions, SourceParameter)], token);
@@ -58,7 +63,8 @@ internal static class BrowserAuditMigrationRows
 
     /// <summary>Reads old widths and every value independently from each actual relational table.</summary>
     internal static async Task<string[][]> CaptureAsync(DbContext platform, DbContext sessions, CancellationToken token) =>
-        [await ReadAsync(platform, PlatformQuery, false, token), await ReadAsync(sessions, SessionsQuery, false, token)];
+        [await ReadAsync(platform, PlatformQuery, false, token), await ReadAsync(sessions, SessionsQuery, false, token),
+            await ReadAsync(sessions, TicketQuery, false, token)];
 
     /// <summary>Retains every physical history field, including the old ProductVersion, independently of EF's ID-only history API.</summary>
     internal static async Task<string[][]> CaptureHistoryAsync(DbContext platform, DbContext sessions, CancellationToken token) =>
@@ -84,7 +90,11 @@ internal static class BrowserAuditMigrationRows
     /// <summary>Requires one appended null only, then compares the complete unchanged original rows and multiplicity.</summary>
     internal static async Task RequireAsync(DbContext platform, DbContext sessions, string[][] before, CancellationToken token)
     {
-        var after = new[] { await ReadAsync(platform, PlatformQuery, true, token), await ReadAsync(sessions, SessionsQuery, true, token) };
+        var after = new[]
+        {
+            await ReadAsync(platform, PlatformQuery, true, token), await ReadAsync(sessions, SessionsQuery, true, token),
+            await ReadAsync(sessions, TicketQuery, false, token)
+        };
         for (var index = 0; index < before.Length; index++)
         {
             Assert.Equal(RowCount, before[index].Length);

@@ -3,16 +3,17 @@ import { AuditEvents, AuditReport, stamp } from "./AuditReport";
 import { reportQuery } from "./report";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
-import { actions, outcomes, read, identifier, signIn, type Page, type Query } from "./client";
+import { choices, type Journal, read, identifier, signIn, type Page, type Query } from "./client";
 
 function instant(value: string) {
   return value ? value + (value.length === 16 ? ":00Z" : "Z") : undefined;
 }
 
-function filters(form: HTMLFormElement): Query {
+function filters(form: HTMLFormElement, journal: Journal): Query {
+  const { actions, outcomes } = choices(journal);
   const data = new FormData(form);
   const value = (field: string) => String(data.get(field) ?? "").trim();
-  return { from: instant(value("from")), until: instant(value("until")),
+  return { journal, from: instant(value("from")), until: instant(value("until")),
     actor: value("actor").toLowerCase() || undefined, target: value("target").toLowerCase() || undefined,
     action: actions.find(action => action === value("action")), outcome: outcomes.find(outcome => outcome === value("outcome")) };
 }
@@ -22,11 +23,30 @@ export function AuditWorkspace({ session, check }: { session: SessionState; chec
     {session.kind === "loading" ? <p role="status">Checking session…</p> : session.kind === "unavailable" ?
       <Button onClick={check}>Retry session check</Button> : <Button asChild><a href="/bff/login">Sign in to view audit history</a></Button>}
   </section>;
-  return <History key={session.subject} expires={session.expires} />;
+  return <Journals key={session.subject} expires={session.expires} />;
 }
 
-function History({ expires }: { expires: number }) {
-  const [search, setSearch] = useState<{ query: Query; cursors: string[] }>({ query: {}, cursors: [] });
+function Journals({ expires }: { expires: number }) {
+  const [journal, select] = useState<Journal>();
+  return <section className="applications-card audit">
+    <div className="application-filters audit-filters"><div>
+      <label htmlFor="journal">Audit journal</label>
+      <select id="journal" value={journal ?? ""} onChange={event => {
+        const value = event.target.value;
+        select(value === "browser" || value === "ticket" ? value : undefined);
+      }}>
+        <option value="">Platform events</option>
+        <option value="browser">Browser transitions</option>
+        <option value="ticket">Session ticket mutations</option>
+      </select>
+    </div></div>
+    <History key={journal ?? "platform"} journal={journal} expires={expires} />
+  </section>;
+}
+
+function History({ expires, journal }: { expires: number; journal: Journal }) {
+  const { actions, outcomes } = choices(journal);
+  const [search, setSearch] = useState<{ query: Query; cursors: string[] }>({ query: { journal }, cursors: [] });
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<Page | string>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -72,22 +92,23 @@ function History({ expires }: { expires: number }) {
   function turn(positions: string[]) {
     if (page) load({ ...query, pageSize: undefined, from: page.from.slice(0, 19) + "Z", until: page.until.slice(0, 19) + "Z" }, positions);
   }
-  return <section className="applications-card audit">
-    <h2>Search platform events</h2>
+  return <>
+    <h2>{journal === "browser" ? "Search browser transitions" : journal === "ticket" ? "Search session ticket mutations" : "Search platform events"}</h2>
     <p>Leave both dates blank for the last seven days, or choose up to 31 days. The end time is excluded.</p>
-    <p id="audit-help">Use full IDs with hyphens, for example 12345678-1234-1234-1234-123456789abc.</p>
+    {journal ? <p>Session history omits account and session IDs. Committed means the change was recorded, including a denied sign-in.</p> :
+      <p id="audit-help">Use full IDs with hyphens, for example 12345678-1234-1234-1234-123456789abc.</p>}
     <form className="application-filters audit-filters" autoComplete="off"
       onChange={() => edit("Filters changed. Search to see matching events.")} onSubmit={event => {
-      event.preventDefault(); load(filters(event.currentTarget));
-    }} onReset={() => load({})}>
+      event.preventDefault(); load(filters(event.currentTarget, journal));
+    }} onReset={() => load({ journal })}>
       <div><label htmlFor="from">From (UTC)</label><input type="datetime-local" step="1" name="from" id="from" /></div>
       <div><label htmlFor="until">Until (UTC)</label><input type="datetime-local" step="1" name="until" id="until" /></div>
       <div><label htmlFor="action">Action</label><select name="action" id="action"><option value="">All actions</option>
         {actions.map(action => <option key={action}>{action}</option>)}</select></div>
       <div><label htmlFor="outcome">Outcome</label><select name="outcome" id="outcome"><option value="">All outcomes</option>
         {outcomes.map(outcome => <option key={outcome}>{outcome}</option>)}</select></div>
-      <div><label htmlFor="actor">Actor ID</label><input name="actor" id="actor" aria-describedby="audit-help" spellCheck={false} /></div>
-      <div><label htmlFor="target">Target ID</label><input name="target" id="target" aria-describedby="audit-help" spellCheck={false} /></div>
+      {!journal && <><div><label htmlFor="actor">Actor ID</label><input name="actor" id="actor" aria-describedby="audit-help" spellCheck={false} /></div>
+      <div><label htmlFor="target">Target ID</label><input name="target" id="target" aria-describedby="audit-help" spellCheck={false} /></div></>}
       <div className="actions"><Button type="submit">Search</Button><Button type="reset" secondary>Clear filters</Button></div>
     </form>
     <h2 tabIndex={-1} ref={heading}>{report && !draft ? "Audit report" : "Events"}</h2>
@@ -106,5 +127,5 @@ function History({ expires }: { expires: number }) {
         {page.nextCursor && <Button onClick={() => turn([...cursors, page.nextCursor!])}>Next page</Button>}
       </div>
     </>)}
-  </section>;
+  </>;
 }

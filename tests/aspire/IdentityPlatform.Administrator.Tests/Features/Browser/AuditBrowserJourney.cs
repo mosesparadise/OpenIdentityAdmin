@@ -16,6 +16,44 @@ internal static class AuditBrowserJourney
     private const string Forbidden = "You do not have permission to view audit history.";
     private const int PageSize = 25;
 
+    /// <summary>Read real login records and ensure switching journals clears the old report and filters.</summary>
+    private static async Task RequireSessionsAsync(IPage page)
+    {
+        const string journal = "Audit journal", transitions = "browser", mutations = "ticket", open = "Open report and export";
+        const string established = "BrowserLoginEstablished", created = "TicketCreated", report = "Audit report";
+        var select = page.GetByLabel(journal);
+        await select.SelectOptionAsync(transitions);
+        await Assertions.Expect(page.GetByLabel(ActorLabel)).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(Rows).Filter(new()
+        {
+            HasText = established
+        }).First).ToBeVisibleAsync();
+        await ClickAsync(page, open);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new()
+        {
+            Name = report
+        })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(Rows).Filter(new()
+        {
+            HasText = established
+        }).First).ToBeVisibleAsync();
+        await select.SelectOptionAsync(mutations);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new()
+        {
+            Name = report
+        })).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(Rows).Filter(new()
+        {
+            HasText = created
+        }).First).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(Rows).Filter(new()
+        {
+            HasText = established
+        })).ToHaveCountAsync(0);
+        await select.SelectOptionAsync(string.Empty);
+        await Assertions.Expect(page.GetByLabel(ActorLabel)).ToHaveValueAsync(string.Empty);
+    }
+
     /// <summary>Filter tied records, revisit the first page, and ensure a denied refresh removes every previously visible record.</summary>
     internal static async Task RequireAsync(IPage page, GovernanceScenario scenario, Func<IPage, Task> presentation)
     {
@@ -27,6 +65,7 @@ internal static class AuditBrowserJourney
             Exact = true
         }).ClickAsync();
         await RequireInvalidAsync(page);
+        await RequireSessionsAsync(page);
         await page.GetByLabel(ActorLabel).FillAsync(Actor);
         await page.GetByLabel(Action, new()
         {

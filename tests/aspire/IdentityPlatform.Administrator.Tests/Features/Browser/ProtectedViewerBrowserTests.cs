@@ -179,6 +179,8 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
     private static void RequireAccess(JsonElement paths, bool browser)
     {
         const string api = "/api/v1", proxy = "/bff/api/v1";
+        const string authority = "/audit-events/session-access";
+        Assert.Equal(!browser, paths.TryGetProperty((browser ? proxy : api) + authority, out _));
         foreach (var operation in AccessOperations)
         {
             Assert.True(paths.TryGetProperty((browser ? proxy : api) + operation, out _));
