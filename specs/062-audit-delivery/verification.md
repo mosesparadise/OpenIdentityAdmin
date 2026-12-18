@@ -25,6 +25,8 @@
 - The 65 non-browser contract cases passed. Generated types and the five-contract comparison against `dddc8ab` passed. The apphost and issuer selection suites passed 17 checks. The mutation harness passed 67 controls.
 - The first concurrent solution build reached the 300-second script limit. The unchanged `python3 scripts/check-static-analysis.py --self-test` command then passed with the warmed build, including style, quality and seeded rejection checks.
 
+The first PR workflow detected an outdated independent standard-partition count. The two added cases per provider bring the standard partition to 365, PostgreSQL to 1,914 and SQL Server to 2,021. The original selection assertion failed locally before correction. The 16 selection and evidence suites passed 188 checks afterward. The inventory still requires exact names, provider traits and disjoint partitions.
+
 ## Limits
 
 A verified file is a local handoff. No downstream acknowledgement, tamper proof, automatic retention, production deployment, power-loss simulation, recovery-time objective or representative throughput measurement is claimed. The two services keep their existing credentials. No new HTTP or browser operation was added.
