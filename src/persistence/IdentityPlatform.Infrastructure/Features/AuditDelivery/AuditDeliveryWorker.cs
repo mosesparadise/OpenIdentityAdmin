@@ -1,3 +1,4 @@
+using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,7 @@ namespace IdentityPlatform.Infrastructure.Features.AuditDelivery;
 
 /// <summary>Deliver only local journal entries, without keeping a transaction or connection open over the filesystem.</summary>
 internal sealed class AuditDeliveryWorker<T>(IServiceScopeFactory scopes, TimeProvider clock, AuditSpool spool,
-    ILogger<AuditDeliveryWorker<T>> logger) : BackgroundService where T : DbContext
+    ILogger<AuditDeliveryWorker<T>> logger, QueueMetrics metrics) : BackgroundService where T : DbContext
 {
     private readonly Dictionary<AuditJournal, Guid?> positions = [];
     private const int PollSeconds = 15, BusySeconds = 1, AttemptSeconds = 20;
@@ -72,6 +73,7 @@ internal sealed class AuditDeliveryWorker<T>(IServiceScopeFactory scopes, TimePr
             else
             {
                 (candidates, positions[journal]) = await AuditSource.DiscoverAsync(db, journal, positions.GetValueOrDefault(journal), token);
+                metrics.Discover(journal, candidates.Length);
             }
             var count = 0;
             foreach (var candidate in candidates)
@@ -85,7 +87,11 @@ internal sealed class AuditDeliveryWorker<T>(IServiceScopeFactory scopes, TimePr
                     }
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-                catch (Exception) { Failure(logger, journal, null); }
+                catch (Exception)
+                {
+                    metrics.Record(journal, DeliveryOutcome.Unconfirmed);
+                    Failure(logger, journal, null);
+                }
             }
             if (count > 0)
             {
@@ -96,6 +102,7 @@ internal sealed class AuditDeliveryWorker<T>(IServiceScopeFactory scopes, TimePr
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
         catch (Exception)
         {
+            metrics.Record(journal, DeliveryOutcome.ReadFailure);
             Failure(logger, journal, null);
             return false;
         }
@@ -111,6 +118,7 @@ internal sealed class AuditDeliveryWorker<T>(IServiceScopeFactory scopes, TimePr
         var claim = await AuditLeases.ClaimAsync(db, candidate, Now(), deadline.Token);
         if (claim is null)
         {
+            metrics.Record(candidate.Journal, DeliveryOutcome.Contended);
             return false;
         }
         var delivered = false;
@@ -129,9 +137,12 @@ internal sealed class AuditDeliveryWorker<T>(IServiceScopeFactory scopes, TimePr
         token.ThrowIfCancellationRequested();
         if (!await AuditLeases.FinishAsync(db, claim, Now(), delivered, token))
         {
+            metrics.Record(claim.Journal, DeliveryOutcome.Unconfirmed);
             Failure(logger, claim.Journal, null);
             return false;
         }
+        var retry = claim.Attempts >= AuditLeases.SlowRetry ? DeliveryOutcome.SlowRetry : DeliveryOutcome.Retry;
+        metrics.Record(claim.Journal, delivered ? DeliveryOutcome.Confirmed : retry);
         return delivered;
     }
 

@@ -1,5 +1,6 @@
 using IdentityPlatform.Core.Features.Audit;
 using IdentityPlatform.Infrastructure.Features.AuditDelivery;
+using IdentityPlatform.Infrastructure.Features.QueueDiagnostics;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
@@ -39,9 +40,13 @@ public sealed class AuditDeliveryConfigurationTests
             var jobs = platform.Services.GetServices<IHostedService>();
             Assert.Equal(enabled, jobs.OfType<AuditDeliveryWorker<PlatformDbContext>>().Any());
             Assert.Empty(jobs.OfType<AuditDeliveryWorker<AdminSessionDbContext>>());
+            Assert.Single(jobs.OfType<QueueSampler<PlatformDbContext>>());
+            Assert.Empty(jobs.OfType<QueueSampler<AdminSessionDbContext>>());
             var local = sessions.Services.GetServices<IHostedService>();
             Assert.Equal(enabled, local.OfType<AuditDeliveryWorker<AdminSessionDbContext>>().Any());
             Assert.Empty(local.OfType<AuditDeliveryWorker<PlatformDbContext>>());
+            Assert.Equal(enabled, local.OfType<QueueSampler<AdminSessionDbContext>>().Any());
+            Assert.Empty(local.OfType<QueueSampler<PlatformDbContext>>());
             Assert.Empty(directory.GetFiles());
         }
         finally { directory.Delete(true); }
