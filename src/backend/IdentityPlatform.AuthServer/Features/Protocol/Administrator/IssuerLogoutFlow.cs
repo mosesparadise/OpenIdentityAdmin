@@ -1,5 +1,6 @@
 using IdentityPlatform.AuthServer.Features.Accounts.Browser;
 using IdentityPlatform.AuthServer.Features.Accounts.Shared;
+using IdentityPlatform.AuthServer.Features.Protocol.ManagedLogout;
 using IdentityPlatform.Infrastructure.Features.Identity.Journeys;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Features.ProtocolStorage.Administrator;
@@ -21,6 +22,7 @@ internal sealed class IssuerLogoutFlow
     private readonly HttpContext http;
     private readonly string parameters;
     private readonly string destination;
+    private readonly ManagedLogoutSession? managed;
     private readonly OpenIddictRequest original;
     private OpenIddictServerEvents.HandleEndSessionRequestContext? handling;
     private OpenIddictServerEvents.ProcessSignOutContext? signOut;
@@ -38,6 +40,14 @@ internal sealed class IssuerLogoutFlow
         parameters = IssuerLogoutInput.Digest(validation.Request);
         destination = validation.PostLogoutRedirectUri ?? throw ProtocolStorageOwner.Unavailable();
         original = validation.Request;
+        if (http.Items[typeof(ManagedLogoutInput)] is ManagedLogoutInput input)
+        {
+            managed = new ManagedLogoutSession(http, input, validation);
+        }
+        else if (original.ClientId != AdministratorProtocolIdentity.ClientId)
+        {
+            throw ProtocolStorageOwner.Unavailable();
+        }
     }
 
     /// <summary>Records native provenance after all installed validation handlers return; rejection never creates a receipt.</summary>
@@ -71,8 +81,10 @@ internal sealed class IssuerLogoutFlow
         handling = context;
         var result = await ProtocolResponseChild.RunAsync(http, http.RequestServices.GetRequiredService<IServiceScopeFactory>(), async (scope, capture, token) =>
         {
-            await HandleAsync(scope, token);
+            await HandleAsync(scope, capture, token);
+            var page = managed is { Ended: false } ? managed.FreezePage() : null;
             await capture.SealAsync();
+            page?.Require();
             RequireCurrent(context);
             receipt?.RequireCurrent(request);
             formatted?.RequireCompleted();
@@ -88,9 +100,20 @@ internal sealed class IssuerLogoutFlow
     }
 
     /// <summary>Uses exact current named-cookie authority and observes the fixed manifest without claiming profile-disable serialization.</summary>
-    private async Task HandleAsync(ProtocolStorageScope scope, CancellationToken token)
+    private async Task HandleAsync(ProtocolStorageScope scope, ProtocolResponseChild capture, CancellationToken token)
     {
         scope.Services.GetRequiredService<ProtocolStorageSelection>().Require(ProtocolStorageMode.Owned);
+        if (managed is not null)
+        {
+            await managed.RunAsync(scope, request, async () =>
+            {
+                await SignOutNativeAsync();
+                await capture.SealAsync();
+                RequireCurrent(handling!);
+                (formatted ?? throw ProtocolStorageOwner.Unavailable()).RequireCompleted();
+            }, token);
+            return;
+        }
         var policy = scope.Services.GetRequiredService<AdministratorRegistrationPolicy>();
         var registration = await AdministratorRegistration.ObserveLogoutAsync(scope, policy, token);
         var candidate = await AdministratorSecurityBrowser.CandidateAsync(http);
@@ -160,15 +183,15 @@ internal sealed class IssuerLogoutFlow
         finally { validation.CancellationToken = original; }
     }
 
-    /// <summary>Observes the actual native sign-out once, only inside the committed ceremony's original handling scope.</summary>
+    /// <summary>Observes the actual native sign-out once, only inside the authorized ceremony's original handling scope.</summary>
     internal async ValueTask SignOutAsync(OpenIddictServerEvents.ProcessSignOutContext context, Func<ValueTask> native)
     {
         RequireCurrent(context);
-        if (receipt is null || signOut is not null || handling is null || returned || context.IsRequestHandled || context.IsRequestSkipped || context.IsRejected)
+        if (receipt is null && managed?.Ended != true || signOut is not null || handling is null || returned || context.IsRequestHandled || context.IsRequestSkipped || context.IsRejected)
         {
             throw ProtocolStorageOwner.Unavailable();
         }
-        receipt.RequireCurrent(request);
+        receipt?.RequireCurrent(request);
         signOut = context;
         formatted = new(context, destination, original.State!);
         await native();
@@ -184,6 +207,7 @@ internal sealed class IssuerLogoutFlow
     private void RequireCurrent(OpenIddictServerEvents.BaseContext context)
     {
         request.RequireCurrent();
+        managed?.RequireCurrent();
         if (!ReferenceEquals(request, ProtocolStorageAmbient.Current?.Request) || !ReferenceEquals(context.Transaction, validation.Transaction) ||
             !ReferenceEquals(context.Transaction.GetHttpRequest()?.HttpContext, http) || validation.IsRejected || validation.IsRequestHandled || validation.IsRequestSkipped ||
             context.EndpointType != OpenIddictServerEndpointType.EndSession || !ReferenceEquals(original, context.Transaction.Request) ||
@@ -206,6 +230,17 @@ internal sealed class IssuerLogoutFlow
         }
         returned = false;
         output.RequireFrozenParent();
+        if (managed is not null)
+        {
+            if (managed.Ended != (signOut is not null) || managed.Ended != (formatted is not null))
+            {
+                throw ProtocolStorageOwner.Unavailable();
+            }
+            formatted?.RequireCompleted(activeCapture: false);
+            var outcome = managed.Ended ? ProtocolResponseOutcome.VerifiedManagedLogout : ProtocolResponseOutcome.VerifiedLogoutPage;
+            request.AdmitSingle(output, managed.Checkpoint(request), outcome);
+            return outcome;
+        }
         if (receipt is null)
         {
             return signOut is null ? ProtocolResponseOutcome.ReadOnly : throw ProtocolStorageOwner.Unavailable();

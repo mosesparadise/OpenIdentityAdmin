@@ -109,6 +109,10 @@ test('Given dormant browser status When inventoried Then only the explicit publi
   const registration = browserStatus.components.schemas.ApplicationCreate;
   assert.equal(registration.properties.requirePar.type, 'boolean');
   assert.ok(!registration.required.includes('requirePar'));
+  for (const schema of [registration, browserStatus.components.schemas.ApplicationDetails]) {
+    assert.equal(schema.properties.postLogoutRedirectUri.maxLength, 2048);
+    assert.ok(!schema.required.includes('postLogoutRedirectUri'));
+  }
   const subject = browserStatus.paths['/bff/api/v1/subject-revocations'];
   assert.equal(subject.get['x-required-permission'], 'grants.read');
   assert.deepEqual(subject.post['x-required-permissions'], ['grants.revoke', 'grants.read']);

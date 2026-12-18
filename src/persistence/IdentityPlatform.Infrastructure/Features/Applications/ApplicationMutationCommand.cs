@@ -41,6 +41,10 @@ internal sealed class ApplicationMutationCommand
         get;
     }
 
+    internal string? PostLogoutRedirectUri
+    {
+        get; private init;
+    }
     internal bool RequirePar
     {
         get; private init;
@@ -85,7 +89,8 @@ internal sealed class ApplicationMutationCommand
         return ApplicationEditorRules.Validate(frozen, now).Count == 0 && ApplicationEditorRules.TryReadExpiry(frozen.CredentialExpiresAt, now, out var expiry)
             ? new(ApplicationMutationKind.Create, null, null, frozen.ClientId, frozen.DisplayName, frozen.RedirectUris, expiry)
             {
-                RequirePar = frozen.RequirePar
+                RequirePar = frozen.RequirePar,
+                PostLogoutRedirectUri = frozen.PostLogoutRedirectUri
             } : null;
     }
 
@@ -100,7 +105,7 @@ internal sealed class ApplicationMutationCommand
 
     /// <summary>Freezes a confidential code client with exact S256 callbacks and a local public authentication key.</summary>
     internal static ApplicationMutationCommand? CreateWithKey(ApplicationCreate input, string publicKeyJson, DateTimeOffset now) =>
-        input.RequirePar ? null : Keyed(Create(input, now), publicKeyJson, ApplicationMutationKind.CreateWebKey);
+        input.RequirePar || input.PostLogoutRedirectUri is not null ? null : Keyed(Create(input, now), publicKeyJson, ApplicationMutationKind.CreateWebKey);
 
     /// <summary>Uses only the validated original registration and the parsed public key for a new keyed application.</summary>
     private static ApplicationMutationCommand? Keyed(ApplicationMutationCommand? original, string json, ApplicationMutationKind kind) =>

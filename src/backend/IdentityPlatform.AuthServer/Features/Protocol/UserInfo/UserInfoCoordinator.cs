@@ -37,7 +37,7 @@ internal static class UserInfoCoordinator
         {
             return NativeErrorOrigin.Deny(http, OpenIddictConstants.Errors.InvalidToken);
         }
-        var checkpoint = request.CaptureUserInfoCheckpoint(result.Result.Phase);
+        var checkpoint = request.CaptureSingleCheckpoint(result.Result.Phase);
         var output = result.Output ?? throw ProtocolStorageOwner.Unavailable();
         await output.CopyAndSealParentAsync(request.Token);
         admission.RequireCurrent();
@@ -112,7 +112,7 @@ internal static class UserInfoCoordinator
         }
         receipt.Admission.RequireCurrent();
         receipt.Output.RequireFrozenParent();
-        receipt.Request.AdmitUserInfo(receipt.Output, receipt.Checkpoint);
+        receipt.Request.AdmitSingle(receipt.Output, receipt.Checkpoint, ProtocolResponseOutcome.VerifiedUserInfo);
         return true;
     }
 

@@ -78,6 +78,7 @@ function Registration({ value }: { value: Review }) {
     <p>Current policy <strong>{label(value.mode)}</strong>{!value.current && " (inactive, review required)"}</p>
     <Population mode={value.mode} ids={value.subjects} />
     <p>Client ID <code>{app.clientId}</code> · {app.profile === keyedWebProfile ? "Signed client assertion" : "Shared client secret"}</p>
+    {app.postLogoutRedirectUri && <><h4>Sign-out return URL</h4><code>{app.postLogoutRedirectUri}</code></>}
     <h4>Registered callbacks</h4><ul>{app.redirectUris.map(uri => <li key={uri}><code>{uri}</code></li>)}</ul>
     <p>Assigned scopes <code>{["openid", ...value.additionalScopes].join(" ")}</code></p>
     <p>Changing the policy revokes this application’s existing grants and revocable tokens for all users.

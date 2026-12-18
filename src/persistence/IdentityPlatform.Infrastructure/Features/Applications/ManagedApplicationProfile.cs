@@ -59,13 +59,19 @@ internal static class ManagedApplicationProfile
         {
             RequirePar(result);
         }
+        if (command.PostLogoutRedirectUri is { } destination)
+        {
+            result.PostLogoutRedirectUris.Add(new Uri(destination));
+            result.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.EndSession);
+        }
         result.RedirectUris.UnionWith(command.Redirects.Select(value => new Uri(value)));
         return result;
     }
 
     /// <summary>Rejects native configuration drift instead of adopting arbitrary registrations into the supported write profile.</summary>
     internal static bool Matches(OpenIddictApplicationDescriptor value) =>
-        MatchesManagement(value) && value.Permissions.SetEquals(RequiresPar(value) ? [.. Permissions, OpenIddictConstants.Permissions.Endpoints.PushedAuthorization] : Permissions);
+        MatchesManagement(value) && value.Permissions.All(permission => Permissions.Contains(permission, StringComparer.Ordinal) ||
+            permission is OpenIddictConstants.Permissions.Endpoints.PushedAuthorization or OpenIddictConstants.Permissions.Endpoints.EndSession);
 
     /// <summary>Allows only finite additional scope permissions for administration; this does not activate extended issuer eligibility.</summary>
     internal static bool MatchesManagement(OpenIddictApplicationDescriptor value) =>
@@ -113,7 +119,7 @@ internal static class ManagedApplicationProfile
         value.ConsentType == OpenIddictConstants.ConsentTypes.Explicit && ApplicationEditorRules.IsClientId(value.ClientId) &&
         ApplicationEditorRules.IsText(value.DisplayName, ApplicationProjection.DisplayNameLength) &&
         value.RedirectUris.Count is > 0 and <= ApplicationEditorRules.MaximumRedirects && value.RedirectUris.All(uri => callback(uri.OriginalString)) &&
-        CodePermissions(value, hasKey) && value.PostLogoutRedirectUris.Count == 0 &&
+        CodePermissions(value, hasKey) &&
         hasKey == (value.JsonWebKeySet is not null) && value.Properties.Count == 0 && value.Settings.Count == 0 && value.DisplayNames.Count == 0;
 
     /// <summary>Reject either half of the PAR pair in isolation, and reject both on every other profile.</summary>
@@ -126,6 +132,19 @@ internal static class ManagedApplicationProfile
             return false;
         }
         string[] allowed = confidential ? [.. Permissions, OpenIddictConstants.Permissions.GrantTypes.RefreshToken] : Permissions;
+        if (value.Permissions.Contains(OpenIddictConstants.Permissions.Endpoints.EndSession))
+        {
+            if (!confidential || hasKey || value.PostLogoutRedirectUris.Count != 1 ||
+                !ApplicationEditorRules.IsLogoutReturn(value.PostLogoutRedirectUris.Single().OriginalString, value.RedirectUris.Select(uri => uri.OriginalString)))
+            {
+                return false;
+            }
+            allowed = [.. allowed, OpenIddictConstants.Permissions.Endpoints.EndSession];
+        }
+        else if (value.PostLogoutRedirectUris.Count != 0)
+        {
+            return false;
+        }
         return value.Permissions.IsSupersetOf(Permissions) &&
             AdditionalPermissions(value.Permissions, pushed ? [.. allowed, OpenIddictConstants.Permissions.Endpoints.PushedAuthorization] : allowed) &&
             value.Requirements.SetEquals(pushed ? [.. Requirements, OpenIddictConstants.Requirements.Features.PushedAuthorizationRequests] : Requirements);

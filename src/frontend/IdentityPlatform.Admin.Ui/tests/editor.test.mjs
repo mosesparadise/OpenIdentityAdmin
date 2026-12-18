@@ -32,6 +32,8 @@ const headers={'content-type':'application/json','cache-control':'no-store','x-c
 
 test('Given_explicit_creation_fields_When_validated_Then_exact_values_and_UTC_are_preserved',()=>{
  assert.deepEqual(validate(draft,now),{input,errors:{}});
+ for (const postLogoutRedirectUri of [draft.redirectUris, 'https://client.example/out?', 'https://client.example/out#', 'http://client.example/out'])
+   assert.ok(validate({...draft,postLogoutRedirectUri},now).errors.postLogoutRedirectUri);
  assert.equal(validate({...draft,displayName:' Name 😀 ',redirectUris:draft.redirectUris+'\nhttps://client.example/other'},now).input.displayName,' Name 😀 ');
  for(const [field,values] of Object.entries({clientId:['',' ','a b','a\u0085b','x'.repeat(101),'x\u0000','\ud800'],displayName:['','x'.repeat(201),'\udc00'],redirectUris:['','http://client.example/a','https://u:p@client.example/a','https://client.example/a#f',' https://client.example/a','https://CLIENT.example/a','https://client.example','https://client.example/%zz','https://client.example/a\nhttps://client.example/a',Array(11).fill(draft.redirectUris).join('\n')],credentialExpiresAt:['','2026-11-01T12:00:00Z','2030-02-30T00:00:00Z','2030-01-01T00:00:00+00:00','2030-01-01T00:00:00.000Z']}))for(const value of values)assert.ok(validate({...draft,[field]:value},now).errors[field]);
  assert.ok(validate({...draft,redirectUris:'x'.repeat(32769)},now).errors.redirectUris);
@@ -84,6 +86,17 @@ test('Given_new_form_When_submitted_twice_Then_only_one_native_token_and_mutatio
  assert.equal(states.at(-1).secret,secret);
  assert.equal(states.at(-1).details.requirePar,true);
  assert.equal(await created(success,{...input,requirePar:true},now),null);
+ }
+ {
+ const postLogoutRedirectUri='https://client.example/logout';
+ const registered={...input,postLogoutRedirectUri};
+ const {owner,states}=setup(t,{create:async body=>{assert.deepEqual(body,registered);return {...success,value:{...success.value,application:{...details,postLogoutRedirectUri}}}}});
+ owner.newForm();
+ await owner.create({...draft,postLogoutRedirectUri},'web');
+ assert.equal(states.at(-1).details.postLogoutRedirectUri,postLogoutRedirectUri);
+ assert.equal(await created(success,registered,now),null);
+ owner.dismiss();owner.open('edit');
+ assert.ok((await owner.edit({displayName:draft.displayName,redirectUris:postLogoutRedirectUri})).redirectUris);
  }
 });
 

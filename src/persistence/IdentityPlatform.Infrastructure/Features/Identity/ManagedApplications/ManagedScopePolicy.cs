@@ -44,6 +44,14 @@ internal static class ManagedScopePolicy
                     permissions,
                     authority.Fingerprint
                 }) : FactorBinding.Digest(permissions);
+            if (application.Registration.PostLogoutRedirectUri is { } destination)
+            {
+                digest = FactorBinding.Digest(new
+                {
+                    digest,
+                    destination
+                });
+            }
             var decision = new ManagedScopeDecision(ManagedScopeCodec.FormatVersion, application.Registration.ApplicationId,
                 application.Registration.Revision, digest, request, grant, entries, audience);
             _ = ManagedScopeCodec.Encode(decision);

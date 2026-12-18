@@ -7,6 +7,8 @@ namespace IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
 /// <summary>Owns finite managed interaction budgets independently of administrator sessions and protocol quotas.</summary>
 internal static class ManagedLoginRules
 {
+    // A terminal marker outside the digest alphabet preserves consumed code and offline grant history.
+    internal const string SignedOut = "signed-out";
     internal const int LifetimeSeconds = 300;
     internal const int BrowserLimit = 8;
     internal const int LiveLimit = 128;

@@ -51,7 +51,7 @@ internal sealed class ApplicationProxyResult(int status, ApplicationDetails? det
             }
         }
         else if (!ApplicationProjection.IsValid(new(details.Id, details.ClientId, details.DisplayName, null)) ||
-            details.RedirectUris is not { Count: 0 } || details.Origins is not null || details.RequirePar || details.Profile is not null || details.Credential is not null || details.Enabled is not null ||
+            details.RedirectUris is not { Count: 0 } || details.Origins is not null || details.PostLogoutRedirectUri is not null || details.RequirePar || details.Profile is not null || details.Credential is not null || details.Enabled is not null ||
             details.Retired || details.Retirement is not null || tag is not null)
         {
             throw new InvalidDataException();
@@ -63,7 +63,9 @@ internal sealed class ApplicationProxyResult(int status, ApplicationDetails? det
     internal static bool Valid(ApplicationDetails details) => Managed(details) && details.Editable && !details.Retired && details.Retirement is null;
 
     /// <summary>Retains managed profile/credential metadata for terminal read-only targets without accepting protected-native shapes.</summary>
-    private static bool Managed(ApplicationDetails details) => (!details.RequirePar || details.Profile == ApplicationEditorRules.Profile) &&
+    private static bool Managed(ApplicationDetails details) =>
+        (details.PostLogoutRedirectUri is null || details.Profile == ApplicationEditorRules.Profile &&
+            ApplicationEditorRules.IsLogoutReturn(details.PostLogoutRedirectUri, details.RedirectUris)) && (!details.RequirePar || details.Profile == ApplicationEditorRules.Profile) &&
         ApplicationEditorRules.IsText(details.Id, ApplicationProjection.IdentifierLength) &&
         ApplicationEditorRules.IsClientId(details.ClientId) && (details.Profile is ApplicationEditorRules.DeviceProfile or MachineClientRules.Profile or MachineClientRules.KeyProfile
             ? ApplicationEditorRules.IsDisplayOnlyEdit(new ApplicationEdit(details.DisplayName!, details.RedirectUris))

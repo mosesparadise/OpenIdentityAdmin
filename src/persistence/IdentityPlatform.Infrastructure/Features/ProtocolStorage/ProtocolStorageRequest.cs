@@ -16,8 +16,9 @@ internal sealed class ProtocolStorageRequest(TimeProvider clock, CancellationTok
     private ProtocolResponseCapture? response;
     private ProtocolResponseOutput? errorOutput;
     private ProtocolStorageCheckpoint? errorCheckpoint;
-    private ProtocolResponseOutput? userInfoOutput;
-    private ProtocolStorageCheckpoint? userInfoCheckpoint;
+    private ProtocolResponseOutcome singleOutcome;
+    private ProtocolResponseOutput? singleOutput;
+    private ProtocolStorageCheckpoint? singleCheckpoint;
     private JourneyLogout.Receipt? logout;
     private ProtocolResponseOutput? logoutOutput;
     private int active;
@@ -161,7 +162,7 @@ internal sealed class ProtocolStorageRequest(TimeProvider clock, CancellationTok
         RequireCurrent();
         lock (sync)
         {
-            if (errorOutput is not null || userInfoOutput is not null || logout is not null || response is null || !checkpoint.Matches(this, phases))
+            if (errorOutput is not null || singleOutput is not null || logout is not null || response is null || !checkpoint.Matches(this, phases))
             {
                 Fail();
                 throw ProtocolStorageOwner.Unavailable();
@@ -178,7 +179,7 @@ internal sealed class ProtocolStorageRequest(TimeProvider clock, CancellationTok
         receipt.RequireCurrent(this);
         lock (sync)
         {
-            if (logout is not null || errorOutput is not null || userInfoOutput is not null || response is null || phases.Count != 0)
+            if (logout is not null || errorOutput is not null || singleOutput is not null || response is null || phases.Count != 0)
             {
                 Fail();
                 throw ProtocolStorageOwner.Unavailable();
@@ -189,13 +190,13 @@ internal sealed class ProtocolStorageRequest(TimeProvider clock, CancellationTok
         }
     }
 
-    /// <summary>Recognizes exactly one completed UserInfo read transaction; extra phases cannot be hidden by a success enum.</summary>
-    internal ProtocolStorageCheckpoint CaptureUserInfoCheckpoint(ProtocolStoragePhase phase)
+    /// <summary>Recognizes exactly one completed protocol transaction; extra phases cannot be hidden by a success enum.</summary>
+    internal ProtocolStorageCheckpoint CaptureSingleCheckpoint(ProtocolStoragePhase phase, bool logoutPage = false)
     {
         RequireCurrent();
         lock (sync)
         {
-            if (phases.Count != 1 || !ReferenceEquals(phases[0], phase) || !phase.Committed)
+            if (phases.Count != 1 || !ReferenceEquals(phases[0], phase) || (logoutPage ? !phase.RolledBack : !phase.Committed))
             {
                 Fail();
                 throw ProtocolStorageOwner.Unavailable();
@@ -204,21 +205,24 @@ internal sealed class ProtocolStorageRequest(TimeProvider clock, CancellationTok
         }
     }
 
-    /// <summary>Admits one immutable UserInfo output only after its native proof and exact transaction checkpoint were verified.</summary>
-    internal void AdmitUserInfo(ProtocolResponseOutput output, ProtocolStorageCheckpoint checkpoint)
+    /// <summary>Admits one immutable single-transaction output only after its native proof and exact transaction checkpoint were verified.</summary>
+    internal void AdmitSingle(ProtocolResponseOutput output, ProtocolStorageCheckpoint checkpoint, ProtocolResponseOutcome outcome)
     {
         RequireCurrent();
         lock (sync)
         {
-            if (userInfoOutput is not null || errorOutput is not null || logout is not null || response is null ||
-                phases.Count != 1 || !phases[0].Committed || !checkpoint.Matches(this, phases))
+            if (outcome is not (ProtocolResponseOutcome.VerifiedUserInfo or ProtocolResponseOutcome.VerifiedManagedLogout or ProtocolResponseOutcome.VerifiedLogoutPage) ||
+                singleOutput is not null || errorOutput is not null || logout is not null || response is null ||
+                phases.Count != 1 || (outcome == ProtocolResponseOutcome.VerifiedLogoutPage ? !phases[0].RolledBack : !phases[0].Committed) ||
+                !checkpoint.Matches(this, phases))
             {
                 Fail();
                 throw ProtocolStorageOwner.Unavailable();
             }
             output.RequireFrozenCapture(this, response);
-            userInfoOutput = output;
-            userInfoCheckpoint = checkpoint;
+            singleOutcome = outcome;
+            singleOutput = output;
+            singleCheckpoint = checkpoint;
         }
     }
 
@@ -247,10 +251,10 @@ internal sealed class ProtocolStorageRequest(TimeProvider clock, CancellationTok
         catch { Fail(); throw; }
         lock (sync)
         {
-            if (outcome == ProtocolResponseOutcome.VerifiedUserInfo && userInfoOutput is not null && response is not null &&
-                errorOutput is null && logout is null && userInfoCheckpoint?.Matches(this, phases) == true)
+            if (outcome == singleOutcome && singleOutput is not null && response is not null &&
+                errorOutput is null && logout is null && singleCheckpoint?.Matches(this, phases) == true)
             {
-                userInfoOutput.RequireFrozenCapture(this, response);
+                singleOutput.RequireFrozenCapture(this, response);
                 return;
             }
             if (outcome == ProtocolResponseOutcome.VerifiedIssuerLogout && logout is not null && logoutOutput is not null &&

@@ -11,6 +11,11 @@ internal sealed record ManagedRegistration(string ApplicationId, string ClientId
 {
     internal System.Collections.Immutable.ImmutableArray<string> Origins { get; init; } = [];
 
+    internal string? PostLogoutRedirectUri
+    {
+        get; init;
+    }
+
     internal bool RequirePar
     {
         get; init;
@@ -52,6 +57,6 @@ internal sealed record ManagedRegistration(string ApplicationId, string ClientId
     /// <summary>Checks immutable registration authority without record-array reference equality or logging native credentials.</summary>
     internal bool Matches(ManagedRegistration? current) => current is not null && ApplicationId == current.ApplicationId &&
         ClientId == current.ClientId && Revision == current.Revision && CredentialRevision == current.CredentialRevision &&
-        RequirePar == current.RequirePar && Offline == current.Offline && Consent?.Fingerprint == current.Consent?.Fingerprint && Profile == current.Profile && KeyFingerprint == current.KeyFingerprint && CredentialExpiresAt == current.CredentialExpiresAt && current.ObservedAt >= ObservedAt && Redirects.SequenceEqual(current.Redirects, StringComparer.Ordinal) &&
+        PostLogoutRedirectUri == current.PostLogoutRedirectUri && RequirePar == current.RequirePar && Offline == current.Offline && Consent?.Fingerprint == current.Consent?.Fingerprint && Profile == current.Profile && KeyFingerprint == current.KeyFingerprint && CredentialExpiresAt == current.CredentialExpiresAt && current.ObservedAt >= ObservedAt && Redirects.SequenceEqual(current.Redirects, StringComparer.Ordinal) &&
         Origins.SequenceEqual(current.Origins, StringComparer.Ordinal);
 }

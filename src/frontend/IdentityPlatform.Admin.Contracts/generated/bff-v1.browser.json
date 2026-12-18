@@ -318,6 +318,14 @@
             "minLength": 1,
             "type": "string"
           },
+          "postLogoutRedirectUri": {
+            "description": "Optional separate HTTPS sign-out return for shared-secret web applications. No query, fragment or sign-in callback. Set at creation only.",
+            "maxLength": 2048,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "redirectUris": {
             "items": {
               "type": "string"
@@ -421,6 +429,13 @@
             "type": [
               "null",
               "array"
+            ]
+          },
+          "postLogoutRedirectUri": {
+            "maxLength": 2048,
+            "type": [
+              "null",
+              "string"
             ]
           },
           "profile": {

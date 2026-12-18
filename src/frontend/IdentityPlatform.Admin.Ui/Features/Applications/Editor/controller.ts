@@ -162,6 +162,8 @@ export class EditorController {
     const checked = validateEdit(draft, this.state.details.profile);
     if (!checked.input) return checked.errors;
     const input = checked.input, base = this.state;
+    if (base.details.postLogoutRedirectUri && input.redirectUris.includes(base.details.postLogoutRedirectUri))
+      return { redirectUris: "Use a sign-in callback separate from the sign-out return URL." };
     return this.mutate(base, "edit", (token, signal) => this.client.edit(base.details.id, base.etag!, input, token, signal),
       result => edited(result, base, input, this.now()));
   }

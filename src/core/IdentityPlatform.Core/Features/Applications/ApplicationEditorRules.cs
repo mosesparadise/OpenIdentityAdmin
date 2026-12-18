@@ -21,6 +21,7 @@ public static class ApplicationEditorRules
     public const int MaximumRequestBytes = 32_768;
     public const string ExpiryFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     private const string LocalhostSuffix = ".localhost";
+    private const string LogoutField = "postLogoutRedirectUri";
     private const string OriginsField = "origins";
 
     private const string ClientIdField = "clientId";
@@ -38,6 +39,10 @@ public static class ApplicationEditorRules
         if (!IsClientId(input.ClientId))
         {
             errors.Add(ClientIdField, [InvalidValue]);
+        }
+        if (input.PostLogoutRedirectUri is { } destination && !IsLogoutReturn(destination, input.RedirectUris))
+        {
+            errors.Add(LogoutField, [InvalidValue]);
         }
         if (!TryReadExpiry(input.CredentialExpiresAt, now, out _))
         {
@@ -154,6 +159,11 @@ public static class ApplicationEditorRules
     public static bool IsRedirect(string? value) => IsText(value, MaximumRedirectLength) && !value!.Any(char.IsWhiteSpace) &&
         Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.IsWellFormedOriginalString() && uri.Scheme == Uri.UriSchemeHttps &&
         string.IsNullOrEmpty(uri.UserInfo) && string.IsNullOrEmpty(uri.Fragment) && uri.AbsoluteUri == value;
+
+    /// <summary>Reserve one canonical query-free HTTPS return separately from the sign-in callbacks.</summary>
+    /// <example><code>var allowed = ApplicationEditorRules.IsLogoutReturn("https://app.example/out", ["https://app.example/in"]);</code></example>
+    public static bool IsLogoutReturn(string? value, IEnumerable<string>? callbacks) =>
+        IsRedirect(value) && !value!.Contains('?') && !value.Contains('#') && callbacks is not null && !callbacks.Contains(value, StringComparer.Ordinal);
 
     /// <summary>Requires an exact HTTPS redirect with a DNS host for an OS-associated native application link.</summary>
     /// <example><code>var valid = ApplicationEditorRules.IsNativeRedirect("https://mobile.example.test/signin");</code></example>
