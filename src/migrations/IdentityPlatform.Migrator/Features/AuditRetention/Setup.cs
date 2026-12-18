@@ -5,10 +5,9 @@ using IdentityPlatform.Infrastructure.Features.AuditRetention;
 using IdentityPlatform.Infrastructure.Features.Health;
 using IdentityPlatform.Infrastructure.Features.Sessions.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
+using IdentityPlatform.Migrator.Features.Database;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 
 namespace IdentityPlatform.Migrator.Features.AuditRetention;
@@ -60,22 +59,10 @@ internal static class Setup
         await using var scope = services.CreateAsyncScope();
         var platform = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var sessions = scope.ServiceProvider.GetRequiredService<AdminSessionDbContext>();
-        await RequireReadyAsync<PlatformDbContext>(services, SchemaCatalog.Platform(platform.GetDatabaseProvider()), token);
-        await RequireReadyAsync<AdminSessionDbContext>(services, SchemaCatalog.Sessions(sessions.GetDatabaseProvider()), token);
+        await Readiness.RequireReadyAsync<PlatformDbContext>(services, SchemaCatalog.Platform(platform.GetDatabaseProvider()), token);
+        await Readiness.RequireReadyAsync<AdminSessionDbContext>(services, SchemaCatalog.Sessions(sessions.GetDatabaseProvider()), token);
         var report = await RetentionReport.ReadAsync(platform, sessions, days, clock, token);
         token.ThrowIfCancellationRequested();
         return report;
-    }
-
-    /// <summary>Use the bounded history reader without creating a database or applying a migration.</summary>
-    private static async Task RequireReadyAsync<T>(IServiceProvider services, IReadOnlyList<string> expected,
-        CancellationToken token) where T : DbContext
-    {
-        var health = await new SchemaReadinessCheck<T>(services, expected).CheckHealthAsync(new HealthCheckContext(), token);
-        token.ThrowIfCancellationRequested();
-        if (health.Status != HealthStatus.Healthy)
-        {
-            throw new InvalidOperationException();
-        }
     }
 }

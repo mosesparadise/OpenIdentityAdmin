@@ -8,6 +8,7 @@ namespace IdentityPlatform.Migrator.Features.Operations;
 internal static class Setup
 {
     private const string OperationSetting = "Operation";
+    private const string Integrity = "verify-audit-handoff";
     private const string Retention = "audit-retention-plan";
     private const string Upgrade = "upgrade";
     private const string Administrator = "initialize-administrator";
@@ -22,6 +23,7 @@ internal static class Setup
     /// <summary>Rejects unknown operations instead of silently initializing or upgrading a database.</summary>
     internal static MigratorOperation SelectedOperation(this IConfiguration configuration) => configuration[OperationSetting] switch
     {
+        Integrity => MigratorOperation.Integrity,
         Retention => MigratorOperation.Retention,
         null or Upgrade => MigratorOperation.Upgrade,
         Introspection => MigratorOperation.Introspection,
@@ -56,7 +58,7 @@ internal static class Setup
 /// <summary>Enumerates the mutually exclusive one-shot operations; no initialization is implied by schema upgrade.</summary>
 internal enum MigratorOperation
 {
-    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration, Introspection, Retention
+    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration, Introspection, Retention, Integrity
 }
 
 /// <summary>Keep the requested operation fixed even if a configuration source reloads after startup.</summary>

@@ -1,5 +1,6 @@
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Migrator.Composition;
+using IdentityPlatform.Migrator.Features.AuditIntegrity;
 using IdentityPlatform.Migrator.Features.Database.LocalRoles;
 using IdentityPlatform.Migrator.Features.Database.Upgrade;
 using IdentityPlatform.Migrator.Features.Operations;
@@ -18,8 +19,18 @@ internal static class Setup
     internal static HostApplicationBuilder AddDatabase(this HostApplicationBuilder builder)
     {
         var provider = DatabaseProviderRegistration.Providers.Select(builder.Configuration[ProviderSetting]);
+        var operation = builder.Configuration.SelectedOperation();
+        if (operation == MigratorOperation.Integrity)
+        {
+            var request = builder.AddIntegrityRequest();
+            if (request.UsesSessions)
+            {
+                builder.Services.AddSessionPersistence(provider, builder.Configuration[SessionConnectionSetting] ?? "");
+                return builder;
+            }
+        }
         var platform = builder.Configuration[PlatformConnectionSetting] ?? "";
-        if (builder.Configuration.SelectedOperation() is not (MigratorOperation.Upgrade or MigratorOperation.Retention))
+        if (operation is not (MigratorOperation.Upgrade or MigratorOperation.Retention))
         {
             builder.Services.AddIdentityPersistence(provider, platform);
         }

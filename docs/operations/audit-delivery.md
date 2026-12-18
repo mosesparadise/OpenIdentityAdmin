@@ -52,6 +52,8 @@ WHERE NOT EXISTS (
 
 ## Recover interrupted work
 
+For acknowledged handoffs, use the [read-only integrity check](audit-integrity.md) to locate affected pages before any operator-led recovery.
+
 - A processing lease lasts 60 seconds. Keep replica clocks synchronized. Shutdown or a lost acknowledgement can leave an active lease. Wait for expiry and the next poll. A new owner verifies an identical file before completing the row. The previous owner cannot acknowledge the new revision.
 - A failed attempt schedules another probe after 5, 10, 20, 40 or 80 seconds. After the sixth consecutive unsuccessful claim the counter saturates and the worker probes hourly. Other events continue. The 20-second cancellation budget is cooperative. Synchronous filesystem operations can outlast it. Investigate blocked storage calls before restarting a stalled process.
 - For an outage, check the mount, capacity, permissions, database readiness and migration status. Restore the same storage and observe the backlog draining. Never replay an account change or clear a delivery table to force a retry.

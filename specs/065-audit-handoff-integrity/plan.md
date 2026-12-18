@@ -1,0 +1,3 @@
+# Delivery plan
+
+Use the one-shot Migrator with explicit journal selection and exact schema readiness. Take one ordered page of completed receipts plus a lookahead from the existing index. Fetch source projections by event keys in one batch. Share canonical encoding with delivery, preserving an independent version-one fixture. Open a trusted private Linux directory and compare bounded regular files without following links, creating files or parsing input. Emit finite counts and continuation status. Verify real PostgreSQL and SQL Server, scope isolation, interrupted reads and restoration from known bytes.

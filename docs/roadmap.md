@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M08-A audit handoff integrity
+## Next — M08-A independent audit evidence
 
-Check acknowledged private files against the journal and ledger in a bounded read-only verification pass. Report missing or changed handoffs safely, preserve suspect files and exercise recovery on both providers. Independent tamper evidence, downstream forwarding and representative workload testing remain open. Retention enforcement requires deployment-owner approval of periods, dependency treatment and legal holds.
+Define an independently retained verification record for acknowledged handoffs and demonstrate how to detect coordinated changes to the journal and private files. Document who controls the evidence, how gaps and key changes are handled and which deployment decisions require approval. Downstream forwarding and representative workload testing remain open. Retention enforcement still requires deployment-owner approval of periods, dependency treatment and legal holds.
+
+## M08-A — Audit handoff integrity, 18 December 2026
+
+[HI01–05](../specs/065-audit-handoff-integrity/tasks.md) cover canonical file encoding, bounded receipt and journal reads, private file verification, single-store command handling and recovery drills. The verifier identifies inconsistencies in acknowledged handoffs without changing evidence. See the [operator guide](operations/audit-integrity.md) and [verification record](../specs/065-audit-handoff-integrity/verification.md).
 
 ## M08-A — Audit retention planning, 18 December 2026
 
@@ -1029,7 +1033,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drill and read-only retention planning delivered. Downstream forwarding, retention enforcement and tamper evidence remain open. |
+| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Downstream forwarding, retention enforcement and independent tamper evidence remain open. |
 | M08-B | Unsafe-redirect/PKCE/scope/expiry/lifetime rules, deduplicated findings/resolution, dashboards, bounded jobs, leases/concurrent workers and cleanup. |
 | M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
 
@@ -1067,7 +1071,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. PA01–05 add mandatory PAR for selected managed clients. IN01–05 add authenticated introspection for managed API access. RV01–05 add managed token revocation. UI01–05 complete the approved managed UserInfo profile. LO01–05 add managed web logout. IO01–05 cover managed interoperability. Deployment and official conformance results remain open. |
 | FR-10 access visibility/revocation | M06-C | Application jobs in PR124, personal and operator controls in [051](../specs/051-personal-access/verification.md) and managed subject jobs in [052](../specs/052-subject-revocation/verification.md). External logout remains separate. |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
-| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts and retention planning delivered. Retention enforcement, forwarding and broader operational logging remain open |
+| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts, retention planning and handoff verification delivered. Retention enforcement, forwarding and broader operational logging remain open |
 | FR-13 rules/dashboard | M08-B | Planned |
 | FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
 | FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Partial: credential/protection adapter |
