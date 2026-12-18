@@ -1,0 +1,3 @@
+# Session journal design
+
+The BFF owns both session journals. Use a permission-only API read inside the existing audit policy before and after an indexed, bounded BFF query. Preserve the earliest expiry and current browser-generation checks. Keep the existing default Platform behavior. Bind continuation to journal, filters, UTC bounds, native time and ID. Derive references with the Platform correlation algorithm. Expand the generated contract and audit workspace, including bounded reports, live download rechecks and source labeling. Verify paired index upgrades, real authorization changes, data minimization and browser behavior on both providers.

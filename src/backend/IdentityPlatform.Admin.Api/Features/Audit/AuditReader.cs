@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using IdentityPlatform.Core.Features.Audit;
 using IdentityPlatform.Database;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
@@ -11,7 +9,6 @@ namespace IdentityPlatform.Admin.Api.Features.Audit;
 /// <summary>Projects a single authorized page from the durable platform intent journal.</summary>
 internal static class AuditReader
 {
-    private const string Domain = "platform-audit-correlation-v1/";
     private const string EndMarker = "|", Space = " ";
 
     /// <summary>Freeze the default interval and keep GUID ordering and the corresponding seek on the same database provider.</summary>
@@ -69,8 +66,5 @@ internal static class AuditReader
         AuditRules.IdentifiedActors.Contains(row.ActorType) && AuditRules.Identifier(row.ActorId) ? row.ActorId : null,
         AuditRules.Targets.Contains(row.TargetType) ? row.TargetType : AuditRules.Withheld,
         AuditRules.IdentifiedTargets.Contains(row.TargetType) && AuditRules.Identifier(row.TargetId) ? row.TargetId : null,
-        Reference(row.CorrelationId), row.RelatedCorrelationId is { } related ? Reference(related) : null);
-
-    /// <summary>Preserve correlation across related events without publishing private recovery or registration selectors.</summary>
-    private static string Reference(Guid id) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Domain + id)));
+        AuditRules.Correlation(row.CorrelationId), row.RelatedCorrelationId is { } related ? AuditRules.Correlation(related) : null);
 }

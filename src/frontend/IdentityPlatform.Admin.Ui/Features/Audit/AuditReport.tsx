@@ -3,7 +3,7 @@ import { Button } from "../../Components/Button";
 import { type Page, type Query } from "./client";
 import { counts, download, matching, type Entry, type Format, type Selection } from "./report";
 
-export const stamp = (text: string) => text.slice(0, 19).replace("T", " ");
+export const stamp = (text: string) => text.replace(/(Z|\+00:00)$/u, "").replace("T", " ");
 
 export function AuditEvents({ rows, trace }: { rows: Entry[]; trace?: (value: string) => void }) {
   function reference(value: string, label: string) {

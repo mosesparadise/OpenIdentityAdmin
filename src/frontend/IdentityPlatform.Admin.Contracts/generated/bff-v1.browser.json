@@ -9431,7 +9431,7 @@
     },
     "/bff/api/v1/audit-events": {
       "get": {
-        "description": "Exact action, outcome and object IDs. Defaults to the last 7 days. Supply both UTC seconds (yyyy-MM-ddTHH:mm:ssZ), up to 31 days, end exclusive. Continue with unchanged filters.",
+        "description": "Exact action, outcome and object IDs. Defaults to the last 7 days. Supply both UTC seconds (yyyy-MM-ddTHH:mm:ssZ), up to 31 days, end exclusive. Continue with unchanged filters. Omit journal for platform events. Browser and ticket journals omit actor and target IDs and reject those filters. Use Browser actions for browser and Ticket actions for ticket. Committed applies only to these two journals and is their only outcome. It means the transition was recorded, including login denial.",
         "operationId": "ListBrowserAuditEvents",
         "parameters": [
           {
@@ -9490,6 +9490,13 @@
                 "AssignedToUser",
                 "AudienceCreated",
                 "AudienceEdited",
+                "BrowserLoginDenied",
+                "BrowserLoginEstablished",
+                "BrowserLoginReserved",
+                "BrowserLoginStarted",
+                "BrowserLogout",
+                "BrowserLogoutPending",
+                "BrowserLogoutReturned",
                 "CatalogueDeleted",
                 "CatalogueDeletionAdmitted",
                 "CatalogueDeletionRejected",
@@ -9511,6 +9518,9 @@
                 "ScopeCreated",
                 "ScopeEdited",
                 "SelfServiceResetRequested",
+                "TicketCreated",
+                "TicketRenewed",
+                "TicketRevoked",
                 "UserClaimAssigned",
                 "UserCreated",
                 "UserDeletionAccepted",
@@ -9586,6 +9596,7 @@
             "schema": {
               "enum": [
                 "Accepted",
+                "Committed",
                 "Denied",
                 "Rejected",
                 "accepted",
@@ -9637,6 +9648,18 @@
               "maximum": 100,
               "minimum": 1,
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "journal",
+            "schema": {
+              "enum": [
+                "browser",
+                "ticket"
+              ],
+              "maxLength": 160,
+              "type": "string"
             }
           }
         ],
@@ -9742,7 +9765,7 @@
             "BrowserSession": []
           }
         ],
-        "summary": "Search redacted platform audit events",
+        "summary": "Search redacted platform or administrator session audit events",
         "tags": [
           "AuditEndpoint"
         ],

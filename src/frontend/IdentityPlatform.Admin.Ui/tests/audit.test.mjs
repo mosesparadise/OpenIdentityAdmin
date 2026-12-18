@@ -136,3 +136,43 @@ test('Given an unchanged fresh read, dispatch one file and revoke its temporary 
     assert.deepEqual(revoked, files.map(([, url]) => url));
   } finally { URL.revokeObjectURL = revoke; delete globalThis.document; }
 });
+
+test('Given session events, keep journal scope, tick precision and redaction through the report recheck', async () => {
+  const row = { ...first, actorId: null, targetId: null, actorType: 'unattributed', targetType: 'browser-session',
+    occurredAt: '2026-12-07T15:00:00.0000001+00:00', action: 'BrowserLoginDenied', outcome: 'Committed' };
+  const ticket = { ...row, action: 'TicketRenewed', targetType: 'session-ticket', relatedCorrelation: null };
+  const full = { ...page(Array(100).fill(row)), nextCursor: cursor.replace('1.2.1.', '1.2.638396640000000001.') };
+  const browser = reportQuery({ journal: 'browser', cursor }, full);
+  assert.equal(browser.journal, 'browser');
+  respond(full);
+  assert.deepEqual(await read(browser, signal), full);
+  assert.equal(typeof await read(query, signal), 'string');
+  for (const wrong of [ticket, { ...row, actorId: actor }, { ...row, targetId: target }, { ...row, outcome: 'Accepted' },
+    { ...row, actorType: 'User' }, { ...row, targetType: 'session-ticket' }]) {
+    respond(page([wrong]));
+    assert.equal(typeof await read(browser, signal), 'string');
+  }
+  respond(page([row, { ...row, occurredAt: '2026-12-07T15:00:00.0000002Z' }]));
+  assert.equal(typeof await read(browser, signal), 'string');
+  respond({}, 400);
+  assert.doesNotMatch(await read(browser, signal), /IDs/);
+  const filter = reportQuery({ journal: 'ticket' }, full);
+  respond(page([{ ...ticket, relatedCorrelation: first.correlation }]));
+  assert.equal(typeof await read(filter, signal), 'string');
+  const reviewed = page([ticket]);
+  respond(reviewed);
+  const fetch = globalThis.fetch;
+  globalThis.fetch = request => {
+    assert.equal(new URL(request.url).searchParams.get('journal'), 'ticket');
+    return fetch(request);
+  };
+  const files = [];
+  globalThis.document = { createElement: () => ({ click() { files.push(this.download); }, remove() {} }), body: { append() {} } };
+  try {
+    assert.equal(await download(reviewed, filter, undefined, 'json', Date.now() + 30000, signal), undefined);
+    assert.deepEqual(files, ['audit-ticket.json']);
+    const json = JSON.parse(serialize(reviewed, 'json', undefined, 'ticket'));
+    assert.equal(json.journal, 'ticket');
+    assert.equal(json.events[0].occurredAt, row.occurredAt);
+  } finally { delete globalThis.document; }
+});

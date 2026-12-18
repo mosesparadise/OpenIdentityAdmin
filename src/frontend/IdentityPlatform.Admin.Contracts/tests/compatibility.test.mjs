@@ -124,7 +124,11 @@ test('Given dormant browser status When inventoried Then only the explicit publi
   assert.deepEqual(browserStatus.components.schemas.SubjectProgress.properties.state.enum, ['queued', 'processing', 'stopped', 'succeeded']);
   const audit = browserStatus.paths['/bff/api/v1/audit-events'].get;
   assert.equal(audit['x-required-permission'], 'audit.read');
-  assert.deepEqual(audit.parameters.map(parameter => parameter.name), ['actor', 'target', 'action', 'outcome', 'from', 'until', 'cursor', 'pageSize']);
+  assert.deepEqual(audit.parameters.map(parameter => parameter.name), ['actor', 'target', 'action', 'outcome', 'from', 'until', 'cursor', 'pageSize', 'journal']);
+  assert.deepEqual(audit.parameters.at(-1).schema.enum, ['browser', 'ticket']);
+  assert.ok(audit.parameters[2].schema.enum.includes('BrowserLoginDenied'));
+  assert.ok(audit.parameters[2].schema.enum.includes('TicketRevoked'));
+  assert.ok(audit.parameters[3].schema.enum.includes('Committed'));
   assert.equal(browserStatus.components.schemas.AuditEntry.additionalProperties, false);
   assert.ok(audit.parameters.find(parameter => parameter.name === 'action').schema.enum.includes('ApplicationCreated'));
   const access = browserStatus.paths['/bff/api/v1/authorizations/{id}/revoke'].post;

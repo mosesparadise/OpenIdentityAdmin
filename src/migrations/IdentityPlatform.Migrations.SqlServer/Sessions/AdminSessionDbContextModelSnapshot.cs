@@ -18,7 +18,7 @@ namespace IdentityPlatform.Migrations.SqlServer.Sessions
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("bff")
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -261,6 +261,8 @@ namespace IdentityPlatform.Migrations.SqlServer.Sessions
 
                     b.HasIndex("CorrelationId", "Generation");
 
+                    b.HasIndex("OccurredAt", "Id");
+
                     b.ToTable("BrowserSessionAudit", "bff", t =>
                         {
                             t.HasCheckConstraint("CK_BrowserSessionAudit_State", "[Generation] > 0 AND [OccurredAt] > 0 AND [Operation] IN (1, 2, 3, 4, 5, 6, 7) AND (([Subject] IS NULL AND [SourceSession] IS NULL) OR ([Subject] IS NOT NULL AND [SourceSession] IS NOT NULL))");
@@ -322,6 +324,8 @@ namespace IdentityPlatform.Migrations.SqlServer.Sessions
                         .IsUnique();
 
                     b.HasIndex("Digest", "OccurredAt");
+
+                    b.HasIndex("OccurredAt", "Id");
 
                     b.ToTable("AdminSessionAudit", "bff", t =>
                         {

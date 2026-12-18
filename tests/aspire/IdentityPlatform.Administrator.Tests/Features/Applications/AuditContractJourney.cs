@@ -23,13 +23,14 @@ internal static class AuditContractJourney
     private const int WindowRows = 5, ReferenceSize = 64;
     private const long Start = 1704067200, Until = 1704153600;
     private static readonly string[] PageFields = [Expiry, "from", Items, Next, "pageSize", "until"];
-    private static readonly string[] EntryFields = [Action, ActorId, "actorType", Reference, "occurredAt", "outcome", Related, TargetId, "targetType"];
+    internal static readonly string[] EntryFields = [Action, ActorId, "actorType", Reference, "occurredAt", "outcome", Related, TargetId, "targetType"];
     private static readonly string[] Invalid = ["?pageSize=0", "?pageSize=101", "?pageSize=2&pageSize=1", "?from=2024-01-01T00:00:00Z",
         "?from=2024-01-01T00:00:00Z&until=2024-02-02T00:00:00Z", "?actor=private-canary", "?action=usercreated", "?extra=value", "?cursor=1"];
 
     /// <summary>Both transports reject current permission loss and session revocation.</summary>
     internal static async Task DeniedAsync(ApplicationHttpFixture test, HttpStatusCode status)
     {
+        await SessionAuditJourney.DeniedAsync(test, status);
         using var direct = await test.DirectGetAsync(Api);
         using var browser = await test.Browser.GetAsync(Browser, TestContext.Current.CancellationToken);
         Assert.Equal(status, direct.StatusCode);
@@ -39,6 +40,7 @@ internal static class AuditContractJourney
     /// <summary>Insert equal timestamps, a private registration selector and boundary decoys, then insert a newer event during paging.</summary>
     internal static async Task VerifyAsync(ApplicationHttpFixture test, string provider)
     {
+        await SessionAuditJourney.VerifyAsync(test);
         var token = TestContext.Current.CancellationToken;
         await using var scope = test.Scope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();

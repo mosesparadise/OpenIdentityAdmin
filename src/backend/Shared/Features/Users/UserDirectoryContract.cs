@@ -33,42 +33,62 @@ internal static class UserDirectoryContract
     }
 
     private const int IdentifierLength = 36;
+    private const string Journals = " Omit journal for platform events. Browser and ticket journals omit actor and target IDs and reject those filters. Use Browser actions for browser and Ticket actions for ticket. Committed applies only to these two journals and is their only outcome. It means the transition was recorded, including login denial.";
     private const string AuditId = "Use a nonzero lowercase GUID with hyphens (8-4-4-4-12).";
     private const string AuditWindow = "Exact action, outcome and object IDs. Defaults to the last 7 days. Supply both UTC seconds (yyyy-MM-ddTHH:mm:ssZ), up to 31 days, end exclusive. Continue with unchanged filters.";
 
     /// <summary>Document the separate audit grant, time range and cursor on both management documents.</summary>
     private static void Audit(OpenApiDocument document, bool browser)
     {
+        if (!browser && document.Paths.TryGetValue(SessionAuditRules.Path, out var access) &&
+            access.Operations?.TryGetValue(HttpMethod.Get, out var authority) == true)
+        {
+            UserContract.Describe(document, authority, AuditRules.Permission, browser);
+            UserContract.CloseSchema(document, nameof(SessionAuditAccess));
+        }
         if (document.Paths.TryGetValue(browser ? AuditRules.BrowserPath : AuditRules.ApiPath, out var path) &&
             path.Operations?.TryGetValue(HttpMethod.Get, out var get) == true)
         {
             UserContract.Describe(document, get, AuditRules.Permission, browser);
-            get.Description = AuditWindow;
+            get.Description = browser ? AuditWindow + Journals : AuditWindow;
             get.Parameters = [Field(AuditQuery.ActorField), Field(AuditQuery.TargetField), Field(AuditQuery.ActionField),
                 Field(AuditQuery.OutcomeField), Field(AuditQuery.Start), Field(AuditQuery.End), Field(AuditQuery.Cursor)];
-            foreach (var parameter in get.Parameters)
-            {
-                var schema = (OpenApiSchema)parameter.Schema!;
-                schema.MaxLength = AuditQuery.MaxField;
-                if (parameter.Name is AuditQuery.ActorField or AuditQuery.TargetField)
-                {
-                    ((OpenApiParameter)parameter).Description = AuditId;
-                    schema.MinLength = schema.MaxLength = IdentifierLength;
-                }
-                var choices = parameter.Name switch
-                {
-                    AuditQuery.ActionField => AuditRules.Actions,
-                    AuditQuery.OutcomeField => AuditRules.Outcomes,
-                    _ => null
-                };
-                if (choices is not null)
-                {
-                    schema.Enum = [.. choices.Order(StringComparer.Ordinal).Select(value => JsonValue.Create(value)!)];
-                }
-            }
             get.Parameters.Add(Number(AuditQuery.PageSize, ApplicationListQuery.MaximumSize, ApplicationListQuery.DefaultSize));
+            if (browser)
+            {
+                get.Parameters.Add(Field(SessionAuditRules.Journal));
+            }
+            AuditFields(get, browser);
             UserContract.CloseSchema(document, nameof(AuditEntry));
             UserContract.CloseSchema(document, nameof(AuditPage));
+        }
+    }
+
+    /// <summary>Expose session filters only on the browser document.</summary>
+    private static void AuditFields(OpenApiOperation get, bool browser)
+    {
+        foreach (var parameter in get.Parameters!.Where(field => field.Name != AuditQuery.PageSize))
+        {
+            var schema = (OpenApiSchema)parameter.Schema!;
+            schema.MaxLength = AuditQuery.MaxField;
+            if (parameter.Name is AuditQuery.ActorField or AuditQuery.TargetField)
+            {
+                ((OpenApiParameter)parameter).Description = AuditId;
+                schema.MinLength = schema.MaxLength = IdentifierLength;
+            }
+            IEnumerable<string>? choices = parameter.Name switch
+            {
+                SessionAuditRules.Journal => [SessionAuditRules.Browser, SessionAuditRules.Ticket],
+                AuditQuery.ActionField when browser => [.. AuditRules.Actions, .. SessionAuditRules.Transitions, .. SessionAuditRules.Mutations],
+                AuditQuery.OutcomeField when browser => [.. AuditRules.Outcomes, SessionAuditRules.Committed],
+                AuditQuery.ActionField => AuditRules.Actions,
+                AuditQuery.OutcomeField => AuditRules.Outcomes,
+                _ => null
+            };
+            if (choices is not null)
+            {
+                schema.Enum = [.. choices.Order(StringComparer.Ordinal).Select(value => JsonValue.Create(value)!)];
+            }
         }
     }
 

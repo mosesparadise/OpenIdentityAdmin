@@ -52,7 +52,8 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     [InlineData("SqlServer", Traits = ["Provider", "SqlServer"])]
     public async Task Given_AuthenticatedReader_When_PersistedPermissionsChange_Then_EachVersionedDocumentReflectsOnlyCurrentGrants(string provider)
     {
-        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, protectedDocuments: true);
+        var probe = new SessionAuditProbe();
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, protectedDocuments: true, configureClient: probe.Configure);
         var token = TestContext.Current.CancellationToken;
         await RequireAnonymousDenialAsync(test);
         string[][] permissions = [[AuditRead], [GrantRead], [GrantRead, Revoke], [SessionRead], [Revoke], [Read], [Write], [Preapprove], [Offline], [Preapprove, Offline], [Credentials], [Write, Credentials], [UserRead], [UserWrite], [DisableGrant], [UnlockGrant], [DeleteGrant], [RoleDirectoryContractJourney.RoleRead], [UserRead, RoleDirectoryContractJourney.RoleWrite], [], [Read]];
@@ -85,6 +86,14 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
             RequireServer(browserDocument, test.Browser.BaseAddress!, test.Browser.BaseAddress!);
         }
 
+        await probe.RequireRevocationAsync(() => SetGrantsAsync(test, [AuditRead]), () => SetGrantsAsync(test, []), test);
+        await RequireRevokedAsync(test);
+    }
+
+    /// <summary>After revocation neither the cookie nor bearer can read even the authority document.</summary>
+    private static async Task RequireRevokedAsync(ApplicationHttpFixture test)
+    {
+        var token = TestContext.Current.CancellationToken;
         await using var scope = test.Scope();
         var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         Assert.Equal(1, await database.Set<AdministratorSession>().Where(row => row.PublicId == test.SourceSession)
@@ -243,6 +252,9 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
         RequireUserOperations(paths, allowed, browser);
         Assert.Equal(allowed.Contains(AuditRead), paths[browser ? AuditContractJourney.Browser : AuditContractJourney.Api]?[Get] is not null);
         Assert.Equal(allowed.Contains(AuditRead), document[Components]?[Schemas]?[AuditSchema] is not null);
+        const string sessionAccess = "SessionAuditAccess";
+        Assert.Equal(!browser && allowed.Contains(AuditRead), paths[SessionAuditJourney.Access]?[Get] is not null);
+        Assert.Equal(!browser && allowed.Contains(AuditRead), document[Components]?[Schemas]?[sessionAccess] is not null);
         foreach (var method in new[] { Get, Post, Put })
         {
             Assert.Equal(allowed.Contains(Preapprove), paths[collection + Consent]?[method] is not null);

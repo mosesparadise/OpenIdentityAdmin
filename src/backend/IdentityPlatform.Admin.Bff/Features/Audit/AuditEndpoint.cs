@@ -14,9 +14,11 @@ internal static class AuditEndpoint
     internal static Task ReadAsync(HttpContext http) => DirectoryProxy.ReadAsync<AuditPage, AuditQuery>(http, async () =>
     {
         await DirectoryProxy.RequireAsync(http, AuditRules.BrowserPath);
-        return AuditQuery.Parse(http.Request.Query.Select(pair => new KeyValuePair<string, string[]>(pair.Key, pair.Value.ToArray()!))) ??
+        return AuditQuery.Parse(http.Request.Query.Select(pair => new KeyValuePair<string, string[]>(pair.Key, pair.Value.ToArray()!)), browser: true) ??
             throw new ApplicationProxyRejected(StatusCodes.Status400BadRequest);
-    }, (transport, access, query, token) => transport.ReadAuditAsync(access, query, token),
+    }, (transport, access, query, token) => query.Journal is null
+        ? transport.ReadAuditAsync(access, query, token)
+        : SessionAuditReader.ReadAsync(http.RequestServices, transport, access, query, token),
         (page, expiry) => page with { ExpiresAt = expiry }, status => status switch
         {
             StatusCodes.Status400BadRequest => Invalid,

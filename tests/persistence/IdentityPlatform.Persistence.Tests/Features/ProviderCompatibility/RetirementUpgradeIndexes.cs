@@ -63,10 +63,10 @@ internal static class RetirementUpgradeIndexes
     }
 
     /// <summary>Resolves engine column IDs through separately captured information_schema ordinals and rejects included or reordered keys.</summary>
-    internal static void RequireSql((string Table, string Name, bool Unique, string[] Columns) expected, string?[][] rows, string[] columns)
+    internal static void RequireSql((string Table, string Name, bool Unique, string[] Columns) expected, string?[][] rows, string[] columns, string schema = Schema)
     {
         var names = columns.Select(row => JsonSerializer.Deserialize<string?[]>(row)!)
-            .Where(row => row[0] == Schema && row[1] == expected.Table).ToDictionary(row => row[ColumnOrdinalIndex]!, row => row[ColumnNameIndex]!);
+            .Where(row => row[0] == schema && row[1] == expected.Table).ToDictionary(row => row[ColumnOrdinalIndex]!, row => row[ColumnNameIndex]!);
         Assert.All(rows, row =>
         {
             Assert.Equal(expected.Unique ? True : False, row[SqlUniqueIndex]);

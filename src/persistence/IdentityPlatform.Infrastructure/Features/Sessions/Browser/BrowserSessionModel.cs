@@ -92,6 +92,7 @@ internal static class BrowserSessionModel
     {
         var audit = builder.Entity<BrowserSessionAudit>();
         audit.Property(row => row.Id).ValueGeneratedNever();
+        audit.HasIndex(row => new { row.OccurredAt, row.Id });
         audit.Property(row => row.Subject).HasMaxLength(SessionTicketLimits.BindingLength);
         audit.Property(row => row.SourceSession).HasMaxLength(SessionTicketLimits.BindingLength);
         audit.HasIndex(row => new { row.CorrelationId, row.Generation });

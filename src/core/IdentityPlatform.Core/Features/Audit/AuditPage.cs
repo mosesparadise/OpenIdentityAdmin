@@ -1,11 +1,13 @@
 using System.Collections.Frozen;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
+using System.Text;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Directories;
 
 namespace IdentityPlatform.Core.Features.Audit;
 
-/// <summary>Reports a platform event with public object identifiers and derived correlation references only.</summary>
+/// <summary>Reports a redacted event with public object identifiers and derived correlation references only.</summary>
 /// <example><code>var change = (entry.OccurredAt, entry.Action, entry.Outcome, entry.Correlation);</code></example>
 public sealed record AuditEntry(DateTimeOffset OccurredAt, string Action, string Outcome, string ActorType, string? ActorId,
     string TargetType, string? TargetId, string Correlation, string? RelatedCorrelation);
@@ -21,6 +23,11 @@ internal static class AuditRules
     internal const string Permission = "audit.read", Route = "/audit-events";
     internal const string ApiPath = "/api/v1" + Route, BrowserPath = "/bff" + ApiPath;
     internal const string Withheld = "withheld";
+    private const string Domain = "platform-audit-correlation-v1/";
+
+    /// <summary>Preserve correlation across stores without publishing private recovery or registration selectors.</summary>
+    internal static string Correlation(Guid id) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Domain + id)));
+
     private const string Canonical = "D";
     internal const int ReferenceLength = 64;
     internal static readonly string[] IdentifiedActors = ["User", "account", "application", "machine"];

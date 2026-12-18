@@ -1,9 +1,19 @@
-# Investigate platform events
+# Investigate audit events
 
 Sign in to the administrator workspace and open **Audit history** at `/audit`. The API checks the current `audit.read` grant for every search and page. Auditor and PlatformAdministrator have it by default. Having access to Users, Access or the documentation does not grant audit access.
 
+## Choose an audit journal
+
+**Platform events** opens by default. It supports full platform GUIDs as actor and target filters.
+
+**Browser transitions** records the start, reservation, establishment or denial of a sign-in, plus local logout, pending remote logout and return. **Session ticket mutations** records creation, renewal and revocation of administrator tickets. In these two journals, **Committed** means the transition was recorded. For example, `BrowserLoginDenied` with this outcome records a denied sign-in.
+
+Session records show `unattributed` and omit object IDs. They cannot establish who initiated a change. Compare derived references across journals when investigating related events. Switching journals clears the previous search, report and selection. Each report covers one journal.
+
+## Find events
+
 1. Start with the last seven days or enter both UTC bounds. The start is inclusive and the end is exclusive. Use whole seconds and a maximum of 31 days.
-2. Choose an exact action or outcome, or enter the full actor or target GUID. Case matters for event labels. For example, choose `ApplicationCreated` and enter the application's platform ID as the target. A client ID, username or email address is not a platform ID.
+2. Choose an exact action or outcome, or use a full actor or target GUID in Platform events. Case matters for event labels. For example, choose `ApplicationCreated` and enter the application's platform ID as the target. A client ID, username or email address is not a platform ID.
 3. Select **Search**. Editing a filter clears the previous results. **Clear filters** starts a fresh seven-day search.
 4. Compare the **Correlation** and **Related** values across events. Matching references indicate shared or linked operations. Each event has its own outcome. A reference is derived from the internal correlation ID and cannot be submitted as a recovery or registration code.
 5. Use **Next page** or **Previous page** to read more. Results expire at the earlier of the browser and API deadlines. Search again to recheck access.
@@ -41,10 +51,16 @@ Events are ordered by descending UTC second, then descending event ID in the dat
 
 A 400 indicates invalid filters or continuation. Sign in again on 401. Check the current grant on 403. For 503, verify API availability and the Platform migration state before retrying the read.
 
+For session history, the file name starts with `audit-browser` or `audit-ticket`. The JSON file also identifies the journal. Session timestamps preserve fractional UTC seconds. Each download checks the selected journal again.
+
 ## Coverage and rollout
 
 Apply the `AuditInvestigation` Platform migration with the existing migrator. It adds time, actor and target indexes and preserves the existing time index and audit rows. Schedule index creation for a suitable maintenance window on populated stores.
 
-The source is the Platform security audit journal. A null ID means no public identifier is available. Private registration selectors, session digests, raw correlation IDs, protocol client names and operation payloads stay out of the projection. A label of `withheld` means its vocabulary has not been approved for display.
+Platform events come from the Platform security audit journal. A null ID means no public identifier is available. Private registration selectors, session digests, raw correlation IDs, protocol client names and operation payloads stay out of the projection. A label of `withheld` means its vocabulary has not been approved for display.
 
-This view excludes separate browser session-store delivery records. External delivery, retention, tamper evidence and broader operational diagnostics remain separate roadmap work.
+Apply the `SessionAuditInvestigation` Sessions migration on each provider before deploying the new BFF. It adds an index on time and row ID to both session journals. Existing records remain in place. Schedule index creation for a suitable maintenance window. The BFF calls the API to check live audit access before and after its session query. If access changes or the API becomes unavailable, the BFF discards the results.
+
+The BFF accepts `journal=browser` or `journal=ticket` on `GET /bff/api/v1/audit-events`. Omit the parameter for Platform events. A cursor belongs to one journal, filter set and time window. The direct API searches only Platform events. Its `GET /api/v1/audit-events/session-access` endpoint returns only an authorization deadline.
+
+External delivery, retention, tamper evidence and broader operational diagnostics remain separate roadmap work.
