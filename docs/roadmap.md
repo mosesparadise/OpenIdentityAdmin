@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M08-A representative audit workloads
+## Next — M08-B configuration health
 
-Prepare a repeatable synthetic workload for PostgreSQL and SQL Server. Measure journal queries, delivery backlog and recovery, integrity sweeps and collector reconciliation. Record dataset, topology, contention and limits against NFR-03/04 before drawing capacity conclusions. Production destinations, custody and activation require deployment approval. Retention enforcement awaits approved periods, dependency handling and legal holds.
+Start with the five FR-13 checks for unsafe redirects, missing PKCE, invalid scope references, expired credentials and excessive lifetimes. Use the effective platform policy and provider-owned records. Keep findings read-only with respect to the affected registrations. Track deduplication, resolution after reevaluation, dashboards, leased jobs and cleanup in M08-B.
+
+## M08-A — Representative audit workloads, 19 December 2026
+
+[AW01–05](../specs/068-audit-workloads/tasks.md) cover a repeatable synthetic fixture, investigation reads, contended backlog recovery, integrity and collector passes, and [two-provider measurements](../specs/068-audit-workloads/verification.md). Each engine handled one million Platform rows for reads and 1,283 live documents for delivery. The [reproduction guide](operations/audit-workloads.md) separates those datasets. M09-C owns reference capacity acceptance. Production destinations, custody and activation require deployment approval. Retention enforcement awaits approved periods, dependency handling and legal holds.
 
 ## M08-A — Downstream audit forwarding, 19 December 2026
 
@@ -1041,7 +1045,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Independent signed snapshot verification delivered. Downstream forwarding rehearsed against a disposable receiver. Representative workloads, production custody, real forwarding activation and retention enforcement remain open. |
+| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Independent signed snapshot verification delivered. Downstream forwarding rehearsed against a disposable receiver. Synthetic audit workloads measured on both providers. Reference capacity, production custody, real forwarding activation and retention enforcement remain open. |
 | M08-B | Unsafe-redirect/PKCE/scope/expiry/lifetime rules, deduplicated findings/resolution, dashboards, bounded jobs, leases/concurrent workers and cleanup. |
 | M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
 
@@ -1079,7 +1083,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-09 protocol | M01-D/E, M02-B/C, M03-C, M06-B, M07-A/B/C/D | Partial. Native pilot and managed code/S256, administrator login/logout, current-authority managed UserInfo, scoped machine client credentials and public device authorization with paced one-time redemption are delivered. PR150 adds signed machine and web client authentication. PA01–05 add mandatory PAR for selected managed clients. IN01–05 add authenticated introspection for managed API access. RV01–05 add managed token revocation. UI01–05 complete the approved managed UserInfo profile. LO01–05 add managed web logout. IO01–05 cover managed interoperability. Deployment and official conformance results remain open. |
 | FR-10 access visibility/revocation | M06-C | Application jobs in PR124, personal and operator controls in [051](../specs/051-personal-access/verification.md) and managed subject jobs in [052](../specs/052-subject-revocation/verification.md). External logout remains separate. |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
-| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts, retention planning and handoff verification delivered. Retention enforcement, forwarding and broader operational logging remain open |
+| FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts, retention planning and handoff verification delivered. Synthetic recovery, integrity and collector workloads measured. Retention enforcement, production forwarding and broader operational logging remain open |
 | FR-13 rules/dashboard | M08-B | Planned |
 | FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
 | FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Partial: credential/protection adapter |
@@ -1095,8 +1099,8 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified. Private Config OP automation available. Official results and assessed controls remain open |
 | NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist; independent assessment pending |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
-| NFR-03 reference workload | M09-C | Planned |
-| NFR-04 latency/error targets | M09-C | Planned |
+| NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
+| NFR-04 latency/error targets | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
 | NFR-05 five-second enforcement | M02-D, M06-C, M09-C | Two-instance checks cover application reads and [subject withdrawal at UserInfo](../specs/052-subject-revocation/verification.md) on both providers. Other APIs and reference-load acceptance remain open. |
 | NFR-06 RPO/RTO | M01-B/E, M09-B | Building blocks only; timed recovery pending |
 | NFR-07 availability | M09-B/C/E | Deployment/operating evidence required |

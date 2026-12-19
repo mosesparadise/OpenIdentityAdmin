@@ -25,6 +25,7 @@
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
     <InternalsVisibleTo Include="IdentityPlatform.Api.Contracts.Tests" />
     <InternalsVisibleTo Include="IdentityPlatform.Host.Tests" />
+    <InternalsVisibleTo Include="IdentityPlatform.Persistence.Tests" />
     <InternalsVisibleTo Include="IdentityPlatform.Administrator.Tests" />
   </ItemGroup>
 </Project>

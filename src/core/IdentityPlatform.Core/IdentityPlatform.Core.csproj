@@ -4,6 +4,7 @@
     <InternalsVisibleTo Include="IdentityPlatform.Admin.Bff" />
     <InternalsVisibleTo Include="IdentityPlatform.Infrastructure" />
     <InternalsVisibleTo Include="IdentityPlatform.Host.Tests" />
+    <InternalsVisibleTo Include="IdentityPlatform.Persistence.Tests" />
     <InternalsVisibleTo Include="IdentityPlatform.Api.Contracts.Tests" />
   </ItemGroup>
 </Project>
