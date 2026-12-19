@@ -8,6 +8,7 @@ internal sealed class DeliveryMeasurements : IDisposable
 {
     private const int ExpectedOutcomes = 10, FastRetries = 5, PlatformEvents = 2;
     private const string Platform = "Platform", Browser = "Browser", Ticket = "Ticket";
+    private const string LostClaim = "Contended";
     private const string Confirmed = "Confirmed", Retry = "Retry", Slow = "SlowRetry";
     private const string Worker = "IdentityPlatform.Worker.Queues", Sessions = "IdentityPlatform.Sessions.Queues";
     private const string Outcomes = "identity.audit.outcomes";
@@ -26,6 +27,16 @@ internal sealed class DeliveryMeasurements : IDisposable
         };
         listener.SetMeasurementEventCallback<long>((_, _, tags, _) => results.Add((tags[0].Value, tags[1].Value)));
         listener.Start();
+    }
+
+    internal int Confirmations => results.Count(pair => pair.Outcome is Confirmed);
+    internal int Contended => results.Count(pair => pair.Outcome is LostClaim);
+
+    /// <summary>Exclude only legitimate claim losers. Even a recovered read failure invalidates a timing run.</summary>
+    internal void RequireCleanDrain(int expected)
+    {
+        Assert.Equal(expected, Confirmations);
+        Assert.Equal(expected + Contended, results.Count);
     }
 
     internal bool SessionConfirmed => results.Any(pair => pair is (Browser, Confirmed)) &&
