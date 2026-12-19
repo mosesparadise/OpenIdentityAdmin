@@ -2,6 +2,8 @@
 
 Run this check when reconciling a restore, investigating a collector discrepancy or checking for missing or changed private files. It compares the final bytes of acknowledged handoffs to the version-one document reconstructed from the current journal. It never republishes, repairs, deletes or acknowledges a file. A match does not prove independent custody. Coordinated changes to both stores, unacknowledged events, extra files and downstream copies are outside this check.
 
+For a frozen backup, [capture and compare separately signed evidence](audit-evidence.md) to detect coordinated changes after independent capture.
+
 ## Prepare a consistent view
 
 1. Use the Migrator build matching the store's migration history. Select a single journal from the table. Supply its read-only database identity via the secret store. Allow reading its migration history, dispatch ledger and journal. Leave `LocalDevelopment__ProvisionRuntimeRoles` unset or set it to `false`. Set `Database__Provider` to `PostgreSql` or `SqlServer`.

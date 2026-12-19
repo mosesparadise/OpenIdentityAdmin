@@ -19,10 +19,10 @@ internal static class Setup
     internal static HostApplicationBuilder AddDatabase(this HostApplicationBuilder builder)
     {
         var provider = DatabaseProviderRegistration.Providers.Select(builder.Configuration[ProviderSetting]);
-        var operation = builder.Configuration.SelectedOperation();
-        if (operation == MigratorOperation.Integrity)
+        var operation = builder.BoundOperation();
+        if (operation is MigratorOperation.Integrity or MigratorOperation.CaptureEvidence or MigratorOperation.VerifyEvidence)
         {
-            var request = builder.AddIntegrityRequest();
+            var request = builder.AddIntegrityRequest(operation);
             if (request.UsesSessions)
             {
                 builder.Services.AddSessionPersistence(provider, builder.Configuration[SessionConnectionSetting] ?? "");
