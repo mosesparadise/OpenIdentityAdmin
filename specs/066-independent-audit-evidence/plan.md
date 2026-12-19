@@ -1,0 +1,5 @@
+# Implementation plan
+
+Extend the explicit Migrator integrity path. Use one schema-checked store and the existing no-follow reader and canonical publisher projection. Advance by the database's native GUID order in bounded batches. Hash only fully verified records with SHA-256 and unambiguous framing. Bind the count, provider, journal and externally assigned snapshot in a versioned ASCII line. Capture exposes an unsigned candidate. Verification requires the independent P-256 signature and pinned public key, checks the exact saved line and emits a fixed result.
+
+Use .NET 10 cryptographic APIs and offline OpenSSL interoperability. No private keys enter the product. No migrations, signing service, new packages, HTTP routes, role grants, UI or publisher changes. Test malformed and cross-context evidence, partial coverage, wrong keys, forecast bounds and coordinated edits. Exercise the real command on disposable PostgreSQL and SQL Server. Review architecture, evidence protection, test selection and resource bounds.

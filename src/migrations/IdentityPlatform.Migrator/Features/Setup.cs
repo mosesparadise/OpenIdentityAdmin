@@ -20,11 +20,11 @@ internal static class Setup
     internal static HostApplicationBuilder AddFeatures(this HostApplicationBuilder builder)
     {
         builder.AddDatabase();
-        if (builder.Configuration.IsAdministratorBootstrap())
+        if (builder.BoundOperation() == MigratorOperation.Administrator)
         {
             builder.Services.AddAdministratorBootstrap();
         }
-        else if (builder.Configuration.SelectedOperation() is MigratorOperation.AdministratorProtocol or MigratorOperation.BrowserRegistration or MigratorOperation.Introspection)
+        else if (builder.BoundOperation() is MigratorOperation.AdministratorProtocol or MigratorOperation.BrowserRegistration or MigratorOperation.Introspection)
         {
             builder.Services.AddAdministratorProtocolInitialization();
         }
@@ -41,7 +41,7 @@ internal static class Setup
             MigratorOperation.Administrator => host.InitializeAdministratorAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.AdministratorProtocol => host.InitializeAdministratorProtocolAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.BrowserRegistration => host.UpgradeAdministratorBrowserRegistrationAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
-            MigratorOperation.Integrity => host.VerifyHandoffAsync(),
+            MigratorOperation.Integrity or MigratorOperation.CaptureEvidence or MigratorOperation.VerifyEvidence => host.VerifyHandoffAsync(),
             MigratorOperation.Retention => host.PlanRetentionAsync(),
             MigratorOperation.Upgrade => host.UpgradeDatabaseAsync(),
             _ => throw new InvalidOperationException()

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Text.Json;
 using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.AuditIntegrity;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
@@ -41,7 +39,7 @@ public sealed class AuditIntegrityTests
         var connection = db.Database.GetConnectionString()!;
         var directory = Directory.CreateTempSubdirectory();
         var id = Guid.NewGuid();
-        var command = new Command(provider, connection, directory.FullName, id);
+        var command = new HandoffCommand(provider, connection, directory.FullName, id);
         try
         {
             var prior = provider == Postgres ? AuditInvestigationIndexes.PostgresSessions : AuditInvestigationIndexes.SqlSessions;
@@ -57,7 +55,7 @@ public sealed class AuditIntegrityTests
     }
 
     /// <summary>Mix one valid record with a lost file, an altered byte, an altered projection, a symlink and an orphaned receipt.</summary>
-    private static async Task RequirePlatformAsync(ManagedSchemaFixture fixture, PlatformDbContext db, Command command, CancellationToken token)
+    private static async Task RequirePlatformAsync(ManagedSchemaFixture fixture, PlatformDbContext db, HandoffCommand command, CancellationToken token)
     {
         var valid = Intent(command.Id);
         var lost = Intent(Guid.NewGuid());
@@ -99,7 +97,7 @@ public sealed class AuditIntegrityTests
     }
 
     /// <summary>Reuse one event ID for all three journals. Restore only a synthetic archived file after the verifier leaves it absent.</summary>
-    private static async Task RequireRecoveryAsync(AdminSessionDbContext db, Command command, CancellationToken token)
+    private static async Task RequireRecoveryAsync(AdminSessionDbContext db, HandoffCommand command, CancellationToken token)
     {
         var time = DateTimeOffset.FromUnixTimeSeconds(Now).UtcTicks;
         db.Add(new BrowserSessionAudit
@@ -192,50 +190,4 @@ public sealed class AuditIntegrityTests
     /// <summary>Locate one fixture file without enumerating any external directory.</summary>
     private static string FilePath(string directory, AuditJournal journal, Guid id) =>
         Path.Combine(directory, AuditSpool.FileName(Receipt(journal, id)));
-
-    /// <summary>Drive the real single-store entry point with an unusable connection for the other store.</summary>
-    private sealed class Command(string provider, string connection, string directory, Guid id)
-    {
-        private const string Dotnet = "dotnet", Operation = "--Operation", Name = "verify-audit-handoff";
-        private const string PlatformKey = "ConnectionStrings__platform", SessionsKey = "ConnectionStrings__adminsessions";
-        private const string ProviderKey = "Database__Provider", Root = "AuditIntegrity__Directory", Partition = "AuditIntegrity__Journal";
-        private const string Failed = "Audit verification failed. Check the selected schema and private directory.";
-        internal string Provider => provider;
-        internal string Directory => directory;
-        internal Guid Id => id;
-
-        /// <summary>Restrict standard output to the exact aggregate response. Never include private material in failed assertions.</summary>
-        internal async Task RequireAsync(string journal, int code, HandoffReport? expected, CancellationToken token)
-        {
-            var start = new ProcessStartInfo(Dotnet) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-            start.ArgumentList.Add(typeof(Verify).Assembly.Location);
-            start.ArgumentList.Add(Operation);
-            start.ArgumentList.Add(Name);
-            start.Environment[ProviderKey] = provider;
-            start.Environment[PlatformKey] = journal == Platform ? connection : Canary;
-            start.Environment[SessionsKey] = journal == Platform ? Canary : connection;
-            start.Environment[Root] = directory;
-            start.Environment[Partition] = journal;
-            using var process = Process.Start(start)!;
-            var output = process.StandardOutput.ReadToEndAsync(token);
-            var error = process.StandardError.ReadToEndAsync(token);
-            try
-            {
-                await process.WaitForExitAsync(token);
-            }
-            finally
-            {
-                if (!process.HasExited)
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-            }
-            Assert.Equal(code, process.ExitCode);
-            var text = (await output).Trim();
-            var diagnostic = (await error).Trim();
-            Assert.False(text.Contains(Canary) || text.Contains(id.ToString()) || text.Contains(Digest) || text.Contains(connection));
-            Assert.True(diagnostic == (expected is null ? Failed : string.Empty));
-            Assert.True(text == (expected is null ? string.Empty : JsonSerializer.Serialize(expected, JsonSerializerOptions.Web)));
-        }
-    }
 }
