@@ -21,14 +21,19 @@ internal static class HandoffVerification
     internal const int MaximumPage = MaximumReceipts / PageSize - 1;
 
     /// <summary>Read at most one extra key. Close both database reads before touching the first handoff file.</summary>
-    internal static async Task<HandoffReport> CheckAsync(DbContext db, AuditJournal journal, string directory, int page,
+    internal static Task<HandoffReport> CheckAsync(DbContext db, AuditJournal journal, string directory, int page,
         CancellationToken token)
+        => InspectPageAsync(db, journal, directory, page, null, token);
+
+    /// <summary>Collect verified canonical bytes during the same private-file comparison. Callers must check the entire report before use.</summary>
+    internal static async Task<HandoffReport> InspectPageAsync(DbContext db, AuditJournal journal, string directory, int page,
+        Action<AuditDispatch, byte[]>? verified, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentOutOfRangeException.ThrowIfNegative(page);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(page, MaximumPage);
         using var files = new PrivateHandoff(directory);
-        var batch = await BatchAsync(db, journal, files, page, null, null, token);
+        var batch = await BatchAsync(db, journal, files, page, null, verified, token);
         return batch.Report;
     }
 
@@ -42,7 +47,7 @@ internal static class HandoffVerification
         Guid? next = null;
         for (var page = 0; ; page++)
         {
-            var batch = await BatchAsync(db, journal, files, page, next, digest, token);
+            var batch = await BatchAsync(db, journal, files, page, next, digest.Append, token);
             var report = batch.Report;
             if (report.Examined == 0 || report.Examined != report.Verified || (report.HasMore && page == MaximumPage))
             {
@@ -58,7 +63,7 @@ internal static class HandoffVerification
 
     /// <summary>Use the receipt index for continuation. A missing lookahead invalidates the entire sweep.</summary>
     private static async Task<(HandoffReport Report, Guid? Next)> BatchAsync(DbContext db, AuditJournal journal,
-        PrivateHandoff files, int page, Guid? next, EvidenceDigest? digest, CancellationToken token)
+        PrivateHandoff files, int page, Guid? next, Action<AuditDispatch, byte[]>? accept, CancellationToken token)
     {
         var query = db.Set<AuditDispatch>().AsNoTracking()
             .Where(row => row.Journal == journal && row.DueAt == null && row.DeliveredAt != null);
@@ -73,14 +78,14 @@ internal static class HandoffVerification
         var receipts = window.Take(PageSize).ToArray();
         var entries = await ReadAsync(db, journal, receipts.Select(row => row.EventId).ToArray(), token);
         var more = window.Length > receipts.Length;
-        var report = Compare(journal, page, more, receipts, entries, files, digest, token);
+        var report = Compare(journal, page, more, receipts, entries, files, accept, token);
         token.ThrowIfCancellationRequested();
         return (report, more ? window[^1].EventId : null);
     }
 
     /// <summary>Feed the digest only with bytes that matched the pinned file and current journal projection.</summary>
     private static HandoffReport Compare(AuditJournal journal, int page, bool more, AuditDispatch[] receipts,
-        Dictionary<Guid, AuditEntry> entries, PrivateHandoff files, EvidenceDigest? digest, CancellationToken token)
+        Dictionary<Guid, AuditEntry> entries, PrivateHandoff files, Action<AuditDispatch, byte[]>? accept, CancellationToken token)
     {
         int verified = 0, missing = 0, changed = 0, unsafeFile = 0, absent = 0;
         foreach (var dispatch in receipts)
@@ -95,7 +100,7 @@ internal static class HandoffVerification
             switch (files.Compare(dispatch, document))
             {
                 case FileFinding.Verified:
-                    digest?.Append(dispatch, document);
+                    accept?.Invoke(dispatch, document);
                     verified++;
                     break;
                 case FileFinding.Missing:

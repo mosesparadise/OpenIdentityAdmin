@@ -22,6 +22,8 @@ Read only final `*.json` files. Treat the contents as confidential. A version 1 
 
 Files can arrive out of order. Use the event's UTC time for investigation. The service flushes a mode `0600` temporary file, publishes without replacement, verifies the bytes and syncs the directory before acknowledging. Keep final files unchanged and available for replay. A database acknowledgement records **local handoff only**. A downstream collector must independently confirm any further delivery and protect its copies. This feature configures no external network endpoint.
 
+Use the [downstream forwarding rehearsal](audit-forwarding.md) to check independent receipts, duplicate delivery and recovery with disposable data.
+
 See [audit retention planning](audit-retention.md) for a read-only estimate of old events and protected evidence.
 
 ## Monitor progress
