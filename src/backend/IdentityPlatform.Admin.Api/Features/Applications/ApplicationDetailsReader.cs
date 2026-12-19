@@ -19,7 +19,6 @@ internal static class ApplicationDetailsReader
     private const int NativeNamesLength = 4096;
     private const string EmptyObject = "{}";
     private const string EmptyArray = "[]";
-    private const string PilotClient = "identityplatform-pilot";
 
     /// <summary>Checks both native and policy IDs ordinally after provider lookup and never adopts native or system registrations.</summary>
     internal static async Task<(ApplicationDetails? Details, string? Version)> ReadAsync(PlatformDbContext database, string id, DateTimeOffset expiry, CancellationToken token)
@@ -176,7 +175,7 @@ internal static class ApplicationDetailsReader
 
     /// <summary>Protects reserved names and persisted administrator/pilot bindings independently of native profile drift.</summary>
     private static async Task<bool> SystemAsync(PlatformDbContext database, string id, string clientId, CancellationToken token) =>
-        string.Equals(clientId, AdministratorProtocolIdentity.ClientId, StringComparison.OrdinalIgnoreCase) || string.Equals(clientId, PilotClient, StringComparison.OrdinalIgnoreCase) ||
+        SystemApplication.Reserved(clientId) ||
         await database.Set<AdministratorProtocolProfile>().AsNoTracking().AnyAsync(row => row.ApplicationId == id, token) ||
         await database.Set<PilotManifest>().AsNoTracking().AnyAsync(row => row.ApplicationId == id, token);
 

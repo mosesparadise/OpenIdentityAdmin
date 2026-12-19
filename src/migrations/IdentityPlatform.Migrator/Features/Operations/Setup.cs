@@ -1,3 +1,4 @@
+using IdentityPlatform.Migrator.Features.ConfigurationHealth;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -9,6 +10,7 @@ internal static class Setup
 {
     private const string OperationSetting = "Operation";
     private const string CaptureEvidence = "capture-audit-evidence", VerifyEvidence = "verify-audit-evidence";
+    private const string Health = "check-configuration";
     private const string Integrity = "verify-audit-handoff";
     private const string Retention = "audit-retention-plan";
     private const string Upgrade = "upgrade";
@@ -28,6 +30,7 @@ internal static class Setup
         CaptureEvidence => MigratorOperation.CaptureEvidence,
         VerifyEvidence => MigratorOperation.VerifyEvidence,
         Integrity => MigratorOperation.Integrity,
+        Health => MigratorOperation.ConfigurationHealth,
         Retention => MigratorOperation.Retention,
         null or Upgrade => MigratorOperation.Upgrade,
         Introspection => MigratorOperation.Introspection,
@@ -49,6 +52,7 @@ internal static class Setup
     internal static HostApplicationBuilder AddOperationConfiguration(this HostApplicationBuilder builder)
     {
         var command = builder.Configuration.SelectedOperation();
+        builder.BindHealthPage(command == MigratorOperation.ConfigurationHealth);
         if (command is not (MigratorOperation.CaptureEvidence or MigratorOperation.VerifyEvidence) &&
             builder.Configuration.GetSection(EvidenceSection).Exists())
         {
@@ -74,7 +78,7 @@ internal static class Setup
 /// <summary>Enumerates the mutually exclusive one-shot operations; no initialization is implied by schema upgrade.</summary>
 internal enum MigratorOperation
 {
-    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration, Introspection, Retention, Integrity, CaptureEvidence, VerifyEvidence
+    Upgrade, Administrator, AdministratorProtocol, BrowserRegistration, Introspection, Retention, Integrity, CaptureEvidence, VerifyEvidence, ConfigurationHealth
 }
 
 /// <summary>Keep the requested operation fixed even if a configuration source reloads after startup.</summary>

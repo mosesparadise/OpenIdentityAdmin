@@ -17,7 +17,6 @@ namespace IdentityPlatform.Infrastructure.Features.Applications;
 internal static class ApplicationMutationWriter
 {
     private const int SecretBytes = 32;
-    private const string PilotClient = "identityplatform-pilot";
     /// <summary>Uses real managers for all native writes and leaves version/policy persistence inside the same original transaction.</summary>
     internal static async Task<ApplicationWriteState> StageAsync(ProtocolStorageScope scope, ApplicationMutationCommand command, CancellationToken token)
     {
@@ -192,7 +191,7 @@ internal static class ApplicationMutationWriter
     /// <summary>Protects both fixed client names and persisted system application identities even when native names have drifted.</summary>
     internal static async Task RequireMutableAsync(ProtocolStorageScope scope, string id, string clientId, CancellationToken token)
     {
-        if (Reserved(clientId))
+        if (SystemApplication.Reserved(clientId))
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Forbidden);
         }
@@ -211,7 +210,7 @@ internal static class ApplicationMutationWriter
     /// <summary>Rejects reserved or existing destination identities without adopting their native state.</summary>
     internal static async Task RequireNewIdentityAsync(IOpenIddictApplicationManager manager, string clientId, CancellationToken token)
     {
-        if (Reserved(clientId))
+        if (SystemApplication.Reserved(clientId))
         {
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Forbidden);
         }
@@ -220,12 +219,6 @@ internal static class ApplicationMutationWriter
             throw new ApplicationMutationRejected(ApplicationMutationFailure.Duplicate);
         }
     }
-
-    /// <summary>Rejects case aliases of reserved registrations independently of provider collation.</summary>
-    private static bool Reserved(string clientId) => string.Equals(clientId, AdministratorProtocolIdentity.ClientId, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(clientId, PilotClient, StringComparison.OrdinalIgnoreCase);
-
-
 }
 
 /// <summary>Freezes the nonsecret audit identity and time for exact post-save comparison.</summary>
