@@ -3,6 +3,7 @@ using IdentityPlatform.Migrator.Features.AdministratorProtocol;
 using IdentityPlatform.Migrator.Features.AuditIntegrity;
 using IdentityPlatform.Migrator.Features.AuditRetention;
 using IdentityPlatform.Migrator.Features.Bootstrap.Initialize;
+using IdentityPlatform.Migrator.Features.ConfigurationHealth;
 using IdentityPlatform.Migrator.Features.Database;
 using IdentityPlatform.Migrator.Features.Introspection;
 using IdentityPlatform.Migrator.Features.Operations;
@@ -43,6 +44,7 @@ internal static class Setup
             MigratorOperation.BrowserRegistration => host.UpgradeAdministratorBrowserRegistrationAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.Integrity or MigratorOperation.CaptureEvidence or MigratorOperation.VerifyEvidence => host.VerifyHandoffAsync(),
             MigratorOperation.Retention => host.PlanRetentionAsync(),
+            MigratorOperation.ConfigurationHealth => host.CheckConfigurationAsync(),
             MigratorOperation.Upgrade => host.UpgradeDatabaseAsync(),
             _ => throw new InvalidOperationException()
         };
