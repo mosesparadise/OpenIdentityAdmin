@@ -1,4 +1,5 @@
 using IdentityPlatform.Core.Features.Audit;
+using IdentityPlatform.Database;
 using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Sessions.Browser;
@@ -27,25 +28,74 @@ internal static class HandoffVerification
         ArgumentOutOfRangeException.ThrowIfNegative(page);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(page, MaximumPage);
         using var files = new PrivateHandoff(directory);
-        var window = await db.Set<AuditDispatch>()
-            .Where(row => row.Journal == journal && row.DueAt == null && row.DeliveredAt != null)
-            .OrderBy(row => row.EventId).Skip(checked(page * PageSize)).Take(PageSize + 1)
-            .Select(row => row.EventId).ToArrayAsync(token);
-        var ids = window.Take(PageSize).ToArray();
-        var entries = await ReadAsync(db, journal, ids, token);
+        var batch = await BatchAsync(db, journal, files, page, null, null, token);
+        return batch.Report;
+    }
+
+    /// <summary>Start at the first acknowledgement, carry the lookahead forward and never issue partial evidence.</summary>
+    internal static async Task<(HandoffReport Report, string? Record)> CaptureAsync(DbContext db, AuditJournal journal,
+        string directory, Guid snapshot, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        using var files = new PrivateHandoff(directory);
+        using var digest = new EvidenceDigest();
+        Guid? next = null;
+        for (var page = 0; ; page++)
+        {
+            var batch = await BatchAsync(db, journal, files, page, next, digest, token);
+            var report = batch.Report;
+            if (report.Examined == 0 || report.Examined != report.Verified || (report.HasMore && page == MaximumPage))
+            {
+                return (report, null);
+            }
+            if (!report.HasMore)
+            {
+                return (report, digest.Finish(snapshot, db.GetDatabaseProvider().Id, journal));
+            }
+            next = batch.Next;
+        }
+    }
+
+    /// <summary>Use the receipt index for continuation. A missing lookahead invalidates the entire sweep.</summary>
+    private static async Task<(HandoffReport Report, Guid? Next)> BatchAsync(DbContext db, AuditJournal journal,
+        PrivateHandoff files, int page, Guid? next, EvidenceDigest? digest, CancellationToken token)
+    {
+        var query = db.Set<AuditDispatch>().AsNoTracking()
+            .Where(row => row.Journal == journal && row.DueAt == null && row.DeliveredAt != null);
+        var ordered = query.OrderBy(row => row.EventId);
+        var window = await (next is Guid first
+            ? query.Where(row => row.EventId.CompareTo(first) >= 0).OrderBy(row => row.EventId)
+            : ordered.Skip(checked(page * PageSize))).Take(PageSize + 1).ToArrayAsync(token);
+        if (next.HasValue && window.FirstOrDefault()?.EventId != next)
+        {
+            throw new InvalidDataException();
+        }
+        var receipts = window.Take(PageSize).ToArray();
+        var entries = await ReadAsync(db, journal, receipts.Select(row => row.EventId).ToArray(), token);
+        var more = window.Length > receipts.Length;
+        var report = Compare(journal, page, more, receipts, entries, files, digest, token);
+        token.ThrowIfCancellationRequested();
+        return (report, more ? window[^1].EventId : null);
+    }
+
+    /// <summary>Feed the digest only with bytes that matched the pinned file and current journal projection.</summary>
+    private static HandoffReport Compare(AuditJournal journal, int page, bool more, AuditDispatch[] receipts,
+        Dictionary<Guid, AuditEntry> entries, PrivateHandoff files, EvidenceDigest? digest, CancellationToken token)
+    {
         int verified = 0, missing = 0, changed = 0, unsafeFile = 0, absent = 0;
-        foreach (var id in ids)
+        foreach (var dispatch in receipts)
         {
             token.ThrowIfCancellationRequested();
-            if (!entries.TryGetValue(id, out var entry))
+            if (!entries.TryGetValue(dispatch.EventId, out var entry))
             {
                 absent++;
                 continue;
             }
-            var dispatch = new AuditDispatch { Journal = journal, EventId = id };
-            switch (files.Compare(dispatch, AuditSpool.Encode(dispatch, entry)))
+            var document = AuditSpool.Encode(dispatch, entry);
+            switch (files.Compare(dispatch, document))
             {
                 case FileFinding.Verified:
+                    digest?.Append(dispatch, document);
                     verified++;
                     break;
                 case FileFinding.Missing:
@@ -61,8 +111,7 @@ internal static class HandoffVerification
                     throw new InvalidOperationException();
             }
         }
-        token.ThrowIfCancellationRequested();
-        return new(journal.ToString(), page, window.Length > ids.Length, ids.Length, verified, missing, changed, unsafeFile, absent);
+        return new(journal.ToString(), page, more, receipts.Length, verified, missing, changed, unsafeFile, absent);
     }
 
     /// <summary>Reuse the delivery projection for one bounded set. Keep ticket digests, session bindings and payloads in storage.</summary>

@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M08-A independent audit evidence
+## Next — M08-A downstream audit forwarding
 
-Define an independently retained verification record for acknowledged handoffs and demonstrate how to detect coordinated changes to the journal and private files. Document who controls the evidence, how gaps and key changes are handled and which deployment decisions require approval. Downstream forwarding and representative workload testing remain open. Retention enforcement still requires deployment-owner approval of periods, dependency treatment and legal holds.
+Define a restricted collector contract and rehearse forwarding against a disposable receiver. Cover independent authentication, bounded reads, duplicate delivery, durable acknowledgements, retry and reconciliation. Actual destination, data handling, custody and activation require deployment approval. Representative workload testing and retention enforcement remain open. Confirm retention periods, dependencies and legal holds before enabling any deletion.
+
+## M08-A — Independent audit evidence, 19 December 2026
+
+[IE01–05](../specs/066-independent-audit-evidence/tasks.md) cover deterministic receipt and file evidence, bounded full-journal scans, verification of separately signed records, two-provider drills and custody procedures. See the [operator guide](operations/audit-evidence.md) and [verification record](../specs/066-independent-audit-evidence/verification.md). Reliable comparison requires a frozen copy, a trusted capture, independent key pinning and an external inventory.
 
 ## M08-A — Audit handoff integrity, 18 December 2026
 
@@ -1033,7 +1037,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Downstream forwarding, retention enforcement and independent tamper evidence remain open. |
+| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Independent signed snapshot verification delivered. Downstream forwarding, production custody, representative workloads and retention enforcement remain open. |
 | M08-B | Unsafe-redirect/PKCE/scope/expiry/lifetime rules, deduplicated findings/resolution, dashboards, bounded jobs, leases/concurrent workers and cleanup. |
 | M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
 

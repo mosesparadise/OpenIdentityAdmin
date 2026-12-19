@@ -1908,6 +1908,44 @@
           "value": "SqlServer"
         }
       ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditEvidenceTests.Given_SignedEvidence_When_BothCopiesChange_Then_TheIndependentRecordDetectsTheEdit(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "AuditEvidenceTests",
+        "methodName": "Given_SignedEvidence_When_BothCopiesChange_Then_TheIndependentRecordDetectsTheEdit",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditEvidenceTests.Given_SignedEvidence_When_BothCopiesChange_Then_TheIndependentRecordDetectsTheEdit(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "AuditEvidenceTests",
+        "methodName": "Given_SignedEvidence_When_BothCopiesChange_Then_TheIndependentRecordDetectsTheEdit",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
     }
   },
   "PostgreSql": [
@@ -1960,7 +1998,8 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_SeparateJournals_When_AFileConflicts_Then_OtherEventsProgressAndRetryRecovers(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.OperationalDiagnosticsTests.Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditRetentionTests.Given_RetainedEvidence_When_Planning_Then_OnlyIsolatedDeliveredHistoryIsACandidate(provider: \"PostgreSql\")",
-    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditIntegrityTests.Given_AcknowledgedFiles_When_Compared_Then_FindingsPreserveEvidenceAndRestorationClearsDamage(provider: \"PostgreSql\")"
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditIntegrityTests.Given_AcknowledgedFiles_When_Compared_Then_FindingsPreserveEvidenceAndRestorationClearsDamage(provider: \"PostgreSql\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditEvidenceTests.Given_SignedEvidence_When_BothCopiesChange_Then_TheIndependentRecordDetectsTheEdit(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Persistence.Tests.Features.DatabaseFailureTests.Partial_initialization_can_resume_and_outages_fail_safely_within_deadline(provider: SqlServer)",
@@ -2012,6 +2051,7 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditDeliveryTests.Given_SeparateJournals_When_AFileConflicts_Then_OtherEventsProgressAndRetryRecovers(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.OperationalDiagnosticsTests.Given_MixedQueues_When_Sampling_Then_OnlyBoundedOutstandingWorkIsReported(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditRetentionTests.Given_RetainedEvidence_When_Planning_Then_OnlyIsolatedDeliveredHistoryIsACandidate(provider: \"SqlServer\")",
-    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditIntegrityTests.Given_AcknowledgedFiles_When_Compared_Then_FindingsPreserveEvidenceAndRestorationClearsDamage(provider: \"SqlServer\")"
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditIntegrityTests.Given_AcknowledgedFiles_When_Compared_Then_FindingsPreserveEvidenceAndRestorationClearsDamage(provider: \"SqlServer\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditEvidenceTests.Given_SignedEvidence_When_BothCopiesChange_Then_TheIndependentRecordDetectsTheEdit(provider: \"SqlServer\")"
   ]
 }
