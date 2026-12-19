@@ -8,6 +8,40 @@ from test_selection import catalogue
 from test_selection import require_administrator_partition, select_projects, administrator_invocations, require_administrator_story
 
 
+class AccountExecutionTests(unittest.TestCase):
+    def test_Given_HostedAccounts_When_Split_Then_EachProviderRetainsBothCompleteGroups(self):
+        from administrator_group_selection import administrator_execution_invocations
+        from collections import Counter
+        root = Path(__file__).resolve().parents[1]
+        matrix = json.loads((root / 'eng/test-matrix.json').read_text())
+        workflow = (root / '.github/workflows/verify.yml').read_text()
+        actual = [row.strip() for row in workflow.splitlines() if 'partition: administrator, story: Accounts,' in row]
+        required = []
+        expected = [('Accounts', 'Authentication', 58), ('Accounts', 'Administration', 48)]
+        for provider in ('PostgreSql', 'SqlServer'):
+            self.assertEqual(expected, administrator_execution_invocations(matrix, provider, 'Accounts'))
+            for story, group, count in expected:
+                self.assertEqual([(story, group, count)], administrator_execution_invocations(
+                    matrix, provider, story, account_group=group))
+                required.append('- { profile: ' + provider + ', partition: administrator, story: Accounts, account_group: '
+                                + group + ', label: administrator-' + provider + '-accounts-' + group.lower() + ' }')
+        self.assertEqual(Counter(required), Counter(actual))
+        self.assertEqual(1, workflow.count("matrix.account_group && format('--account-group {0}', matrix.account_group)"))
+        with self.assertRaises(ValueError):
+            administrator_execution_invocations(matrix, 'PostgreSql', 'Security', account_group='Administration')
+
+    def test_Given_AccountGroup_When_StoryIsMissingOrConflicting_Then_NoExecutionStarts(self):
+        import subprocess
+        import sys
+        script = Path(__file__).with_name('verify.py')
+        for options in ([], ['--story', 'Applications'], ['--story', 'Accounts', '--browser', 'chromium']):
+            result = subprocess.run([sys.executable, str(script), 'SqlServer', '--partition', 'administrator',
+                                     '--account-group', 'Authentication', *options],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(2, result.returncode)
+            self.assertIn('Account group requires', result.stderr)
+
+
 class AdministratorSelectionTests(unittest.TestCase):
     def setUp(self):
         self.catalogue = {p: (p + '-case', p, False, 'IdentityPlatform.Administrator.Tests.Features.Bootstrap', None) for p in ('PostgreSql', 'SqlServer')}

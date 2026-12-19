@@ -24,8 +24,14 @@ The [ASVS 5.0.0 catalogue](../../docs/assurance/asvs-5.0.0.csv) mappings V12.1.3
 
 Linux x64, .NET 10.0.405, Docker 28.4.0 and the pinned PostgreSQL 18 and SQL Server 2022 fixtures. All data and TLS keys were synthetic and disposable.
 
-- Native persistence discovery matched all 106 reviewed records, including two new cases per provider. The selection matrix requires 53 persistence cases per provider and 2,598 Host cases. The 17 selection, coverage, evidence and mutation tooling suites passed 255 checks.
+- Native persistence discovery matched all 106 reviewed records, including two new cases per provider. The selection matrix requires 53 persistence cases per provider and 2,598 Host cases. The 17 selection, coverage, evidence and mutation tooling suites passed 257 checks.
 - All 110 focused Host cases passed without skips. This includes the 16 forwarding cases, existing audit integrity, delivery, signed evidence and retention checks, Migrator configuration, store selection and registration inputs.
 - `dotnet test --project tests/persistence/IdentityPlatform.Persistence.Tests --no-build --no-restore --parallel none` with class filters for AuditForwardingTests, AuditDeliveryTests, AuditIntegrityTests, AuditEvidenceTests and AuditRetentionTests passed 14 scenarios without skips across both providers. This included the revised request counts and mismatched stored journal control.
 - The full solution build succeeded with zero warnings and errors. All five architecture tests passed. The staged source passed Gitleaks 8.30.1 with no exclusions added.
 - Native Host discovery found exactly 2,598 tests. After removing an unused receiver import, `python3 scripts/check-static-analysis.py --self-test` passed the build, formatting, style and quality gates and rejected all three seeded defects.
+
+## Administrator coverage scheduling
+
+The [SQL Server Accounts job on main](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50503628786/job/155832260878) passed 58 Authentication and 48 Administration tests in sequence. The shared 20-minute step expired before it produced coverage. The two existing groups now run in separate jobs on each provider. Process and step deadlines, coverage floors and browser selection are unchanged. The gate requires all 126 reports.
+
+Native discovery matched all 3,303 administrator records. On each provider the two filters were disjoint and their union exactly matched the previous 106 non-browser Accounts cases. The [selection tests](../../scripts/test_administrator_selection.py) check the default invocation, all four workflow entries and rejection of conflicting options. Browser matrix, CI scope and provisioning suites passed another 28 checks.
