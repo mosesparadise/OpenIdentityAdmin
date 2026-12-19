@@ -93,8 +93,7 @@ internal static class UserProfileBrowserJourney
             {
                 await presentation(page);
             }
-            await Button(page, CancelUnlock).PressAsync(Enter);
-            await Assertions.Expect(action).ToBeFocusedAsync();
+            await CancelAndRequireFocusAsync(page, CancelUnlock, action);
             var target = url + UnlockPath;
             var read = await page.RunAndWaitForResponseAsync(() => action.PressAsync(Enter),
                 item => item.Url == target && item.Request.Method == HttpMethod.Get.Method);
@@ -125,8 +124,7 @@ internal static class UserProfileBrowserJourney
         {
             await presentation(page);
         }
-        await Button(page, CancelRecovery).PressAsync(Enter);
-        await Assertions.Expect(action).ToBeFocusedAsync();
+        await CancelAndRequireFocusAsync(page, CancelRecovery, action);
         var target = url + Suffix;
         var review = await page.RunAndWaitForResponseAsync(() => action.PressAsync(Enter),
             response => response.Url == target && response.Request.Method == HttpMethod.Get.Method);
@@ -152,8 +150,7 @@ internal static class UserProfileBrowserJourney
         {
             await presentation(page);
         }
-        await Button(page, CancelDisable).PressAsync(Enter);
-        await Assertions.Expect(action).ToBeFocusedAsync();
+        await CancelAndRequireFocusAsync(page, CancelDisable, action);
         var read = await page.RunAndWaitForResponseAsync(() => action.PressAsync(Enter), item => item.Url == target && item.Request.Method == HttpMethod.Get.Method);
         await Field(page, Reason).SelectOptionAsync(Offboarding);
         var result = await SubmitAsync(page, ConfirmDisable, HttpMethod.Post, target, HttpStatusCode.OK);
@@ -247,8 +244,22 @@ internal static class UserProfileBrowserJourney
         var filter = Field(page, Prefix);
         await filter.FillAsync(name);
         await Assertions.Expect(filter).ToHaveValueAsync(name);
+        await RequireSearchAsync(page, name, () => filter.PressAsync(Enter));
+    }
+
+    /// <summary>Cancel triggers a fresh directory read. Observe that response and the new row before testing focus without moving it.</summary>
+    private static async Task CancelAndRequireFocusAsync(IPage page, string cancel, ILocator action)
+    {
+        await RequireSearchAsync(page, SavedName, () => Button(page, cancel).PressAsync(Enter));
+        await action.WaitForAsync();
+        await Assertions.Expect(action).ToBeFocusedAsync();
+    }
+
+    /// <summary>Require the exact filtered GET for both an explicit search and a directory refresh after cancellation.</summary>
+    private static async Task RequireSearchAsync(IPage page, string name, Func<Task> trigger)
+    {
         var collection = new Uri(new Uri(page.Url), Collection).AbsoluteUri;
-        var found = await page.RunAndWaitForResponseAsync(() => filter.PressAsync(Enter), item =>
+        var found = await page.RunAndWaitForResponseAsync(trigger, item =>
         {
             var address = new Uri(item.Url);
             return item.Request.Method == HttpMethod.Get.Method && address.GetLeftPart(UriPartial.Path) == collection &&

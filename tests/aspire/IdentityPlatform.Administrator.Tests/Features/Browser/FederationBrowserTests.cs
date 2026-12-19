@@ -21,6 +21,7 @@ public sealed class FederationBrowserTests(BootstrapFixture fixture)
     private const string Dark = "dark";
     private const string Link = "Link identity";
     private const string Login = "Use external sign-in";
+    private const string External = "/account/external";
     private const string Verify = "Verify and sign in";
     private const string Remove = "Remove link";
     private const string Manage = "Manage external sign-in", Continue = "Continue to 127.0.0.1";
@@ -55,10 +56,14 @@ public sealed class FederationBrowserTests(BootstrapFixture fixture)
             await page.GetByLabel(Current).WaitForAsync();
             await InspectAsync(page, Dark);
             var accepted = used.ToHashSet(StringComparer.Ordinal);
-            await SubmitAsync(page, seed, accepted, Verify);
+            await FillUnusedCodeAsync(page, seed, accepted);
+            var target = new Uri(host.Profile.Issuer, External).AbsoluteUri;
+            await AdministratorBrowserEvidence.RequireRedirectAsync(page, target, () => PressAsync(page, AriaRole.Button, Verify));
+            await page.WaitForURLAsync(new Uri(host.Profile.Issuer, OrdinarySessionBrowser.Home).AbsoluteUri);
             await PressAsync(page, AriaRole.Link, Manage);
             await page.GetByLabel(Password).FillAsync(AuthenticatorEvidence.Credential);
-            await SubmitAsync(page, seed, accepted, Remove);
+            await FillUnusedCodeAsync(page, seed, accepted);
+            await PressAsync(page, AriaRole.Button, Remove);
             await page.GetByRole(AriaRole.Status).WaitForAsync();
             Assert.Equal(2, external.Requests);
             await using var scope = host.IssuerServices.CreateAsyncScope();
@@ -67,13 +72,12 @@ public sealed class FederationBrowserTests(BootstrapFixture fixture)
         });
 
     /// <summary>Waits for an unused time step when enrollment and subsequent confirmations share a short interval.</summary>
-    private static async Task SubmitAsync(IPage page, string seed, HashSet<string> accepted, string action)
+    private static async Task FillUnusedCodeAsync(IPage page, string seed, HashSet<string> accepted)
     {
         await FactorOracle.PrepareUnusedCodeAsync(seed, accepted, TestContext.Current.CancellationToken, validAfterRollover: true);
         var code = FactorOracle.AvailableCode(seed, accepted, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), validAfterRollover: true);
         Assert.NotNull(code);
         accepted.Add(code);
         await page.GetByLabel(Current).FillAsync(code);
-        await PressAsync(page, AriaRole.Button, action);
     }
 }
