@@ -17,20 +17,26 @@ internal sealed class AuditSpool(string directory)
     internal static string Key(AuditDispatch dispatch) => Convert.ToHexString(SHA256.HashData(
         Encoding.UTF8.GetBytes(Domain + dispatch.Journal + Separator + dispatch.EventId)));
 
+    /// <summary>Resolve only the deterministic final filename. Temporary paths are never evidence.</summary>
+    internal static string FileName(AuditDispatch dispatch) => Key(dispatch) + Extension;
+
+    /// <summary>Produce the same versioned bytes for publication, replay and independent read-only comparison.</summary>
+    internal static byte[] Encode(AuditDispatch dispatch, AuditEntry entry) =>
+        JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            version = Version,
+            id = Key(dispatch),
+            journal = dispatch.Journal.ToString(),
+            audit = entry
+        }, JsonSerializerOptions.Web);
+
     /// <summary>Recover a lost acknowledgement only when every byte of the existing private file matches.</summary>
     internal async Task PublishAsync(AuditDispatch dispatch, AuditEntry entry, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var key = Key(dispatch);
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            version = Version,
-            id = key,
-            journal = dispatch.Journal.ToString(),
-            audit = entry
-        }, JsonSerializerOptions.Web);
+        var bytes = Encode(dispatch, entry);
         var root = PrivateStorage.RequireDirectory(directory);
-        var destination = Path.Combine(root, key + Extension);
+        var destination = Path.Combine(root, FileName(dispatch));
         if (!File.Exists(destination))
         {
             await CreateAsync(destination, bytes, token);

@@ -1,5 +1,6 @@
 using IdentityPlatform.Migrator.Composition;
 using IdentityPlatform.Migrator.Features.AdministratorProtocol;
+using IdentityPlatform.Migrator.Features.AuditIntegrity;
 using IdentityPlatform.Migrator.Features.AuditRetention;
 using IdentityPlatform.Migrator.Features.Bootstrap.Initialize;
 using IdentityPlatform.Migrator.Features.Database;
@@ -40,6 +41,7 @@ internal static class Setup
             MigratorOperation.Administrator => host.InitializeAdministratorAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.AdministratorProtocol => host.InitializeAdministratorProtocolAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
             MigratorOperation.BrowserRegistration => host.UpgradeAdministratorBrowserRegistrationAsync(DatabaseProviderRegistration.Providers.Select(configuration[ProviderSetting])),
+            MigratorOperation.Integrity => host.VerifyHandoffAsync(),
             MigratorOperation.Retention => host.PlanRetentionAsync(),
             MigratorOperation.Upgrade => host.UpgradeDatabaseAsync(),
             _ => throw new InvalidOperationException()
