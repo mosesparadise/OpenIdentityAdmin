@@ -26,3 +26,9 @@ Linux x64, .NET 10.0.405, OpenSSL 3.5.7, Docker 28.4.0, pinned PostgreSQL 18 and
 - Native persistence discovery matched the 102 reviewed identities. The matrix requires 51 persistence cases per provider and 2,582 Host cases. The 17 selection, coverage, evidence and mutation tooling suites passed 255 checks.
 - The full solution build completed with zero warnings and errors. All five architecture cases passed. `python3 scripts/check-static-analysis.py --self-test` passed build, whitespace, style and code-quality checks and rejected the three seeded defects.
 - After rebuilding the persistence assembly, `dotnet test --project tests/persistence/IdentityPlatform.Persistence.Tests --no-build --no-restore --parallel none --filter-class '*AuditEvidenceTests' --filter-class '*AuditIntegrityTests' --filter-class '*AuditDeliveryTests' --filter-class '*AuditRetentionTests'` passed all ten scenarios with no skips across both database providers. This includes first-batch revision changes and last-batch coordinated edits.
+
+## Post-merge browser regression
+
+The [separate main run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50483140082/job/155789389116) observed HTTP 200 while waiting for HTTP 403 in `RoleDirectoryBrowserJourney.RequireDeniedAsync` on PostgreSQL Chromium. The old predicate accepted any response from the role collection. Returning from the denied creation form triggers a GET in `RolesWorkspace` before `RoleDirectoryPaging` removes the read grant. The previous test could observe this earlier response while waiting for the reload. The log alone cannot identify which request returned 200.
+
+The browser helper now observes the authorized GET and waits for the table before withdrawing access. The subsequent reload must independently return 403, display the restricted heading and remove the table. This changes only the test. The product's permission checks, timeouts, browser matrix and assertion requirements remain in place.

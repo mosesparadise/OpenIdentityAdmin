@@ -49,11 +49,9 @@ internal static class RoleDirectoryBrowserJourney
             {
                 HasText = Denied
             }).WaitForAsync();
-            await page.GetByRole(AriaRole.Button, new()
-            {
-                Name = Cleared,
-                Exact = true
-            }).ClickAsync();
+            // Back to roles reads the directory with the current grant. Finish that read before withdrawing it.
+            await ObserveAsync(page, Cleared, HttpStatusCode.OK);
+            await page.GetByRole(AriaRole.Table).WaitForAsync();
             return null;
         }
         return await FindCreatedAsync(page);
@@ -136,7 +134,7 @@ internal static class RoleDirectoryBrowserJourney
     {
         var response = await page.RunAndWaitForResponseAsync(
             () => page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true }).ClickAsync(),
-            item => new Uri(item.Url).AbsolutePath == Collection);
+            item => item.Request.Method == HttpMethod.Get.Method && new Uri(item.Url).AbsolutePath == Collection);
         Assert.Equal((int)status, response.Status);
     }
 }
