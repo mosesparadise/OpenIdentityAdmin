@@ -8,8 +8,10 @@ internal static class AuditInvestigationIndexes
     internal const string PostgresMigration = "20261218074727_AuditInvestigation", SqlMigration = "20261218074747_AuditInvestigation";
     internal const string PostgresSessions = "20261218115441_SessionAuditInvestigation";
     internal const string SqlSessions = "20261218115459_SessionAuditInvestigation";
+    internal const string PostgresFindings = "20261219230931_ConfigurationFindings";
     internal const string PostgresPlatformDelivery = "20261218133716_AuditDelivery";
     internal const string PostgresSessionsDelivery = "20261218133732_AuditDelivery";
+    internal const string SqlFindings = "20261219230936_ConfigurationFindings";
     internal const string SqlPlatformDelivery = "20261218133748_AuditDelivery";
     internal const string SqlSessionsDelivery = "20261218133802_AuditDelivery";
     private const string Postgres = "PostgreSql", Schema = "platform", Journal = "SecurityAuditIntent";
@@ -26,12 +28,14 @@ internal static class AuditInvestigationIndexes
     internal static Dictionary<string, string[]> Predecessor(string provider, Dictionary<string, string[]> snapshot)
     {
         var pg = provider == Postgres;
+        snapshot = DeviceKeyUpgradeTests.RemoveMigration(snapshot, pg ? PostgresFindings : SqlFindings, [Issue, Schedule]);
         RequireDeliveryIndex(pg, snapshot, Schema);
         var prior = DeviceKeyUpgradeTests.RemoveMigration(snapshot, pg ? PostgresPlatformDelivery : SqlPlatformDelivery, [Ledger]);
         var result = DeviceKeyUpgradeTests.RemoveMigration(prior, pg ? PostgresMigration : SqlMigration, []);
         return CheckIndexes(pg, result, Schema, Journal, Expected);
     }
 
+    private const string Issue = "ConfigurationIssue", Schedule = "ConfigurationJob";
     private const string Ledger = "AuditDispatch", DueIndex = "IX_AuditDispatch_Journal_DueAt_EventId";
     private static readonly string[] DueKeys = ["Journal", "DueAt", "EventId"];
 

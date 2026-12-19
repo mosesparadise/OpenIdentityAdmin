@@ -36,26 +36,34 @@ internal sealed record ConfigurationReport(long ObservedAt, int Page, int Examin
         }
         var findings = await EvaluateAsync(db, policies, now, token);
         await transaction.RollbackAsync(token);
-        return new(now, page, policies.Length, window.Length > PageSize, findings);
+        return new(now, page, policies.Length, window.Length > PageSize, findings.Where(finding => finding.Rules.Length > 0).ToArray());
+    }
+
+    /// <summary>Generated keys have one canonical representation. Do not copy arbitrary identifiers to reports or persisted schedules.</summary>
+    internal static void RequireIdentifier(string id)
+    {
+        if (!Guid.TryParseExact(id, IdentifierFormat, out var key) || key == Guid.Empty || id != key.ToString())
+        {
+            throw new InvalidDataException();
+        }
     }
 
     /// <summary>Managed registrations have native GUID identifiers. Never reflect untrusted substitute keys into operator output.</summary>
-    private static async Task<ConfigurationFinding[]> EvaluateAsync(PlatformDbContext db, ApplicationPolicy[] policies, long now, CancellationToken token)
+    internal static async Task<ConfigurationFinding[]> EvaluateAsync(PlatformDbContext db, ApplicationPolicy[] policies, long now, CancellationToken token)
     {
         if (policies.Length == 0)
         {
             return [];
         }
         var ids = policies.Select(policy => policy.ApplicationId).ToArray();
-        if (ids.Any(id => !Guid.TryParseExact(id, IdentifierFormat, out var key) || key == Guid.Empty || id != key.ToString()))
+        foreach (var id in ids)
         {
-            throw new InvalidDataException();
+            RequireIdentifier(id);
         }
         var rows = await Rows(db, ids, db.GetDatabaseProvider().Model.SessionOrdinalCollation).ToDictionaryAsync(row => row.Id, StringComparer.Ordinal, token);
         var checks = policies.Select(policy => new RegistrationCheck(policy, rows[policy.ApplicationId], now)).ToArray();
         var scopes = await EligibleScopes.ReadAsync(db, checks, token);
-        return checks.Select((check, index) => new ConfigurationFinding(ids[index], check.Evaluate(scopes)))
-            .Where(finding => finding.Rules.Length > 0).ToArray();
+        return checks.Select((check, index) => new ConfigurationFinding(ids[index], check.Evaluate(scopes))).ToArray();
     }
 
     /// <summary>Exclude system identities and bound all variable metadata in SQL with a one-character overflow probe.</summary>

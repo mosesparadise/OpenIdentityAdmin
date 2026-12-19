@@ -1060,6 +1060,78 @@ namespace IdentityPlatform.Migrations.SqlServer.Platform
                         });
                 });
 
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ConfigurationHealth.ConfigurationIssue", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("Rule")
+                        .HasColumnType("int");
+
+                    b.Property<long>("FirstSeenAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("LastSeenAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Occurrences")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("OpenedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<long?>("ResolvedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("ApplicationId", "Rule");
+
+                    b.ToTable("ConfigurationIssue", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_ConfigurationIssue_State", "[Rule] BETWEEN 1 AND 5 AND [Version] = 1 AND [Occurrences] > 0 AND\n[FirstSeenAt] >= 0 AND [OpenedAt] >= [FirstSeenAt] AND [LastSeenAt] >= [OpenedAt] AND\n([ResolvedAt] IS NULL OR [ResolvedAt] >= [LastSeenAt])");
+                        });
+                });
+
+            modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.ConfigurationHealth.ConfigurationJob", b =>
+                {
+                    b.Property<string>("ApplicationId")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ClaimedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("CompletedAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("DueAt")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ApplicationId");
+
+                    b.ToTable("ConfigurationJob", "platform", t =>
+                        {
+                            t.HasCheckConstraint("CK_ConfigurationJob_State", "[Attempts] BETWEEN 0 AND 3 AND [ClaimedAt] >= 0 AND [DueAt] > [ClaimedAt] AND\n([CompletedAt] IS NULL OR [CompletedAt] >= 0 AND [CompletedAt] < [DueAt]) AND\n([Attempts] > 0 OR [CompletedAt] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("IdentityPlatform.Infrastructure.Features.Identity.BrowserCompletion.IssuerContinuation", b =>
                 {
                     b.Property<string>("IntentDigest")
