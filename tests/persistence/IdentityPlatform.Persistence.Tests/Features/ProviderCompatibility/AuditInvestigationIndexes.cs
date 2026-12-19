@@ -28,11 +28,41 @@ internal static class AuditInvestigationIndexes
     internal static Dictionary<string, string[]> Predecessor(string provider, Dictionary<string, string[]> snapshot)
     {
         var pg = provider == Postgres;
-        snapshot = DeviceKeyUpgradeTests.RemoveMigration(snapshot, pg ? PostgresFindings : SqlFindings, [Issue, Schedule]);
+        snapshot = BeforeFindings(provider, snapshot);
         RequireDeliveryIndex(pg, snapshot, Schema);
         var prior = DeviceKeyUpgradeTests.RemoveMigration(snapshot, pg ? PostgresPlatformDelivery : SqlPlatformDelivery, [Ledger]);
         var result = DeviceKeyUpgradeTests.RemoveMigration(prior, pg ? PostgresMigration : SqlMigration, []);
         return CheckIndexes(pg, result, Schema, Journal, Expected);
+    }
+
+    /// <summary>Isolate the empty findings migration before testing downgrade of independently populated delivery history.</summary>
+    internal static Dictionary<string, string[]> BeforeFindings(string provider, Dictionary<string, string[]> snapshot) =>
+        DeviceKeyUpgradeTests.RemoveMigration(snapshot, provider == Postgres ? PostgresFindings : SqlFindings, [Issue, Schedule]);
+
+    /// <summary>Compare the round trip including indexes. SQL Server allocates new object IDs to the two recreated tables.</summary>
+    internal static void RequireRecreatedFindings(string provider, Dictionary<string, string[]> before, Dictionary<string, string[]> after)
+    {
+        if (provider != Postgres)
+        {
+            const string indexes = MigrationCompatibilityTests.SqlIndexes;
+            before[indexes] = before[indexes].Select(RecreatedIndex).Order(StringComparer.Ordinal).ToArray();
+            after[indexes] = after[indexes].Select(RecreatedIndex).Order(StringComparer.Ordinal).ToArray();
+        }
+        ConsentPolicyUpgradeTests.RequireSame(before, after);
+    }
+
+    /// <summary>Preserve every field on existing objects and every index definition on the new tables.</summary>
+    private static string RecreatedIndex(string raw)
+    {
+        const int objectId = 2;
+        var fields = JsonSerializer.Deserialize<string?[]>(raw)!;
+        if (fields is [Schema, Issue or Schedule, ..])
+        {
+            Assert.True(int.TryParse(fields[objectId], out _));
+            fields[objectId] = null;
+            return JsonSerializer.Serialize(fields);
+        }
+        return raw;
     }
 
     private const string Issue = "ConfigurationIssue", Schedule = "ConfigurationJob";

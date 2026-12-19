@@ -29,6 +29,10 @@ dotnet test --project tests/persistence/IdentityPlatform.Persistence.Tests --par
 - The focused Host run passed 415 cases including the nine new cases. Both lifecycle scenarios passed on both databases, including forced claim races and post-save cancellation. The existing diagnostic, consent policy upgrade, browser audit migration and frozen baseline compatibility suites passed ten cases. No cases skipped.
 - Inventory comparison found 2,654 Host cases and 57 persistence cases per provider. All 257 selection and verification tooling tests passed across 17 suites.
 
+### Audit downgrade regression
+
+The initial CI run on both engines exposed a test assumption that the audit delivery migration was still the newest. EF commits the empty findings downgrade before attempting the guarded audit step. The updated [delivery drill](../../tests/persistence/IdentityPlatform.Persistence.Tests/Features/ProviderCompatibility/AuditDeliveryTests.cs) verifies the exact predecessor, requires the populated ledger downgrade to fail with every receipt and history row intact, then reapplies the findings migration and compares the complete snapshot. SQL Server allocates new object IDs for the two recreated tables. Only those two identifiers are normalized in the final index comparison. All four local delivery cases passed across both providers.
+
 ## Review dispositions
 
 - Architecture review confirmed separate claim and completion transactions, portable concurrency and downgrade guards. The operator procedure separates Worker activation from the Migrator page option.
