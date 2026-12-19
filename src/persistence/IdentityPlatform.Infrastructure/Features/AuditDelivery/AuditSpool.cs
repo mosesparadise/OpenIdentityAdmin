@@ -11,7 +11,7 @@ internal sealed class AuditSpool(string directory)
 {
     private const string Domain = "audit-handoff-v1/", Extension = ".json", Partial = ".partial-", Separator = "/";
     private const UnixFileMode Private = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-    private const int Version = 1;
+    private const int Version = 1, KeyLength = SHA256.HashSizeInBytes * 2;
 
     /// <summary>Use an event key, never the potentially shared operation correlation, for receiver deduplication.</summary>
     internal static string Key(AuditDispatch dispatch) => Convert.ToHexString(SHA256.HashData(
@@ -34,9 +34,19 @@ internal sealed class AuditSpool(string directory)
     internal async Task PublishAsync(AuditDispatch dispatch, AuditEntry entry, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var bytes = Encode(dispatch, entry);
+        await StoreAsync(Key(dispatch), Encode(dispatch, entry), token);
+    }
+
+    /// <summary>Commit a bounded document without replacement. Only a canonical event key can select the destination.</summary>
+    internal async Task StoreAsync(string key, byte[] bytes, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (key.Length != KeyLength || !key.All(char.IsAsciiHexDigitUpper) || bytes.Length is 0 or > (int)PrivateStorage.MaximumFileBytes)
+        {
+            throw new InvalidDataException();
+        }
         var root = PrivateStorage.RequireDirectory(directory);
-        var destination = Path.Combine(root, FileName(dispatch));
+        var destination = Path.Combine(root, key + Extension);
         if (!File.Exists(destination))
         {
             await CreateAsync(destination, bytes, token);

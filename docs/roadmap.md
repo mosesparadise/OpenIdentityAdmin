@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M08-A downstream audit forwarding
+## Next — M08-A representative audit workloads
 
-Define a restricted collector contract and rehearse forwarding against a disposable receiver. Cover independent authentication, bounded reads, duplicate delivery, durable acknowledgements, retry and reconciliation. Actual destination, data handling, custody and activation require deployment approval. Representative workload testing and retention enforcement remain open. Confirm retention periods, dependencies and legal holds before enabling any deletion.
+Prepare a repeatable synthetic workload for PostgreSQL and SQL Server. Measure journal queries, delivery backlog and recovery, integrity sweeps and collector reconciliation. Record dataset, topology, contention and limits against NFR-03/04 before drawing capacity conclusions. Production destinations, custody and activation require deployment approval. Retention enforcement awaits approved periods, dependency handling and legal holds.
+
+## M08-A — Downstream audit forwarding, 19 December 2026
+
+[AF01–05](../specs/067-audit-forwarding/tasks.md) cover a mutually authenticated loopback contract, bounded verified reads, durable receiver acknowledgements, reconciliation and two-provider fault drills. See the [operator procedure](operations/audit-forwarding.md) and [verification record](../specs/067-audit-forwarding/verification.md). The disposable receiver has no production activation path.
 
 ## M08-A — Independent audit evidence, 19 December 2026
 
@@ -1037,7 +1041,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 
 | Task | Deliverable and acceptance |
 | --- | --- |
-| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Independent signed snapshot verification delivered. Downstream forwarding, production custody, representative workloads and retention enforcement remain open. |
+| M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Independent signed snapshot verification delivered. Downstream forwarding rehearsed against a disposable receiver. Representative workloads, production custody, real forwarding activation and retention enforcement remain open. |
 | M08-B | Unsafe-redirect/PKCE/scope/expiry/lifetime rules, deduplicated findings/resolution, dashboards, bounded jobs, leases/concurrent workers and cleanup. |
 | M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
 

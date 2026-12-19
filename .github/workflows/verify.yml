@@ -164,8 +164,10 @@ jobs:
           - { profile: SqlServer, partition: administrator, story: Recovery, label: administrator-SqlServer-recovery }
           - { profile: PostgreSql, partition: administrator, story: Security, label: administrator-PostgreSql-security }
           - { profile: SqlServer, partition: administrator, story: Security, label: administrator-SqlServer-security }
-          - { profile: PostgreSql, partition: administrator, story: Accounts, label: administrator-PostgreSql-accounts }
-          - { profile: SqlServer, partition: administrator, story: Accounts, label: administrator-SqlServer-accounts }
+          - { profile: PostgreSql, partition: administrator, story: Accounts, account_group: Authentication, label: administrator-PostgreSql-accounts-authentication }
+          - { profile: PostgreSql, partition: administrator, story: Accounts, account_group: Administration, label: administrator-PostgreSql-accounts-administration }
+          - { profile: SqlServer, partition: administrator, story: Accounts, account_group: Authentication, label: administrator-SqlServer-accounts-authentication }
+          - { profile: SqlServer, partition: administrator, story: Accounts, account_group: Administration, label: administrator-SqlServer-accounts-administration }
           - { profile: PostgreSql, partition: administrator, story: Ceremonies, label: administrator-PostgreSql-ceremonies }
           - { profile: SqlServer, partition: administrator, story: Ceremonies, label: administrator-SqlServer-ceremonies }
           - { profile: PostgreSql, partition: administrator, story: Governance.Policy, label: administrator-PostgreSql-governance-policy }
@@ -279,7 +281,7 @@ jobs:
         run: python3 scripts/coverage_identity.py before ${{ matrix.label }}
       - name: Test with child-process coverage
         timeout-minutes: 20
-        run: dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/${{ matrix.label }}.cobertura.xml -f cobertura python3 scripts/verify.py ${{ matrix.profile }} --partition ${{ matrix.partition }} ${{ matrix.story && format('--story {0}', matrix.story) || '' }} ${{ matrix.issuer_group && format('--issuer-group {0}', matrix.issuer_group) || '' }} ${{ matrix.apphost_group && format('--apphost-group {0}', matrix.apphost_group) || '' }} ${{ matrix.browser_session_group && format('--browser-session-group {0}', matrix.browser_session_group) || '' }} ${{ matrix.managed_application_group && format('--managed-application-group {0}', matrix.managed_application_group) || '' }} ${{ matrix.protocol_admission_group && format('--protocol-admission-group {0}', matrix.protocol_admission_group) || '' }} ${{ matrix.application_group && format('--application-group {0}', matrix.application_group) || '' }}
+        run: dotnet coverage collect -s eng/coverage.xml -o artifacts/coverage/${{ matrix.label }}.cobertura.xml -f cobertura python3 scripts/verify.py ${{ matrix.profile }} --partition ${{ matrix.partition }} ${{ matrix.story && format('--story {0}', matrix.story) || '' }} ${{ matrix.issuer_group && format('--issuer-group {0}', matrix.issuer_group) || '' }} ${{ matrix.apphost_group && format('--apphost-group {0}', matrix.apphost_group) || '' }} ${{ matrix.browser_session_group && format('--browser-session-group {0}', matrix.browser_session_group) || '' }} ${{ matrix.managed_application_group && format('--managed-application-group {0}', matrix.managed_application_group) || '' }} ${{ matrix.protocol_admission_group && format('--protocol-admission-group {0}', matrix.protocol_admission_group) || '' }} ${{ matrix.application_group && format('--application-group {0}', matrix.application_group) || '' }} ${{ matrix.account_group && format('--account-group {0}', matrix.account_group) || '' }}
       - name: Bind original coverage report after execution
         run: python3 scripts/coverage_identity.py after ${{ matrix.label }}
       - name: Retain synthetic test and coverage evidence

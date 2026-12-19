@@ -62,6 +62,10 @@ python3 scripts/verify.py PostgreSql --partition issuer --issuer-group Boundarie
 
 Before either issuer group runs, discovery proves both filters form the exact disjoint HTTP inventory. Execution uses strict TRX identity/completion checks. CI requires four separate `issuer-{provider}-{flows|boundaries}` reports. The [coverage gate](../../scripts/check_coverage_inputs.py) lists all required inputs. Each invocation retains its 660-second cap and each CI job its 20-minute cap. Aggregate available issuer time increases to two invocations per provider; this is test execution organization, not a product-performance claim. [The operations evidence](../../specs/008-administrator-foundation/operations-evidence.md#issuer-execution-deadline-and-fixed-decomposition) retains the rejected original timeout and review limits.
 
+### Administrator account tests
+
+Run `python3 scripts/verify.py SqlServer --partition administrator --story Accounts` for all 106 non-browser cases. Repeat with `PostgreSql`. Append `--account-group Authentication` (58 cases) or `--account-group Administration` (48 cases) to reproduce one CI job. Both filters are checked against the full story before execution. The four jobs each have a separate coverage report and retain the 660-second process limit and 20-minute test step. Browser jobs are unchanged.
+
 ### Administrator browser sessions
 
 Run `python3 scripts/verify.py SqlServer --partition administrator --story BrowserSessions` for all 322 cases. Repeat with `PostgreSql`. To select a single group, append `--browser-session-group` with `Foundations` (167), `Product` (54), `SignIn` (44) or `Lifecycle` (57). Login and callback cases previously in Product now run in SignIn. Each invocation verifies the complete partition against native discovery before executing the selected tests. CI requires separate coverage reports for each group and provider.

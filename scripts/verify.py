@@ -29,6 +29,7 @@ parser.add_argument("--browser-session-group", choices=["Foundations", "Product"
 parser.add_argument("--managed-application-group", choices=["Admission", "Issuance", "Disclosure", "Consent"])
 parser.add_argument("--protocol-admission-group", choices=["Admission", "Replay"])
 parser.add_argument("--browser-protection-group", choices=["Sessions", "Applications", "Retirement"])
+parser.add_argument("--account-group", choices=["Authentication", "Administration"])
 parser.add_argument("--application-group", choices=["Registration", "Retirement"])
 args = parser.parse_args()
 if HISTORY_MODE_VARIABLE in os.environ:
@@ -43,6 +44,8 @@ if args.managed_application_group and (args.partition != "administrator" or args
     parser.error("Managed-application group requires its ordinary administrator provider story")
 if args.protocol_admission_group and (args.partition != "administrator" or args.story != "ProtocolAdmission" or args.browser or args.profile == "unit"):
     parser.error("Protocol-admission group requires its ordinary administrator provider story")
+if args.account_group and (args.partition != "administrator" or args.story != "Accounts" or args.browser or args.profile == "unit"):
+    parser.error("Account group requires its ordinary administrator provider story")
 if args.application_group and (args.partition != "administrator" or args.story != "Applications" or args.browser or args.profile == "unit"):
     parser.error("Application group requires its ordinary administrator provider story")
 if args.browser_story and (not args.browser or args.partition != "administrator"):
@@ -72,7 +75,7 @@ for project, count in projects.items():
         invocations.extend((project, expected, story, None, None) for story, expected in lifecycle_invocations(matrix, args.profile, args.story))
     elif project == "Administrator" and not args.browser:
         invocations.extend((project, count, story, None, group) for story, group, count in
-                           administrator_execution_invocations(matrix, args.profile, args.story, args.browser_session_group, args.managed_application_group, args.protocol_admission_group, args.application_group))
+                           administrator_execution_invocations(matrix, args.profile, args.story, args.browser_session_group, args.managed_application_group, args.protocol_admission_group, args.application_group, args.account_group))
     elif project == "Administrator":
         invocations.extend((project, expected, None, browser_story, group) for browser_story, group, expected in
                            browser_execution_invocations(matrix, args.profile, args.browser_story, args.browser_protection_group))
