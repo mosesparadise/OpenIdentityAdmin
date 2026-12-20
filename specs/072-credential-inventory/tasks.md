@@ -19,7 +19,7 @@
 - [x] T014 Regenerate and check the TypeScript browser contract.
 
 ## US3 · Investigate expiry
-- [ ] T015 Build and test console inventory presentation rules.
+- [x] T015 Build and test console inventory presentation rules.
 - [ ] T016 Add permission-aware navigation and the inventory view.
 - [ ] T017 Support purpose and lifecycle investigation with accessible results.
 - [ ] T018 Surface expiry alerts, ageing and safe refresh.

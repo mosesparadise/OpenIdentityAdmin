@@ -27,3 +27,5 @@
 - T013 · Checked exact path counts after adding one GET per surface. Four native document tests passed with positive and negative grant projections, closed schemas and visibility checks. Confirmed bounds and integer timestamps in the browser document.
 
 - T014 · Reviewed additive generated schema and operation count. Fixed a shadowed test helper. Type checking, drift, 48 compatibility cases and all 72 local contract cases including Chromium Scalar and Swagger UI passed.
+
+- T015 · Reviewed the generated contract client, strict row validation and fixed-origin fetch. TypeScript passed. Two registered UI cases covered 100% of lines, functions and branches in the inventory client.

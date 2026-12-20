@@ -1,0 +1,4 @@
+[
+  "Given a report When inspecting Then validate roles, timestamps and both public identifiers",
+  "Given a session When reading Then use the local protected route and handle denied or unavailable results"
+]
