@@ -13,3 +13,5 @@
 - T006 · Reviewed all five states, passkey guidance and removal of stale account details. Render checks, 11 session tests, type checking and deterministic assets passed.
 
 - T007 · Reviewed heading focus only on user rechecks, with no focus change on background expiry. Render tests passed for the stable target, retry, disabled state and live details. Browser focus verification follows in T010.
+
+- T008 · Inspected compiler-based JSX checks against literal, conditional, interpolated and accessible names. Five failing fixtures and a route-attribute control passed inside npm run check alongside resource, type and asset checks.

@@ -67,3 +67,15 @@ for (const state of ["unavailable", "elapsed", "loading"] as const) {
 assert.match(live, /href="\/bff\/logout"/);
 assert.match(live, /Session valid until/);
 assert.match(home(true), /View session/);
+
+import { pages, introductions, overview, shell as labels } from "../Features/Shell/english";
+import { actions, messages } from "../Features/Session/english";
+
+function requireEnglish(group: object) {
+  for (const value of Object.values(group)) {
+    if (typeof value === "object") requireEnglish(value);
+    else if (typeof value === "function") assert.ok(value("Fixture").includes("Fixture"));
+    else assert.ok(typeof value === "string" && value.trim().length > 0);
+  }
+}
+requireEnglish({ pages, introductions, overview, labels, actions, messages });
