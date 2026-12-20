@@ -16,11 +16,12 @@ public sealed record InventoryReport(long CapturedAt, long ObservedAt,
     [property: MaxLength(Inventory.Maximum)] IReadOnlyList<InventoryEntry> Items, DateTimeOffset ExpiresAt);
 
 /// <summary>Versioned vocabulary for a single designated issuer instance.</summary>
-internal static class Inventory
+/// <example><code>var active = item.Role == Inventory.Active;</code></example>
+public static class Inventory
 {
     internal const string Permission = "keys.read";
     internal const string Route = "/key-inventory", ApiPath = "/api/v1" + Route, BrowserPath = "/bff" + ApiPath;
-    internal const string Signing = "Signing", Encryption = "Encryption", Wrapping = "Wrapping";
-    internal const string Active = "Active", Staged = "Staged", Retiring = "Retiring";
+    public const string Signing = "Signing", Encryption = "Encryption", Wrapping = "Wrapping";
+    public const string Active = "Active", Staged = "Staged", Retiring = "Retiring";
     internal const int Maximum = 17;
 }

@@ -5,3 +5,5 @@
 - T002 · Reviewed exclusive expiry and inclusive 30-day warning. All 20 selected Host cases passed including new exact-boundary assertions.
 
 - T003 · Reviewed 3–17 row and per-purpose limits against IssuerCredentials, strict UTC age and uppercase digests. Both focused cases passed.
+
+- T004 · Compared the DER and SPKI identifiers with independent fixture values. Excluded the active wrapper from the retained list. Three focused tests and code-quality controls passed after naming test constants.
