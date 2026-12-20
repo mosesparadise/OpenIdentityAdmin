@@ -44,11 +44,22 @@ test('Given a session When reading Then use the local protected route and handle
   }
 });
 
-import { all, matching } from './KeyInventory/investigation.mjs';
+import { alerts, all, matching } from './KeyInventory/investigation.mjs';
 test('Given an overlap When filtering Then keep purpose, configured role and validity independent', () => {
   assert.deepEqual(matching(items, all), items);
   assert.deepEqual(matching(items, { ...all, purpose: 'Signing' }), [items[0], items[3]]);
   assert.deepEqual(matching(items, { ...all, role: 'Active' }), items.slice(0, 3));
   assert.deepEqual(matching(items, { ...all, validity: 'Expired' }), [items[4]]);
   assert.deepEqual(matching(items, { role: 'Retiring', purpose: 'Wrapping', validity: 'Valid' }), []);
+});
+
+test('Given expiry alerts When reviewing Then distinguish active risk from historical retention', () => {
+  const summary = alerts(items, at);
+  assert.equal(summary.expired, 1);
+  assert.equal(summary.expiring, 1);
+  const staged = make("Signing", 6, { role: "Staged", notBefore: at + 1, notAfter: at + day }, "NotYetValid");
+  assert.equal(alerts([staged], at).expiring, 1);
+  assert.match(summary.guidance, /active certificates/);
+  assert.match(alerts([items[4]], at).guidance, /retention/);
+  assert.match(alerts([items[0]], at).guidance, /No expiry alerts/);
 });

@@ -1,5 +1,5 @@
-import { all, matching } from "./investigation";
-import { useEffect, useState } from "react";
+import { alerts, all, matching } from "./investigation";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
 import { type Entry, type Report, purposes, read, states, unavailable } from "./client";
@@ -31,6 +31,8 @@ function CertificateRow({ entry }: { entry: Entry }) {
 }
 
 function Observation({ expires }: { expires: number }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [revision, reload] = useState(0);
   const [result, setResult] = useState<Report | string>();
   const report = typeof result === "object" ? result : undefined;
   const deadline = Math.min(expires, report ? Date.parse(report.expiresAt) : expires);
@@ -41,7 +43,7 @@ function Observation({ expires }: { expires: number }) {
       if (!controller.signal.aborted && Date.now() < expires) setResult(value);
     }).catch(() => { if (!controller.signal.aborted) setResult(unavailable); });
     return () => controller.abort();
-  }, [expires]);
+  }, [expires, revision]);
   useEffect(() => {
     if (!report) return;
     function expire() {
@@ -56,11 +58,32 @@ function Observation({ expires }: { expires: number }) {
   }, [deadline, report]);
 
   return <section className="applications-card health inventory">
-    <h2>Issuer certificates</h2>
+    <div className="health-line"><h2 ref={heading} tabIndex={-1}>Issuer certificates</h2>
+      <Button secondary disabled={!result} onClick={() => {
+        heading.current?.focus();
+        setResult(undefined);
+        reload(value => value + 1);
+      }}>Refresh inventory</Button>
+    </div>
     {!result ? <p role="status">Loading inventory…</p> : typeof result === "string" ? <p role="alert">{result}</p> : <>
       <p>One reporting instance · Captured <Stamp at={result.capturedAt} /> · Checked <Stamp at={result.observedAt} /></p>
+      <Alerts items={result.items} observedAt={result.observedAt} />
       <Investigation items={result.items} />
     </>}
+  </section>;
+}
+
+function Alerts({ items, observedAt }: Pick<Report, "items" | "observedAt">) {
+  const summary = alerts(items, observedAt);
+  return <section aria-label="Expiry alerts for all certificates">
+    <dl className="health-counts">
+      <div><dt>All certificates</dt><dd>{items.length}</dd></div>
+      <div><dt>Expire within 30 days</dt><dd>{summary.expiring}</dd></div>
+      <div><dt>Expired</dt><dd>{summary.expired}</dd></div>
+    </dl>
+    <p role="status"><strong>{summary.guidance}</strong></p>
+    <p>Active certificates are selected for new operations. Staged certificates are prepared for rotation.
+      Retiring certificates may still be needed to verify or decrypt older data.</p>
   </section>;
 }
 

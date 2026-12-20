@@ -30,7 +30,7 @@ def main():
         for extension in ('xml', 'tap'):
             name = f'{report}.{extension}'
             (output / name).write_bytes((PACKAGE / 'test-results' / name).read_bytes())
-    print(f'PASS: UI source/shipped bytes, reviewed session, directory, application, editor, grant, catalogue, audit configuration health and key inventory controls and {len(inventory)} locked dependency entries')
+    print(f'PASS: UI source/shipped bytes, reviewed session, directory, application, editor, grant, catalogue, audit, configuration health and key inventory controls and {len(inventory)} locked dependency entries')
 
 
 if __name__ == '__main__':
