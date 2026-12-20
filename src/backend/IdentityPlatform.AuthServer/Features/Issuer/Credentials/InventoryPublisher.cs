@@ -8,6 +8,8 @@ internal sealed class InventoryPublisher(string directory, IssuerCredentials cre
 {
     private static readonly TimeSpan Refresh = TimeSpan.FromMinutes(5);
     private const string Failure = "Issuer inventory publication unavailable.";
+    private const int PublicationFailed = 7201;
+    private static readonly Action<ILogger, Exception?> ReportFailure = LoggerMessage.Define(LogLevel.Warning, new EventId(PublicationFailed), Failure);
 
     /// <summary>One-shot initialization does not start hosted services. Stop before credentials are disposed.</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -36,7 +38,7 @@ internal sealed class InventoryPublisher(string directory, IssuerCredentials cre
         }
         catch (Exception error) when (DataProtection.IssuerProtectionRegistration.IsConfigurationFailure(error))
         {
-            logger.LogWarning(Failure);
+            ReportFailure(logger, null);
             return false;
         }
     }

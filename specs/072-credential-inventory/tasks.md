@@ -24,4 +24,4 @@
 - [x] T017 Support purpose and lifecycle investigation with accessible results.
 - [x] T018 Surface expiry alerts, ageing and safe refresh.
 - [x] T019 Verify browser investigation on both providers.
-- [ ] T020 Document operator setup, recovery, verification and remaining gates.
+- [x] T020 Document operator setup, recovery, verification and remaining gates.

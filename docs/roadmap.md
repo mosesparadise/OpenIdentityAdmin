@@ -1,8 +1,12 @@
 # Delivery roadmap and task register
 
-## Next — M08-C public key and certificate inventory
+## Next — M09-A interface and accessibility readiness
 
-Inventory public metadata, show active and retiring keys and surface expiry alerts under current authorization. Keep private keys outside the UI, browser contracts and exports. Provisioning and rotation remain operator responsibilities.
+Start with a React and Razor state and English text inventory. Track missing states, externalization, light and dark visual baselines, timed primary journeys and qualified WCAG 2.2 AA review. Keep internal readiness work separate from release approval and deployment.
+
+## M08-C — Public issuer key inventory, 20 December 2026
+
+[Inventory tasks T001–T020](../specs/072-credential-inventory/tasks.md) cover opt-in reporting from one designated instance, live keys.read checks, versioned read contracts, configured roles and expiry alerts. See the [operator procedure](operations/issuer-protection.md#inspect-issuer-keys-and-expiry) and [verification record](../specs/072-credential-inventory/verification.md). Production reporting remains disabled. Operators own provisioning and rotation.
 
 ## M08-B — Configuration dashboard, 20 December 2026
 
@@ -1059,7 +1063,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 | --- | --- |
 | M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Independent signed snapshot verification delivered. Downstream forwarding rehearsed against a disposable receiver. Synthetic audit workloads measured on both providers. Reference capacity, production custody, real forwarding activation and retention enforcement remain open. |
 | M08-B | Five on-demand checks, durable findings, resolution and leased scheduled evaluations with retirement cleanup implemented. Authorized dashboard, issue history, investigation links and interactive rerun implemented. |
-| M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
+| M08-C | Single-instance public issuer certificate inventory, staged and retiring roles and expiry alerts implemented. Operator activation, fleet reconciliation and release evidence remain open. |
 
 ## Milestone 009 — Production readiness (planned; certification dependency tracked)
 
@@ -1098,7 +1102,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts, retention planning and handoff verification delivered. Synthetic recovery, integrity and collector workloads measured. Retention enforcement, production forwarding and broader operational logging remain open |
 | FR-13 rules/dashboard | M08-B | Five rules and persistent lifecycle implemented. Dashboard and atomic manual evaluation implemented in feature 071. |
 | FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
-| FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Partial: credential/protection adapter |
+| FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Issuer public inventory and expiry visibility implemented. Production rotation and recovery evidence pending. |
 | FR-16 API/docs/contracts | M01-F, M04-D | Partial. PR136 delivered the Aspire client/API example. PR147 delivered protected, permission-filtered documentation for the current management resources. T007 records its hosted acceptance. Further resources follow their respective milestones. |
 | FR-17 provider equivalence | M01-A, every affected feature, M09-B/F | Partial: implemented scope tested |
 | FR-18 installation/recovery | M01-A/B/E, M02-A, M09-B | Partial: local schemas/provisioning and DP; production operations unfinished |
