@@ -33,3 +33,5 @@
 - T016 · Four Host cases passed including real recovery links, password guidance and the challenge heading. Reviewed passkey links, generic errors, antiforgery and hidden state.
 
 - T017 · Five Host cases passed including the initial password form, absence of secret fields and one-time warnings. Reviewed encoded dynamic values and unchanged secret markers.
+
+- T018 · All seven Host cases passed, including both 400 responses without a form or continuation. Reviewed credential clearing, generic denial and local redirects. Retired seven page-model allowances. The quality inventory identified two remaining contrast fixture findings for T019.

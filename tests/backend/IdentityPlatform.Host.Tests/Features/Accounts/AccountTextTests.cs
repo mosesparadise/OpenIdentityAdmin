@@ -77,4 +77,20 @@ public sealed class AccountTextTests
         Assert.Equal("Single-use recovery codes", text[list].Value);
         Assert.Contains("These codes are shown only once.", text[once].Value, StringComparison.Ordinal);
     }
+
+    /// <summary>Neither pilot entry point may offer a continuation without a bound interaction.</summary>
+    [Theory]
+    [InlineData(Pilot)]
+    [InlineData("/account/complete")]
+    public async Task Given_UnavailablePilotInteraction_When_Rendered_Then_OfferOnlyRestart(string path)
+    {
+        await using var host = await AccountHost.StartAsync(true, false);
+        using var response = await host.Client.GetAsync(path, TestContext.Current.CancellationToken);
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("id=\"heading\">Start a new sign-in", html, StringComparison.Ordinal);
+        Assert.Contains("Return to your application and start again.", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"continue-link\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"login-form\"", html, StringComparison.Ordinal);
+    }
 }

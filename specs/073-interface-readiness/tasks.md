@@ -22,7 +22,7 @@
 - [x] T015 Externalize application administrator sign-in and MFA.
 - [x] T016 Externalize direct administrator sign-in and MFA.
 - [x] T017 Externalize enrollment, setup and recovery code guidance.
-- [ ] T018 Externalize pilot sign-in, unavailable, error and continuation states.
+- [x] T018 Externalize pilot sign-in, unavailable, error and continuation states.
 - [ ] T019 Check Razor resource resolution and real issuer browser regressions.
 
 ## US4 · Acceptance

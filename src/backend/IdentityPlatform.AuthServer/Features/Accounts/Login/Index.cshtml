@@ -1,20 +1,20 @@
 @page "/account/login"
 @model IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Shared.AccountText> Copy
-@{ ViewData["Title"] = "Sign in"; }
+@{ ViewData["Title"] = Copy["SignIn"]; }
 <section class="card" aria-labelledby="heading">
   <div class="card-icon" aria-hidden="true">↗</div>
   @if (Model.Unavailable)
   {
-    <p class="eyebrow">A fresh start</p>
-    <h1 id="heading">Start a new sign-in</h1>
-    <p>This sign-in request is no longer available. Return to your application and start again.</p>
+    <p class="eyebrow">@Copy["Fresh"]</p>
+    <h1 id="heading">@Copy["Restart"]</h1>
+    <p>@Copy["Unavailable"]</p>
   }
   else
   {
-    <p class="eyebrow">Welcome back</p>
-    <h1 id="heading">Sign in</h1>
-    <p class="subtitle">Continue to <strong>IdentityPlatform pilot</strong></p>
+    <p class="eyebrow">@Copy["Welcome"]</p>
+    <h1 id="heading">@Copy["SignIn"]</h1>
+    <p class="subtitle">@Copy["ContinueTo"] <strong>@Copy["Pilot"]</strong></p>
     @if (Model.Error is not null)
     {
       <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
@@ -31,6 +31,6 @@
       </div>
       <button type="submit" class="primary" id="submit" data-busy-label="@Copy["Busy"]"><span id="submit-label">@Copy["SignIn"]</span> <span aria-hidden="true">→</span></button>
     </form>
-    <p class="footnote">Your credentials stay with IdentityPlatform.</p>
+    <p class="footnote">@Copy["Privacy"]</p>
   }
 </section>
