@@ -7,7 +7,7 @@
 - [x] T004 Project loaded issuer certificates and exercise rotation states.
 - [x] T005 Publish bounded observations by atomic replacement.
 - [x] T006 Read strict issuer-bound snapshots and reject stale data.
-- [ ] T007 Register periodic reporting on opted-in serving instances.
+- [x] T007 Register periodic reporting on opted-in serving instances.
 
 ## US2 · Protect and document reads
 - [ ] T008 Bind the API resource to the issuer and live keys.read grant.

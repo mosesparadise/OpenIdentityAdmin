@@ -1,3 +1,7 @@
+using IdentityPlatform.AuthServer.Features.Issuer.DataProtection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using System.Text.Json;
 using IdentityPlatform.AuthServer.Features.Issuer.Credentials;
 using IdentityPlatform.Infrastructure.Features.Protection;
@@ -70,5 +74,40 @@ public sealed class KeyInventoryFileTests
         Assert.Throws<ProtectionMaterialException>(() => InventoryFile.Read(root, source.Issuer, captured, future));
         File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.GroupRead);
         Assert.Throws<ProtectionMaterialException>(() => InventoryFile.Read(root, source.Issuer, captured, future));
+    }
+
+    /// <summary>Opt-in only, after start. Losing report storage must leave the issuer available.</summary>
+    [Fact]
+    public async Task Given_OptIn_When_HostStarts_Then_PublishAfterStartupAndIsolateStorageFailure()
+    {
+        const int timeoutSeconds = 10;
+        if (!OperatingSystem.IsLinux())
+        {
+            throw new PlatformNotSupportedException();
+        }
+        using var fixture = new IssuerMaterialFixture();
+        var root = Directory.CreateDirectory(Path.Combine(fixture.Root, DirectoryName), Private).FullName;
+        var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder();
+        builder.Configuration.AddInMemoryCollection(fixture.Settings);
+        builder.Configuration[InventoryFile.Setting] = root;
+        using var credentials = builder.Services.AddIssuerProtection(builder.Configuration);
+        using var app = builder.Build();
+        var publisher = Assert.Single(app.Services.GetServices<IHostedService>().OfType<InventoryPublisher>());
+        Assert.Empty(Directory.GetFiles(root));
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
+        await app.StartAsync(deadline.Token);
+        try
+        {
+            while (!File.Exists(Path.Combine(root, InventoryFile.Name)))
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(1), deadline.Token);
+            }
+            Directory.Delete(root, recursive: true);
+            Assert.False(publisher.Publish());
+        }
+        finally
+        {
+            await app.StopAsync(deadline.Token);
+        }
     }
 }
