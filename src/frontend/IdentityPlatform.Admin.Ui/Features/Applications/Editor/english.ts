@@ -56,3 +56,13 @@ export const profiles = {
     help: "The device displays a code. Users enter it on the issuer’s verification page to sign in and approve access."
   }
 } satisfies Record<RegistrationType, { name: string; help: string }>;
+
+export const resetText = {
+  callbacks: "HTTPS callbacks",
+  signOut: "sign-out return URL",
+  expiry: "credential expiry",
+  origins: "browser origins",
+  publicKey: "public key details",
+  describe: (fields: string[]) =>
+    `Changing the application type cleared ${new Intl.ListFormat("en").format(fields)}.`
+};

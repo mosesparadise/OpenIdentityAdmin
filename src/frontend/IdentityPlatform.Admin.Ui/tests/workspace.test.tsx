@@ -122,3 +122,27 @@ assert.match(form, /id="editor-profile-help"[^>]*>[^<]*server/);
 assert.deepEqual([...form.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]),
   ["web", "par-web", "keyed-web", "machine", "keyed-machine", "browser", "native", "device"]);
 assert.match(form, /generated secret is shown once/);
+
+import { changeProfile } from "../Features/Applications/Editor/profileChange";
+import { emptyDraft } from "../Features/Applications/Editor/input";
+
+const entered = {
+  clientId: "fixture-id", displayName: "fixture-name", redirectUris: "fixture-callback",
+  postLogoutRedirectUri: "fixture-return", credentialExpiresAt: "fixture-expiry", origins: "fixture-origin",
+  kid: "fixture-key", modulus: "fixture-modulus", exponent: "fixture-exponent"
+};
+for (const profile of ["web", "par-web", "keyed-web", "machine", "keyed-machine", "browser", "native", "device"] as const) {
+  const { draft, notice } = changeProfile(Object.freeze(entered), profile);
+  const hasCallbacks = ["web", "par-web", "keyed-web", "browser", "native"].includes(profile);
+  assert.equal(draft.clientId, entered.clientId);
+  assert.equal(draft.displayName, entered.displayName);
+  assert.equal(draft.redirectUris, hasCallbacks ? entered.redirectUris : "");
+  for (const field of ["postLogoutRedirectUri", "credentialExpiresAt", "origins", "kid", "modulus", "exponent"] as const)
+    assert.equal(draft[field], "");
+  assert.equal(notice.includes("HTTPS callbacks"), !hasCallbacks);
+  assert.match(notice, /sign-out return URL.*credential expiry.*browser origins.*public key details/);
+  assert.doesNotMatch(notice, /fixture/);
+  assert.equal(changeProfile(emptyDraft, profile).notice, "");
+}
+assert.equal(changeProfile({ ...emptyDraft, origins: "fixture-origin" }, "web").notice,
+  "Changing the application type cleared browser origins.");

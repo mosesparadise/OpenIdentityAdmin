@@ -1,3 +1,4 @@
+import { changeProfile } from "./profileChange";
 import { entry, profiles, registration } from "./english";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../Components/Button";
@@ -7,6 +8,7 @@ const labels: Record<keyof Errors, string> = { postLogoutRedirectUri: "Sign-out 
 export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile: RegistrationType) => Promise<Errors>; cancel: () => void }) {
   const [profile, setProfile] = useState<RegistrationType>("web");
   const [draft, setDraft] = useState<Draft>({ ...emptyDraft });
+  const [notice, setNotice] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const summary = useRef<HTMLDivElement>(null);
   useEffect(() => { if (Object.keys(errors).length) summary.current?.focus(); }, [errors]);
@@ -14,13 +16,15 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
     <label htmlFor="editor-profile">{registration.type}</label>
     <select id="editor-profile" aria-describedby="editor-profile-help" value={profile} onChange={event => {
       const next = event.target.value as RegistrationType;
+      const change = changeProfile(draft, next);
       setProfile(next);
       setErrors({});
-      setDraft(previous => ({ ...previous, postLogoutRedirectUri: "", credentialExpiresAt: "", origins: "", kid: "", modulus: "", exponent: "", redirectUris: next === "device" || next === "machine" || next === "keyed-machine" ? "" : previous.redirectUris }));
+      setDraft(change.draft);
+      setNotice(change.notice);
     }}>
       {Object.entries(profiles).map(([value, choice]) => <option key={value} value={value}>{choice.name}</option>)}
     </select>
-    <p id="editor-profile-help" aria-live="polite">{profiles[profile].help}</p>
+    <p id="editor-profile-help" aria-live="polite" aria-atomic="true">{profiles[profile].help}{notice && <strong> {notice}</strong>}</p>
     <CreateFields device={profile === "device"} machine={profile === "machine" || profile === "keyed-machine"} keyed={profile === "keyed-machine" || profile === "keyed-web"} native={profile === "device" || profile === "native" || profile === "browser"} browser={profile === "browser"} draft={draft} errors={errors} setDraft={setDraft} summary={summary} />
     {(profile === "web" || profile === "par-web" || profile === "machine") &&
       <div className="editor-notice"><h3>{registration.save}</h3><p>{registration.once}</p></div>}

@@ -5,7 +5,7 @@
 - [x] T002 Publish and verify a profile selection and field requirements matrix.
 - [x] T003 Externalize creation entry text and distinguish session readiness from list results.
 - [x] T004 Give every profile a typed English name and accessible selection guidance.
-- [ ] T005 Make profile transitions explicit and announce cleared inputs without reading values.
+- [x] T005 Make profile transitions explicit and announce cleared inputs without reading values.
 - [ ] T006 Externalize shared field labels, examples and instructions across create modes.
 
 ## US2 · Correction and dispatch · FR-01, FR-19, NFR-09

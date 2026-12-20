@@ -9,3 +9,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T003 · Reproduced the premature sign-in prompt during loading. The create action now describes each session state with linked help. Reviewed the unchanged session gate, separate list lifecycle and omission on the retired route. All five rendered session cases, the retired control and full UI verification including 104 locked dependencies passed.
 
 - T004 · Pinned all eight option values and linked the selected profile guidance before the fields. The initial description assertion failed on the old markup. Reviewed PAR, RSA and single-view secret guidance against the selection matrix. All eight isolated renders, workspace checks and full UI verification passed.
+
+- T005 · Reviewed the carry-forward rules and value-free announcement for all eight profiles. The UI verifier, profile matrix and Chromium switch, focus and reset checks passed.
