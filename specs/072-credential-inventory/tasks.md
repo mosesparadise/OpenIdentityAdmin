@@ -2,7 +2,7 @@
 
 ## US1 · Report the loaded issuer inventory
 - [x] T001 Define the finite public inventory contract and existing grant.
-- [ ] T002 Classify certificate validity and expiry boundaries.
+- [x] T002 Classify certificate validity and expiry boundaries.
 - [ ] T003 Enforce completeness, role limits and public identifier uniqueness.
 - [ ] T004 Project loaded issuer certificates and exercise rotation states.
 - [ ] T005 Publish bounded observations by atomic replacement.
