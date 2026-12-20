@@ -7,7 +7,7 @@
 - [x] T001 Define and enforce the public rule vocabulary in Core/Features/ConfigurationHealth.
 - [x] T002 Validate filtering and seek continuation in DashboardQuery.cs.
 - [x] T003 Classify evaluation freshness, interrupted work and retirement in DashboardStatus.cs.
-- [ ] T004 Project bounded application and issue history in DashboardReader.cs.
+- [x] T004 Project bounded application and issue history in DashboardReader.cs.
 - [ ] T005 Exercise paging, state and rule filters on both engines in DashboardTests.cs.
 - [ ] T006 Authorize the v1 health read in Admin.Api/Features/ConfigurationHealth.
 - [ ] T007 Validate upstream pages and expose the generation-bound BFF read in Admin.Bff/Features/ConfigurationHealth.

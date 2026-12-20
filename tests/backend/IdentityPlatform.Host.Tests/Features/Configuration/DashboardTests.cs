@@ -1,4 +1,5 @@
 using IdentityPlatform.Core.Features.ConfigurationHealth;
+using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 
 namespace IdentityPlatform.Host.Tests.Features.Configuration;
 
@@ -70,5 +71,19 @@ public sealed class DashboardTests
 
         // Apply one public state with no rule selection.
         bool Match(string state) => DashboardStatus.Matches(item, now, new(null, state, null, null, string.Empty));
+    }
+
+    /// <summary>Refuse provider aliases and preserve the original finite reason even after resolution.</summary>
+    [Fact]
+    public void Given_StoredHistory_When_Joining_Then_OnlyExactIdentifiersCanContribute()
+    {
+        var issue = ConfigurationIssue.Open(Id, Invalid, 0);
+        issue.Observe(null, 1);
+        var item = DashboardReader.Project(Id, true, null, [issue]);
+        var result = Assert.Single(item.Issues);
+        Assert.Equal(Invalid, result.Reason);
+        Assert.Equal(1, result.ResolvedAt);
+        Assert.Throws<InvalidDataException>(() => DashboardReader.Project(Id, false, new() { ApplicationId = Id + ' ' }, []));
+        Assert.Throws<InvalidDataException>(() => DashboardReader.Project(Id, false, null, [ConfigurationIssue.Open(Id + ' ', Missing, 0)]));
     }
 }

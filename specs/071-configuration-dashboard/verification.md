@@ -5,3 +5,5 @@
 - T002 · Reviewed exact key matching, grouping, URI construction and continuation binding. All eight dashboard tests passed including repeated, injected and cross-filter inputs.
 
 - T003 · Reviewed retirement precedence and exact lease expiry. Nine dashboard tests passed including an interrupted first attempt and a retained prior result.
+
+- T004 · Addressed read consistency review with a single query and ordinal lookahead. Checked rule binding, five-row history bound and alias rejection. Ten dashboard tests and code-quality controls passed. Engine translation follows in T005.
