@@ -20,8 +20,12 @@
   document.getElementById("error-summary")?.focus();
   const form = document.getElementById("login-form");
   const submit = document.getElementById("submit");
-  form?.addEventListener("submit", () => { submit.textContent = "Signing in…"; });
-  window.addEventListener("pageshow", () => { if (form && submit) submit.textContent = "Sign in →"; });
+  const label = document.getElementById("submit-label");
+  if (form && submit?.dataset.busyLabel && label) {
+    const ready = label.textContent;
+    form.addEventListener("submit", () => { label.textContent = submit.dataset.busyLabel; });
+    window.addEventListener("pageshow", () => { label.textContent = ready; });
+  }
   const sensitiveAccountPage = document.querySelector("[data-account-secret]") !== null;
   window.addEventListener("pagehide", () => {
     document.querySelectorAll("[data-account-secret]").forEach(element => element.remove());

@@ -25,4 +25,6 @@
   <data name="ShowPassword"><value>Show password</value></data>
   <data name="HidePassword"><value>Hide password</value></data>
   <data name="Continue"><value>Continue</value></data>
+  <data name="SignIn"><value>Sign in</value></data>
+  <data name="Busy"><value>Signing in…</value></data>
 </root>

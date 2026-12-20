@@ -82,7 +82,7 @@ internal sealed class ContrastExperimentPage
         </div><div class="field"><label for="password">Password</label><div class="password-field">
         <input id="password" name="Password" type="password" required maxlength="256" autocomplete="current-password"{{description}}>
         <button id="show-password" type="button" data-hide-label="Hide password" hidden>Show password</button></div></div>
-        <button type="submit" class="primary" id="submit">Sign in <span aria-hidden="true">→</span></button></form>
+        <button type="submit" class="primary" id="submit" data-busy-label="Signing in…"><span id="submit-label">Sign in</span> <span aria-hidden="true">→</span></button></form>
         <p class="footnote">Your credentials stay with IdentityPlatform.</p></section></main><footer>Protected access, thoughtfully designed.</footer>
         </body></html>
         """;

@@ -23,3 +23,5 @@
 - T011 · Reviewed common registration and preserving the pilot-only scheme. Both real TestServer profiles passed rendered layout, theme and independent resource resolution tests.
 
 - T012 · Reproduced a revealed password remaining visible on pagehide. Chromium then verified remasking with independent labels. Both Host tests passed. Reviewed native field semantics and updated the contrast fixture and pilot keyboard control.
+
+- T013 · Chromium verified localized busy and restored labels without exposing the decorative arrow in the accessible name. Both Host tests passed. Reviewed the contrast fixture and keyboard assertions.

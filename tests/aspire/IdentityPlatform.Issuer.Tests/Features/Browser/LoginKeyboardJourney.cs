@@ -39,6 +39,7 @@ internal static class LoginKeyboardJourney
     private const string TypeAttribute = "type";
     private const string PasswordType = "password";
     private const string Submit = "#submit";
+    private const string SignInLabel = "Sign in";
     private const string CallbackSuffix = "**";
     private const string Body = "body";
     private const string SuccessBody = "Signed in successfully";
@@ -142,6 +143,7 @@ internal static class LoginKeyboardJourney
         await violations.MarkAsync(LoginCspPhase.Submit);
         await page.Keyboard.PressAsync(Tab);
         await Assertions.Expect(page.Locator(Submit)).ToBeFocusedAsync();
+        await Assertions.Expect(page.Locator(Submit)).ToHaveAccessibleNameAsync(SignInLabel);
         await page.Keyboard.PressAsync(Enter);
         await page.WaitForURLAsync(environment.RelyingParty.Callback + CallbackSuffix);
         Assert.True(await flow.Completion.Task.WaitAsync(TimeSpan.FromSeconds(CompletionSeconds), TestContext.Current.CancellationToken), flow.ValidationFailure);
