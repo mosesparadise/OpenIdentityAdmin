@@ -1,3 +1,4 @@
+import { entry, profiles, registration } from "./english";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../Components/Button";
 import { emptyDraft, type RegistrationType, type Draft, type Errors } from "./input";
@@ -10,19 +11,20 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
   const summary = useRef<HTMLDivElement>(null);
   useEffect(() => { if (Object.keys(errors).length) summary.current?.focus(); }, [errors]);
   return <form className="application-editor-form" noValidate autoComplete="off" onSubmit={async event => { event.preventDefault(); setErrors(await submit({ ...draft }, profile)); }}>
-    <label htmlFor="editor-profile">Application type</label>
-    <select id="editor-profile" value={profile} onChange={event => {
+    <label htmlFor="editor-profile">{registration.type}</label>
+    <select id="editor-profile" aria-describedby="editor-profile-help" value={profile} onChange={event => {
       const next = event.target.value as RegistrationType;
       setProfile(next);
       setErrors({});
       setDraft(previous => ({ ...previous, postLogoutRedirectUri: "", credentialExpiresAt: "", origins: "", kid: "", modulus: "", exponent: "", redirectUris: next === "device" || next === "machine" || next === "keyed-machine" ? "" : previous.redirectUris }));
     }}>
-      <option value="web">Confidential web application</option><option value="par-web">Confidential web application with required PAR</option><option value="keyed-web">Confidential web application with a public key</option><option value="machine">Machine client</option><option value="keyed-machine">Machine client with a public key</option><option value="browser">Public browser application</option><option value="native">Public native application</option><option value="device">Public device application</option>
+      {Object.entries(profiles).map(([value, choice]) => <option key={value} value={value}>{choice.name}</option>)}
     </select>
-    {profile === "par-web" && <p>Every sign-in must start with an authenticated push to /connect/par using HTTP Basic and PKCE S256. Direct authorization requests are blocked. Clones keep this requirement.</p>}
+    <p id="editor-profile-help" aria-live="polite">{profiles[profile].help}</p>
     <CreateFields device={profile === "device"} machine={profile === "machine" || profile === "keyed-machine"} keyed={profile === "keyed-machine" || profile === "keyed-web"} native={profile === "device" || profile === "native" || profile === "browser"} browser={profile === "browser"} draft={draft} errors={errors} setDraft={setDraft} summary={summary} />
-    {profile === "keyed-machine" || profile === "keyed-web" ? <p>Copy the public parameters from the application’s RSA key. Keep the private key in the application’s server-side key store.</p> : profile === "device" ? <p>The device displays a code. Users enter it on the issuer’s verification page to sign in and approve access.</p> : profile === "browser" ? <p>The browser exchanges its code with PKCE S256. Register each origin that will call the token or UserInfo endpoint.</p> : profile === "native" ? <p>Register an HTTPS callback that your operating system associates with the installed app. The app uses PKCE S256 without a client secret.</p> : <div className="editor-notice"><h3>Save the secret immediately after creation</h3><p>The generated secret is shown once. Hiding it, switching tabs, leaving this page or session expiry removes it from this view. It cannot be retrieved later. You can explicitly replace a lost secret from application details.</p></div>}
-    <div className="actions"><Button type="submit">Create application</Button><Button secondary type="button" onClick={cancel}>Cancel</Button></div>
+    {(profile === "web" || profile === "par-web" || profile === "machine") &&
+      <div className="editor-notice"><h3>{registration.save}</h3><p>{registration.once}</p></div>}
+    <div className="actions"><Button type="submit">{entry.create}</Button><Button secondary type="button" onClick={cancel}>{registration.cancel}</Button></div>
   </form>;
 }
 
