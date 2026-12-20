@@ -5,7 +5,7 @@
 - [x] T002 Inventory Razor pages, entry states and resource coverage.
 
 ## US2 · Administrator console
-- [ ] T003 Externalize route names and keep overview content on its own route.
+- [x] T003 Externalize route names and keep overview content on its own route.
 - [ ] T004 Externalize overview guidance and correct signed-in and passkey copy.
 - [ ] T005 Externalize shell controls, appearance and environment labels.
 - [ ] T006 Describe all session states through typed English resources.

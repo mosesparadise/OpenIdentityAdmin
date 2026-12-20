@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node tooling/build.mjs",
-    "check": "tsc --noEmit && node tooling/build.mjs --check",
+    "check": "tsc --noEmit && node tooling/build.mjs --check && node tooling/test-workspace.mjs",
     "test": "node tooling/test.mjs && node tooling/test-applications.mjs && node tooling/test-editor.mjs && node tooling/test-grants.mjs && node tooling/test-catalogue.mjs && node tooling/test-scopes.mjs && node tooling/test-audit.mjs && node tooling/test-health.mjs && node tooling/test-inventory.mjs"
   },
   "dependencies": {
