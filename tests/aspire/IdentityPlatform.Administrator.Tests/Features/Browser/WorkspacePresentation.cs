@@ -100,16 +100,15 @@ internal static class WorkspacePresentation
         });
         await menu.FocusAsync();
         await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, CollapsedValue);
-        await page.Keyboard.PressAsync(Enter);
+        await menu.PressAsync(Enter);
         await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, ExpandedValue);
         await Assertions.Expect(session).ToBeVisibleAsync();
-        await BrowserAccessibility.RequireNoViolationsAsync(page);
         await Assertions.Expect(menu).ToBeFocusedAsync();
-        await page.Keyboard.PressAsync(Enter);
+        await menu.PressAsync(Enter);
         await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, CollapsedValue);
         await Assertions.Expect(session).ToBeHiddenAsync();
         await Assertions.Expect(menu).ToBeFocusedAsync();
-        await page.Keyboard.PressAsync(Enter);
+        await menu.PressAsync(Enter);
         await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, ExpandedValue);
         await Assertions.Expect(first).ToBeVisibleAsync();
         await page.Keyboard.PressAsync(Tab);
@@ -123,6 +122,21 @@ internal static class WorkspacePresentation
         {
             Name = Appearance
         })).ToBeFocusedAsync();
+        await InspectMenuAsync(page, menu, session);
+        // Start the next viewport outside navigation. A focused desktop link intentionally opens the mobile menu.
+        await page.Locator(Main).FocusAsync();
+    }
+
+    /// <summary>Scan the expanded menu during a separate pointer interaction to keep the keyboard sequence uninterrupted.</summary>
+    private static async Task InspectMenuAsync(IPage page, ILocator menu, ILocator session)
+    {
+        await menu.ClickAsync();
+        await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, ExpandedValue);
+        await Assertions.Expect(session).ToBeVisibleAsync();
+        await BrowserAccessibility.RequireNoViolationsAsync(page);
+        await menu.ClickAsync();
+        await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, CollapsedValue);
+        await Assertions.Expect(session).ToBeHiddenAsync();
     }
 
     /// <summary>Observes only storage keys and emptiness, never retaining cookie, token or identity values.</summary>
