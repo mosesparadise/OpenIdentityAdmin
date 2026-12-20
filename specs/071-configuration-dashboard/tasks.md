@@ -10,7 +10,7 @@
 - [x] T004 Project bounded application and issue history in DashboardReader.cs.
 - [x] T005 Exercise paging, state and rule filters on both engines in DashboardTests.cs.
 - [x] T006 Authorize the v1 health read in Admin.Api/Features/ConfigurationHealth.
-- [ ] T007 Validate upstream pages and expose the generation-bound BFF read in Admin.Bff/Features/ConfigurationHealth.
+- [x] T007 Validate upstream pages and expose the generation-bound BFF read in Admin.Bff/Features/ConfigurationHealth.
 
 ## US2 · Check a correction
 

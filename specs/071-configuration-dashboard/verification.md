@@ -11,3 +11,5 @@
 - T005 · SQL Server rejected a duplicated collated outer ORDER BY. Kept the ordinal SQL limit and sorted the bounded materialized window. Both real provider cases passed on rerun, plus 24 selection tests and native inventories of 58 per provider.
 
 - T006 · Traced both API host setups and the Aspire fixture to the live configuration.read branch and original publication deadline. Thirteen dashboard tests passed, including malformed, duplicate and unauthenticated requests with no-store.
+
+- T007 · Reviewed bounded upstream decoding and same-generation publication. Security review prompted rejection of a prior completion at or after a new lease deadline. Fourteen tests passed including that regression.

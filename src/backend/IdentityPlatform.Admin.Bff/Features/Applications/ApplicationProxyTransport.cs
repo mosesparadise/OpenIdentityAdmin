@@ -1,3 +1,5 @@
+using IdentityPlatform.Admin.Bff.Features.ConfigurationHealth;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using System.Net;
 using System.Net.Http.Headers;
 using IdentityPlatform.Admin.Bff.Features.Access;
@@ -22,6 +24,11 @@ namespace IdentityPlatform.Admin.Bff.Features.Applications;
 /// <summary>Sends one bounded request to the fixed HTTPS API with only the protected session's credential.</summary>
 internal sealed class ApplicationProxyTransport : IDisposable
 {
+    /// <summary>Read a validated application health page from the fixed management origin.</summary>
+    internal Task<DashboardPage> ReadHealthAsync(BrowserAccessCredential access, DashboardQuery query, CancellationToken token) =>
+        DirectoryTransport.FetchAsync(client, new UriBuilder(new Uri(target, DashboardRules.ApiPath)) { Query = query.Query }.Uri,
+            access, bytes => DashboardTransport.Parse(bytes, query), token);
+
     /// <summary>Request one authenticated platform audit page at the fixed management origin.</summary>
     internal Task<AuditPage> ReadAuditAsync(BrowserAccessCredential access, AuditQuery query, CancellationToken token) =>
         AuditTransport.ReadAsync(client, target, access, query, token);

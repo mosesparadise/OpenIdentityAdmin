@@ -1,3 +1,6 @@
+using System.Text.Json;
+using IdentityPlatform.Admin.Bff.Features.ConfigurationHealth;
+using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 
@@ -86,4 +89,28 @@ public sealed class DashboardTests
         Assert.Throws<InvalidDataException>(() => DashboardReader.Project(Id, false, new() { ApplicationId = Id + ' ' }, []));
         Assert.Throws<InvalidDataException>(() => DashboardReader.Project(Id, false, null, [ConfigurationIssue.Open(Id + ' ', Missing, 0)]));
     }
+
+    /// <summary>Fail closed on unexpected fields, forged positions and inconsistent upstream evidence.</summary>
+    [Fact]
+    public void Given_UpstreamPage_When_EvidenceIsAmbiguous_Then_BrowserRejectsIt()
+    {
+        const long now = 1000;
+        var issue = new DashboardIssue(Missing, 1, now, now, now, null, 1);
+        var item = new DashboardItem(Id, false, Guid.NewGuid(), now, now + 1, null, 0, [issue]);
+        var page = new DashboardPage([item], now, null, DateTimeOffset.UnixEpoch.AddSeconds(now + 1));
+        Assert.Equal(issue, Assert.Single(Assert.Single(Parse(page).Items).Issues));
+        Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item, item] }));
+        Assert.Throws<InvalidDataException>(() => Parse(page with { NextCursor = Id }));
+        Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { Issues = [issue, issue] }] }));
+        Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { Issues = [issue with { Reason = Unknown }] }] }));
+        Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { Revision = Guid.Empty }] }));
+        Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { CompletedAt = now - 1 }] }));
+        Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { Attempts = 1 }] }));
+        var inconsistent = item with { Attempts = 1, LeaseUntil = now - 1 };
+        Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [inconsistent] }));
+    }
+
+    /// <summary>Exercise strict wire decoding for an unfiltered page.</summary>
+    private static DashboardPage Parse(DashboardPage page) =>
+        DashboardTransport.Parse(JsonSerializer.SerializeToUtf8Bytes(page, ApplicationJson.Options), DashboardQuery.Parse([])!);
 }
