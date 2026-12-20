@@ -21,3 +21,5 @@
 - T010 · Reviewed actor, target, generated correlation and fresh no-tracking comparison of persisted audit, schedule and history. Sixteen dashboard tests passed, including search, projection and rejection of untrusted identifiers.
 
 - T011 · Security review confirmed single consumption and authority revalidation. Kept ambiguous first-insert races as 503 until rollback and refresh, without reclassifying arbitrary write failures. Seventeen dashboard tests and quality controls passed.
+
+- T012 · Reviewed tag reconstruction and no-store handling. Twenty-two dashboard tests passed including missing, wildcard, cross-target, duplicate, unconfirmed and custom-rule requests.
