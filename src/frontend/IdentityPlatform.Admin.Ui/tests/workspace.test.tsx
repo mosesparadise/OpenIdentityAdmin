@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { App } from "../Features/Shell/App";
+import { App, Workspace } from "../Features/Shell/App";
 
 function render(pathname: string) {
   Object.assign(globalThis, { window: { location: { pathname } }, document: {} });
@@ -13,3 +13,17 @@ assert.ok(!access.includes('class="overview-grid"'), "Overview content leaked on
 assert.match(access, /href="\/grants" aria-current="page"/);
 assert.equal(access.match(/aria-current="page"/g)?.length, 1);
 assert.match(render("/retired-applications"), /<h1>Retired applications<\/h1>/);
+
+function home(signedIn: boolean, documentation = false) {
+  const state = signedIn ? { kind: "authenticated" as const, subject: "fixture", expires: Date.now() + 60000 } :
+    { kind: "anonymous" as const };
+  Object.assign(globalThis, { window: { location: { pathname: "/" } }, document: {} });
+  return renderToStaticMarkup(<Workspace state={state} check={() => {}} documentation={documentation} />);
+}
+
+assert.doesNotMatch(home(true), /Sign in to view your account/);
+assert.match(home(false), /passkey/);
+assert.doesNotMatch(home(false, true), /href="\/(docs|audit|key-inventory)/);
+assert.doesNotMatch(home(true), /href="\/docs/);
+assert.match(home(true, true), /href="\/docs\/scalar\//);
+assert.match(home(true, true), /href="\/docs\/swagger\//);

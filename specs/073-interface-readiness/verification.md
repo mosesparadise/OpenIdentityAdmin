@@ -5,3 +5,5 @@
 - T002 · Matched all 39 issuer page routes to source files and documented baseline text handling. Both drift tests passed including malformed directives, renamed pages and exclusion of partials.
 
 - T003 · Reproduced overview cards on Access before fixing route selection. The rendered regression, active link and retired page checks, type checks and seven deterministic assets passed. Reviewed authenticated-only link visibility.
+
+- T004 · Reproduced the signed-in prompt error before fixing it. Rendered tests now cover signed-in and anonymous content, passkey guidance and protected documentation links. Type checking and deterministic asset checks passed.

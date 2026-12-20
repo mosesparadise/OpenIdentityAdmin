@@ -6,7 +6,7 @@
 
 ## US2 · Administrator console
 - [x] T003 Externalize route names and keep overview content on its own route.
-- [ ] T004 Externalize overview guidance and correct signed-in and passkey copy.
+- [x] T004 Externalize overview guidance and correct signed-in and passkey copy.
 - [ ] T005 Externalize shell controls, appearance and environment labels.
 - [ ] T006 Describe all session states through typed English resources.
 - [ ] T007 Externalize session actions and preserve focus during rechecks.
