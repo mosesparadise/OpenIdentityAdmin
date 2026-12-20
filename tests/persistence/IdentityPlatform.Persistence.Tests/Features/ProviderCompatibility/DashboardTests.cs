@@ -1,3 +1,4 @@
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using Microsoft.EntityFrameworkCore;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
@@ -48,6 +49,7 @@ public sealed class DashboardTests
         Assert.Equal(ids[^RunningPosition], Assert.Single((await ReadAsync(db, fixture.Token, Running)).Items).ApplicationId);
         Assert.Contains((await ReadAsync(db, fixture.Token, Pending)).Items, row => row.ApplicationId == ids[^InterruptedPosition]);
         await RequireRollbackAsync(db, ids, fixture.Token);
+        await RequireWorkerRaceAsync(fixture, db, ids[Remaining]);
     }
 
     /// <summary>Use unrelated random native identifiers so ordering cannot depend on insertion order.</summary>
@@ -100,5 +102,28 @@ public sealed class DashboardTests
         db.ChangeTracker.Clear();
         Assert.False(await db.Set<ConfigurationJob>().AnyAsync(row => row.ApplicationId == request.ApplicationId, token));
         Assert.False(await db.Set<ConfigurationIssue>().AnyAsync(row => row.ApplicationId == request.ApplicationId, token));
+    }
+
+    /// <summary>A worker wins the first insert after the operator staged a check. The failed save must leave only the worker lease.</summary>
+    private static async Task RequireWorkerRaceAsync(ManagedSchemaFixture fixture, PlatformDbContext db, string id)
+    {
+        const string actor = "c9248c61-f011-4cc0-a884-4ce2a24a00bb";
+        var token = fixture.Token;
+        var request = new EvaluationRequest(id, Guid.Empty);
+        await using (var transaction = await db.Database.BeginTransactionAsync(token))
+        {
+            Assert.Equal(EvaluationOutcome.Staged, await ConfigurationEvaluation.StageAsync(db, request, TimeProvider.System, token));
+            await using var other = fixture.Scope();
+            var worker = other.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            Assert.NotNull(await ConfigurationEvaluation.ClaimAsync(worker, id, Now, token));
+            await Assert.ThrowsAnyAsync<DbUpdateException>(() => EvaluationAudit.SaveAsync(db, request, actor, token));
+            await transaction.RollbackAsync(token);
+        }
+        db.ChangeTracker.Clear();
+        var job = await db.Set<ConfigurationJob>().SingleAsync(row => row.ApplicationId == id, token);
+        Assert.Null(job.CompletedAt);
+        Assert.Equal(1, job.Attempts);
+        Assert.False(await db.Set<ConfigurationIssue>().AnyAsync(row => row.ApplicationId == id, token));
+        Assert.False(await db.Set<SecurityAuditIntent>().AnyAsync(row => row.TargetId == id, token));
     }
 }

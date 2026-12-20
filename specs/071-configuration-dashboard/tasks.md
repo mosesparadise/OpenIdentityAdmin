@@ -20,7 +20,7 @@
 - [x] T011 Enforce current grants and recent MFA for the Admin.Api evaluation operation.
 - [x] T012 Expose the conditional Admin API check with finite failures in ConfigurationEndpoint.cs.
 - [x] T013 Protect the browser check with CSRF and a single downstream write in the BFF.
-- [ ] T014 Verify conflicts, rollback and success on both providers in the provider test suite.
+- [x] T014 Verify conflicts, rollback and success on both providers in the provider test suite.
 - [ ] T015 Publish the two versioned OpenAPI surfaces and regenerate Admin.Ui/generated.
 
 ## US3 · Investigate in the console

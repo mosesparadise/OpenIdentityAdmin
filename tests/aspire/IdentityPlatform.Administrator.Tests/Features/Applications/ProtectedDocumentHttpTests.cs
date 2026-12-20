@@ -180,7 +180,7 @@ public sealed class ProtectedDocumentHttpTests(BootstrapFixture fixture)
     }
 
     /// <summary>Alters only the signed-in platform administrator's existing role in this test's isolated relational database.</summary>
-    private static async Task SetGrantsAsync(ApplicationHttpFixture test, string[] allowed)
+    internal static async Task SetGrantsAsync(ApplicationHttpFixture test, string[] allowed)
     {
         var token = TestContext.Current.CancellationToken;
         await using var scope = test.Scope();
