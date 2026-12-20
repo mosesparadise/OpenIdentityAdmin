@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -46,6 +47,7 @@ public sealed class DashboardTests
         Assert.Equal(ids[^InterruptedPosition], Assert.Single((await ReadAsync(db, fixture.Token, Interrupted)).Items).ApplicationId);
         Assert.Equal(ids[^RunningPosition], Assert.Single((await ReadAsync(db, fixture.Token, Running)).Items).ApplicationId);
         Assert.Contains((await ReadAsync(db, fixture.Token, Pending)).Items, row => row.ApplicationId == ids[^InterruptedPosition]);
+        await RequireRollbackAsync(db, ids, fixture.Token);
     }
 
     /// <summary>Use unrelated random native identifiers so ordering cannot depend on insertion order.</summary>
@@ -76,5 +78,27 @@ public sealed class DashboardTests
         var query = DashboardQuery.Parse(filters.Where(pair => pair.Value is not null)
             .Select(pair => new KeyValuePair<string, string[]>(pair.Key, [pair.Value!])));
         return DashboardReader.ReadAsync(db, query!, Now, DateTimeOffset.MaxValue, token);
+    }
+
+    /// <summary>A new evaluation is provisional even after a save. Only the caller may commit a complete transaction.</summary>
+    private static async Task RequireRollbackAsync(PlatformDbContext db, string[] ids, CancellationToken token)
+    {
+        var request = new EvaluationRequest(ids[1], Guid.Empty);
+        var clock = TimeProvider.System;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => ConfigurationEvaluation.StageAsync(db, request, clock, token));
+        await using (var transaction = await db.Database.BeginTransactionAsync(token))
+        {
+            Assert.Equal(EvaluationOutcome.Stale, await ConfigurationEvaluation.StageAsync(db, request, clock, token));
+            var retired = new EvaluationRequest(ids[^1], Guid.Empty);
+            Assert.Equal(EvaluationOutcome.Unavailable, await ConfigurationEvaluation.StageAsync(db, retired, clock, token));
+            request = new(ids[Remaining], Guid.Empty);
+            Assert.Equal(EvaluationOutcome.Staged, await ConfigurationEvaluation.StageAsync(db, request, clock, token));
+            Assert.True(await db.SaveChangesAsync(token) > 0);
+            Assert.True(await db.Set<ConfigurationIssue>().AnyAsync(row => row.ApplicationId == request.ApplicationId, token));
+            await transaction.RollbackAsync(token);
+        }
+        db.ChangeTracker.Clear();
+        Assert.False(await db.Set<ConfigurationJob>().AnyAsync(row => row.ApplicationId == request.ApplicationId, token));
+        Assert.False(await db.Set<ConfigurationIssue>().AnyAsync(row => row.ApplicationId == request.ApplicationId, token));
     }
 }

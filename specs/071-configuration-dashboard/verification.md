@@ -15,3 +15,5 @@
 - T007 · Reviewed bounded upstream decoding and same-generation publication. Security review prompted rejection of a prior completion at or after a new lease deadline. Fourteen tests passed including that regression.
 
 - T008 · Reviewed empty, stale and current revisions, exact lease expiry and clock rollback. Fifteen dashboard and nine existing lifecycle tests passed.
+
+- T009 · Reviewed absence of nested saves and shared reconciliation. Both real providers rejected missing transactions, stale revisions and retired records. Saving then rolling back a new evaluation left neither job nor issues. Code-quality checks passed.
