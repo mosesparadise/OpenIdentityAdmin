@@ -1,12 +1,13 @@
 @page "/account/administrator/browser/mfa"
 @model IdentityPlatform.AuthServer.Features.Accounts.Browser.MfaModel
-@{ ViewData["Title"] = "Verify this administrator sign-in"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Shared.AccountText> Copy
+@{ ViewData["Title"] = Copy["ApplicationVerification"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Administrator application</p>
-  <h1 id="heading">Verify your authenticator</h1>
+  <p class="eyebrow">@Copy["Application"]</p>
+  <h1 id="heading">@Copy["VerifyHeading"]</h1>
   @if (Model.Error is not null)
   {
-    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
+    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
   }
   @if (Model.Intent is not null && Model.Interaction is not null)
   {
@@ -16,5 +17,5 @@
       <partial name="/Features/Accounts/Shared/_AdministratorCode.cshtml" />
     </form>
   }
-  <p class="footnote">If this sign-in cannot continue, return to your application and start again.</p>
+  <p class="footnote">@Copy["RestartApplication"]</p>
 </section>

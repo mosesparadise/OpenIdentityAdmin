@@ -30,4 +30,12 @@
   <data name="Code"><value>Authenticator code</value></data>
   <data name="CodeHelp"><value>Enter the six digits from your authenticator. Pasting is supported.</value></data>
   <data name="Verify"><value>Verify authenticator</value></data>
+  <data name="ApplicationSignIn"><value>Administrator application sign in</value></data>
+  <data name="Denied"><value>Unable to complete this request. Check your details or start again.</value></data>
+  <data name="Application"><value>Administrator application</value></data>
+  <data name="ApplicationHelp"><value>Enter your password and then your authenticator code for this sign-in.</value></data>
+  <data name="Expired"><value>If this sign-in has expired, return to your application and start again.</value></data>
+  <data name="ApplicationVerification"><value>Verify this administrator sign-in</value></data>
+  <data name="VerifyHeading"><value>Verify your authenticator</value></data>
+  <data name="RestartApplication"><value>If this sign-in cannot continue, return to your application and start again.</value></data>
 </root>

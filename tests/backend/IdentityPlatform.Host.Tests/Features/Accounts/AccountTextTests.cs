@@ -46,4 +46,17 @@ public sealed class AccountTextTests
         Assert.Contains("autocomplete=\"one-time-code\"", html, StringComparison.Ordinal);
         Assert.Contains(">Verify authenticator ", html, StringComparison.Ordinal);
     }
+
+    /// <summary>Require application prompts and a single generic failure independent of any account identifier.</summary>
+    [Fact]
+    public async Task Given_ApplicationSignIn_When_ResolvingResources_Then_PreserveGenericFailureAndRestartGuidance()
+    {
+        const string signIn = "ApplicationSignIn", verify = "ApplicationVerification", denied = "Denied", restart = "RestartApplication";
+        await using var host = await AccountHost.StartAsync(false, true);
+        var text = host.Services.GetRequiredService<IStringLocalizer<AccountText>>();
+        Assert.Equal("Administrator application sign in", text[signIn].Value);
+        Assert.Equal("Verify this administrator sign-in", text[verify].Value);
+        Assert.Equal("Unable to complete this request. Check your details or start again.", text[denied].Value);
+        Assert.Equal("If this sign-in cannot continue, return to your application and start again.", text[restart].Value);
+    }
 }

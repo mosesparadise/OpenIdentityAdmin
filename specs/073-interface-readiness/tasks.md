@@ -19,7 +19,7 @@
 - [x] T012 Externalize password fields and restore masking on history transitions.
 - [x] T013 Preserve accessible submit labels while busy and on return.
 - [x] T014 Externalize the shared administrator authenticator controls.
-- [ ] T015 Externalize application administrator sign-in and MFA.
+- [x] T015 Externalize application administrator sign-in and MFA.
 - [ ] T016 Externalize direct administrator sign-in and MFA.
 - [ ] T017 Externalize enrollment, setup and recovery code guidance.
 - [ ] T018 Externalize pilot sign-in, unavailable, error and continuation states.

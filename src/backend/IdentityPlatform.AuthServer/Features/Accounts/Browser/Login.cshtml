@@ -1,14 +1,15 @@
 @page "/account/administrator/browser/login"
 @model IdentityPlatform.AuthServer.Features.Accounts.Browser.LoginModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
-@{ ViewData["Title"] = "Administrator application sign in"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Shared.AccountText> Copy
+@{ ViewData["Title"] = Copy["ApplicationSignIn"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Administrator application</p>
-  <h1 id="heading">Sign in</h1>
-  <p>Enter your password and then your authenticator code for this sign-in.</p>
+  <p class="eyebrow">@Copy["Application"]</p>
+  <h1 id="heading">@Copy["SignIn"]</h1>
+  <p>@Copy["ApplicationHelp"]</p>
   @if (Model.Error is not null)
   {
-    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
+    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
   }
   @if (Model.Intent is not null)
   {
@@ -18,5 +19,5 @@
     </form>
     <p class="passkey-link"><a href="/account/administrator/passkey?Intent=@Model.Intent">@PasskeyText["Login"]</a></p>
   }
-  <p class="footnote">If this sign-in has expired, return to your application and start again.</p>
+  <p class="footnote">@Copy["Expired"]</p>
 </section>

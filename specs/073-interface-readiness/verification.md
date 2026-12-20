@@ -27,3 +27,5 @@
 - T013 · Chromium verified localized busy and restored labels without exposing the decorative arrow in the accessible name. Both Host tests passed. Reviewed the contrast fixture and keyboard assertions.
 
 - T014 · Three compiled Host cases passed including a rendered direct challenge with an independent synthetic locator. Verified unchanged field names, autocomplete, paste guidance and help associations.
+
+- T015 · Reviewed unchanged intent, interaction, antiforgery and restart handling. Four Host cases passed including independently pinned generic denial and application guidance. Real presentation coverage follows in T019.
