@@ -14,24 +14,27 @@ internal static class RoleDirectoryBrowserJourney
 
     private const string Create = "Create role", Cancel = "Cancel", RoleName = "Role name", Created = "Role created.";
     private const string Custom = "Custom", Sample = "Reporting team", Cleared = "Back to roles";
+    private const string Reopen = "#create-role:focus", Refreshed = "#role-state:focus", Enter = "Enter";
     private const string Invalid = "Enter a role name", Denied = "Creating roles requires";
 
     /// <summary>Submits through the shipped form and finds the committed custom role using the directory.</summary>
     internal static async Task<string?> CreateAsync(IPage page, bool allowed)
     {
-        var create = page.GetByRole(AriaRole.Button, new()
+        await OpenEditorAsync(page);
+        await ObserveAsync(page, Cancel, HttpStatusCode.OK);
+        await page.Locator(Reopen).WaitForAsync();
+        await page.Locator(Reopen).PressAsync(Enter);
+        var editor = page.GetByRole(AriaRole.Region, new()
         {
             Name = Create,
             Exact = true
         });
-        await create.ClickAsync();
-        await page.GetByRole(AriaRole.Button, new()
+        var submit = editor.GetByRole(AriaRole.Button, new()
         {
-            Name = Cancel,
+            Name = Create,
             Exact = true
-        }).ClickAsync();
-        await create.ClickAsync();
-        await create.ClickAsync();
+        });
+        await submit.ClickAsync();
         await page.GetByRole(AriaRole.Alert).Filter(new()
         {
             HasText = Invalid
@@ -40,7 +43,7 @@ internal static class RoleDirectoryBrowserJourney
         {
             Exact = true
         }).FillAsync(Sample);
-        var response = await page.RunAndWaitForResponseAsync(() => create.ClickAsync(),
+        var response = await page.RunAndWaitForResponseAsync(() => submit.ClickAsync(),
             item => new Uri(item.Url).AbsolutePath == Collection && item.Request.Method == HttpMethod.Post.Method);
         Assert.Equal(allowed ? (int)HttpStatusCode.Created : (int)HttpStatusCode.Forbidden, response.Status);
         if (!allowed)
@@ -57,6 +60,21 @@ internal static class RoleDirectoryBrowserJourney
         return await FindCreatedAsync(page);
     }
 
+    /// <summary>Distinguish the directory action from the identically named submit control.</summary>
+    private static async Task OpenEditorAsync(IPage page)
+    {
+        await page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Create,
+            Exact = true
+        }).ClickAsync();
+        await page.GetByRole(AriaRole.Heading, new()
+        {
+            Name = Create,
+            Exact = true
+        }).WaitForAsync();
+    }
+
     /// <summary>Checks the creation receipt and looks up the custom role in the current directory.</summary>
     private static async Task<string> FindCreatedAsync(IPage page)
     {
@@ -64,6 +82,8 @@ internal static class RoleDirectoryBrowserJourney
         {
             Exact = true
         }).WaitForAsync();
+        // The receipt is visible before the automatic list refresh has finished.
+        await page.Locator(Refreshed).WaitForAsync();
         await page.GetByLabel(Label, new()
         {
             Exact = true
