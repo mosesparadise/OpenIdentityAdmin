@@ -72,12 +72,14 @@
   .skip-link { position: fixed; left: 16px; top: -100px; padding: 10px 16px; background: var(--surface); border: 2px solid var(--focus); border-radius: 8px; z-index: 50; }
   .skip-link:focus { top: 12px; }
   .menu-toggle { display: none; }
+  /* Keep the target visible until the media query listener transfers keyboard focus. */
+  .menu-toggle:focus { display: flex; }
   @media (max-width: 900px) { .sidebar { width: 218px; } .topbar { padding-inline: 26px; } main { padding: 36px 26px 22px; } .overview-grid { gap: 16px; } }
   @media (max-width: 640px) {
     .workspace { display: block; } .sidebar { width: auto; padding: 16px 20px; border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
     .brand { font-size: 15px; padding: 0; } .brand-mark { width: 34px; height: 34px; }
     .menu-toggle { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 7px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; }
-    .navigation { display: none; width: 100%; margin: 0; } .navigation-open { display: block; } .nav-label { display: none; } .sidebar-footer { display: flex; margin: 0; padding: 0; width: 100%; font-size: 11px; }
+    .navigation { display: none; width: 100%; margin: 0; } .navigation-open, .navigation:focus-within { display: block; } .nav-label { display: none; } .sidebar-footer { display: flex; margin: 0; padding: 0; width: 100%; font-size: 11px; }
     .topbar { padding: 12px 20px; min-height: 64px; } .breadcrumb { gap: 8px; font-size: 12px; }
     .breadcrumb > span:first-child { display: none; } .breadcrumb > span:nth-child(2) { display: none; }
     main { padding: 30px 20px 20px; } .page-heading { margin-bottom: 24px; } h1 { font-size: 28px; }

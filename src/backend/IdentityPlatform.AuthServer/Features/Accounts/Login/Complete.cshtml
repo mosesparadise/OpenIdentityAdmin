@@ -1,17 +1,18 @@
 @page "/account/complete"
 @model IdentityPlatform.AuthServer.Features.Accounts.Login.CompleteModel
-@{ ViewData["Title"] = "Continue"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["Continue"]; }
 <section class="card" aria-labelledby="heading">
   @if (Model.ContinueUri is null)
   {
-    <h1 id="heading">Start a new sign-in</h1>
-    <p>This sign-in request is no longer available. Return to your application and start again.</p>
+    <h1 id="heading">@Copy["Restart"]</h1>
+    <p>@Copy["Unavailable"]</p>
   }
   else
   {
-    <p class="eyebrow">You're signed in</p>
-    <h1 id="heading">One moment</h1>
-    <p>Continuing to IdentityPlatform pilot.</p>
-    <a class="primary" id="continue-link" href="@Model.ContinueUri">Continue to application <span aria-hidden="true">→</span></a>
+    <p class="eyebrow">@Copy["SignedIn"]</p>
+    <h1 id="heading">@Copy["Moment"]</h1>
+    <p>@Copy["Continuing"]</p>
+    <a class="primary" id="continue-link" href="@Model.ContinueUri">@Copy["ToApplication"] <span aria-hidden="true">→</span></a>
   }
 </section>

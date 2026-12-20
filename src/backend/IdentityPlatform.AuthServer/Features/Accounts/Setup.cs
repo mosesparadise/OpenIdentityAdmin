@@ -32,6 +32,7 @@ internal static class Setup
         services.AddSingleton<DummyPassword>();
         services.AddAntiforgery(AccountOptions.Antiforgery);
         services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(AccountOptions.Form);
+        services.AddLocalization();
         services.AddRazorPages();
         services.AddOptions<Microsoft.AspNetCore.Mvc.RazorPages.RazorPagesOptions>().Configure<IServiceProvider>((options, provider) =>
         {

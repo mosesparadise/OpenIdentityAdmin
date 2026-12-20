@@ -2,19 +2,34 @@
   "use strict";
   const password = document.getElementById("password");
   const toggle = document.getElementById("show-password");
-  if (password && toggle) {
+  if (password && toggle && toggle.dataset.hideLabel) {
+    const revealLabel = toggle.textContent;
+    function mask() {
+      password.type = "password";
+      toggle.textContent = revealLabel;
+    }
+    window.addEventListener("pagehide", mask);
     toggle.hidden = false;
     toggle.addEventListener("click", () => {
-      const show = password.type === "password";
-      password.type = show ? "text" : "password";
-      toggle.textContent = show ? "Hide password" : "Show password";
+      if (password.type === "password") {
+        password.type = "text";
+        toggle.textContent = toggle.dataset.hideLabel;
+      } else mask();
     });
   }
   document.getElementById("error-summary")?.focus();
   const form = document.getElementById("login-form");
   const submit = document.getElementById("submit");
-  form?.addEventListener("submit", () => { submit.textContent = "Signing in…"; });
-  window.addEventListener("pageshow", () => { if (form && submit) submit.textContent = "Sign in →"; });
+  if (form && submit?.dataset.busyLabel && submit.hasAttribute("aria-label")) {
+    const ready = submit.textContent;
+    const name = submit.getAttribute("aria-label");
+    function setSubmit(text, accessibleName) {
+      submit.textContent = text;
+      submit.setAttribute("aria-label", accessibleName);
+    }
+    form.addEventListener("submit", () => setSubmit(submit.dataset.busyLabel, submit.dataset.busyLabel));
+    window.addEventListener("pageshow", () => setSubmit(ready, name));
+  }
   const sensitiveAccountPage = document.querySelector("[data-account-secret]") !== null;
   window.addEventListener("pagehide", () => {
     document.querySelectorAll("[data-account-secret]").forEach(element => element.remove());

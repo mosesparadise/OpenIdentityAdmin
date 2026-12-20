@@ -1,0 +1,29 @@
+# M09-A · [Spec](spec.md) · [Plan](plan.md) · [Review and tests](verification.md)
+
+## US1 · Inventory
+- [x] T001 Map the React routes to features and expected states with a drift check.
+- [x] T002 Inventory Razor pages, entry states and resource coverage.
+
+## US2 · Administrator console
+- [x] T003 Externalize route names and keep overview content on its own route.
+- [x] T004 Externalize overview guidance and correct signed-in and passkey copy.
+- [x] T005 Externalize shell controls, appearance and environment labels.
+- [x] T006 Describe all session states through typed English resources.
+- [x] T007 Externalize session actions and preserve focus during rechecks.
+- [x] T008 Guard resource coverage and prevent raw session and shell labels.
+- [x] T009 Restore mobile disclosure focus and handle breakpoint changes.
+- [x] T010 Verify the console with keyboard, offline recovery and live sessions.
+
+## US3 · Issuer sign-in
+- [x] T011 Enable shared layout resources for every account host.
+- [x] T012 Externalize password fields and restore masking on history transitions.
+- [x] T013 Preserve accessible submit labels while busy and on return.
+- [x] T014 Externalize the shared administrator authenticator controls.
+- [x] T015 Externalize application administrator sign-in and MFA.
+- [x] T016 Externalize direct administrator sign-in and MFA.
+- [x] T017 Externalize enrollment, setup and recovery code guidance.
+- [x] T018 Externalize pilot sign-in, unavailable, error and continuation states.
+- [x] T019 Check Razor resource resolution and real issuer browser regressions.
+
+## US4 · Acceptance
+- [x] T020 Reconcile evidence, operator checks, manual gates and roadmap.

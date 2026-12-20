@@ -1,0 +1,70 @@
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Brand"><value>IdentityPlatform</value></data>
+  <data name="Initial"><value>I</value></data>
+  <data name="Skip"><value>Skip to main content</value></data>
+  <data name="Access"><value>Account access</value></data>
+  <data name="Theme"><value>Theme</value></data>
+  <data name="System"><value>System</value></data>
+  <data name="Light"><value>Light</value></data>
+  <data name="Dark"><value>Dark</value></data>
+  <data name="Footer"><value>Protected access, thoughtfully designed.</value></data>
+  <data name="Username"><value>Username</value></data>
+  <data name="Password"><value>Password</value></data>
+  <data name="ShowPassword"><value>Show password</value></data>
+  <data name="HidePassword"><value>Hide password</value></data>
+  <data name="Continue"><value>Continue</value></data>
+  <data name="SignIn"><value>Sign in</value></data>
+  <data name="Busy"><value>Signing in…</value></data>
+  <data name="Code"><value>Authenticator code</value></data>
+  <data name="CodeHelp"><value>Enter the six digits from your authenticator. Pasting is supported.</value></data>
+  <data name="Verify"><value>Verify authenticator</value></data>
+  <data name="ApplicationSignIn"><value>Administrator application sign in</value></data>
+  <data name="Denied"><value>Unable to complete this request. Check your details or start again.</value></data>
+  <data name="Application"><value>Administrator application</value></data>
+  <data name="ApplicationHelp"><value>Enter your password and then your authenticator code for this sign-in.</value></data>
+  <data name="Expired"><value>If this sign-in has expired, return to your application and start again.</value></data>
+  <data name="ApplicationVerification"><value>Verify this administrator sign-in</value></data>
+  <data name="VerifyHeading"><value>Verify your authenticator</value></data>
+  <data name="RestartApplication"><value>If this sign-in cannot continue, return to your application and start again.</value></data>
+  <data name="AdministratorSignIn"><value>Administrator sign in</value></data>
+  <data name="AdministratorAccess"><value>Administrator access</value></data>
+  <data name="DirectHelp"><value>Continue securely with your password and authenticator.</value></data>
+  <data name="UseRecovery"><value>Use a recovery code</value></data>
+  <data name="Lost"><value>Lost your authenticator?</value></data>
+  <data name="Restart"><value>Start a new sign-in</value></data>
+  <data name="Setup"><value>Set up administrator access</value></data>
+  <data name="Save"><value>Save your recovery codes</value></data>
+  <data name="SaveHelp"><value>Authenticator setup is complete. Save these codes in a secure password manager now. Each code can be used once to begin authenticator recovery.</value></data>
+  <data name="Once"><value>These codes are shown only once. Reloading or leaving this page will not show them again.</value></data>
+  <data name="Saved"><value>I have saved my codes</value></data>
+  <data name="Connect"><value>Connect your authenticator</value></data>
+  <data name="ConnectHelp"><value>Add a time-based account in your authenticator using this setup key. Keep the key private.</value></data>
+  <data name="SetupKey"><value>Setup key</value></data>
+  <data name="SetupHelp"><value>Use the credentials created during protected administrator initialization.</value></data>
+  <data name="RecoveryList"><value>Single-use recovery codes</value></data>
+  <data name="Enrolled"><value>Already enrolled?</value></data>
+  <data name="Unavailable"><value>This sign-in request is no longer available. Return to your application and start again.</value></data>
+  <data name="Fresh"><value>A fresh start</value></data>
+  <data name="Welcome"><value>Welcome back</value></data>
+  <data name="Pilot"><value>IdentityPlatform pilot</value></data>
+  <data name="Privacy"><value>Your credentials stay with IdentityPlatform.</value></data>
+  <data name="SignedIn"><value>You're signed in</value></data>
+  <data name="Moment"><value>One moment</value></data>
+  <data name="Continuing"><value>Continuing to IdentityPlatform pilot.</value></data>
+  <data name="ContinueTo"><value>Continue to</value></data>
+  <data name="ToApplication"><value>Continue to application</value></data>
+  <data name="Missing"><value>Enter your username and password.</value></data>
+  <data name="Rejected"><value>Unable to sign in. Check your details or start a new sign-in request.</value></data>
+</root>

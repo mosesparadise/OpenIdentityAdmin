@@ -1,3 +1,4 @@
+import { shell } from "./english";
 import { useEffect, useState } from "react";
 import { Icon } from "../../Components/Icon";
 const key = "identity-theme";
@@ -21,12 +22,14 @@ export function ThemeControl() {
     window.addEventListener("storage", changed);
     return () => window.removeEventListener("storage", changed);
   }, []);
-  return <label className="theme-control"><Icon name="sun" /><span className="sr-only">Appearance</span>
-    <select aria-label="Appearance" value={theme} onChange={event => {
+  return <label className="theme-control"><Icon name="sun" /><span className="sr-only">{shell.appearance}</span>
+    <select aria-label={shell.appearance} value={theme} onChange={event => {
       const value = event.target.value as Theme;
       if (!choices.includes(value)) return;
       apply(value); setTheme(value);
       try { localStorage.setItem(key, value); } catch { /* Preference storage is optional. */ }
-    }}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    }}>
+      {choices.map(choice => <option key={choice} value={choice}>{shell.themes[choice]}</option>)}
+    </select>
   </label>;
 }

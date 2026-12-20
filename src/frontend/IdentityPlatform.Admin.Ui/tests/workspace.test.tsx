@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { renderToStaticMarkup } from "react-dom/server";
+import { App, Workspace } from "../Features/Shell/App";
+
+function render(pathname: string) {
+  Object.assign(globalThis, { window: { location: { pathname } }, document: {} });
+  return renderToStaticMarkup(<App documentation={false} />);
+}
+
+assert.match(render("/"), /class="overview-grid"/);
+const access = render("/grants");
+assert.ok(!access.includes('class="overview-grid"'), "Overview content leaked onto the Access screen");
+assert.match(access, /href="\/grants" aria-current="page"/);
+assert.equal(access.match(/aria-current="page"/g)?.length, 1);
+assert.match(render("/retired-applications"), /<h1>Retired applications<\/h1>/);
+
+function home(signedIn: boolean, documentation = false) {
+  const state = signedIn ? { kind: "authenticated" as const, subject: "fixture", expires: Date.now() + 60000 } :
+    { kind: "anonymous" as const };
+  Object.assign(globalThis, { window: { location: { pathname: "/" } }, document: {} });
+  return renderToStaticMarkup(<Workspace state={state} check={() => {}} documentation={documentation} />);
+}
+
+assert.doesNotMatch(home(true), /Sign in to view your account/);
+assert.match(home(false), /passkey/);
+assert.doesNotMatch(home(false, true), /href="\/(docs|audit|key-inventory)/);
+assert.doesNotMatch(home(true), /href="\/docs/);
+assert.match(home(true, true), /href="\/docs\/scalar\//);
+assert.match(home(true, true), /href="\/docs\/swagger\//);
+
+const shell = home(false);
+assert.match(shell, /aria-label="OpenIdentityAdmin home"/);
+assert.match(shell, /aria-label="Appearance"/);
+assert.match(shell, /aria-controls="workspace-navigation"/);
+assert.match(shell, /href="#main">Skip to content/);
+for (const [key, name] of Object.entries({ system: "System", light: "Light", dark: "Dark" })) {
+  assert.match(shell, new RegExp(`value="${key}"[^>]*>${name}</option>`));
+}
+
+import { SessionPanel } from "../Features/Session/SessionPanel";
+import type { SessionState } from "../Features/Session/observation";
+function panel(state: SessionState) {
+  return renderToStaticMarkup(<SessionPanel state={state} detail check={() => {}} />);
+}
+
+for (const [kind, title] of [
+  ["loading", "Checking your session…"], ["unavailable", "We couldn’t check your session"],
+  ["elapsed", "Your last checked session has expired"], ["anonymous", "Not signed in"]
+] as const) {
+  const view = panel({ kind });
+  assert.ok(view.includes(title));
+  assert.ok(view.includes(`aria-busy="${kind === "loading"}"`));
+  assert.ok(!view.includes('class="account-id"'));
+  assert.ok(!view.includes('href="/bff/logout"'));
+}
+assert.match(panel({ kind: "anonymous" }), /registered passkey/);
+const live = panel({ kind: "authenticated", subject: "fixture", expires: Date.now() + 60000 });
+assert.match(live, /You’re signed in/);
+assert.match(live, /class="account-id">fixture</);
+
+for (const state of ["unavailable", "elapsed", "loading"] as const) {
+  const view = panel({ kind: state });
+  assert.match(view, /<h2[^>]*tabindex="-1"[^>]*id="session-state"/i);
+  assert.ok(view.includes(state === "unavailable" ? "Check again" : "Check session"));
+  assert.equal(view.includes('disabled=""'), state === "loading");
+}
+assert.match(live, /href="\/bff\/logout"/);
+assert.match(live, /Session valid until/);
+assert.match(home(true), /View session/);
+
+import { pages, introductions, overview, shell as labels } from "../Features/Shell/english";
+import { actions, messages } from "../Features/Session/english";
+
+function requireEnglish(group: object) {
+  for (const value of Object.values(group)) {
+    if (typeof value === "object") requireEnglish(value);
+    else if (typeof value === "function") assert.ok(value("Fixture").includes("Fixture"));
+    else assert.ok(typeof value === "string" && value.trim().length > 0);
+  }
+}
+requireEnglish({ pages, introductions, overview, labels, actions, messages });
+
+import { menuAfterResize } from "../Features/Shell/useNavigation";
+
+// Enter can open the menu before a queued mobile breakpoint notification arrives.
+assert.equal(menuAfterResize(true, false, true), true);
+assert.equal(menuAfterResize(true, false, false), false);
+assert.equal(menuAfterResize(true, true, false), true);
+assert.equal(menuAfterResize(false, true, true), false);

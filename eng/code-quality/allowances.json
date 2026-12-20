@@ -313,76 +313,6 @@
     {
       "Finding": {
         "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/Index.cshtml.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel",
-        "Fingerprint": "5901873140B12665AA676CAC3446E444AC61C8A37E79121CB0D7CDEC1B5C1BC5"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/Index.cshtml.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel.OnGetAsync()",
-        "Fingerprint": "78D7D31CBBE6EA59E286BFD2BE614B23440A3FFDFBA781622F0D280ACFBCB15E"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/Index.cshtml.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel.OnGetAsync()",
-        "Fingerprint": "78D7D31CBBE6EA59E286BFD2BE614B23440A3FFDFBA781622F0D280ACFBCB15E"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/Index.cshtml.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel.OnGetAsync()",
-        "Fingerprint": "78D7D31CBBE6EA59E286BFD2BE614B23440A3FFDFBA781622F0D280ACFBCB15E"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/Index.cshtml.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel.OnPostAsync()",
-        "Fingerprint": "48B418045CAC29B6EDC2598BF04E3417D0F0E1BBFA5882F22FFCC313D97ED8E2"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/Index.cshtml.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel.OnPostAsync()",
-        "Fingerprint": "48B418045CAC29B6EDC2598BF04E3417D0F0E1BBFA5882F22FFCC313D97ED8E2"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/Index.cshtml.cs",
-        "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.IndexModel.OnPostAsync()",
-        "Fingerprint": "48B418045CAC29B6EDC2598BF04E3417D0F0E1BBFA5882F22FFCC313D97ED8E2"
-      },
-      "Task": "T014",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ003",
         "Path": "src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/InteractionSecrets.cs",
         "Symbol": "IdentityPlatform.AuthServer.Features.Accounts.Login.InteractionSecrets",
         "Fingerprint": "CCA6CFD054D7C3172887DCAD0EAAA395223C2F79E1717913BF91A6FE04279719"
@@ -6866,26 +6796,6 @@
         "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Features/Browser/ContrastExperimentPage.cs",
         "Symbol": "IdentityPlatform.Issuer.Tests.Features.Browser.ContrastExperimentPage.AttachAsync(IPage)",
         "Fingerprint": "BD9D898B31B4DC3EADF8AF439DDD0EC31DF5C5736EB38131D526F8D76F03086D"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Features/Browser/ContrastExperimentPage.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Features.Browser.ContrastExperimentPage.Html(bool)",
-        "Fingerprint": "FF88868103D0D167F9C63E75292CE870A6E6152C33D0B2615EE23AC0AC6DEC14"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Features/Browser/ContrastExperimentPage.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Features.Browser.ContrastExperimentPage.Html(bool)",
-        "Fingerprint": "FF88868103D0D167F9C63E75292CE870A6E6152C33D0B2615EE23AC0AC6DEC14"
       },
       "Task": "T015",
       "Owner": "Implementation lead"

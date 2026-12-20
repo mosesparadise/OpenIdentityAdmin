@@ -2,7 +2,11 @@
 
 ## Next — M09-A interface and accessibility readiness
 
-Start with a React and Razor state and English text inventory. Track missing states, externalization, light and dark visual baselines, timed primary journeys and qualified WCAG 2.2 AA review. Keep internal readiness work separate from release approval and deployment.
+Continue with the administrator application creation journey, from entry and validation through confirmation and one-time disclosure. Review English resources and keyboard behavior across loading, empty, denied, error and success states. Record the trained administrator five-minute timing result separately. Remaining screens, approved light and dark baselines, qualified WCAG 2.2 AA checks and cross-browser release evidence stay open.
+
+## M09-A — Workspace, session and sign-in, 20 December 2026
+
+[Tasks T001–T020](../specs/073-interface-readiness/tasks.md) inventory [12 workspace routes and 39 issuer pages](engineering/interface-inventory.md), externalize the shell, session and first seven issuer pages, and preserve keyboard focus and password masking. See the [review evidence](../specs/073-interface-readiness/verification.md) and [manual checks](../specs/073-interface-readiness/quickstart.md). M09-A remains partial.
 
 ## M08-C — Public issuer key inventory, 20 December 2026
 
@@ -1121,10 +1125,10 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | NFR-06 RPO/RTO | M01-B/E, M09-B | Building blocks only; timed recovery pending |
 | NFR-07 availability | M09-B/C/E | Deployment/operating evidence required |
 | NFR-08 no secret leakage | Every feature, M02, M04-C/E, M09-D/E/F | Scoped evidence exists |
-| NFR-09 usability/accessibility | Every UI, M09-A | Partial: pilot keyboard/reflow/automated accessibility; qualified manual assessment and timed journeys pending |
+| NFR-09 usability/accessibility | Every UI, M09-A | Partial. Workspace disclosure, retry focus, pilot and administrator sign-in have automated checks. Qualified manual assessment and timed journeys remain pending. |
 | NFR-10 retention | M08-A/B, M09-E | Partial. Audit dry run delivered. Deployment policy approval, legal holds, enforcement and operational log retention remain open. |
 | NFR-11 traceability/coverage | Every task, M01-C, M09-F | Partial |
-| NFR-12 visual/browser regression | Feature/nightly gates, M09-A/F | T027 pilot browser work is merged with its reproduced WebKit defect corrected; PR #12 reverified all six browser cells. Wider product/manual acceptance remains planned |
+| NFR-12 visual/browser regression | Feature/nightly gates, M09-A/F | T027 pilot browser work is merged with its reproduced WebKit defect corrected; PR #12 reverified all six browser cells. M09-A retains the pilot baselines and adds workspace and sign-in checks. Wider product and manual acceptance remain open. |
 | NFR-13 independent assurance | M01-C, M07-D, M09-D | Planned; Basic OP external dependency |
 | NFR-14 reproducibility/contracts | M01-A/F, M02-E, M04-D, M09-F | Foundation evidence exists |
 

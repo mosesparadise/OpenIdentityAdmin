@@ -33,11 +33,16 @@ internal static class LoginKeyboardJourney
     private const string UsernameLabel = "Username";
     private const string PasswordLabel = "Password";
     private const string ShowPassword = "#show-password";
+    private const string LeavePage = "() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))";
     private const string HidePasswordLabel = "Hide password";
     private const string TextType = "text";
     private const string TypeAttribute = "type";
     private const string PasswordType = "password";
     private const string Submit = "#submit";
+    private const string Pending = "Signing in…";
+    private const string SimulateSubmit = "button => button.form.dispatchEvent(new Event('submit'))";
+    private const string ReturnPage = "() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))";
+    private const string SignInLabel = "Sign in";
     private const string CallbackSuffix = "**";
     private const string Body = "body";
     private const string SuccessBody = "Signed in successfully";
@@ -98,6 +103,12 @@ internal static class LoginKeyboardJourney
         Assert.Equal(UsernameId, await page.Locator(Username).GetAttributeAsync(Autocomplete));
         Assert.Equal(PasswordAutocomplete, await page.Locator(Password).GetAttributeAsync(Autocomplete));
         await BrowserJourneys.RequireEmptyStorageAsync(page);
+        var submit = page.Locator(Submit);
+        await submit.EvaluateAsync(SimulateSubmit);
+        await Assertions.Expect(submit).ToHaveAccessibleNameAsync(Pending);
+        await Assertions.Expect(submit).ToHaveTextAsync(Pending);
+        await page.EvaluateAsync(ReturnPage);
+        await Assertions.Expect(submit).ToHaveAccessibleNameAsync(SignInLabel);
     }
 
     /// <summary>Enters credentials and toggles visibility through the original accessible controls.</summary>
@@ -130,6 +141,9 @@ internal static class LoginKeyboardJourney
             Exact = true
         }).PressAsync(Space);
         Assert.Equal(PasswordType, await page.Locator(Password).GetAttributeAsync(TypeAttribute));
+        await page.Keyboard.PressAsync(Space);
+        await page.EvaluateAsync(LeavePage);
+        Assert.Equal(PasswordType, await page.Locator(Password).GetAttributeAsync(TypeAttribute));
     }
 
     /// <summary>Submits by keyboard and requires real protocol completion with no CSP violations.</summary>
@@ -138,6 +152,7 @@ internal static class LoginKeyboardJourney
         await violations.MarkAsync(LoginCspPhase.Submit);
         await page.Keyboard.PressAsync(Tab);
         await Assertions.Expect(page.Locator(Submit)).ToBeFocusedAsync();
+        await Assertions.Expect(page.Locator(Submit)).ToHaveAccessibleNameAsync(SignInLabel);
         await page.Keyboard.PressAsync(Enter);
         await page.WaitForURLAsync(environment.RelyingParty.Callback + CallbackSuffix);
         Assert.True(await flow.Completion.Task.WaitAsync(TimeSpan.FromSeconds(CompletionSeconds), TestContext.Current.CancellationToken), flow.ValidationFailure);
