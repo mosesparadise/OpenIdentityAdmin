@@ -14,7 +14,7 @@
 - [x] T009 Map and guard the v1 inventory endpoint.
 - [x] T010 Check upstream observation integrity and validity in transit.
 - [x] T011 Map the generation-bound browser read.
-- [ ] T012 Exercise real HTTPS and permission changes on both providers.
+- [x] T012 Exercise real HTTPS and permission changes on both providers.
 - [ ] T013 Verify both native OpenAPI documents and viewer protection.
 - [ ] T014 Regenerate and check the TypeScript browser contract.
 

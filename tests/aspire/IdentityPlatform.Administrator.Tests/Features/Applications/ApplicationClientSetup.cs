@@ -4,6 +4,7 @@ using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.Audit;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.ConfigurationHealth;
+using IdentityPlatform.Admin.Bff.Features.KeyInventory;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
 using IdentityPlatform.Admin.Bff.Features.Roles;
 using IdentityPlatform.Admin.Bff.Features.Users;
@@ -66,6 +67,6 @@ internal static class ApplicationClientSetup
             app.UseProtectedDocumentation();
         }
         app.UseRouting();
-        app.UseEndpoints(routes => routes.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy().MapRolesProxy().MapAccessProxy().MapAuditProxy().MapConfigurationHealthProxy());
+        app.UseEndpoints(routes => routes.MapApplicationProxy().MapGrantProxy().MapCatalogueProxy().MapUsersProxy().MapRolesProxy().MapAccessProxy().MapAuditProxy().MapConfigurationHealthProxy().MapKeyInventoryProxy());
     }
 }

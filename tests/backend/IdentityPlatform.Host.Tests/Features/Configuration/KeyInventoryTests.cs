@@ -64,6 +64,7 @@ public sealed class KeyInventoryTests
         rows[0] = new(Signing, expired);
         Assert.Throws<InvalidDataException>(() => Parse(report));
 
+        // Pass through the actual JSON wire representation.
         InventoryReport Parse(InventoryReport input) =>
             InventoryTransport.Parse(JsonSerializer.SerializeToUtf8Bytes(input, ApplicationJson.Options), now);
     }

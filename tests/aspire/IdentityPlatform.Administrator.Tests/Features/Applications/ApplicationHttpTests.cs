@@ -54,7 +54,7 @@ public sealed class ApplicationHttpTests(BootstrapFixture fixture)
     public async Task Given_GenuineHttpsSession_When_ApplicationCreatedThenRead_Then_OneAtomicRegistrationAndSafeDetailsAreReturned(string provider)
     {
         var fault = new ApplicationWriteFault(ApplicationWriteDefect.AuditFailure);
-        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, fault);
+        await using var test = await ApplicationHttpFixture.CreateAsync(fixture, provider, fault, inventory: true);
         using var response = await test.CreateAsync(Input(test.Now));
         var output = await CreatedAsync(response);
         Assert.Equal(ApplicationVersion.Create(output.Application.Id, 1), response.Headers.ETag!.ToString());
@@ -64,6 +64,7 @@ public sealed class ApplicationHttpTests(BootstrapFixture fixture)
         await ProblemAsync(duplicate, HttpStatusCode.Conflict);
         Assert.Equal((1, 1), await CountsAsync(test));
         await DashboardHttpJourney.VerifyAsync(test, output.Application.Id, fault);
+        await KeyInventoryHttpJourney.VerifyAsync(test);
     }
 
     /// <summary>Current database grants, independent of the authenticated bearer, authorize reads and writes separately on every request.</summary>
