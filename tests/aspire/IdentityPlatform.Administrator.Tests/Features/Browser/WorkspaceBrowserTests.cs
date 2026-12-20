@@ -47,6 +47,7 @@ public sealed class WorkspaceBrowserTests(BootstrapFixture fixture)
     private const string Expired = "Your last checked session has expired";
     private const string Check = "Check session";
     private const string Again = "Check again";
+    private const string SessionHeading = "#session-state";
     private const string Identity = ".account-id";
     private const string Json = "application/json";
     private const string PageHide = "() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))";
@@ -145,13 +146,15 @@ public sealed class WorkspaceBrowserTests(BootstrapFixture fixture)
             await WorkspacePresentation.RequireStorageAsync(page);
             await MalformedAsync(page);
             await session.Context.SetOfflineAsync(true);
-            await Button(page, Check).ClickAsync();
+            await Button(page, Check).PressAsync(Enter);
             await HeadingAsync(page, Unavailable);
+            await Assertions.Expect(page.Locator(SessionHeading)).ToBeFocusedAsync();
             await WorkspacePresentation.RequireStorageAsync(page);
             Assert.Equal(0, await page.Locator(Identity).CountAsync());
             await session.Context.SetOfflineAsync(false);
-            await Button(page, Again).ClickAsync();
+            await Button(page, Again).PressAsync(Enter);
             await HeadingAsync(page, SignedIn);
+            await Assertions.Expect(page.Locator(SessionHeading)).ToBeFocusedAsync();
             await WorkspacePresentation.RequireStorageAsync(page);
             await page.EvaluateAsync(PageHide);
             Assert.Equal(0, await page.Locator(Identity).CountAsync());

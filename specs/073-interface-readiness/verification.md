@@ -17,3 +17,5 @@
 - T008 · Inspected compiler-based JSX checks against literal, conditional, interpolated and accessible names. Five failing fixtures and a route-attribute control passed inside npm run check alongside resource, type and asset checks.
 
 - T009 · Reproduced Escape losing focus with shipped assets in Chromium. Confirmed Enter, Tab, Escape, closed tab order and focus across 320, 641 and 640 pixel widths after the fix. Types, rendered checks and asset verification passed.
+
+- T010 · All eight WorkspaceBrowserTests passed on Chromium with PostgreSQL and SQL Server, including axe, responsive themes, offline retry, focus, expiry and no-script navigation. Full UI verification passed with 104 locked dependencies. Inspected only synthetic and anonymous evidence.

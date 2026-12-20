@@ -20,6 +20,7 @@ internal static class WorkspacePresentation
     private const string ImageExtension = ".png";
 
     private const string Navigation = "Navigation";
+    private const string Escape = "Escape", Tab = "Tab", Overview = "Overview";
     private const string Enter = "Enter";
     private const string ExpandedValue = "true";
     private const string CollapsedValue = "false";
@@ -98,6 +99,23 @@ internal static class WorkspacePresentation
         await BrowserAccessibility.RequireNoViolationsAsync(page);
         await page.Keyboard.PressAsync(Enter);
         Assert.Equal(CollapsedValue, await menu.GetAttributeAsync(Expanded));
+        await menu.PressAsync(Enter);
+        await page.Keyboard.PressAsync(Tab);
+        var first = page.GetByRole(AriaRole.Link, new()
+        {
+            Name = Overview,
+            Exact = true
+        });
+        await Assertions.Expect(first).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync(Escape);
+        await Assertions.Expect(menu).ToBeFocusedAsync();
+        await Assertions.Expect(first).ToBeHiddenAsync();
+        Assert.Equal(CollapsedValue, await menu.GetAttributeAsync(Expanded));
+        await page.Keyboard.PressAsync(Tab);
+        await Assertions.Expect(page.GetByRole(AriaRole.Combobox, new()
+        {
+            Name = Appearance
+        })).ToBeFocusedAsync();
     }
 
     /// <summary>Observes only storage keys and emptiness, never retaining cookie, token or identity values.</summary>
