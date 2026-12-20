@@ -32,4 +32,18 @@ public sealed class AccountTextTests
             Assert.Contains("autocomplete=\"current-password\"", html, StringComparison.Ordinal);
         }
     }
+
+    /// <summary>Keep the localized challenge bound to the real code input and its description.</summary>
+    [Fact]
+    public async Task Given_Interaction_When_RenderingChallenge_Then_KeepTheAccessibleCodeContract()
+    {
+        const string challenge = "/account/administrator/mfa?Interaction=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+        await using var host = await AccountHost.StartAsync(false, true);
+        var html = await host.Client.GetStringAsync(challenge, TestContext.Current.CancellationToken);
+        Assert.Contains("for=\"code\">Authenticator code", html, StringComparison.Ordinal);
+        Assert.Contains("aria-describedby=\"code-help\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"code-help\" class=\"footnote\">Enter the six digits from your authenticator. Pasting is supported.", html, StringComparison.Ordinal);
+        Assert.Contains("autocomplete=\"one-time-code\"", html, StringComparison.Ordinal);
+        Assert.Contains(">Verify authenticator ", html, StringComparison.Ordinal);
+    }
 }

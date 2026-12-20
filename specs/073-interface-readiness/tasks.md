@@ -18,7 +18,7 @@
 - [x] T011 Enable shared layout resources for every account host.
 - [x] T012 Externalize password fields and restore masking on history transitions.
 - [x] T013 Preserve accessible submit labels while busy and on return.
-- [ ] T014 Externalize the shared administrator authenticator controls.
+- [x] T014 Externalize the shared administrator authenticator controls.
 - [ ] T015 Externalize application administrator sign-in and MFA.
 - [ ] T016 Externalize direct administrator sign-in and MFA.
 - [ ] T017 Externalize enrollment, setup and recovery code guidance.

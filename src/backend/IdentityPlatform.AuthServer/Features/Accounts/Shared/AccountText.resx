@@ -27,4 +27,7 @@
   <data name="Continue"><value>Continue</value></data>
   <data name="SignIn"><value>Sign in</value></data>
   <data name="Busy"><value>Signing in…</value></data>
+  <data name="Code"><value>Authenticator code</value></data>
+  <data name="CodeHelp"><value>Enter the six digits from your authenticator. Pasting is supported.</value></data>
+  <data name="Verify"><value>Verify authenticator</value></data>
 </root>

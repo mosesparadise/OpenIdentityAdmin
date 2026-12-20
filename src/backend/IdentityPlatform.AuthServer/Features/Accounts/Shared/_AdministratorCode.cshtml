@@ -1,7 +1,8 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Shared.AccountText> Copy
 @{ bool invalid = Model.Error is not null; }
 <div class="field">
-  <label for="code">Authenticator code</label>
+  <label for="code">@Copy["Code"]</label>
   <input id="code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required aria-invalid="@(invalid ? "true" : null)" aria-describedby="@(invalid ? "code-help error-summary" : "code-help")" />
-  <p id="code-help" class="footnote">Enter the six digits from your authenticator. Pasting is supported.</p>
+  <p id="code-help" class="footnote">@Copy["CodeHelp"]</p>
 </div>
-<button type="submit" class="primary" id="submit">Verify authenticator <span aria-hidden="true">→</span></button>
+<button type="submit" class="primary" id="submit">@Copy["Verify"] <span aria-hidden="true">→</span></button>
