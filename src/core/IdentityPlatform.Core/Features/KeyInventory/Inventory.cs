@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using IdentityPlatform.Core.Features.Directories;
 
 namespace IdentityPlatform.Core.Features.KeyInventory;
 
@@ -13,7 +14,7 @@ public sealed record InventoryEntry(CertificateInfo Certificate, string Validity
 /// <summary>One issuer observation released within the caller's authorization deadline.</summary>
 /// <example><code>var capture = DateTimeOffset.FromUnixTimeSeconds(report.CapturedAt);</code></example>
 public sealed record InventoryReport(long CapturedAt, long ObservedAt,
-    [property: MaxLength(Inventory.Maximum)] IReadOnlyList<InventoryEntry> Items, DateTimeOffset ExpiresAt);
+    [property: MaxLength(Inventory.Maximum)] IReadOnlyList<InventoryEntry> Items, DateTimeOffset ExpiresAt) : IDirectoryObservation;
 
 /// <summary>Versioned vocabulary for a single designated issuer instance.</summary>
 /// <example><code>var active = item.Role == Inventory.Active;</code></example>

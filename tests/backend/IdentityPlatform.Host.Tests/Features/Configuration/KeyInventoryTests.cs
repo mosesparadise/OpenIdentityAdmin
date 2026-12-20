@@ -1,3 +1,6 @@
+using System.Text.Json;
+using IdentityPlatform.Admin.Bff.Features.KeyInventory;
+using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.KeyInventory;
 
 namespace IdentityPlatform.Host.Tests.Features.Configuration;
@@ -42,5 +45,26 @@ public sealed class KeyInventoryTests
         Assert.True(InventoryPolicy.Recent(Start, Start + age - 1));
         Assert.False(InventoryPolicy.Recent(Start, Start + age));
         Assert.False(InventoryPolicy.Recent(Start, Start - 1));
+    }
+
+    /// <summary>Detect changed labels, incomplete data, future responses and excessive authority even on HTTP success.</summary>
+    [Fact]
+    public void Given_UpstreamReply_When_Parsing_Then_RecheckTimeRowsAndLabels()
+    {
+        const string valid = "Valid", expired = "Expired";
+        var now = DateTimeOffset.FromUnixTimeSeconds(Start);
+        var rows = new[] { new InventoryEntry(Signing, valid), new(Encryption, valid), new(Wrapping, valid) };
+        var report = new InventoryReport(Start, Start, rows, now.AddMinutes(1));
+        Assert.Equal(Start, Parse(report).ObservedAt);
+        Assert.Throws<InvalidDataException>(() => Parse(report with { Items = [] }));
+        Assert.Throws<InvalidDataException>(() => Parse(report with { Items = [null!] }));
+        Assert.Throws<InvalidDataException>(() => Parse(report with { ObservedAt = Start + 1 }));
+        Assert.Throws<InvalidDataException>(() => Parse(report with { ExpiresAt = now.AddHours(1) }));
+        Assert.Throws<InvalidDataException>(() => Parse(report with { ExpiresAt = now }));
+        rows[0] = new(Signing, expired);
+        Assert.Throws<InvalidDataException>(() => Parse(report));
+
+        InventoryReport Parse(InventoryReport input) =>
+            InventoryTransport.Parse(JsonSerializer.SerializeToUtf8Bytes(input, ApplicationJson.Options), now);
     }
 }

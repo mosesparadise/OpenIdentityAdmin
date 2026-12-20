@@ -12,7 +12,7 @@
 ## US2 · Protect and document reads
 - [x] T008 Bind the API resource to the issuer and live keys.read grant.
 - [x] T009 Map and guard the v1 inventory endpoint.
-- [ ] T010 Check upstream observation integrity and validity in transit.
+- [x] T010 Check upstream observation integrity and validity in transit.
 - [ ] T011 Map the generation-bound browser read.
 - [ ] T012 Exercise real HTTPS and permission changes on both providers.
 - [ ] T013 Verify both native OpenAPI documents and viewer protection.

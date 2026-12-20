@@ -17,3 +17,5 @@
 - T008 · Traced ApiCurrentAccess through the existing source, session, profile and persisted grants. Seven tests passed including issuer path preservation and default Auditor and PlatformAdministrator membership.
 
 - T009 · API review confirmed both host mappings, permission before storage and deadline enforcement. Ten focused cases passed including body, query, no-store and missing bearer checks.
+
+- T010 · Reviewed upstream shape, deadlines at full precision and independent validity checks. Eleven focused cases passed, including forged labels, null rows and future time.
