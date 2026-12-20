@@ -19,3 +19,5 @@
 - T009 · Reproduced Escape losing focus with shipped assets in Chromium. Confirmed Enter, Tab, Escape, closed tab order and focus across 320, 641 and 640 pixel widths after the fix. Types, rendered checks and asset verification passed.
 
 - T010 · All eight WorkspaceBrowserTests passed on Chromium with PostgreSQL and SQL Server, including axe, responsive themes, offline retry, focus, expiry and no-script navigation. Full UI verification passed with 104 locked dependencies. Inspected only synthetic and anonymous evidence.
+
+- T011 · Reviewed common registration and preserving the pilot-only scheme. Both real TestServer profiles passed rendered layout, theme and independent resource resolution tests.

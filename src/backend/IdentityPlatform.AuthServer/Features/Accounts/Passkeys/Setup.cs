@@ -18,7 +18,6 @@ internal static class Setup
     /// <summary>Requires device verification on both ceremonies and forbids related origins and embedded callers.</summary>
     internal static void AddIssuerPasskeys(this IServiceCollection services)
     {
-        services.AddLocalization();
         services.AddSingleton<PasskeyTickets>();
         services.AddOptions<IdentityPasskeyOptions>().Configure<FactorProtectionOptions>((settings, profile) =>
         {

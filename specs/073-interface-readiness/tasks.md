@@ -15,7 +15,7 @@
 - [x] T010 Verify the console with keyboard, offline recovery and live sessions.
 
 ## US3 · Issuer sign-in
-- [ ] T011 Enable shared layout resources for every account host.
+- [x] T011 Enable shared layout resources for every account host.
 - [ ] T012 Externalize password fields and restore masking on history transitions.
 - [ ] T013 Preserve accessible submit labels while busy and on return.
 - [ ] T014 Externalize the shared administrator authenticator controls.
