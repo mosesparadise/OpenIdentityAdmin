@@ -43,3 +43,12 @@ test('Given a session When reading Then use the local protected route and handle
     else assert.deepEqual(result, expected);
   }
 });
+
+import { all, matching } from './KeyInventory/investigation.mjs';
+test('Given an overlap When filtering Then keep purpose, configured role and validity independent', () => {
+  assert.deepEqual(matching(items, all), items);
+  assert.deepEqual(matching(items, { ...all, purpose: 'Signing' }), [items[0], items[3]]);
+  assert.deepEqual(matching(items, { ...all, role: 'Active' }), items.slice(0, 3));
+  assert.deepEqual(matching(items, { ...all, validity: 'Expired' }), [items[4]]);
+  assert.deepEqual(matching(items, { role: 'Retiring', purpose: 'Wrapping', validity: 'Valid' }), []);
+});

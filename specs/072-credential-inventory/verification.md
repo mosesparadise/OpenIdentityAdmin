@@ -31,3 +31,5 @@
 - T015 · Reviewed the generated contract client, strict row validation and fixed-origin fetch. TypeScript passed. Two registered UI cases covered 100% of lines, functions and branches in the inventory client.
 
 - T016 · UX review covered isolated routing, responsive public identifiers and signed-out states. Built and verified seven deterministic assets, passed all UI suites and 28 Host asset cases. Authenticated navigation is a hint only. Data requires live permission.
+
+- T017 · Reviewed independent local filters, labelled controls, reset and status announcements. All UI checks passed with full branch, line and function coverage of the inventory client and investigation modules.

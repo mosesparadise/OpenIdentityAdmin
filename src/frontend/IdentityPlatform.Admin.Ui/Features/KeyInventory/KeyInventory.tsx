@@ -1,3 +1,4 @@
+import { all, matching } from "./investigation";
 import { useEffect, useState } from "react";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
@@ -58,8 +59,35 @@ function Observation({ expires }: { expires: number }) {
     <h2>Issuer certificates</h2>
     {!result ? <p role="status">Loading inventory…</p> : typeof result === "string" ? <p role="alert">{result}</p> : <>
       <p>One reporting instance · Captured <Stamp at={result.capturedAt} /> · Checked <Stamp at={result.observedAt} /></p>
-      <ul aria-label="Issuer certificates">{result.items.map(entry =>
-        <CertificateRow key={entry.certificate.certificateSha256} entry={entry} />)}</ul>
+      <Investigation items={result.items} />
     </>}
   </section>;
+}
+
+function Investigation({ items }: { items: Entry[] }) {
+  const [filters, setFilters] = useState(all);
+  const rows = matching(items, filters);
+  return <>
+    <div className="application-filters">
+      <div><label htmlFor="purpose">Purpose</label>
+        <select id="purpose" value={filters.purpose} onChange={event => setFilters({ ...filters, purpose: event.target.value })}>
+          <option value="">All purposes</option>
+          {Object.entries(purposes).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+        </select></div>
+      <div><label htmlFor="role">Configured role</label>
+        <select id="role" value={filters.role} onChange={event => setFilters({ ...filters, role: event.target.value })}>
+          <option value="">All roles</option>
+          {["Active", "Staged", "Retiring"].map(role => <option key={role}>{role}</option>)}
+        </select></div>
+      <div><label htmlFor="validity">Validity</label>
+        <select id="validity" value={filters.validity} onChange={event => setFilters({ ...filters, validity: event.target.value })}>
+          <option value="">All statuses</option>
+          {Object.entries(states).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+        </select></div>
+      <Button secondary onClick={() => setFilters(all)}>Clear filters</Button>
+    </div>
+    <p role="status">{rows.length ? `Showing ${rows.length} of ${items.length} certificates` : "No certificates match these filters."}</p>
+    <ul aria-label="Issuer certificates">{rows.map(entry =>
+      <CertificateRow key={entry.certificate.certificateSha256} entry={entry} />)}</ul>
+  </>;
 }

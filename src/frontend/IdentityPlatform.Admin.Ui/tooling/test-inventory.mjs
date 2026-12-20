@@ -5,7 +5,7 @@ import path from 'node:path';
 import { runModuleTests } from './test-modules.mjs';
 
 const scratch = await mkdtemp(path.join(os.tmpdir(), 'admin-inventory-tests-'));
-const modules = ['client'];
+const modules = ['client', 'investigation'];
 try {
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');
   for (const file of [...modules.map(name => 'KeyInventory/' + name), 'Applications/Editor/input', 'Applications/Editor/client', 'Collection/observation']) {

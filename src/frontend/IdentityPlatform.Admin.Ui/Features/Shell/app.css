@@ -223,3 +223,4 @@
 .inventory ul { margin-top: 18px; }
 .inventory code { font: 13px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
 .inventory summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.inventory .application-filters > div { min-width: 0; max-width: 100%; }
