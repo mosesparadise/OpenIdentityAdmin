@@ -5,7 +5,7 @@
 ## US1 · Inspect durable health
 
 - [x] T001 Define and enforce the public rule vocabulary in Core/Features/ConfigurationHealth.
-- [ ] T002 Validate filtering and seek continuation in DashboardQuery.cs.
+- [x] T002 Validate filtering and seek continuation in DashboardQuery.cs.
 - [ ] T003 Classify evaluation freshness, interrupted work and retirement in DashboardStatus.cs.
 - [ ] T004 Project bounded application and issue history in DashboardReader.cs.
 - [ ] T005 Exercise paging, state and rule filters on both engines in DashboardTests.cs.
