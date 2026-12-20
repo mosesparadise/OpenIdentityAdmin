@@ -40,3 +40,9 @@ The initial CI run on both engines exposed a test assumption that the audit deli
 - Test review requested deterministic contention, last-issue resolution, an active lease during retirement, post-save cancellation and a downgrade with only job history. The regression scenarios cover each case.
 
 The tests exercise the actual polling method and Worker registration without provisioning a deployment. No production throughput, precise scheduling guarantee or external assurance is claimed. Dashboard authorization, manual reruns and links to authorized record and audit views remain open.
+
+## Hosted evidence · 20 December 2026
+
+The [initial provider run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50553427927) identified the audit downgrade assumption above. [PostgreSQL](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50555397366/job/$(awk -F '\t' '$4=="PostgreSql"{print $1}' "$E/status.50555397366")) and [SQL Server](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50555397366/job/$(awk -F '\t' '$4=="SqlServer"{print $1}' "$E/status.50555397366")) both passed with the updated rollback test.
+
+The [PostgreSQL Chromium sample](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50555397366/job/155993745419) completed its first application journey. The fresh disposable restart failed at the initial home request before an HTTP status or session assertion was available. The browser reason was unclassified. A [previous occurrence](../026-managed-client-profiles/verification.md) has the same signature. This does not establish the cause. The Cloud host could not retrieve the SDK image layer from the registry, so local reproduction was unavailable. Retain the original failure separately from any subsequent full verification result. No browser expectation, deadline, TLS policy or coverage requirement was changed.
