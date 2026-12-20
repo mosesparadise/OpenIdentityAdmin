@@ -6,10 +6,12 @@ using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
 using IdentityPlatform.Admin.Api.Features.ConfigurationHealth;
 using IdentityPlatform.Admin.Api.Features.Documentation;
+using IdentityPlatform.Admin.Api.Features.KeyInventory;
 using IdentityPlatform.Admin.Api.Features.Roles;
 using IdentityPlatform.Admin.Api.Features.Users;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Administrator.Tests.Fixtures;
+using IdentityPlatform.Infrastructure.Features.Protection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -46,6 +48,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
                 web.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     [TitleSetting] = Title,
+                    [InventoryFile.Setting] = scenario.IssuerSettings.GetValueOrDefault(InventoryFile.Setting),
                     [FirstDepartment] = Support,
                     [SecondDepartment] = Operations,
                     [IdentityPlatform.Core.Features.Users.RequestUserRecovery.EnabledSetting] = recovery.ToString(),
@@ -96,7 +99,7 @@ internal sealed class ApplicationApiHost(IHost host, BrowserHttpsEndpoint endpoi
         app.UseRouting();
         app.UseEndpoints(routes =>
         {
-            routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth();
+            routes.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth().MapKeyInventory();
             if (protectedDocuments)
             {
                 routes.MapProtectedApiDocument();

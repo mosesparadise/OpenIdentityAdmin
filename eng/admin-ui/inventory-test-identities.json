@@ -1,0 +1,6 @@
+[
+  "Given a report When inspecting Then validate roles, timestamps and both public identifiers",
+  "Given a session When reading Then use the local protected route and handle denied or unavailable results",
+  "Given an overlap When filtering Then keep purpose, configured role and validity independent",
+  "Given expiry alerts When reviewing Then distinguish active risk from historical retention"
+]

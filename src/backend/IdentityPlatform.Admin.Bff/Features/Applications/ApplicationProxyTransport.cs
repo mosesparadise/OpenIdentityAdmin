@@ -8,6 +8,7 @@ using IdentityPlatform.Admin.Bff.Features.Catalogue;
 using IdentityPlatform.Admin.Bff.Features.ConfigurationHealth;
 using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
+using IdentityPlatform.Admin.Bff.Features.KeyInventory;
 using IdentityPlatform.Admin.Bff.Features.Roles;
 using IdentityPlatform.Admin.Bff.Features.Users;
 using IdentityPlatform.Core.Features.Access;
@@ -15,6 +16,7 @@ using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Audit;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
+using IdentityPlatform.Core.Features.KeyInventory;
 using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
 using Microsoft.AspNetCore.WebUtilities;
@@ -24,6 +26,11 @@ namespace IdentityPlatform.Admin.Bff.Features.Applications;
 /// <summary>Sends one bounded request to the fixed HTTPS API with only the protected session's credential.</summary>
 internal sealed class ApplicationProxyTransport : IDisposable
 {
+    /// <summary>Read a complete inventory only from the fixed management origin.</summary>
+    internal Task<InventoryReport> ReadInventoryAsync(BrowserAccessCredential access, TimeProvider clock, CancellationToken token) =>
+        DirectoryTransport.FetchAsync(client, new Uri(target, Inventory.ApiPath), access,
+            bytes => InventoryTransport.Parse(bytes, clock.GetUtcNow()), token);
+
     /// <summary>Send one confirmed evaluation to the configured resource.</summary>
     internal Task<EvaluationReceipt> EvaluateAsync(BrowserAccessCredential access, EvaluationRequest command, CancellationToken token) =>
         DashboardTransport.EvaluateAsync(client, target, access, command, token);

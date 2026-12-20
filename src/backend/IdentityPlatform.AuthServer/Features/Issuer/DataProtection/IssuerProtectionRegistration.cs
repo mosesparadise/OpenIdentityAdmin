@@ -27,6 +27,11 @@ public static class IssuerProtectionRegistration
         try
         {
             services.AddSingleton(credentials);
+            if (configuration[InventoryFile.Setting] is { } directory)
+            {
+                services.AddHostedService(provider => new InventoryPublisher(directory, credentials,
+                    provider.GetRequiredService<IHostApplicationLifetime>(), provider.GetRequiredService<ILogger<InventoryPublisher>>()));
+            }
             ProtectedRing.Register(services, ApplicationPrefix + credentials.Issuer.AbsoluteUri,
                 credentials.KeyRingPath, credentials.Wrapping, credentials.WrappingDecryptors.ToArray());
             return credentials;

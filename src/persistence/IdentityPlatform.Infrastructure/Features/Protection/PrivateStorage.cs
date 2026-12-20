@@ -52,10 +52,10 @@ internal static class PrivateStorage
     }
 
     /// <summary>Reads one bounded stable file and rejects concurrent growth.</summary>
-    internal static byte[] ReadBoundedFile(string path)
+    internal static byte[] ReadBoundedFile(string path, int maximum = (int)MaximumFileBytes)
     {
         using var stream = File.OpenRead(path);
-        if (stream.Length is <= 0 or > MaximumFileBytes)
+        if (stream.Length is <= 0 or > MaximumFileBytes || stream.Length > maximum)
         {
             throw new ProtectionMaterialException();
         }

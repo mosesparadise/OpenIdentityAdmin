@@ -218,3 +218,9 @@
 .health dialog::backdrop { background: rgb(15 23 42 / 55%); }
 .health dialog p { margin: 12px 0; }
 .health .text-link { margin-top: 0; min-height: 44px; }
+
+.inventory h3 { font: 600 16px/1.5 var(--font); }
+.inventory ul { margin-top: 18px; }
+.inventory code { font: 13px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
+.inventory summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.inventory .application-filters > div { min-width: 0; max-width: 100%; }

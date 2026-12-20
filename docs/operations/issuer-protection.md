@@ -87,3 +87,27 @@ For rollback, select the old pair only while it remains valid and can cover each
 The host cannot infer that an operator omitted an entire historical slot: there is no durable cluster inventory ledger. Premature signing publication removal breaks fresh verifiers while cached verifiers can still accept live tokens. Premature encryption removal causes native decryption denial; restoring the correct historical key can recover the exact original artifact only before its original expiry. Readiness does not prove overlap correctness.
 
 Issuance fails safely if the active key is missing, unsuitable, expired or cannot cover the native original expiration, or if native principal lifetimes exceed this pilot's bounds (60-second code; 300-second request/access/ID). It neither selects a historical fallback nor changes token dates. The guard runs before the affected token entry is created, but native code redemption and earlier token entries can already have occurred when a later generation fails. No response credential is returned; this is not an atomic transaction rollback. Diagnose with fixed errors and controlled native state inspection, never credential dumps. Recover with corrected material and a fresh legitimate flow; do not replay an ambiguously consumed code.
+
+## Inspect issuer keys and expiry
+
+The **Issuer keys** workspace at `/key-inventory` reports the certificates loaded by one designated AuthServer instance. It covers signing, token encryption and Data Protection wrapping. Client credentials, TLS certificates, Data Protection ring keys and any other issuer instances are outside this view. The operator remains responsible for provisioning, monitoring, rotation and recovery.
+
+### Enable the internal report
+
+1. Use a dedicated private Linux directory on a trusted local filesystem. Set mode `0700` and give the issuer writer exclusive control. Use a separate location from all credentials, rings, application content and web roots. Reject symlinks and untrusted ancestors. Never mount an issuer secret directory into the API.
+2. Set `Identity__KeyInventory__Directory` on **one** serving AuthServer to this absolute directory. Startup without the setting leaves publication off. The one-shot pilot initializer does not start the publisher. On successful host startup and every five minutes, the publisher replaces `issuer-inventory-v1.json` atomically with a private file (normally `0600`). Readers need no access to the temporary files.
+3. Mount only this dedicated directory read-only into Admin.Api. Use a compatible effective UID or operator-controlled identity mapping for owner access. Set the same configuration key to the absolute mount path there. Leave it unset in the BFF. Use the existing authenticated management profile with the exact issuer URI and synchronized UTC clocks. This setting does not enable the management profile.
+4. Sign in as an administrator with the current `keys.read` grant. The default Auditor and PlatformAdministrator bundles include it. Open **Issuer keys**, check the capture and evaluation times and compare both SHA-256 fingerprints with the approved certificate and its public key (DER SubjectPublicKeyInfo). A matching certificate hash identifies the certificate. A matching public-key hash identifies the key across reissues. Compare to an independent trusted inventory before making a rotation decision.
+
+### Interpret alerts
+
+**Active** identifies the configured selection for new operations. **Staged** identifies a prepared signing or encryption certificate. **Retiring** identifies a previous certificate kept for overlap. These labels stay independent of validity. A staged certificate can be future-dated. An expired retained credential may still be needed for decryption, verification or recovery.
+
+The console counts expired certificates and certificates expiring in the next 30 days, including the exact boundary. Counts cover the whole report even when the list is filtered. Check the UTC dates on staged entries. Escalate active expiry or unexpected fingerprints to the issuer operator and follow the rollover procedures above. Expiry alone never establishes that removal is safe. The alerts apply at the displayed check time. Use **Refresh inventory** for a new observation. There is no background notification service.
+
+### Diagnose missing or outdated results
+
+- Missing authentication requires sign-in. For access denial check the current grant and session. A navigation link does not confer access.
+- An unavailable report can indicate disabled publication, a wrong issuer, clock drift, expired data, bad permissions or a malformed file. Check the designated writer, its fixed publication warning (event `7201`), mount paths, modes and time synchronization. Restore trusted inputs and wait for a new capture. Never edit the file to advance its time.
+- The report expires when it reaches 15 minutes of age. A stopped instance can leave a readable observation until then. Authorization can expire sooner. An unavailable writer leaves the last complete file in place. Status never proves instance liveness, fleet agreement or successful issuance.
+- For a suspected integrity failure, isolate the reporting mount, disable the reader and verify issuer configuration independently. The file relies on trusted operator-controlled storage. It has no independent authenticity or rollback protection. To disable reporting, remove both settings, restart the affected hosts and remove the observation under local retention policy. Do not remove credential or ring files.

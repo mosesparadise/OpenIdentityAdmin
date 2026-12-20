@@ -103,6 +103,7 @@ internal static class ApiCurrentAccess
     {
         ApiReadResource.Audit => AuditRules.Permission,
         ApiReadResource.ConfigurationHealth => DashboardRules.Read,
+        ApiReadResource.KeyInventory => Core.Features.KeyInventory.Inventory.Permission,
         ApiReadResource.Access => AccessRoutes.GrantRead,
         ApiReadResource.Sessions => AccessRoutes.SessionRead,
         ApiReadResource.Applications => ReadPermission,
@@ -123,5 +124,5 @@ internal static class ApiCurrentAccess
 /// <summary>Enumerates fixed management read authority without accepting route-selected permission strings.</summary>
 internal enum ApiReadResource
 {
-    Access, Sessions, Applications, Scopes, Audiences, Users, UserProfile, Roles, RolePermissions, Disablement, AccountDeletion, Unlock, Recovery, Audit, ConfigurationHealth
+    Access, Sessions, Applications, Scopes, Audiences, Users, UserProfile, Roles, RolePermissions, Disablement, AccountDeletion, Unlock, Recovery, Audit, ConfigurationHealth, KeyInventory
 }

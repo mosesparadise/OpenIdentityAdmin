@@ -36,6 +36,7 @@ public sealed class AdministratorUiTests
     [InlineData(RootPath, HtmlType)]
     [InlineData("/session", HtmlType)]
     [InlineData("/configuration-health", HtmlType)]
+    [InlineData("/key-inventory", HtmlType)]
     [InlineData("/admin-assets/app.js", "text/javascript; charset=utf-8")]
     [InlineData("/admin-assets/app.css", "text/css; charset=utf-8")]
     [InlineData("/admin-assets/appearance.js", "text/javascript; charset=utf-8")]

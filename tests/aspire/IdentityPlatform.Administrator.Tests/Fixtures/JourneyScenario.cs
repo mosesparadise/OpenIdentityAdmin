@@ -1,5 +1,6 @@
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Journeys;
+using IdentityPlatform.Infrastructure.Features.Protection;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +18,19 @@ internal sealed class JourneyScenario : IAsyncDisposable
     internal BootstrapDatabase Lease => lease;
     /// <summary>Supplies only synthetic issuer inputs to the owned non-HTTP process driver; callers must never log or serialize them to disk.</summary>
     internal IReadOnlyDictionary<string, string?> IssuerSettings => material.Settings;
+
+    /// <summary>Mount only the disposable public inventory directory in the management resource.</summary>
+    internal void EnableInventory()
+    {
+        const string name = "inventory";
+        const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+        if (!OperatingSystem.IsLinux())
+        {
+            throw new PlatformNotSupportedException();
+        }
+        material.Settings[InventoryFile.Setting] = Directory.CreateDirectory(Path.Combine(material.Root, name), mode).FullName;
+    }
+
     internal FactorClock Clock
     {
         get;

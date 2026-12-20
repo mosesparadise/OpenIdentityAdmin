@@ -537,6 +537,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bff/api/v1/key-inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inspect issuer certificates, configured roles and expiry alerts
+         * @description One designated issuer instance. UTC epoch seconds except expiresAt. Expiring means at most 30 days remain. Configured roles do not assert current validity.
+         */
+        get: operations["GetBrowserKeyInventory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bff/api/v1/retired-applications": {
         parameters: {
             query?: never;
@@ -1323,6 +1343,18 @@ export interface components {
             id: string;
             name: string;
         };
+        CertificateInfo: {
+            certificateSha256: string;
+            keySha256: string;
+            /** Format: int64 */
+            notAfter: number;
+            /** Format: int64 */
+            notBefore: number;
+            /** @enum {string} */
+            purpose: "Signing" | "Encryption" | "Wrapping";
+            /** @enum {string} */
+            role: "Active" | "Staged" | "Retiring";
+        };
         ClaimOption: {
             type: string;
             values: string[];
@@ -1447,6 +1479,20 @@ export interface components {
             jobVersion?: null | string;
             /** @enum {string} */
             reason: "maintenance" | "security" | "configuration";
+        };
+        InventoryEntry: {
+            certificate: components["schemas"]["CertificateInfo"];
+            /** @enum {string} */
+            validity: "NotYetValid" | "Valid" | "Expiring" | "Expired";
+        };
+        InventoryReport: {
+            /** Format: int64 */
+            capturedAt: number;
+            /** Format: date-time */
+            expiresAt: string;
+            items: components["schemas"]["InventoryEntry"][];
+            /** Format: int64 */
+            observedAt: number;
         };
         ProblemDetails: {
             detail?: null | string;
@@ -5610,6 +5656,67 @@ export interface operations {
             };
             /** @description Precondition Required */
             428: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetBrowserKeyInventory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     "Cache-Control": "no-store";
                     [name: string]: unknown;

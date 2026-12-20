@@ -65,9 +65,9 @@ internal sealed class ApplicationHttpFixture(BrowserHttpsFixture environment, Ht
     /// <summary>Owns actual three-host TLS composition and runs the real ceremony before obtaining any protected API credential.</summary>
     internal static async Task<ApplicationHttpFixture> CreateAsync(BootstrapFixture fixture, string provider, ApplicationWriteFault? fault = null, bool managed = false,
         Action<IServiceCollection>? configureIssuer = null, bool workspace = false, Action<IServiceCollection>? configureApi = null, FactorClock? clock = null, bool protectedDocuments = false, BrowserPilotClient? pilot = null, bool recovery = false, string? resetKey = null,
-        Action<IServiceCollection>? configureClient = null)
+        Action<IServiceCollection>? configureClient = null, bool inventory = false)
     {
-        var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, configureClient: configureClient, pilot: pilot, workspace: workspace, applications: true, managed: managed, protectedDocuments: protectedDocuments, recovery: recovery, resetKey: resetKey, clock: clock, configureIssuer: configureIssuer, configureApi: services =>
+        var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, inventory: inventory, configureClient: configureClient, pilot: pilot, workspace: workspace, applications: true, managed: managed, protectedDocuments: protectedDocuments, recovery: recovery, resetKey: resetKey, clock: clock, configureIssuer: configureIssuer, configureApi: services =>
         {
             if (fault is not null)
             {

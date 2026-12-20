@@ -5,6 +5,7 @@ using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Admin.Api.Features.Audit;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
 using IdentityPlatform.Admin.Api.Features.ConfigurationHealth;
+using IdentityPlatform.Admin.Api.Features.KeyInventory;
 using IdentityPlatform.Admin.Api.Features.Roles;
 using IdentityPlatform.Admin.Api.Features.Users;
 using IdentityPlatform.Api.Contracts.Tests.Fixtures;
@@ -21,7 +22,7 @@ namespace IdentityPlatform.Api.Contracts.Tests.Features.Generation;
 public sealed class ApplicationDocumentTests
 {
     private const int QueryFields = 3;
-    private const int PathCount = 49;
+    private const int PathCount = 50;
     private const int MaximumIdentifier = 400;
     private const int MaximumClientId = 100;
     private const int MaximumDisplayName = 200;
@@ -78,7 +79,7 @@ public sealed class ApplicationDocumentTests
         app.MapApplications();
         app.MapGrantRevocations();
         app.MapCatalogue();
-        app.MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth();
+        app.MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth().MapKeyInventory();
         app.MapOpenApi(DocumentPath).WithDocumentPerVersion();
         await app.StartAsync(TestContext.Current.CancellationToken);
         using var client = app.GetTestClient();
