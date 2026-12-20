@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { identifier } from "../Audit/client";
+import { Filters, History, stamp } from "./Inspection";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
 import { type Item, type Page, type Query, read, unavailable } from "./client";
@@ -11,7 +13,6 @@ export function Dashboard({ session, check }: { session: SessionState; check: ()
   return <Results key={session.subject} expires={session.expires} />;
 }
 
-export const stamp = (time: number) => new Date(time * 1000).toISOString().replace("T", " ").replace(".000Z", " UTC");
 const open = (item: Item) => item.issues.filter(issue => issue.resolvedAt === null).length;
 
 function status(item: Item) {
@@ -22,18 +23,34 @@ function status(item: Item) {
 }
 
 function Results({ expires }: { expires: number }) {
-  const [query, load] = useState<Query>({});
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [draft, setDraft] = useState("");
+  const [{ query, cursors }, search] = useState<{ query: Query; cursors: string[] }>({ query: {}, cursors: [] });
+  function edit(message: string) {
+    setResult(undefined);
+    setDraft(message);
+  }
+  function load(next: Query, positions: string[] = []) {
+    heading.current?.focus();
+    if (next.application && !identifier(next.application)) {
+      edit("Enter a nonzero application ID with hyphens, or leave it blank.");
+      return;
+    }
+    edit("");
+    search({ query: { ...next, cursor: positions.at(-1) }, cursors: positions });
+  }
   const [result, setResult] = useState<Page | string>();
   const page = typeof result === "object" ? result : undefined;
   const deadline = Math.min(expires, page ? Date.parse(page.expiresAt) : expires);
   useEffect(() => {
+    if (draft) return;
     const controller = new AbortController();
     setResult(undefined);
     void read(query, controller.signal).then(value => {
       if (!controller.signal.aborted && Date.now() < expires) setResult(value);
     }).catch(() => { if (!controller.signal.aborted) setResult(unavailable); });
     return () => controller.abort();
-  }, [query, expires]);
+  }, [query, expires, draft]);
   useEffect(() => {
     if (!page) return;
     const timer = window.setTimeout(() => setResult("Results expired. Refresh to check access."), Math.max(0, deadline - Date.now()));
@@ -41,10 +58,16 @@ function Results({ expires }: { expires: number }) {
   }, [deadline, page]);
 
   return <section className="applications-card health">
-    <div className="health-line"><h2>Application checks</h2>
-      <Button secondary disabled={!result} onClick={() => load({ ...query })}>Refresh</Button></div>
-    {!result ? <p role="status">Loading checks…</p> : typeof result === "string" ? <p role="alert">{result}</p> :
+    <Filters apply={load} edit={() => edit("Apply filters to update the results.")} />
+    <div className="health-line"><h2 tabIndex={-1} ref={heading}>Application checks</h2>
+      <Button secondary disabled={!result} onClick={() => load(query, cursors)}>Refresh</Button></div>
+    {draft ? <p role="status">{draft}</p> : !result ? <p role="status">Loading checks…</p> : typeof result === "string" ? <p role="alert">{result}</p> :
       <Overview page={result} />}
+    {page && (page.nextCursor || cursors.length > 0) && <nav className="actions" aria-label="Health results">
+      <Button secondary disabled={!cursors.length} onClick={() => load(query, cursors.slice(0, -1))}>Previous page</Button>
+      <span>Page {cursors.length + 1}</span>
+      <Button secondary disabled={!page.nextCursor} onClick={() => load(query, [...cursors, page.nextCursor!])}>Next page</Button>
+    </nav>}
   </section>;
 }
 
@@ -65,6 +88,7 @@ function Overview({ page }: { page: Page }) {
       {item.completedAt !== null && <p>Last checked {stamp(item.completedAt)}</p>}
       {!item.retired && item.leaseUntil !== null && <p>{item.leaseUntil > page.observedAt ? "Check in progress" : "Check interrupted"} · Attempt {item.attempts}</p>}
       {!item.retired && item.dueAt !== null && <p>{item.dueAt <= page.observedAt ? "Due since" : "Next eligible check"} {stamp(item.dueAt)}</p>}
+      <History issues={item.issues} />
     </li>)}</ul>
   </>;
 }

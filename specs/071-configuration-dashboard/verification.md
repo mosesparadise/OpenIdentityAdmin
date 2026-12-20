@@ -31,3 +31,5 @@
 - T015 · API review tightened numeric and reason schemas and clarified revision handling. Native generation, TypeScript generation and drift check, 48 compatibility tests and 72 contract tests passed including Chromium Scalar and Swagger UI. Local viewer prerequisites were the consumer bundle and existing trusted test certificate profile. No TLS override.
 
 - T016 · Reviewed the three capability hints from the same live authorization snapshot and expiry clearing. No new session data or browser credentials. Regenerated both contracts. All 72 contract and 24 focused host tests, code quality and verify_admin_ui.py passed. Browser client module had 100% line, branch and function coverage.
+
+- T017 · Reviewed query changes, focus reset, cursors and narrow-screen details. npm run build, check and test passed including invalid rows, expired observations and cursor binding.

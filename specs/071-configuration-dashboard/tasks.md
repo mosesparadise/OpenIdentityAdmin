@@ -26,7 +26,7 @@
 ## US3 · Investigate in the console
 
 - [x] T016 Add permission-aware dashboard navigation and live results to Admin.Ui/Features.
-- [ ] T017 Add search, health filters, continuation and accessible finding history.
+- [x] T017 Add search, health filters, continuation and accessible finding history.
 - [ ] T018 Open permitted application and audit investigations from a result.
 - [ ] T019 Confirm, perform and refresh a single evaluation in the browser.
 - [ ] T020 Verify the end-to-end journey and document operations in docs/operations/configuration-health.md.

@@ -203,3 +203,14 @@
 .health li { border-top: 1px solid var(--border); padding: 18px 0; }
 .health h3 { font: 600 14px/1.6 ui-monospace, monospace; }
 .health strong { color: var(--accent); font-size: 14px; }
+.health-history summary { width: fit-content; cursor: pointer; font-weight: 600; color: var(--accent); padding: 10px 0; }
+.health-history section { border-left: 3px solid var(--border); padding: 6px 16px; margin-bottom: 12px; }
+.health-history h4 { font-weight: 600; }
+.health-history dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 24px; margin: 10px 0; font-size: 14px; }
+.health-history dt { color: var(--muted); }
+.health-history dd { font-variant-numeric: tabular-nums; }
+.health .actions { flex-wrap: wrap; align-items: center; }
+@media (max-width: 600px) {
+  .health-history dl { grid-template-columns: minmax(0, 1fr); }
+  .health-history dt { margin-top: 6px; }
+}
