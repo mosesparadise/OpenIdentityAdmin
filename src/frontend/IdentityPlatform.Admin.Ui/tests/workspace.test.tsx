@@ -87,3 +87,28 @@ assert.equal(menuAfterResize(true, false, true), true);
 assert.equal(menuAfterResize(true, false, false), false);
 assert.equal(menuAfterResize(true, true, false), true);
 assert.equal(menuAfterResize(false, true, true), false);
+
+import { ApplicationsWorkspace } from "../Features/Applications/Editor/ApplicationsWorkspace";
+
+function entry(session: SessionState, retired = false) {
+  return renderToStaticMarkup(<ApplicationsWorkspace session={session} retired={retired} />);
+}
+
+const active = { kind: "authenticated", subject: "fixture", expires: Date.now() + 60000 } as const;
+for (const [kind, hint] of [
+  ["loading", "Checking your session before you can create"],
+  ["anonymous", "Sign in to create an application."],
+  ["elapsed", "Check your session again before creating"],
+  ["unavailable", "Unable to verify your session"]
+] as const) {
+  const view = entry({ kind });
+  assert.ok(view.includes(hint), kind);
+  assert.match(view, /<button[^>]*disabled=""[^>]*>Create application<\/button>/);
+  assert.match(view, /aria-describedby="create-help"/);
+  assert.match(view, /id="create-help"/);
+}
+const available = entry(active);
+assert.match(available, /Loading applications…/);
+assert.match(available, /Your current permissions are checked when you submit/);
+assert.doesNotMatch(available, /<button[^>]*disabled=""[^>]*>Create application/);
+assert.doesNotMatch(entry(active, true), /create-help|Create application/);
