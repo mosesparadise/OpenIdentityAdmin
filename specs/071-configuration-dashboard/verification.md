@@ -33,3 +33,5 @@
 - T016 · Reviewed the three capability hints from the same live authorization snapshot and expiry clearing. No new session data or browser credentials. Regenerated both contracts. All 72 contract and 24 focused host tests, code quality and verify_admin_ui.py passed. Browser client module had 100% line, branch and function coverage.
 
 - T017 · Reviewed query changes, focus reset, cursors and narrow-screen details. npm run build, check and test passed including invalid rows, expired observations and cursor binding.
+
+- T018 · Reviewed fixed fragment destinations, including retired records, session admission and the exact target passed to fresh reads. UI build, type check and suite passed including destination permissions, fragment rejection and address cleanup.

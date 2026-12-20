@@ -47,3 +47,19 @@ test('Given a dashboard read When access changes Then return only validated same
   globalThis.fetch = async () => reply({});
   assert.equal(await read({}, signal), unavailable);
 });
+
+import { links, target, clearTarget } from './ConfigurationHealth/investigation.mjs';
+test('Given a finding When investigating Then link only allowed records and consume one exact fragment', () => {
+  const fragment = '#application=' + applicationId;
+  assert.deepEqual(links(page, row), { application: '/applications' + fragment, audit: '/audit' + fragment });
+  assert.equal(links(page, { ...row, retired: true }).application, '/retired-applications' + fragment);
+  assert.deepEqual(links({ ...page, canReadAudit: false, canReadApplications: false }, row), { application: undefined, audit: undefined });
+  assert.equal(target(fragment), applicationId);
+  for (const bad of [fragment + '&next=/other', '#other=' + applicationId, '#application=' + empty, '#application=' + applicationId.toUpperCase()])
+    assert.equal(target(bad), undefined);
+  window.location.pathname = '/audit';
+  let call;
+  window.history = { replaceState(...args) { call = args; } };
+  clearTarget();
+  assert.deepEqual(call, [null, '', '/audit']);
+});

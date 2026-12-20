@@ -1,3 +1,4 @@
+import { links } from "./investigation";
 import { useEffect, useRef, useState } from "react";
 import { identifier } from "../Audit/client";
 import { Filters, History, stamp } from "./Inspection";
@@ -89,6 +90,16 @@ function Overview({ page }: { page: Page }) {
       {!item.retired && item.leaseUntil !== null && <p>{item.leaseUntil > page.observedAt ? "Check in progress" : "Check interrupted"} · Attempt {item.attempts}</p>}
       {!item.retired && item.dueAt !== null && <p>{item.dueAt <= page.observedAt ? "Due since" : "Next eligible check"} {stamp(item.dueAt)}</p>}
       <History issues={item.issues} />
+      <Investigation page={page} item={item} />
     </li>)}</ul>
   </>;
+}
+
+function Investigation({ page, item }: { page: Page; item: Item }) {
+  const { application, audit } = links(page, item);
+  if (!application && !audit) return null;
+  return <div className="actions">
+    {application && <a className="text-link" href={application} aria-label={"View application " + item.applicationId}>View application</a>}
+    {audit && <a className="text-link" href={audit} aria-label={"View audit history for " + item.applicationId}>View audit history</a>}
+  </div>;
 }

@@ -1,4 +1,5 @@
 [
   "Given a health observation When validating Then reject unsafe and inconsistent rows",
-  "Given a dashboard read When access changes Then return only validated same-origin observations"
+  "Given a dashboard read When access changes Then return only validated same-origin observations",
+  "Given a finding When investigating Then link only allowed records and consume one exact fragment"
 ]

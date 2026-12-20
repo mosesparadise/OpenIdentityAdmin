@@ -1,3 +1,4 @@
+import { target, clearTarget } from "../ConfigurationHealth/investigation";
 import { useEffect, useRef, useState } from "react";
 import { AuditEvents, AuditReport, stamp } from "./AuditReport";
 import { reportQuery } from "./report";
@@ -46,7 +47,15 @@ function Journals({ expires }: { expires: number }) {
 
 function History({ expires, journal }: { expires: number; journal: Journal }) {
   const { actions, outcomes } = choices(journal);
-  const [search, setSearch] = useState<{ query: Query; cursors: string[] }>({ query: { journal }, cursors: [] });
+  const [initial] = useState(() => journal ? undefined : target(window.location.hash));
+  const targetInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (initial && targetInput.current) {
+      targetInput.current.value = initial;
+      clearTarget();
+    }
+  }, [initial]);
+  const [search, setSearch] = useState<{ query: Query; cursors: string[] }>({ query: { journal, target: initial }, cursors: [] });
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<Page | string>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -108,7 +117,7 @@ function History({ expires, journal }: { expires: number; journal: Journal }) {
       <div><label htmlFor="outcome">Outcome</label><select name="outcome" id="outcome"><option value="">All outcomes</option>
         {outcomes.map(outcome => <option key={outcome}>{outcome}</option>)}</select></div>
       {!journal && <><div><label htmlFor="actor">Actor ID</label><input name="actor" id="actor" aria-describedby="audit-help" spellCheck={false} /></div>
-      <div><label htmlFor="target">Target ID</label><input name="target" id="target" aria-describedby="audit-help" spellCheck={false} /></div></>}
+      <div><label htmlFor="target">Target ID</label><input ref={targetInput} name="target" id="target" aria-describedby="audit-help" spellCheck={false} /></div></>}
       <div className="actions"><Button type="submit">Search</Button><Button type="reset" secondary>Clear filters</Button></div>
     </form>
     <h2 tabIndex={-1} ref={heading}>{report && !draft ? "Audit report" : "Events"}</h2>
