@@ -49,4 +49,26 @@ public sealed class DashboardTests
     [InlineData("rule", "MissingPkce&state=clean")]
     public void Given_InvalidField_When_Parsing_Then_NoQueryIsBuilt(string key, string value) =>
         Assert.Null(DashboardQuery.Parse([new(key, [value])]));
+
+    /// <summary>Check exact expiry, incomplete first attempts, retained results and retirement priority.</summary>
+    [Fact]
+    public void Given_InterruptedAttempt_When_Filtering_Then_LastSuccessAndWorkStateAreIndependent()
+    {
+        const long now = 1000, previous = 900;
+        var item = new DashboardItem(Id, false, Guid.NewGuid(), null, now, now, 1, []);
+        Assert.True(Match(DashboardQuery.Pending));
+        Assert.True(Match(DashboardQuery.Interrupted));
+        Assert.False(Match(DashboardQuery.Running));
+        Assert.False(Match(DashboardQuery.Clean));
+        item = item with { CompletedAt = previous, LeaseUntil = now + 1 };
+        Assert.True(Match(DashboardQuery.Clean));
+        Assert.True(Match(DashboardQuery.Running));
+        item = item with { Retired = true };
+        Assert.True(Match(DashboardQuery.Retired));
+        Assert.False(Match(DashboardQuery.Clean));
+        Assert.False(Match(DashboardQuery.Running));
+
+        // Apply one public state with no rule selection.
+        bool Match(string state) => DashboardStatus.Matches(item, now, new(null, state, null, null, string.Empty));
+    }
 }
