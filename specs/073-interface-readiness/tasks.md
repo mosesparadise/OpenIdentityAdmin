@@ -11,7 +11,7 @@
 - [x] T006 Describe all session states through typed English resources.
 - [x] T007 Externalize session actions and preserve focus during rechecks.
 - [x] T008 Guard resource coverage and prevent raw session and shell labels.
-- [ ] T009 Restore mobile disclosure focus and handle breakpoint changes.
+- [x] T009 Restore mobile disclosure focus and handle breakpoint changes.
 - [ ] T010 Verify the console with keyboard, offline recovery and live sessions.
 
 ## US3 · Issuer sign-in

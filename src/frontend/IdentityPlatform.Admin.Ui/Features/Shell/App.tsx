@@ -7,7 +7,7 @@ import { RolesWorkspace } from "../Roles/RolesWorkspace";
 import { UsersWorkspace } from "../Users/UsersPanel";
 import { CatalogueWorkspace } from "../Catalogue/CatalogueWorkspace";
 import { ApplicationsWorkspace } from "../Applications/Editor/ApplicationsWorkspace";
-import { useState } from "react";
+import { useNavigation } from "./useNavigation";
 import { Icon } from "../../Components/Icon";
 import { ThemeControl } from "./ThemeControl";
 import { SessionPanel } from "../Session/SessionPanel";
@@ -43,17 +43,17 @@ export function Workspace({ documentation, state, check }: ReturnType<typeof use
   const roles = route === "/roles";
   const users = route === "/users";
   const detail = route === "/session";
-  const [menu, setMenu] = useState(false);
+  const { menu, toggle, links, dismiss, change } = useNavigation();
   const page = pages[route];
   const intro = route !== "/" ? introductions[route] : state.kind === "authenticated" ? overview.signedIn :
     state.kind === "anonymous" ? overview.anonymous : undefined;
   document.title = shell.title(page);
   return <div className="workspace">
     <a className="skip-link" href="#main">{shell.skip}</a>
-    <aside className="sidebar">
+    <aside className="sidebar" onKeyDown={dismiss}>
       <a className="brand" href="/" aria-label={shell.home}><span className="brand-mark"><Icon name="shield" /></span><span>{shell.brand}<span className="brand-admin">{shell.brandSuffix}</span></span></a>
-      <button className="menu-toggle" aria-expanded={menu} aria-controls="workspace-navigation" onClick={() => setMenu(!menu)}><Icon name="menu" /><span>{shell.menu}</span></button>
-      <nav id="workspace-navigation" aria-label={shell.workspace} className={menu ? "navigation navigation-open" : "navigation"}>
+      <button ref={toggle} type="button" className="menu-toggle" aria-expanded={menu} aria-controls="workspace-navigation" onClick={change}><Icon name="menu" /><span>{shell.menu}</span></button>
+      <nav ref={links} id="workspace-navigation" aria-label={shell.workspace} className={menu ? "navigation navigation-open" : "navigation"}>
         <p className="nav-label">{shell.workspace}</p>
         {navigation.map(({ path, icon, authenticated }) => !authenticated || state.kind === "authenticated" ?
           <a key={path} href={path} aria-current={path === route ? "page" : undefined}><Icon name={icon} />{pages[path]}</a> : null)}
