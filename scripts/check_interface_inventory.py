@@ -78,7 +78,7 @@ def require_english(resources, keys):
 def require_sign_in(root):
     views = {name: (root / f'{name}.cshtml').read_text(encoding='utf-8-sig') for name in SIGN_IN}
     model = (root / 'Login/Index.cshtml.cs').read_text(encoding='utf-8-sig')
-    resources = ElementTree.parse(root / 'Shared/AccountText.resx').getroot()
+    resources = ElementTree.parse(root / 'AccountText.resx').getroot()
     require_english(resources, account_keys(views, model))
 
 

@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using IdentityPlatform.AuthServer.Features.Accounts.Shared;
 using IdentityPlatform.AuthServer.Features.Pilot;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;

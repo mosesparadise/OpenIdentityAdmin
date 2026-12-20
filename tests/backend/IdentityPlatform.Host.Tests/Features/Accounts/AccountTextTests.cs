@@ -1,4 +1,4 @@
-using IdentityPlatform.AuthServer.Features.Accounts.Shared;
+using IdentityPlatform.AuthServer.Features.Accounts;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 

@@ -1,7 +1,7 @@
 @page "/account/administrator/login"
 @model IdentityPlatform.AuthServer.Features.Accounts.Mfa.LoginModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
-@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Shared.AccountText> Copy
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
 @{ ViewData["Title"] = Copy["AdministratorSignIn"]; }
 <section class="card" aria-labelledby="heading">
   <p class="eyebrow">@Copy["AdministratorAccess"]</p>

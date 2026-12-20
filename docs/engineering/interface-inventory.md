@@ -1,10 +1,10 @@
 # Interface inventory
 
-These are expected states to review for FR-19. A row records scope and does not assert automated or manual acceptance. Run `python3 scripts/check_interface_inventory.py` from the repository root to reconcile routes.
+These are expected states to review for FR-19. A row records scope and does not assert automated or manual acceptance. Run `python3 scripts/check_interface_inventory.py` from the repository root to reconcile routes and the first set of issuer resources.
 
 ## Administrator workspace
 
-React source lives under `src/frontend/IdentityPlatform.Admin.Ui/Features`. All protected screens need loading, signed-out, expired, unavailable, denied and successful observations. Collection review includes no matches, empty results and navigation. Mutations require validation, pending, success, conflict and lost-response states where applicable. The shell and session are the first English resource group. All management workspaces retain a separate content review.
+React source lives under `src/frontend/IdentityPlatform.Admin.Ui/Features`. All protected screens need loading, signed-out, expired, unavailable, denied and successful observations. Collection review includes no matches, empty results and navigation. Mutations require validation, pending, success, conflict and lost-response states where applicable. The shell, overview and session use typed English resources with rendered and source checks. All management workspaces retain a separate content review.
 
 | Surface | Route | Feature | Additional states to inspect |
 | --- | --- | --- | --- |
@@ -23,9 +23,11 @@ React source lives under `src/frontend/IdentityPlatform.Admin.Ui/Features`. All 
 
 ## Issuer account pages
 
-Routes come from AuthServer Features/Accounts. Availability depends on the selected host profile. The text column records the starting point for M09-A. Partial means the view uses a localizer for at least one label. Inline means it had no localizer declaration. Neither value asserts completion. Check the shared layout and partials alongside each page. The shared layout, Browser, Mfa, Enrollment and Login form the first group for externalization.
+Routes come from AuthServer Features/Accounts. Availability depends on the selected host profile. The text column describes the page itself. AccountText indicates the seven pages checked with the common layout and two shared administrator controls. The pilot page model resolves its validation messages through the same resources. Existing passkey links keep their dedicated localizer. Partial indicates some localizer usage and Inline indicates no page-level localizer declaration. Review the remaining 32 pages and their shared controls individually.
 
-| Surface | Route | Razor source | Starting text | States to inspect |
+See the [reproduction and manual review procedure](../../specs/073-interface-readiness/quickstart.md). The next group covers application creation, including validation, errors, one-time disclosure and the trained administrator timing target.
+
+| Surface | Route | Razor source | Text coverage | States to inspect |
 | --- | --- | --- | --- | --- |
 | Razor | `/account/administrator/security/passkeys` | `AdministratorPasskeys/Manage.cshtml` | Partial | Enrollment, verified sign-in, unsupported browser and removal |
 | Razor | `/account/administrator/passkey` | `AdministratorPasskeys/SignIn.cshtml` | Partial | Enrollment, verified sign-in, unsupported browser and removal |
@@ -33,17 +35,17 @@ Routes come from AuthServer Features/Accounts. Availability depends on the selec
 | Razor | `/account/authenticator` | `Authenticator/Manage.cshtml` | Partial | Enrollment, challenge, recovery and one-time codes |
 | Razor | `/account/recover-authenticator` | `Authenticator/Recover.cshtml` | Partial | Enrollment, challenge, recovery and one-time codes |
 | Razor | `/account/verify` | `Authenticator/Verify.cshtml` | Partial | Enrollment, challenge, recovery and one-time codes |
-| Razor | `/account/administrator/browser/login` | `Browser/Login.cshtml` | Partial | Application sign-in, interaction expiry and generic denial |
-| Razor | `/account/administrator/browser/mfa` | `Browser/Mfa.cshtml` | Inline | Application sign-in, interaction expiry and generic denial |
+| Razor | `/account/administrator/browser/login` | `Browser/Login.cshtml` | AccountText | Application sign-in, interaction expiry and generic denial |
+| Razor | `/account/administrator/browser/mfa` | `Browser/Mfa.cshtml` | AccountText | Application sign-in, interaction expiry and generic denial |
 | Razor | `/account/device` | `Devices/Index.cshtml` | Inline | User code, consent, denial and expiration |
-| Razor | `/account/administrator/enrollment` | `Enrollment/Index.cshtml` | Inline | Credentials, setup seed, code verification and single-view codes |
+| Razor | `/account/administrator/enrollment` | `Enrollment/Index.cshtml` | AccountText | Credentials, setup seed, code verification and single-view codes |
 | Razor | `/account/external/callback` | `Federation/Callback.cshtml` | Partial | Provider selection, callback failure and account review |
 | Razor | `/account/external` | `Federation/Start.cshtml` | Partial | Provider selection, callback failure and account review |
-| Razor | `/account/complete` | `Login/Complete.cshtml` | Inline | Password, invalid request, expired interaction and continuation |
-| Razor | `/account/login` | `Login/Index.cshtml` | Inline | Password, invalid request, expired interaction and continuation |
+| Razor | `/account/complete` | `Login/Complete.cshtml` | AccountText | Password, invalid request, expired interaction and continuation |
+| Razor | `/account/login` | `Login/Index.cshtml` | AccountText | Password, invalid request, expired interaction and continuation |
 | Razor | `/account/application/sign-in` | `ManagedApplications/Index.cshtml` | Inline | Managed application login and denied requests |
-| Razor | `/account/administrator/mfa` | `Mfa/Index.cshtml` | Inline | Direct administrator password, code, denial and restart |
-| Razor | `/account/administrator/login` | `Mfa/Login.cshtml` | Partial | Direct administrator password, code, denial and restart |
+| Razor | `/account/administrator/mfa` | `Mfa/Index.cshtml` | AccountText | Direct administrator password, code, denial and restart |
+| Razor | `/account/administrator/login` | `Mfa/Login.cshtml` | AccountText | Direct administrator password, code, denial and restart |
 | Razor | `/account/recovery/confirm-address` | `OrdinaryRecovery/Confirm.cshtml` | Inline | Ownership, address confirmation, expired proof and reset |
 | Razor | `/account/recovery/account` | `OrdinaryRecovery/Owner.cshtml` | Inline | Ownership, address confirmation, expired proof and reset |
 | Razor | `/account/recovery/reset` | `OrdinaryRecovery/Reset.cshtml` | Inline | Ownership, address confirmation, expired proof and reset |

@@ -1,5 +1,17 @@
 # Item reviews and verification
 
+## Acceptance evidence for this increment
+
+| Requirement | Work | Repeatable evidence | Open review |
+| --- | --- | --- | --- |
+| FR-19 | T001–T008, T011–T019 | `InventoryTests`, `verify_admin_ui.py`, `AccountTextTests` and the [state register](../../docs/engineering/interface-inventory.md) cover route drift, shell and session copy, seven issuer pages, two shared controls and the layout. | Management features, other issuer pages and complete state coverage |
+| NFR-09 | T007–T010, T012–T019 | `WorkspaceBrowserTests`, `SessionLoginPresentationBrowserTests` and `LoginBrowserTests` cover keyboard navigation, retries, masking, accessible names, automated accessibility and reflow. | [Manual procedure](quickstart.md), screen reader checks, real zoom, password managers and trained administrator timing |
+| NFR-12 | T009–T010, T013, T019–T020 | Chromium on PostgreSQL and SQL Server passed 8 workspace, 8 administrator presentation and 14 issuer cases including `ContrastExperimentTests`. Existing Chromium login and error baselines were preserved. | Remaining snapshots and the full nightly and release browser matrix |
+
+[Review findings](research.md) led to shared account localization, corrected route-specific guidance, retry and menu focus handling and the provider-backed browser regressions above. The automated results are local evidence. Hosted checks attach to the exact PR revision. No deployment or accessibility certification is implied.
+
+## Per-item record
+
 - T001 · Reviewed all 12 mapped document routes against the BFF allowlist. Spec Kit prerequisites, exact route comparison and negative tests for missing, added and duplicate routes passed.
 
 - T002 · Matched all 39 issuer page routes to source files and documented baseline text handling. Both drift tests passed including malformed directives, renamed pages and exclusion of partials.
@@ -37,3 +49,5 @@
 - T018 · All seven Host cases passed, including both 400 responses without a form or continuation. Reviewed credential clearing, generic denial and local redirects. Retired seven page-model allowances. The quality inventory identified two remaining contrast fixture findings for T019.
 
 - T019 · Reviewed 56 neutral bindings and seeded parity failures. Fixed a shifted submit arrow after eight pixel failures. Rechecked with a private DejaVu Sans fontconfig matching the baseline, unchanged tolerances and localized accessible names. All 14 issuer and eight administrator sign-in Chromium cases passed across both stores, plus seven Host cases, UI verification and code quality. Retired both contrast markup allowances.
+
+- T020 · Full analysis found CA1716 on the public anchor in Shared. Moved the type and neutral file together into Accounts. Locked restore and full build passed with no warnings, as did static controls, formatting, code quality, five architecture and 49 focused Host tests, 2,701 Host inventory, UI verification, three inventory tests, 17 local links and the rerun of all 30 Chromium cases. Reviewed remaining manual gates and kept M09-A partial.

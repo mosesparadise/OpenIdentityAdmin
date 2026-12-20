@@ -26,4 +26,4 @@
 - [x] T019 Check Razor resource resolution and real issuer browser regressions.
 
 ## US4 · Acceptance
-- [ ] T020 Reconcile evidence, operator checks, manual gates and roadmap.
+- [x] T020 Reconcile evidence, operator checks, manual gates and roadmap.
