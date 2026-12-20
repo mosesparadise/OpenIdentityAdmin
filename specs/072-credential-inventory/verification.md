@@ -13,3 +13,5 @@
 - T006 · Reused PrivateStorage with a tighter 16 KiB ceiling, retained the global cap and shortened report expiry to snapshot freshness. Five focused tests passed, including duplicate fields, excess bytes, mode, issuer and clock rejection.
 
 - T007 · Reviewed one-shot startup exclusion and lifetime ordering. All six focused tests passed, including an actual hosted publisher, no pre-start file and safe failure after directory loss.
+
+- T008 · Traced ApiCurrentAccess through the existing source, session, profile and persisted grants. Seven tests passed including issuer path preservation and default Auditor and PlatformAdministrator membership.

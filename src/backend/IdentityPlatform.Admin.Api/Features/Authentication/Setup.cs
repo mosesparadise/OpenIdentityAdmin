@@ -24,7 +24,7 @@ internal static class Setup
         {
             throw new ArgumentException(Invalid);
         }
-        services.AddSingleton(new ApiResourceProfile(callback));
+        services.AddSingleton(new ApiResourceProfile(callback, issuer));
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.AddScoped<NativeOperation>();
         services.AddScoped<UserProfileManager>();
@@ -48,4 +48,4 @@ internal static class Setup
 }
 
 /// <summary>Retains the configured canonical BFF callback used to verify the current registered profile.</summary>
-internal sealed record ApiResourceProfile(string Callback);
+internal sealed record ApiResourceProfile(string Callback, Uri Issuer);
