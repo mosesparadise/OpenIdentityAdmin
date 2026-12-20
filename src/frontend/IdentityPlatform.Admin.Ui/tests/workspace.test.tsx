@@ -112,3 +112,13 @@ assert.match(available, /Loading applications…/);
 assert.match(available, /Your current permissions are checked when you submit/);
 assert.doesNotMatch(available, /<button[^>]*disabled=""[^>]*>Create application/);
 assert.doesNotMatch(entry(active, true), /create-help|Create application/);
+
+import { CreateForm } from "../Features/Applications/Editor/CreateForm";
+
+const form = renderToStaticMarkup(<CreateForm submit={async () => ({})} cancel={() => {}} />);
+assert.match(form, /<select[^>]*id="editor-profile"[^>]*aria-describedby="editor-profile-help"/);
+assert.ok(form.indexOf('id="editor-profile-help"') < form.indexOf('id="editor-clientId"'));
+assert.match(form, /id="editor-profile-help"[^>]*>[^<]*server/);
+assert.deepEqual([...form.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]),
+  ["web", "par-web", "keyed-web", "machine", "keyed-machine", "browser", "native", "device"]);
+assert.match(form, /generated secret is shown once/);
