@@ -1,13 +1,14 @@
 @page "/account/administrator/mfa"
 @model IdentityPlatform.AuthServer.Features.Accounts.Mfa.IndexModel
-@{ ViewData["Title"] = "Verify your authenticator"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Shared.AccountText> Copy
+@{ ViewData["Title"] = Copy["VerifyHeading"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Administrator access</p>
-  <h1 id="heading">Verify your authenticator</h1>
+  <p class="eyebrow">@Copy["AdministratorAccess"]</p>
+  <h1 id="heading">@Copy["VerifyHeading"]</h1>
   @if (Model.Error is not null)
   {
-    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
-    <a href="/account/administrator/login">Start a new sign-in</a>
+    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
+    <a href="/account/administrator/login">@Copy["Restart"]</a>
   }
   else
   {

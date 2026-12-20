@@ -29,3 +29,5 @@
 - T014 · Three compiled Host cases passed including a rendered direct challenge with an independent synthetic locator. Verified unchanged field names, autocomplete, paste guidance and help associations.
 
 - T015 · Reviewed unchanged intent, interaction, antiforgery and restart handling. Four Host cases passed including independently pinned generic denial and application guidance. Real presentation coverage follows in T019.
+
+- T016 · Four Host cases passed including real recovery links, password guidance and the challenge heading. Reviewed passkey links, generic errors, antiforgery and hidden state.

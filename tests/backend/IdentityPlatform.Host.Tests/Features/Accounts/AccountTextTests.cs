@@ -27,6 +27,8 @@ public sealed class AccountTextTests
         Assert.Contains("value=\"system\">System", html, StringComparison.Ordinal);
         if (administrator)
         {
+            Assert.Contains("Continue securely with your password and authenticator.", html, StringComparison.Ordinal);
+            Assert.Contains("href=\"/account/administrator/recovery\">Use a recovery code", html, StringComparison.Ordinal);
             Assert.Contains("data-hide-label=\"Hide password\"", html, StringComparison.Ordinal);
             Assert.Contains(">Show password</button>", html, StringComparison.Ordinal);
             Assert.Contains("autocomplete=\"current-password\"", html, StringComparison.Ordinal);
@@ -40,6 +42,7 @@ public sealed class AccountTextTests
         const string challenge = "/account/administrator/mfa?Interaction=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
         await using var host = await AccountHost.StartAsync(false, true);
         var html = await host.Client.GetStringAsync(challenge, TestContext.Current.CancellationToken);
+        Assert.Contains("id=\"heading\">Verify your authenticator", html, StringComparison.Ordinal);
         Assert.Contains("for=\"code\">Authenticator code", html, StringComparison.Ordinal);
         Assert.Contains("aria-describedby=\"code-help\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"code-help\" class=\"footnote\">Enter the six digits from your authenticator. Pasting is supported.", html, StringComparison.Ordinal);
