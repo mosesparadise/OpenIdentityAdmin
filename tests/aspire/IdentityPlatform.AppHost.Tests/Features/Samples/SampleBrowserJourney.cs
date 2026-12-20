@@ -36,7 +36,7 @@ internal static class SampleBrowserJourney
     private const string ApiScope = "orders.read";
     private const string EmailScope = "sample.email";
     private const string Enter = "Enter";
-    private const string SampleCookie = "__Host-sample-session";
+    internal const string SampleCookie = "__Host-sample-session";
 
     /// <summary>Contrasts current issuer authority denial with offline acceptance of the same still-unexpired server-held token.</summary>
     internal static async Task ChangedPolicyAsync(IPage page)

@@ -51,6 +51,7 @@ public sealed class LocalDemoNavigationTests
         Assert.Contains(provider, new[] { PostgreSql, SqlServer });
         await using var fixture = await LocalDemoNavigationFixture.CreateAsync();
         await RequireUnavailableActionAsync(fixture);
+        await RequireFreshOriginAsync(fixture);
         await RequireTerminalCallbackAsync(fixture);
         await using (var hanging = await fixture.ContextAsync())
         {
@@ -82,6 +83,56 @@ public sealed class LocalDemoNavigationTests
         Assert.EndsWith(NoNavigation, LocalDemoFailureEvidence.Describe(error), StringComparison.Ordinal);
         Assert.True(elapsed.Elapsed >= JoinedNavigationLowerBound, AbandonedNavigation);
         Assert.Equal(0, fixture.Submissions);
+    }
+
+    /// <summary>A healthy response must precede cookie restoration. An HTTP failure or wrong body fails immediately without retry.</summary>
+    private static async Task RequireFreshOriginAsync(LocalDemoNavigationFixture fixture)
+    {
+        const int rejected = 2, total = 3;
+        const string health = SampleBrowserJourney.Address + "health", healthy = "Healthy", invalid = "Unavailable";
+        await using var context = await fixture.ContextAsync();
+        var page = await context.NewPageAsync();
+        var requests = 0;
+        var status = HttpStatusCode.ServiceUnavailable;
+        var body = healthy;
+        await page.RouteAsync(health, async route =>
+        {
+            requests++;
+            await route.FulfillAsync(new()
+            {
+                Status = (int)status,
+                Body = body
+            });
+        });
+        await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireFreshOriginAsync(page));
+        Assert.Equal(1, requests);
+        status = HttpStatusCode.OK;
+        body = invalid;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireFreshOriginAsync(page));
+        Assert.Equal(rejected, requests);
+        body = healthy;
+        await SampleRuntimeScenario.RequireFreshOriginAsync(page);
+        Assert.Equal(total, requests);
+        await RequireRestorationAsync(context, page);
+        Assert.Equal(total, requests);
+    }
+
+    /// <summary>Reject missing replay state and reject a probe attempted after session restoration without sending a request.</summary>
+    private static async Task RequireRestorationAsync(Microsoft.Playwright.IBrowserContext context, Microsoft.Playwright.IPage page)
+    {
+        const string value = "synthetic-sample-session";
+        var cookie = new Microsoft.Playwright.Cookie
+        {
+            Name = SampleBrowserJourney.SampleCookie,
+            Url = SampleBrowserJourney.Address,
+            Value = value,
+            Secure = true,
+            HttpOnly = true
+        };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireRestoredAsync(context, [cookie]));
+        await context.AddCookiesAsync([cookie]);
+        await SampleRuntimeScenario.RequireRestoredAsync(context, [cookie]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireFreshOriginAsync(page));
     }
 
     /// <summary>Requires a failed callback document to end the one-click journey with its status and safe parameter shape.</summary>

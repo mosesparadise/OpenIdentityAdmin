@@ -15,6 +15,11 @@ internal static class SampleRuntimeScenario
     private const string AllowAuthentication = "sample password, MFA and allowed consent";
     private const string Resource = "sample profile and API";
     private const string Isolation = "sample browser isolation";
+    private const string Probe = "fresh sample HTTPS readiness before cookie restoration";
+    private const string Replay = "fresh sample home after cookie restoration";
+    private const string Health = SampleBrowserJourney.Address + "health", Healthy = "Healthy";
+    private const string MissingSession = "The previous sample session was not restored.";
+    private const string NotReady = "Fresh sample browser readiness failed.";
     private const string Restart = "fresh disposable sample run";
     private const string Waiting = "Configure this sample";
     private const string SignedIn = "Signed in as";
@@ -34,7 +39,11 @@ internal static class SampleRuntimeScenario
             await using var fresh = await LocalDemoRuntime.StartAsync(provider, deadline.Token);
             await fresh.WaitForSamplesAsync(deadline.Token);
             await using var replay = await LocalDemoBrowser.CreateAsync(engine);
+            phase = Probe;
+            await RequireFreshOriginAsync(replay.Page);
+            phase = Replay;
             await replay.RestoreAsync(cookies);
+            await RequireRestoredAsync(replay.Context, cookies);
             await SampleConsentNavigation.OpenHomeAsync(replay.Page);
             await replay.Page.GetByText(Waiting, new()
             {
@@ -48,6 +57,34 @@ internal static class SampleRuntimeScenario
         catch (Exception error)
         {
             throw new InvalidOperationException(FailurePrefix + phase + FailureSuffix + LocalDemoFailureEvidence.Describe(error));
+        }
+    }
+
+    /// <summary>Check canonical browser TLS and the new listener once, before introducing credentials from the previous run.</summary>
+    internal static async Task RequireFreshOriginAsync(IPage page)
+    {
+        if ((await page.Context.CookiesAsync()).Count != 0)
+        {
+            throw new InvalidOperationException(NotReady);
+        }
+        var response = await page.GotoAsync(Health);
+        if (response is null || response.Request.RedirectedFrom is not null || response.Url != Health || page.Url != Health ||
+            response.Status != (int)System.Net.HttpStatusCode.OK || await response.TextAsync() != Healthy ||
+            (await page.Context.CookiesAsync()).Count != 0)
+        {
+            throw new InvalidOperationException(NotReady);
+        }
+    }
+
+    /// <summary>Check the old sample session in memory. A discarded cookie cannot prove invalidation on restart.</summary>
+    internal static async Task RequireRestoredAsync(IBrowserContext context, Cookie[] cookies)
+    {
+        var original = cookies.SingleOrDefault(cookie => cookie.Name == SampleBrowserJourney.SampleCookie);
+        var restored = (await context.CookiesAsync(SampleBrowserJourney.Address))
+            .SingleOrDefault(cookie => cookie.Name == SampleBrowserJourney.SampleCookie);
+        if (string.IsNullOrEmpty(original?.Value) || restored is not { Secure: true, HttpOnly: true } || restored.Value != original.Value)
+        {
+            throw new InvalidOperationException(MissingSession);
         }
     }
 
