@@ -58,7 +58,7 @@ public static class AdministratorPermissions
     private static readonly FrozenSet<string> AuditorPermissions = new[]
     {
         "applications.read", "scopes.read", "audiences.read", "users.read", "roles.read",
-        "grants.read", "sessions.read", "audit.read", "configuration.read", "keys.read"
+        "grants.read", "sessions.read", "audit.read", "configuration.read", KeyInventory.Inventory.Permission
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>Gets immutable default bundles keyed by their exact persisted role names.</summary>

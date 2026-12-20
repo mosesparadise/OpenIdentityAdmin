@@ -1,0 +1,27 @@
+# M08-C · [Specification](spec.md) · [Plan](plan.md) · [Evidence](verification.md)
+
+## US1 · Report the loaded issuer inventory
+- [x] T001 Define the finite public inventory contract and existing grant.
+- [ ] T002 Classify certificate validity and expiry boundaries.
+- [ ] T003 Enforce completeness, role limits and public identifier uniqueness.
+- [ ] T004 Project loaded issuer certificates and exercise rotation states.
+- [ ] T005 Publish bounded observations by atomic replacement.
+- [ ] T006 Read strict issuer-bound snapshots and reject stale data.
+- [ ] T007 Register periodic reporting on opted-in serving instances.
+
+## US2 · Protect and document reads
+- [ ] T008 Bind the API resource to the issuer and live keys.read grant.
+- [ ] T009 Map and guard the v1 inventory endpoint.
+- [ ] T010 Check upstream observation integrity and validity in transit.
+- [ ] T011 Map the generation-bound browser read.
+- [ ] T012 Exercise real HTTPS and permission changes on both providers.
+- [ ] T013 Verify both native OpenAPI documents and viewer protection.
+- [ ] T014 Regenerate and check the TypeScript browser contract.
+
+## US3 · Investigate expiry
+- [ ] T015 Build and test console inventory presentation rules.
+- [ ] T016 Add permission-aware navigation and the inventory view.
+- [ ] T017 Support purpose and lifecycle investigation with accessible results.
+- [ ] T018 Surface expiry alerts, ageing and safe refresh.
+- [ ] T019 Verify browser investigation on both providers.
+- [ ] T020 Document operator setup, recovery, verification and remaining gates.
