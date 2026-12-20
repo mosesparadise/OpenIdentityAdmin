@@ -51,4 +51,21 @@ internal static class InventoryFile
             File.Delete(temporary);
         }
     }
+
+    /// <summary>Require a bounded private file, strict schema and a recent report from the exact trusted issuer.</summary>
+    internal static InventoryReport Read(string? directory, Uri issuer, long now, DateTimeOffset expiry)
+    {
+        var root = PrivateStorage.RequireDirectory(directory);
+        var path = PrivateStorage.RequireCredentialFile(Path.Combine(root, Name));
+        var bytes = PrivateStorage.ReadBoundedFile(path, MaximumBytes);
+        var snapshot = ApplicationJson.Parse<InventorySnapshot>(bytes);
+        if (snapshot.Version != Version || snapshot.Issuer != issuer.AbsoluteUri ||
+            !InventoryPolicy.Recent(snapshot.CapturedAt, now) || !InventoryPolicy.Complete(snapshot.Items))
+        {
+            throw new ProtectionMaterialException();
+        }
+        var rows = snapshot.Items.Select(item => new InventoryEntry(item, InventoryValidity.Classify(item, now))).ToArray();
+        var cutoff = DateTimeOffset.FromUnixTimeSeconds(snapshot.CapturedAt).AddSeconds(InventoryPolicy.MaximumAgeSeconds);
+        return new(snapshot.CapturedAt, now, rows, expiry < cutoff ? expiry : cutoff);
+    }
 }

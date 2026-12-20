@@ -38,4 +38,37 @@ public sealed class KeyInventoryFileTests
         Assert.Equal(["purpose", "role", "certificateSha256", "keySha256", "notBefore", "notAfter"],
             fields.Last().Value[0].EnumerateObject().Select(field => field.Name));
     }
+
+    /// <summary>Reject wrong issuer, stale/future time, unsafe modes and ambiguous or oversized documents.</summary>
+    [Fact]
+    public void Given_Snapshot_When_Reading_Then_BindIdentityTimeAndExactSchema()
+    {
+        const string foreign = "https://other.invalid/", duplicate = "{\"version\":1,";
+        const int age = 900, limit = 16_384;
+        if (!OperatingSystem.IsLinux())
+        {
+            throw new PlatformNotSupportedException();
+        }
+        using var fixture = new IssuerMaterialFixture();
+        var root = Directory.CreateDirectory(Path.Combine(fixture.Root, DirectoryName), Private).FullName;
+        var now = DateTimeOffset.UtcNow;
+        using var source = IssuerCredentials.Load(fixture.Configuration, now);
+        var captured = now.ToUnixTimeSeconds();
+        InventoryFile.Publish(root, source.Issuer, captured, IssuerInventory.Project(source));
+        var future = now.AddHours(1);
+        var result = InventoryFile.Read(root, source.Issuer, captured, future);
+        Assert.Equal(captured + age, result.ExpiresAt.ToUnixTimeSeconds());
+        Assert.Equal(3, result.Items.Count);
+        Assert.Equal(now, InventoryFile.Read(root, source.Issuer, captured, now).ExpiresAt);
+        Assert.Throws<ProtectionMaterialException>(() => InventoryFile.Read(root, new(foreign), captured, future));
+        Assert.Throws<ProtectionMaterialException>(() => InventoryFile.Read(root, source.Issuer, captured - 1, future));
+        Assert.Throws<ProtectionMaterialException>(() => InventoryFile.Read(root, source.Issuer, captured + age, future));
+        var file = Assert.Single(Directory.GetFiles(root));
+        File.WriteAllText(file, duplicate + File.ReadAllText(file)[1..]);
+        Assert.Throws<InvalidDataException>(() => InventoryFile.Read(root, source.Issuer, captured, future));
+        File.WriteAllBytes(file, new byte[limit + 1]);
+        Assert.Throws<ProtectionMaterialException>(() => InventoryFile.Read(root, source.Issuer, captured, future));
+        File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.GroupRead);
+        Assert.Throws<ProtectionMaterialException>(() => InventoryFile.Read(root, source.Issuer, captured, future));
+    }
 }

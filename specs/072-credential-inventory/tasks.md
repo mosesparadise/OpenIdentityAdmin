@@ -6,7 +6,7 @@
 - [x] T003 Enforce completeness, role limits and public identifier uniqueness.
 - [x] T004 Project loaded issuer certificates and exercise rotation states.
 - [x] T005 Publish bounded observations by atomic replacement.
-- [ ] T006 Read strict issuer-bound snapshots and reject stale data.
+- [x] T006 Read strict issuer-bound snapshots and reject stale data.
 - [ ] T007 Register periodic reporting on opted-in serving instances.
 
 ## US2 · Protect and document reads

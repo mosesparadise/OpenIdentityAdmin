@@ -9,3 +9,5 @@
 - T004 · Compared the DER and SPKI identifiers with independent fixture values. Excluded the active wrapper from the retained list. Three focused tests and code-quality controls passed after naming test constants.
 
 - T005 · Reviewed Linux directory policy, exclusive creation, flush and atomic rename. Four focused cases passed, including exact public field names and retention after rejected replacement. Simplified the timestamp assertion for the next run.
+
+- T006 · Reused PrivateStorage with a tighter 16 KiB ceiling, retained the global cap and shortened report expiry to snapshot freshness. Five focused tests passed, including duplicate fields, excess bytes, mode, issuer and clock rejection.
