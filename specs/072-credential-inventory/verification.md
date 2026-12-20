@@ -25,3 +25,5 @@
 - T012 · Reviewed fixture isolation and passing only the dedicated directory to the API. Real PostgreSQL and SQL Server journeys passed over HTTPS with the same credential through failure, denial and restoration. Code-quality checks passed after naming expectations and explaining the local wire helper.
 
 - T013 · Checked exact path counts after adding one GET per surface. Four native document tests passed with positive and negative grant projections, closed schemas and visibility checks. Confirmed bounds and integer timestamps in the browser document.
+
+- T014 · Reviewed additive generated schema and operation count. Fixed a shadowed test helper. Type checking, drift, 48 compatibility cases and all 72 local contract cases including Chromium Scalar and Swagger UI passed.
