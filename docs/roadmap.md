@@ -1,12 +1,16 @@
 # Delivery roadmap and task register
 
-## Next — M08-B finding lifecycle
+## Next — M08-B configuration dashboard
 
-Track one durable finding per managed application and rule. Deduplicate repeat observations and resolve only after successful reevaluation. Plan bounded jobs with leased concurrent workers, failure recovery and cleanup, then connect dashboard results to authorized record details.
+Expose the durable issues through authorized, bounded management reads. Distinguish open, resolved, retired and unevaluated applications, show freshness and failed work, and link to permitted records and audit evidence. Include an explicit authorized rerun, browser coverage and accessible light and dark states. Keep key inventory and expiry alerting in M08-C.
+
+## M08-B — Finding lifecycle, 19 December 2026
+
+[FL01–05](../specs/070-finding-lifecycle/tasks.md) add one versioned issue per managed application and rule, deduplication and recurrence, atomic resolution, scheduled claims and recovery with retirement cleanup. The [Worker option](operations/configuration-health.md#schedule-durable-evaluations) defaults to off. Both Platform migrations guard populated history. See the [verification record](../specs/070-finding-lifecycle/verification.md). No environment was enabled for deployment.
 
 ## M08-B — Configuration health checks, 19 December 2026
 
-[CH01–05](../specs/069-configuration-health/tasks.md) cover unsafe redirects, missing PKCE, invalid scope references, expired credentials and excessive token lifetimes. The [operator command](operations/configuration-health.md) reevaluates a page on demand without changing registrations. See the [verification record](../specs/069-configuration-health/verification.md). Durable history and automatic evaluation remain open.
+[CH01–05](../specs/069-configuration-health/tasks.md) cover unsafe redirects, missing PKCE, invalid scope references, expired credentials and excessive token lifetimes. The [operator command](operations/configuration-health.md) reevaluates a page on demand without changing registrations. See the [verification record](../specs/069-configuration-health/verification.md). For persisted results, see the separate Worker procedure above.
 
 ## M08-A — Representative audit workloads, 19 December 2026
 
@@ -1050,7 +1054,7 @@ Prerequisites: milestones 002–007. Every earlier security mutation already inc
 | Task | Deliverable and acceptance |
 | --- | --- |
 | M08-A | Platform and administrator session audit search, bounded reports, restricted exports and opt-in private file delivery with recovery delivered. Queue diagnostics, alerts, recovery drills, read-only retention planning and handoff verification delivered. Independent signed snapshot verification delivered. Downstream forwarding rehearsed against a disposable receiver. Synthetic audit workloads measured on both providers. Reference capacity, production custody, real forwarding activation and retention enforcement remain open. |
-| M08-B | Five on-demand checks implemented. Durable findings and resolution, dashboards, bounded jobs, leased concurrent workers and cleanup remain. |
+| M08-B | Five on-demand checks, durable findings, resolution and leased scheduled evaluations with retirement cleanup implemented. Authorized dashboard and interactive rerun remain. |
 | M08-C | Public certificate/key inventory, active/retiring state and expiry alerts; no private-key UI/export. |
 
 ## Milestone 009 — Production readiness (planned; certification dependency tracked)
@@ -1088,7 +1092,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-10 access visibility/revocation | M06-C | Application jobs in PR124, personal and operator controls in [051](../specs/051-personal-access/verification.md) and managed subject jobs in [052](../specs/052-subject-revocation/verification.md). External logout remains separate. |
 | FR-11 BFF/API protection | M02-A/B/C/D/E | Partial: B3 session flows and protected application/catalogue/assignment/grant operations delivered; refresh activation and remaining management resources stay open |
 | FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts, retention planning and handoff verification delivered. Synthetic recovery, integrity and collector workloads measured. Retention enforcement, production forwarding and broader operational logging remain open |
-| FR-13 rules/dashboard | M08-B | Five rules available via operator command. Persistent lifecycle and dashboard pending. |
+| FR-13 rules/dashboard | M08-B | Five rules and persistent lifecycle implemented. Dashboard and interactive rerun pending. |
 | FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
 | FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Partial: credential/protection adapter |
 | FR-16 API/docs/contracts | M01-F, M04-D | Partial. PR136 delivered the Aspire client/API example. PR147 delivered protected, permission-filtered documentation for the current management resources. T007 records its hosted acceptance. Further resources follow their respective milestones. |

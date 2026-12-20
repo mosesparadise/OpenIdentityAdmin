@@ -8,8 +8,10 @@ internal static class AuditInvestigationIndexes
     internal const string PostgresMigration = "20261218074727_AuditInvestigation", SqlMigration = "20261218074747_AuditInvestigation";
     internal const string PostgresSessions = "20261218115441_SessionAuditInvestigation";
     internal const string SqlSessions = "20261218115459_SessionAuditInvestigation";
+    internal const string PostgresFindings = "20261219230931_ConfigurationFindings";
     internal const string PostgresPlatformDelivery = "20261218133716_AuditDelivery";
     internal const string PostgresSessionsDelivery = "20261218133732_AuditDelivery";
+    internal const string SqlFindings = "20261219230936_ConfigurationFindings";
     internal const string SqlPlatformDelivery = "20261218133748_AuditDelivery";
     internal const string SqlSessionsDelivery = "20261218133802_AuditDelivery";
     private const string Postgres = "PostgreSql", Schema = "platform", Journal = "SecurityAuditIntent";
@@ -26,12 +28,44 @@ internal static class AuditInvestigationIndexes
     internal static Dictionary<string, string[]> Predecessor(string provider, Dictionary<string, string[]> snapshot)
     {
         var pg = provider == Postgres;
+        snapshot = BeforeFindings(provider, snapshot);
         RequireDeliveryIndex(pg, snapshot, Schema);
         var prior = DeviceKeyUpgradeTests.RemoveMigration(snapshot, pg ? PostgresPlatformDelivery : SqlPlatformDelivery, [Ledger]);
         var result = DeviceKeyUpgradeTests.RemoveMigration(prior, pg ? PostgresMigration : SqlMigration, []);
         return CheckIndexes(pg, result, Schema, Journal, Expected);
     }
 
+    /// <summary>Isolate the empty findings migration before testing downgrade of independently populated delivery history.</summary>
+    internal static Dictionary<string, string[]> BeforeFindings(string provider, Dictionary<string, string[]> snapshot) =>
+        DeviceKeyUpgradeTests.RemoveMigration(snapshot, provider == Postgres ? PostgresFindings : SqlFindings, [Issue, Schedule]);
+
+    /// <summary>Compare the round trip including indexes. SQL Server allocates new object IDs to the two recreated tables.</summary>
+    internal static void RequireRecreatedFindings(string provider, Dictionary<string, string[]> before, Dictionary<string, string[]> after)
+    {
+        if (provider != Postgres)
+        {
+            const string indexes = MigrationCompatibilityTests.SqlIndexes;
+            before[indexes] = before[indexes].Select(RecreatedIndex).Order(StringComparer.Ordinal).ToArray();
+            after[indexes] = after[indexes].Select(RecreatedIndex).Order(StringComparer.Ordinal).ToArray();
+        }
+        ConsentPolicyUpgradeTests.RequireSame(before, after);
+    }
+
+    /// <summary>Preserve every field on existing objects and every index definition on the new tables.</summary>
+    private static string RecreatedIndex(string raw)
+    {
+        const int objectId = 2;
+        var fields = JsonSerializer.Deserialize<string?[]>(raw)!;
+        if (fields is [Schema, Issue or Schedule, ..])
+        {
+            Assert.True(int.TryParse(fields[objectId], out _));
+            fields[objectId] = null;
+            return JsonSerializer.Serialize(fields);
+        }
+        return raw;
+    }
+
+    private const string Issue = "ConfigurationIssue", Schedule = "ConfigurationJob";
     private const string Ledger = "AuditDispatch", DueIndex = "IX_AuditDispatch_Journal_DueAt_EventId";
     private static readonly string[] DueKeys = ["Journal", "DueAt", "EventId"];
 

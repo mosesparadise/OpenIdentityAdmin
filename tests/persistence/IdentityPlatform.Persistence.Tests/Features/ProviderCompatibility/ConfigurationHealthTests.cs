@@ -160,7 +160,7 @@ public sealed class ConfigurationHealthTests
     }
 
     /// <summary>Seed independent violations without generating a working credential.</summary>
-    private static (OpenIddictEntityFrameworkCoreApplication App, ApplicationPolicy Policy) Register(PlatformDbContext db)
+    internal static (OpenIddictEntityFrameworkCoreApplication App, ApplicationPolicy Policy) Register(PlatformDbContext db)
     {
         var id = Key();
         var app = new OpenIddictEntityFrameworkCoreApplication

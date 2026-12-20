@@ -31,3 +31,26 @@ The page defaults to zero. Use decimal integers from 0 through 65535 with no sig
 | `ExcessiveTokenLifetime` or `InvalidTokenLifetime` | Restore the issuer defaults. An unsupported, duplicate, nonpositive or malformed lifetime takes precedence over a long duration. The ceilings are 60 seconds for authorization codes, 300 for access, identity and request tokens, 600 for device and user codes, and 28,800 for refresh tokens. |
 
 Run the check again after an authorized correction. The command never changes registrations or stores a finding history. A clean page covers only these five rules. Issuance independently checks the complete descriptor, permitted settings, clock rollback, key approval and grant policy. Passing a lifetime comparison does not authorize an override. If management cannot load the affected registration, escalate to the platform owner for controlled recovery.
+
+## Schedule durable evaluations
+
+The Worker can persist findings independently of the read-only command. It is disabled by default. Enable this only in an authorized environment.
+
+1. Stop older processes for the coordinated schema upgrade. Back up the Platform database and verify recovery. Apply the matching Migrator upgrade for the selected provider. The Platform migration adds `ConfigurationJob` and `ConfigurationIssue`. It leaves the sessions schema and existing registrations unchanged. Downgrade is blocked once either new table contains rows. EF can commit an empty migration downgrade before an older migration refuses to roll back. After an interrupted downgrade, check the applied history before restarting services. Recover from a verified backup or use a reviewed forward fix if necessary.
+2. Use the existing Worker identity and Platform connection. Evaluation needs read access to the same metadata as the diagnostic, read/insert/update on both new tables and delete on `ConfigurationJob` for retirement. Keep database clocks and Worker hosts synchronized. No registration write privilege or issuer key is needed by the evaluator.
+3. Set `ConfigurationHealth__Enabled=true` **only for Worker** and restart it. Keep `ConfigurationHealth__Page` exclusive to Migrator. Each host rejects the other setting. Multiple Worker replicas may run concurrently. To pause evaluation, remove the Worker setting or set it to `false` and restart. Existing rows survive. Stopping evaluation does not disable the diagnostic.
+4. Verify exact schema readiness and monitor the job table for advancing completion times and overdue attempts. Check the fixed Worker warning for incomplete evaluations. Do not move the schedule forward manually. Repair underlying data or connectivity through the authorized owner, then confirm the next successful run. The read-only command can help diagnose a problem immediately but never updates stored findings.
+
+### Schedule and failure behavior
+
+The Worker walks at most 16 policies per page in primary-key order, with a shared 30-second deadline. It pauses five seconds between full pages and one minute after exhaustion or a discovery failure. The cursor restarts at the beginning on restart or exhaustion. A new application behind the cursor waits for the next sweep. Successful evaluations become eligible again after one hour. Completion also depends on sweep duration and deployment load. Monitor lag.
+
+Each claim reserves a 90-second lease before any rule is evaluated. No replica can take over until the next due time. Interrupted or failed evaluations consume an attempt and leave the previous issues unchanged. After three consecutive attempts, the next cycle waits one hour from the third claim. This delay never extends the lease. A successful commit resets the counter. A permanently retired application loses its job after lease expiry. Its findings remain historical and should be excluded from active totals by joining to the current application policy.
+
+### Interpret stored observations
+
+`ConfigurationJob.CompletedAt` is the last successful evaluation, in UTC Unix seconds. An absent or null completion gives no evidence of health. Positive `Attempts` can indicate running, interrupted or unsuccessful work. Check `ClaimedAt` and `DueAt` before investigating a stalled job. An unsupported or noncanonical registration ID must be corrected through the platform owner before scheduling.
+
+`ConfigurationIssue` uses the exact management application ID and a stable rule number. Version 1 maps 1 to redirect safety, 2 to PKCE, 3 to scope references, 4 to expiry and 5 to token lifetime. The last rule can change between invalid and excessive without opening a second issue. `Reason` holds the latest detected rule code. `FirstSeenAt` survives reopening, `OpenedAt` starts the current or latest episode and `LastSeenAt` records the latest detection. `ResolvedAt` stays null while open. `Occurrences` counts each opening once, including the first. This summary does not retain a timeline of every transition.
+
+Resolution requires a successful evaluation of that exact application with the rule clear. After repairs, verify both the completion time and the issue's resolution time. Missing records, a failed page, permanent retirement and a clean report for another application cannot resolve a finding. Restrict access to the same operators who can inspect the affected records.

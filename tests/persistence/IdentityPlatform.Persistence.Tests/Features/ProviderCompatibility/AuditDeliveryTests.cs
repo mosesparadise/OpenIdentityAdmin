@@ -64,7 +64,7 @@ public sealed class AuditDeliveryTests
             Assert.Empty(await AuditLeases.DueAsync(db, AuditJournal.Platform, Now + Hour, token));
             Assert.Empty((await AuditSource.DiscoverAsync(db, AuditJournal.Platform, null, token)).Rows);
             await RequireLateCommitAsync(db, other, token);
-            await RequireGuardAsync(db, provider == Postgres ? AuditInvestigationIndexes.PostgresMigration : AuditInvestigationIndexes.SqlMigration, token);
+            await RequirePlatformGuardAsync(fixture, db, provider);
         }
         finally { directory.Delete(true); }
     }
@@ -164,6 +164,21 @@ public sealed class AuditDeliveryTests
         }
         finally { await bff.StopAsync(token); }
         Assert.True(bff.ExecuteTask?.IsCompleted);
+    }
+
+    /// <summary>EF commits each downgrade separately. Verify the empty findings delta, the blocked ledger step and the exact round trip.</summary>
+    private static async Task RequirePlatformGuardAsync(ManagedSchemaFixture fixture, PlatformDbContext db, string provider)
+    {
+        var current = await fixture.SnapshotAsync(provider);
+        var expected = AuditInvestigationIndexes.BeforeFindings(provider, current);
+        var delivery = provider == Postgres ? AuditInvestigationIndexes.PostgresPlatformDelivery : AuditInvestigationIndexes.SqlPlatformDelivery;
+        await fixture.MigrateAsync(delivery);
+        ConsentPolicyUpgradeTests.RequireSame(expected, await fixture.SnapshotAsync(provider));
+        var prior = provider == Postgres ? AuditInvestigationIndexes.PostgresMigration : AuditInvestigationIndexes.SqlMigration;
+        await RequireGuardAsync(db, prior, fixture.Token);
+        ConsentPolicyUpgradeTests.RequireSame(expected, await fixture.SnapshotAsync(provider));
+        await fixture.MigrateAsync(null);
+        AuditInvestigationIndexes.RequireRecreatedFindings(provider, current, await fixture.SnapshotAsync(provider));
     }
 
     /// <summary>Reject invisible queue states and prove that a populated downgrade preserves every receipt and migration.</summary>

@@ -4,6 +4,7 @@ using IdentityPlatform.Infrastructure.Features.ApplicationGrants;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.Catalogue;
+using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Features.Identity.BrowserCompletion;
 using IdentityPlatform.Infrastructure.Features.Identity.Governance;
 using IdentityPlatform.Infrastructure.Features.Identity.ManagedApplications;
@@ -36,6 +37,8 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         RolePermissionIntent.Configure(builder);
         CatalogueModel.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationPolicyModel.Configure(builder, ProviderOptions.Provider(options).Model);
+        ConfigurationJob.Configure(builder, ProviderOptions.Provider(options).Model);
+        ConfigurationIssue.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationConsentPolicy.Configure(builder, ProviderOptions.Provider(options).Model);
         ApplicationOfflinePolicy.Configure(builder, ProviderOptions.Provider(options).Model);
         DevicePollingWindow.Configure(builder, ProviderOptions.Provider(options).Model);
