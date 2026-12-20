@@ -1,3 +1,5 @@
+using IdentityPlatform.Core.Features.Audit;
+using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using System.Text.Json;
 using IdentityPlatform.Admin.Bff.Features.ConfigurationHealth;
 using IdentityPlatform.Core.Features.Applications;
@@ -135,5 +137,19 @@ public sealed class DashboardTests
         Assert.False(job.Owns(claim, end - 1));
         job.CompleteInteractive(job.Revision, end);
         Assert.False(job.CanEvaluate(claim.Revision, end));
+    }
+
+    /// <summary>Require an independently searchable event without leaking an arbitrary supplied actor.</summary>
+    [Fact]
+    public void Given_CompletedManualCheck_When_Investigating_Then_TheEventUsesReviewedIdentifiers()
+    {
+        const string actor = "8efbc1a7-0cf0-40bf-b477-d73543c0adae", action = "action";
+        var entry = AuditProjection.Platform(EvaluationAudit.Create(actor, Id, 1));
+        Assert.Equal("ApplicationConfigurationEvaluated", entry.Action);
+        Assert.Equal(Id, entry.TargetId);
+        Assert.Equal(actor, entry.ActorId);
+        Assert.True(AuditRules.Public(entry));
+        Assert.NotNull(AuditQuery.Parse([new(action, [entry.Action])]));
+        Assert.Throws<InvalidDataException>(() => EvaluationAudit.Create(Unknown, Id, 1));
     }
 }

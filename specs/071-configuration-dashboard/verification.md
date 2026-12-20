@@ -17,3 +17,5 @@
 - T008 · Reviewed empty, stale and current revisions, exact lease expiry and clock rollback. Fifteen dashboard and nine existing lifecycle tests passed.
 
 - T009 · Reviewed absence of nested saves and shared reconciliation. Both real providers rejected missing transactions, stale revisions and retired records. Saving then rolling back a new evaluation left neither job nor issues. Code-quality checks passed.
+
+- T010 · Reviewed actor, target, generated correlation and fresh no-tracking comparison of persisted audit, schedule and history. Sixteen dashboard tests passed, including search, projection and rejection of untrusted identifiers.

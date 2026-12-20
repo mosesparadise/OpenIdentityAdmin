@@ -16,7 +16,7 @@
 
 - [x] T008 Fence interactive checks against scheduled ownership in ConfigurationJob.cs.
 - [x] T009 Reconcile a targeted check under the caller transaction in ConfigurationEvaluation.cs.
-- [ ] T010 Record and investigate a finite evaluation event in Core/Features/Audit and Infrastructure.
+- [x] T010 Record and investigate a finite evaluation event in Core/Features/Audit and Infrastructure.
 - [ ] T011 Enforce current grants and recent MFA for the Admin.Api evaluation operation.
 - [ ] T012 Expose the conditional Admin API check with finite failures in ConfigurationEndpoint.cs.
 - [ ] T013 Protect the browser check with CSRF and a single downstream write in the BFF.
