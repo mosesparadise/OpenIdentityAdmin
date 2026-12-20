@@ -23,3 +23,13 @@ export const messages = {
     description: "Check your session or sign in again to continue."
   }
 } satisfies Record<SessionState["kind"], { title: string; description: string }>;
+
+export const actions = {
+  account: "Account ID",
+  until: "Session valid until",
+  view: "View session",
+  signOut: "Sign out",
+  signIn: "Sign in",
+  retry: "Check again",
+  check: "Check session"
+};

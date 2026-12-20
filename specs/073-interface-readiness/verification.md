@@ -11,3 +11,5 @@
 - T005 · Reviewed resource bindings and preserved appearance storage identifiers. Rendered skip, home, navigation and theme controls, type checking and generated asset parity passed.
 
 - T006 · Reviewed all five states, passkey guidance and removal of stale account details. Render checks, 11 session tests, type checking and deterministic assets passed.
+
+- T007 · Reviewed heading focus only on user rechecks, with no focus change on background expiry. Render tests passed for the stable target, retry, disabled state and live details. Browser focus verification follows in T010.

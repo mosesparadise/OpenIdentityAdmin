@@ -9,7 +9,7 @@
 - [x] T004 Externalize overview guidance and correct signed-in and passkey copy.
 - [x] T005 Externalize shell controls, appearance and environment labels.
 - [x] T006 Describe all session states through typed English resources.
-- [ ] T007 Externalize session actions and preserve focus during rechecks.
+- [x] T007 Externalize session actions and preserve focus during rechecks.
 - [ ] T008 Guard resource coverage and prevent raw session and shell labels.
 - [ ] T009 Restore mobile disclosure focus and handle breakpoint changes.
 - [ ] T010 Verify the console with keyboard, offline recovery and live sessions.

@@ -57,3 +57,13 @@ assert.match(panel({ kind: "anonymous" }), /registered passkey/);
 const live = panel({ kind: "authenticated", subject: "fixture", expires: Date.now() + 60000 });
 assert.match(live, /You’re signed in/);
 assert.match(live, /class="account-id">fixture</);
+
+for (const state of ["unavailable", "elapsed", "loading"] as const) {
+  const view = panel({ kind: state });
+  assert.match(view, /<h2[^>]*tabindex="-1"[^>]*id="session-state"/i);
+  assert.ok(view.includes(state === "unavailable" ? "Check again" : "Check session"));
+  assert.equal(view.includes('disabled=""'), state === "loading");
+}
+assert.match(live, /href="\/bff\/logout"/);
+assert.match(live, /Session valid until/);
+assert.match(home(true), /View session/);
