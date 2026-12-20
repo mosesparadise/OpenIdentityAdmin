@@ -2,7 +2,7 @@
 
 ## US1 · Inventory
 - [x] T001 Map the React routes to features and expected states with a drift check.
-- [ ] T002 Inventory Razor pages, entry states and resource coverage.
+- [x] T002 Inventory Razor pages, entry states and resource coverage.
 
 ## US2 · Administrator console
 - [ ] T003 Externalize route names and keep overview content on its own route.
