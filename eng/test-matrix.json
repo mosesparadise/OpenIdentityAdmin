@@ -28,7 +28,7 @@
   "profiles": {
     "unit": {
       "Core": 94,
-      "Host": 2680,
+      "Host": 2681,
       "Architecture": 5,
       "AppHost": 118
     },

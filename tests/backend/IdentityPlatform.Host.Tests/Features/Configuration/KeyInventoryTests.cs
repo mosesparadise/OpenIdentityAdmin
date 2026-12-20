@@ -19,4 +19,24 @@ public sealed class KeyInventoryTests
         Assert.Equal("Expiring", InventoryValidity.Classify(Signing, End - 1));
         Assert.Equal("Expired", InventoryValidity.Classify(Signing with { Role = "Retiring" }, End));
     }
+
+    private static readonly CertificateInfo Encryption = Signing with { Purpose = "Encryption", KeySha256 = new('C', 64), CertificateSha256 = new('D', 64) };
+    private static readonly CertificateInfo Wrapping = Signing with { Purpose = "Wrapping", KeySha256 = new('E', 64), CertificateSha256 = new('F', 64) };
+
+    /// <summary>Accept a complete rotation and refuse aliases, missing and impossible records.</summary>
+    [Fact]
+    public void Given_Observation_When_Validating_Then_RequireEveryPurposeAndDistinctPublicKeys()
+    {
+        var extra = Signing with { Role = "Staged", KeySha256 = new('1', 64), CertificateSha256 = new('2', 64) };
+        Assert.True(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra]));
+        Assert.False(InventoryPolicy.Complete([Signing, Encryption, extra]));
+        Assert.False(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra with { Purpose = "Wrapping" }]));
+        Assert.False(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra with { Role = "Active" }]));
+        Assert.False(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra with { KeySha256 = Signing.KeySha256 }]));
+        Assert.False(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra with { CertificateSha256 = new('f', 64) }]));
+        Assert.False(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra with { NotAfter = Start }]));
+        Assert.True(InventoryPolicy.Recent(Start, Start + 899));
+        Assert.False(InventoryPolicy.Recent(Start, Start + 900));
+        Assert.False(InventoryPolicy.Recent(Start, Start - 1));
+    }
 }
