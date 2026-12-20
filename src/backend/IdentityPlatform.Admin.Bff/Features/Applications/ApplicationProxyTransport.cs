@@ -24,6 +24,10 @@ namespace IdentityPlatform.Admin.Bff.Features.Applications;
 /// <summary>Sends one bounded request to the fixed HTTPS API with only the protected session's credential.</summary>
 internal sealed class ApplicationProxyTransport : IDisposable
 {
+    /// <summary>Send one confirmed evaluation to the configured resource.</summary>
+    internal Task<EvaluationReceipt> EvaluateAsync(BrowserAccessCredential access, EvaluationRequest command, CancellationToken token) =>
+        DashboardTransport.EvaluateAsync(client, target, access, command, token);
+
     /// <summary>Read a validated application health page from the fixed management origin.</summary>
     internal Task<DashboardPage> ReadHealthAsync(BrowserAccessCredential access, DashboardQuery query, CancellationToken token) =>
         DirectoryTransport.FetchAsync(client, new UriBuilder(new Uri(target, DashboardRules.ApiPath)) { Query = query.Query }.Uri,

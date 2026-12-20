@@ -1,3 +1,6 @@
+using System.Net;
+using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
+using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
 
@@ -65,4 +68,16 @@ internal static class DashboardTransport
 
     /// <summary>Keep all optional timestamps within the common UTC range.</summary>
     private static bool Time(long? seconds) => seconds is null || seconds >= 0 && seconds <= MaximumTime;
+
+    /// <summary>Rebuild the exact destination, precondition and confirmation from the admitted command.</summary>
+    internal static async Task<EvaluationReceipt> EvaluateAsync(HttpClient client, Uri target, BrowserAccessCredential access,
+        EvaluationRequest command, CancellationToken token)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(target, EvaluationRequest.Path(command.ApplicationId, false)));
+        request.Headers.IfMatch.ParseAdd(command.Version);
+        var bytes = await DirectoryTransport.PostAsync(client, request, access, new EvaluationConfirmation(true), HttpStatusCode.OK, token);
+        var receipt = ApplicationJson.Parse<EvaluationReceipt>(bytes);
+        return receipt.ApplicationId == command.ApplicationId && receipt.ExpiresAt.Offset == TimeSpan.Zero
+            ? receipt : throw new InvalidDataException();
+    }
 }

@@ -1,3 +1,4 @@
+using IdentityPlatform.Core.Features.Directories;
 using IdentityPlatform.Core.Features.Applications;
 
 namespace IdentityPlatform.Core.Features.ConfigurationHealth;
@@ -43,4 +44,4 @@ public sealed record EvaluationConfirmation(bool Confirmed);
 
 /// <summary>Acknowledge a committed evaluation. Read the latest evidence with a new authorized query.</summary>
 /// <example><code>var target = receipt.ApplicationId;</code></example>
-public sealed record EvaluationReceipt(string ApplicationId, DateTimeOffset ExpiresAt);
+public sealed record EvaluationReceipt(string ApplicationId, DateTimeOffset ExpiresAt) : IDirectoryObservation;

@@ -23,3 +23,5 @@
 - T011 · Security review confirmed single consumption and authority revalidation. Kept ambiguous first-insert races as 503 until rollback and refresh, without reclassifying arbitrary write failures. Seventeen dashboard tests and quality controls passed.
 
 - T012 · Reviewed tag reconstruction and no-store handling. Twenty-two dashboard tests passed including missing, wildcard, cross-target, duplicate, unconfirmed and custom-rule requests.
+
+- T013 · Reviewed shared proof and transport extraction. Withdrawal routes retain grant-purpose proof. The check uses application proof, reconstructs the exact request and validates the returned target. All 24 dashboard tests and quality controls passed.

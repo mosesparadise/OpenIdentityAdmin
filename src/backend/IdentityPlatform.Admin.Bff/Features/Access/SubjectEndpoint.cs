@@ -28,7 +28,7 @@ internal static class SubjectEndpoint
             throw new ApplicationProxyRejected(StatusCodes.Status400BadRequest);
         }
         var input = await IdentityWriteRequest.BodyAsync<SubjectRevocation>(http, value => value.Valid());
-        await AccessEndpoint.SendAsync(http, budget, clock, (transport, access, token) => transport.SubjectAsync(access, key, input, token),
+        await IdentityBrowserProof.SendAsync(http, budget, clock, BrowserMutationPurpose.Grants, (transport, access, token) => transport.SubjectAsync(access, key, input, token),
             (review, expiry) => review with { ExpiresAt = expiry }, StatusCodes.Status202Accepted);
     }, AccessEndpoint.Title);
 }

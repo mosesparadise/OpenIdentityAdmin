@@ -1,7 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
-using System.Text.Json;
-using IdentityPlatform.Admin.Bff.Features.Applications;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Core.Features.Access;
@@ -12,13 +9,11 @@ namespace IdentityPlatform.Admin.Bff.Features.Access;
 /// <summary>Sends a fixed bearer-authenticated POST and accepts only an exact matching native withdrawal receipt.</summary>
 internal static class AccessTransport
 {
-    private const string Bearer = "Bearer";
-
     /// <summary>Bounds the response and discards every upstream problem body and unrecognized response.</summary>
     internal static async Task<RevokedAccess> SendAsync(HttpClient client, Uri target, BrowserAccessCredential access, string id, RevokeAccess input, CancellationToken token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(target, AccessRoutes.Api + AccessRoutes.Path(id)));
-        var bytes = await PostAsync(client, request, access, input, HttpStatusCode.OK, token);
+        var bytes = await DirectoryTransport.PostAsync(client, request, access, input, HttpStatusCode.OK, token);
         var receipt = ApplicationJson.Parse<RevokedAccess>(bytes);
         if (receipt.ExpiresAt.Offset != TimeSpan.Zero ||
             receipt.AuthorizationId != id || receipt.Status != AccessRoutes.Revoked)
@@ -26,31 +21,6 @@ internal static class AccessTransport
             throw new InvalidDataException();
         }
         return receipt;
-    }
-
-    /// <summary>Send only the validated command and reject redirects, extraneous headers and unexpected statuses.</summary>
-    internal static async Task<byte[]> PostAsync<T>(HttpClient client, HttpRequestMessage request,
-        BrowserAccessCredential access, T input, HttpStatusCode expected, CancellationToken token)
-    {
-        request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, access.Value);
-        request.Headers.Accept.ParseAdd(IdentityWriteRequest.Json);
-        request.Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(input, ApplicationJson.Options));
-        request.Content.Headers.ContentType = new MediaTypeHeaderValue(IdentityWriteRequest.Json);
-        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
-        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound ||
-            expected == HttpStatusCode.Accepted && response.StatusCode == HttpStatusCode.Conflict)
-        {
-            throw new ApplicationProxyRejected((int)response.StatusCode);
-        }
-        if (response.StatusCode != expected || response.Headers.Location is not null || response.Headers.ETag is not null ||
-            response.Content.Headers.ContentType?.MediaType != IdentityWriteRequest.Json || response.Content.Headers.ContentEncoding.Count != 0 ||
-            response.Content.Headers.ContentLength is < 0 or > ApplicationProjection.MaximumResponseBytes)
-        {
-            throw new InvalidDataException();
-        }
-        await using var stream = await response.Content.ReadAsStreamAsync(token);
-        var bytes = await ApplicationJson.ReadAsync(stream, ApplicationProjection.MaximumResponseBytes, token);
-        return response.Content.Headers.ContentLength is { } length && length != bytes.Length ? throw new InvalidDataException() : bytes;
     }
 
     /// <summary>Constructs a fixed path with canonical escaped values. Never forwards raw browser query data.</summary>

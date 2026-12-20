@@ -1,3 +1,5 @@
+using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
+using BrowserEvaluation = IdentityPlatform.Admin.Bff.Features.ConfigurationHealth.EvaluationEndpoint;
 using System.Text;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Admin.Api.Features.Applications;
@@ -75,5 +77,34 @@ public sealed class DashboardHttpTests
         Assert.Equal(command, EvaluationRequest.Parse(id, command.Version));
         Assert.Throws<System.Text.Json.JsonException>(() => EvaluationRequest.RequireConfirmation(Encoding.UTF8.GetBytes(extended)));
         Assert.Throws<InvalidDataException>(() => EvaluationRequest.RequireConfirmation(Encoding.UTF8.GetBytes(duplicate)));
+    }
+
+    /// <summary>Reject cross-site attempts and absent browser proof before accessing the durable session or issuing a POST.</summary>
+    [Theory]
+    [InlineData("https://admin.example.test", false)]
+    [InlineData("https://other.example.test", true)]
+    public async Task Given_UntrustedBrowserCheck_When_Posting_Then_RejectBeforeCredentialAcquisition(string origin, bool proof)
+    {
+        const string id = "63c6bc70-f79e-47d0-b581-75189c143365", json = "application/json", synthetic = "synthetic";
+        const string issuer = "https://issuer.example.test/", client = "https://admin.example.test/", header = "X-CSRF-TOKEN";
+        const string body = """{"confirmed":true}""";
+        var target = new BrowserSessionDestinations(issuer, client);
+        await using var services = new ServiceCollection().AddLogging().AddSingleton(TimeProvider.System).AddSingleton(target).BuildServiceProvider();
+        var context = new DefaultHttpContext { RequestServices = services };
+        context.Request.Method = HttpMethods.Post;
+        context.Request.Scheme = Scheme;
+        context.Request.Host = new(target.Client.Host);
+        context.Request.Path = EvaluationRequest.Path(id, true);
+        context.Request.Headers.Origin = origin;
+        context.Request.Headers.IfMatch = new EvaluationRequest(id, Guid.Empty).Version;
+        context.Request.ContentType = json;
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        if (proof)
+        {
+            context.Request.Headers[header] = synthetic;
+        }
+        await BrowserEvaluation.EvaluateAsync(context, id);
+        Assert.Equal(400, context.Response.StatusCode);
+        Assert.Equal("no-store", context.Response.Headers.CacheControl.ToString());
     }
 }
