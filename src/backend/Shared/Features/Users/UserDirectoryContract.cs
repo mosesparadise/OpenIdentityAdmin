@@ -21,6 +21,7 @@ internal static class UserDirectoryContract
     internal static void Apply(OpenApiDocument document, bool browser)
     {
         Audit(document, browser);
+        DashboardContract.Apply(document, browser);
         Access(document, browser);
         SubjectContract.Apply(document, browser, Proof);
         RoleCreationContract.Apply(document, browser);

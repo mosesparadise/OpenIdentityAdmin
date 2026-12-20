@@ -27,3 +27,5 @@
 - T013 · Reviewed shared proof and transport extraction. Withdrawal routes retain grant-purpose proof. The check uses application proof, reconstructs the exact request and validates the returned target. All 24 dashboard tests and quality controls passed.
 
 - T014 · Two provider races and two Aspire HTTPS journeys passed without skips. Corrected the malformed JSON fixture to use a parseable unsafe callback. Review separated read-only and evaluate-only denials and moved the lease to the current instant. An overlapping harness startup hit disk limits and was discarded. The final isolated run covered both databases, injected audit failure, correction and stale replay.
+
+- T015 · API review tightened numeric and reason schemas and clarified revision handling. Native generation, TypeScript generation and drift check, 48 compatibility tests and 72 contract tests passed including Chromium Scalar and Swagger UI. Local viewer prerequisites were the consumer bundle and existing trusted test certificate profile. No TLS override.

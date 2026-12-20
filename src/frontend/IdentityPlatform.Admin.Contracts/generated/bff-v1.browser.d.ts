@@ -497,6 +497,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bff/api/v1/configuration-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inspect application checks and finding history
+         * @description Up to ten applications ordered by ID. Use lowercase hyphenated GUIDs. Continue with the original filters. Times except expiresAt are UTC epoch seconds. The lifetime filter includes invalid settings.
+         */
+        get: operations["ListBrowserConfigurationHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bff/api/v1/configuration-health/{id}/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an application configuration check
+         * @description Check the complete fixed rule set for one live application with recent MFA. Refresh after any ambiguous response before deciding whether to check again.
+         */
+        post: operations["EvaluateBrowserConfiguration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bff/api/v1/retired-applications": {
         parameters: {
             query?: never;
@@ -1315,11 +1355,62 @@ export interface components {
             id: string;
             name: string;
         };
+        DashboardIssue: {
+            /** Format: int64 */
+            firstSeenAt: number;
+            /** Format: int64 */
+            lastSeenAt: number;
+            /** Format: int64 */
+            occurrences: number;
+            /** Format: int64 */
+            openedAt: number;
+            /** @enum {string} */
+            reason: "UnsafeRedirect" | "MissingPkce" | "InvalidScopeReference" | "ExpiredCredential" | "ExcessiveTokenLifetime" | "InvalidTokenLifetime";
+            /** Format: int64 */
+            resolvedAt: null | number;
+            /**
+             * Format: int32
+             * @enum {integer}
+             */
+            version: 1;
+        };
+        DashboardItem: {
+            applicationId: string;
+            /** Format: int32 */
+            attempts: number;
+            /** Format: int64 */
+            completedAt: null | number;
+            /** Format: int64 */
+            dueAt: null | number;
+            issues: components["schemas"]["DashboardIssue"][];
+            /** Format: int64 */
+            leaseUntil: null | number;
+            retired: boolean;
+            /** Format: uuid */
+            revision: string;
+        };
+        DashboardPage: {
+            /** Format: date-time */
+            expiresAt: string;
+            items: components["schemas"]["DashboardItem"][];
+            nextCursor: null | string;
+            /** Format: int64 */
+            observedAt: number;
+        };
         DisableUser: {
             /** @enum {boolean} */
             confirmed: true;
             /** @enum {string} */
             reason: "offboarding" | "security";
+        };
+        EvaluationConfirmation: {
+            /** @enum {boolean} */
+            confirmed: true;
+        };
+        EvaluationReceipt: {
+            applicationId: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         GrantAcceptance: {
             job: components["schemas"]["GrantJobView"];
@@ -5092,7 +5183,7 @@ export interface operations {
                 actor?: string;
                 /** @description Use a nonzero lowercase GUID with hyphens (8-4-4-4-12). */
                 target?: string;
-                action?: "AdministratorBundleAssigned" | "AdministratorBundleRemoved" | "AdministratorDisabled" | "AdministratorEnabled" | "AdministratorGrantAdded" | "AdministratorGrantRemoved" | "AdministratorResumed" | "AdministratorSuspended" | "ApplicationCloned" | "ApplicationConsentWithdrawn" | "ApplicationCreated" | "ApplicationDisabled" | "ApplicationEdited" | "ApplicationEnabled" | "ApplicationExternalPreapproved" | "ApplicationFirstPartyDesignated" | "ApplicationGrantRevocationAccepted" | "ApplicationGrantRevocationAdvanced" | "ApplicationGrantRevocationContinued" | "ApplicationGrantRevocationStopped" | "ApplicationGrantRevocationSucceeded" | "ApplicationOfflineApproved" | "ApplicationOfflineWithdrawn" | "ApplicationPublicKeyRegistered" | "ApplicationPublicKeyReplaced" | "ApplicationRetired" | "ApplicationScopesAssigned" | "ApplicationSecretReplaced" | "AssignedToUser" | "AudienceCreated" | "AudienceEdited" | "BrowserLoginDenied" | "BrowserLoginEstablished" | "BrowserLoginReserved" | "BrowserLoginStarted" | "BrowserLogout" | "BrowserLogoutPending" | "BrowserLogoutReturned" | "CatalogueDeleted" | "CatalogueDeletionAdmitted" | "CatalogueDeletionRejected" | "OrdinaryAuthenticatorEnrolled" | "OrdinaryAuthenticatorRecovered" | "OrdinaryAuthenticatorReplaced" | "OrdinaryFederationLinked" | "OrdinaryFederationRemoved" | "OrdinaryPasskeyAdded" | "OrdinaryPasskeyRemoved" | "OrdinaryPasskeyReplaced" | "OrdinaryRecoveryCodesRegenerated" | "OrdinarySessionEnded" | "OrdinarySessionStarted" | "RegistrationCompleted" | "RegistrationRequested" | "RemovedFromUser" | "RoleCreated" | "ScopeCreated" | "ScopeEdited" | "SelfServiceResetRequested" | "TicketCreated" | "TicketRenewed" | "TicketRevoked" | "UserClaimAssigned" | "UserCreated" | "UserDeletionAccepted" | "UserDeletionCompleted" | "UserDeletionPaused" | "UserDeletionResumed" | "UserDisabledForOffboarding" | "UserDisabledForSecurity" | "UserPasswordRecovered" | "UserProfileUpdated" | "UserRecoveryAddressConfirmationRequested" | "UserRecoveryAddressConfirmed" | "UserRecoveryRequested" | "UserRoleAssigned" | "UserRoleRemoved" | "UserUnlocked" | "administrator-browser-attach" | "administrator-browser-audit-link" | "administrator-browser-complete" | "administrator-browser-start" | "administrator-enrollment" | "administrator-factor" | "administrator-logout" | "administrator-passkey-added" | "administrator-passkey-login" | "administrator-passkey-removed" | "administrator-passkey-replaced" | "administrator-password" | "administrator-recovery" | "administrator-regeneration" | "administrator-replacement" | "authorization-decision" | "grant-revoked-account-request" | "grant-revoked-security-review" | "grant-withdrawn" | "machine-token-issued" | "managed-access-client-revoked" | "managed-code-issued" | "managed-consent" | "managed-consent-remembered" | "managed-consent-reused" | "managed-external-sign-in" | "managed-first-party-sign-in" | "managed-mfa" | "managed-offline-approved" | "managed-offline-client-revoked" | "managed-offline-renewed" | "managed-offline-replayed" | "managed-offline-withdrawn" | "managed-password" | "managed-preapproval-denied" | "managed-preapproval-review" | "managed-session-ended" | "managed-token-issued" | "password-verification" | "pilot-initialization" | "session-replacement" | "subject-grants-advanced" | "subject-grants-revoked" | "subject-grants-stopped" | "subject-resume-account-request" | "subject-resume-security-review" | "subject-revoke-account-request" | "subject-revoke-security-review";
+                action?: "AdministratorBundleAssigned" | "AdministratorBundleRemoved" | "AdministratorDisabled" | "AdministratorEnabled" | "AdministratorGrantAdded" | "AdministratorGrantRemoved" | "AdministratorResumed" | "AdministratorSuspended" | "ApplicationCloned" | "ApplicationConfigurationEvaluated" | "ApplicationConsentWithdrawn" | "ApplicationCreated" | "ApplicationDisabled" | "ApplicationEdited" | "ApplicationEnabled" | "ApplicationExternalPreapproved" | "ApplicationFirstPartyDesignated" | "ApplicationGrantRevocationAccepted" | "ApplicationGrantRevocationAdvanced" | "ApplicationGrantRevocationContinued" | "ApplicationGrantRevocationStopped" | "ApplicationGrantRevocationSucceeded" | "ApplicationOfflineApproved" | "ApplicationOfflineWithdrawn" | "ApplicationPublicKeyRegistered" | "ApplicationPublicKeyReplaced" | "ApplicationRetired" | "ApplicationScopesAssigned" | "ApplicationSecretReplaced" | "AssignedToUser" | "AudienceCreated" | "AudienceEdited" | "BrowserLoginDenied" | "BrowserLoginEstablished" | "BrowserLoginReserved" | "BrowserLoginStarted" | "BrowserLogout" | "BrowserLogoutPending" | "BrowserLogoutReturned" | "CatalogueDeleted" | "CatalogueDeletionAdmitted" | "CatalogueDeletionRejected" | "OrdinaryAuthenticatorEnrolled" | "OrdinaryAuthenticatorRecovered" | "OrdinaryAuthenticatorReplaced" | "OrdinaryFederationLinked" | "OrdinaryFederationRemoved" | "OrdinaryPasskeyAdded" | "OrdinaryPasskeyRemoved" | "OrdinaryPasskeyReplaced" | "OrdinaryRecoveryCodesRegenerated" | "OrdinarySessionEnded" | "OrdinarySessionStarted" | "RegistrationCompleted" | "RegistrationRequested" | "RemovedFromUser" | "RoleCreated" | "ScopeCreated" | "ScopeEdited" | "SelfServiceResetRequested" | "TicketCreated" | "TicketRenewed" | "TicketRevoked" | "UserClaimAssigned" | "UserCreated" | "UserDeletionAccepted" | "UserDeletionCompleted" | "UserDeletionPaused" | "UserDeletionResumed" | "UserDisabledForOffboarding" | "UserDisabledForSecurity" | "UserPasswordRecovered" | "UserProfileUpdated" | "UserRecoveryAddressConfirmationRequested" | "UserRecoveryAddressConfirmed" | "UserRecoveryRequested" | "UserRoleAssigned" | "UserRoleRemoved" | "UserUnlocked" | "administrator-browser-attach" | "administrator-browser-audit-link" | "administrator-browser-complete" | "administrator-browser-start" | "administrator-enrollment" | "administrator-factor" | "administrator-logout" | "administrator-passkey-added" | "administrator-passkey-login" | "administrator-passkey-removed" | "administrator-passkey-replaced" | "administrator-password" | "administrator-recovery" | "administrator-regeneration" | "administrator-replacement" | "authorization-decision" | "grant-revoked-account-request" | "grant-revoked-security-review" | "grant-withdrawn" | "machine-token-issued" | "managed-access-client-revoked" | "managed-code-issued" | "managed-consent" | "managed-consent-remembered" | "managed-consent-reused" | "managed-external-sign-in" | "managed-first-party-sign-in" | "managed-mfa" | "managed-offline-approved" | "managed-offline-client-revoked" | "managed-offline-renewed" | "managed-offline-replayed" | "managed-offline-withdrawn" | "managed-password" | "managed-preapproval-denied" | "managed-preapproval-review" | "managed-session-ended" | "managed-token-issued" | "password-verification" | "pilot-initialization" | "session-replacement" | "subject-grants-advanced" | "subject-grants-revoked" | "subject-grants-stopped" | "subject-resume-account-request" | "subject-resume-security-review" | "subject-revoke-account-request" | "subject-revoke-security-review";
                 outcome?: "Accepted" | "Committed" | "Denied" | "Rejected" | "accepted" | "approved-for-native-processing" | "authority" | "clock" | "created" | "denied" | "revoked" | "session-created" | "storage" | "target" | "verified-no-op";
                 from?: string;
                 until?: string;
@@ -5338,6 +5429,184 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListBrowserConfigurationHealth: {
+        parameters: {
+            query?: {
+                application?: string;
+                state?: "open" | "resolved" | "clean" | "unevaluated" | "retired" | "running" | "interrupted";
+                rule?: "UnsafeRedirect" | "MissingPkce" | "InvalidScopeReference" | "ExpiredCredential" | "ExcessiveTokenLifetime";
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EvaluateBrowserConfiguration: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Strong tag formed by quoting the observed applicationId, a period and its revision. Copy revision exactly, including all zeros only when returned. */
+                "If-Match": string;
+                /** @description Use the current application request token from /bff/api/v1/applications/antiforgery. */
+                "X-CSRF-TOKEN": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationConfirmation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationReceipt"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    "Cache-Control": "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            428: {
                 headers: {
                     "Cache-Control": "no-store";
                     [name: string]: unknown;
