@@ -7,3 +7,5 @@
 - T003 · Reproduced overview cards on Access before fixing route selection. The rendered regression, active link and retired page checks, type checks and seven deterministic assets passed. Reviewed authenticated-only link visibility.
 
 - T004 · Reproduced the signed-in prompt error before fixing it. Rendered tests now cover signed-in and anonymous content, passkey guidance and protected documentation links. Type checking and deterministic asset checks passed.
+
+- T005 · Reviewed resource bindings and preserved appearance storage identifiers. Rendered skip, home, navigation and theme controls, type checking and generated asset parity passed.

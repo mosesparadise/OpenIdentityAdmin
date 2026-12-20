@@ -1,4 +1,4 @@
-import { introductions, overview, pages } from "./english";
+import { introductions, overview, pages, shell } from "./english";
 import { KeyInventory } from "../KeyInventory/KeyInventory";
 import { Dashboard } from "../ConfigurationHealth/Dashboard";
 import { AuditWorkspace } from "../Audit/AuditWorkspace";
@@ -47,26 +47,26 @@ export function Workspace({ documentation, state, check }: ReturnType<typeof use
   const page = pages[route];
   const intro = route !== "/" ? introductions[route] : state.kind === "authenticated" ? overview.signedIn :
     state.kind === "anonymous" ? overview.anonymous : undefined;
-  document.title = `${page} · OpenIdentityAdmin`;
+  document.title = shell.title(page);
   return <div className="workspace">
-    <a className="skip-link" href="#main">Skip to content</a>
+    <a className="skip-link" href="#main">{shell.skip}</a>
     <aside className="sidebar">
-      <a className="brand" href="/" aria-label="OpenIdentityAdmin home"><span className="brand-mark"><Icon name="shield" /></span><span>OpenIdentity<span className="brand-admin">Admin</span></span></a>
-      <button className="menu-toggle" aria-expanded={menu} aria-controls="workspace-navigation" onClick={() => setMenu(!menu)}><Icon name="menu" /><span>Navigation</span></button>
-      <nav id="workspace-navigation" aria-label="Workspace" className={menu ? "navigation navigation-open" : "navigation"}>
-        <p className="nav-label">Workspace</p>
+      <a className="brand" href="/" aria-label={shell.home}><span className="brand-mark"><Icon name="shield" /></span><span>{shell.brand}<span className="brand-admin">{shell.brandSuffix}</span></span></a>
+      <button className="menu-toggle" aria-expanded={menu} aria-controls="workspace-navigation" onClick={() => setMenu(!menu)}><Icon name="menu" /><span>{shell.menu}</span></button>
+      <nav id="workspace-navigation" aria-label={shell.workspace} className={menu ? "navigation navigation-open" : "navigation"}>
+        <p className="nav-label">{shell.workspace}</p>
         {navigation.map(({ path, icon, authenticated }) => !authenticated || state.kind === "authenticated" ?
           <a key={path} href={path} aria-current={path === route ? "page" : undefined}><Icon name={icon} />{pages[path]}</a> : null)}
         {documentation && state.kind === "authenticated" && <>
-          <p className="nav-label">API documentation</p>
-          <a href="/docs/scalar/"><Icon name="book" />Scalar</a>
-          <a href="/docs/swagger/index.html"><Icon name="book" />Swagger UI</a>
+          <p className="nav-label">{shell.documentation}</p>
+          <a href="/docs/scalar/"><Icon name="book" />{shell.scalar}</a>
+          <a href="/docs/swagger/index.html"><Icon name="book" />{shell.swagger}</a>
         </>}
       </nav>
-      <div className="sidebar-footer"><span className="environment-dot" /><span>Local development</span></div>
+      <div className="sidebar-footer"><span className="environment-dot" /><span>{shell.environment}</span></div>
     </aside>
     <div className="workspace-body">
-      <header className="topbar"><div className="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{page}</strong></div><ThemeControl /></header>
+      <header className="topbar"><div className="breadcrumb"><span>{shell.workspace}</span><span aria-hidden="true">/</span><strong>{page}</strong></div><ThemeControl /></header>
       <main id="main" tabIndex={-1}>
         <div className="page-heading"><p className="eyebrow">{overview.eyebrow}</p>
           <h1>{route === "/" ? overview.welcome : page}</h1>{intro && <p>{intro}</p>}</div>
@@ -80,7 +80,7 @@ export function Workspace({ documentation, state, check }: ReturnType<typeof use
         </div>}
         {detail && <section className="quiet-note"><Icon name="clock" />
           <div><h2>{overview.detail}</h2><p>{overview.explanation}</p></div></section>}
-        <footer className="page-footer"><a href="/admin-assets/notices.txt">OpenIdentityAdmin · Notices</a><span>Local development · Data is discarded when the run ends</span></footer>
+        <footer className="page-footer"><a href="/admin-assets/notices.txt">{shell.notices}</a><span>{shell.retention}</span></footer>
       </main>
     </div>
   </div>;

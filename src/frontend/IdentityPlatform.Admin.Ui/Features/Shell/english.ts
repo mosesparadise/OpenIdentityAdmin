@@ -36,3 +36,21 @@ export const overview = {
   detail: "Session checks are read-only",
   explanation: "Checking your session does not extend it. When it ends, sign in again. Signing out offers separate local and issuer options."
 };
+
+export const shell = {
+  title: (page: string) => `${page} · OpenIdentityAdmin`,
+  skip: "Skip to content",
+  home: "OpenIdentityAdmin home",
+  brand: "OpenIdentity",
+  brandSuffix: "Admin",
+  menu: "Navigation",
+  workspace: "Workspace",
+  documentation: "API documentation",
+  scalar: "Scalar",
+  swagger: "Swagger UI",
+  environment: "Local development",
+  notices: "OpenIdentityAdmin · Notices",
+  retention: "Local development · Data is discarded when the run ends",
+  appearance: "Appearance",
+  themes: { system: "System", light: "Light", dark: "Dark" }
+};

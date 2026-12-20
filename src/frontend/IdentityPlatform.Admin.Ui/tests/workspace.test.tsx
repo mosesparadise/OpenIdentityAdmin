@@ -27,3 +27,12 @@ assert.doesNotMatch(home(false, true), /href="\/(docs|audit|key-inventory)/);
 assert.doesNotMatch(home(true), /href="\/docs/);
 assert.match(home(true, true), /href="\/docs\/scalar\//);
 assert.match(home(true, true), /href="\/docs\/swagger\//);
+
+const shell = home(false);
+assert.match(shell, /aria-label="OpenIdentityAdmin home"/);
+assert.match(shell, /aria-label="Appearance"/);
+assert.match(shell, /aria-controls="workspace-navigation"/);
+assert.match(shell, /href="#main">Skip to content/);
+for (const [key, name] of Object.entries({ system: "System", light: "Light", dark: "Dark" })) {
+  assert.match(shell, new RegExp(`value="${key}"[^>]*>${name}</option>`));
+}
