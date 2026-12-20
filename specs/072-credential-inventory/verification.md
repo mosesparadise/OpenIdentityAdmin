@@ -15,3 +15,5 @@
 - T007 · Reviewed one-shot startup exclusion and lifetime ordering. All six focused tests passed, including an actual hosted publisher, no pre-start file and safe failure after directory loss.
 
 - T008 · Traced ApiCurrentAccess through the existing source, session, profile and persisted grants. Seven tests passed including issuer path preservation and default Auditor and PlatformAdministrator membership.
+
+- T009 · API review confirmed both host mappings, permission before storage and deadline enforcement. Ten focused cases passed including body, query, no-store and missing bearer checks.

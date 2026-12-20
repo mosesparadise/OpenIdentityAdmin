@@ -6,6 +6,7 @@ using IdentityPlatform.Admin.Api.Features.Audit;
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Admin.Api.Features.Catalogue;
 using IdentityPlatform.Admin.Api.Features.ConfigurationHealth;
+using IdentityPlatform.Admin.Api.Features.KeyInventory;
 using IdentityPlatform.Admin.Api.Features.Documentation;
 using IdentityPlatform.Admin.Api.Features.Roles;
 using IdentityPlatform.Admin.Api.Features.Storage;
@@ -45,7 +46,7 @@ internal static class Setup
             endpoints.MapPlatformHealthEndpoints();
             if (app.ApplicationServices.GetService<ApiResourceProfile>() is not null)
             {
-                endpoints.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth().MapProtectedApiDocument();
+                endpoints.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth().MapKeyInventory().MapProtectedApiDocument();
             }
         });
         return app;
@@ -56,7 +57,7 @@ internal static class Setup
     {
         if (app.Services.GetService<ApiResourceProfile>() is not null)
         {
-            app.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth().MapProtectedApiDocument();
+            app.MapApplications().MapGrantRevocations().MapCatalogue().MapUsers().MapRoles().MapAccess().MapAudit().MapConfigurationHealth().MapKeyInventory().MapProtectedApiDocument();
         }
         return app.MapPlatformHealthEndpoints();
     }

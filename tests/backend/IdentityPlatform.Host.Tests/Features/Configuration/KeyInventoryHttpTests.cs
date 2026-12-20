@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+using InventoryApi = IdentityPlatform.Admin.Api.Features.KeyInventory.Setup;
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Core.Features.Identity.Permissions;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,5 +21,28 @@ public sealed class KeyInventoryHttpTests
         Assert.Equal(callback, profile.Callback);
         Assert.Equal(["Auditor", "PlatformAdministrator"], AdministratorPermissions.Bundles
             .Where(pair => pair.Value.Contains(permission)).Select(pair => pair.Key).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>Reject caller-selected issuers and hidden request bodies before attempting a protected read.</summary>
+    [Theory]
+    [InlineData("?issuer=other", false, 400)]
+    [InlineData("", true, 400)]
+    [InlineData("", false, 401)]
+    public async Task Given_UntrustedRequest_When_Reading_Then_RejectBeforeAccessingInventory(string query, bool body, int status)
+    {
+        const string scheme = "https", route = "/api/v1/key-inventory";
+        await using var services = new ServiceCollection().AddLogging().AddSingleton(TimeProvider.System).BuildServiceProvider();
+        var context = new DefaultHttpContext { RequestServices = services };
+        context.Request.Method = HttpMethods.Get;
+        context.Request.Scheme = scheme;
+        context.Request.Path = route;
+        context.Request.QueryString = new(query);
+        if (body)
+        {
+            context.Request.Body = new MemoryStream([1]);
+        }
+        await InventoryApi.ReadAsync(context);
+        Assert.Equal(status, context.Response.StatusCode);
+        Assert.Equal("no-store", context.Response.Headers.CacheControl.ToString());
     }
 }
