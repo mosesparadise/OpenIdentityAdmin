@@ -17,6 +17,7 @@ internal static class AdministratorUiAssets
     private const string RetiredApplications = "/retired-applications";
     private const string Scopes = "/scopes";
     private const string Audit = "/audit";
+    private const string Dashboard = "/configuration-health";
     private const string Access = "/grants";
     private const string Roles = "/roles";
     private const string Users = "/users";
@@ -98,6 +99,7 @@ internal static class AdministratorUiAssets
             [Users] = document,
             [Roles] = document,
             [Audit] = document,
+            [Dashboard] = document,
             [Access] = document,
             [Prefix + AppScript] = Read(AppScript, JavaScript),
             [Prefix + AppStyle] = Read(AppStyle, Css),

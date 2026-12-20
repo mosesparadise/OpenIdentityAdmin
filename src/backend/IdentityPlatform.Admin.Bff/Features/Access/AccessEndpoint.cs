@@ -1,10 +1,6 @@
 using IdentityPlatform.Admin.Bff.Features.Applications;
-using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Core.Features.Access;
-using IdentityPlatform.Core.Features.Applications;
-using IdentityPlatform.Core.Features.Directories;
-using Microsoft.AspNetCore.Antiforgery;
 
 namespace IdentityPlatform.Admin.Bff.Features.Access;
 
@@ -32,33 +28,9 @@ internal static class AccessEndpoint
     {
         RequireTarget(http, HttpMethod.Post, AccessRoutes.Browser + (AccessRoutes.Path(id) ?? throw new ApplicationProxyRejected(StatusCodes.Status400BadRequest)));
         var input = await IdentityWriteRequest.BodyAsync<RevokeAccess>(http, value => value.Valid());
-        await SendAsync(http, budget, clock, (transport, access, token) => transport.RevokeAccessAsync(access, id, input, token),
+        await IdentityBrowserProof.SendAsync(http, budget, clock, BrowserMutationPurpose.Grants, (transport, access, token) => transport.RevokeAccessAsync(access, id, input, token),
             (result, expiry) => result with { ExpiresAt = expiry }, StatusCodes.Status200OK);
     }, Title);
-
-    /// <summary>Keep the browser generation, antiforgery validation and deadline common to both withdrawal commands.</summary>
-    internal static async Task SendAsync<T>(HttpContext http, ApplicationReadBudget budget, TimeProvider clock,
-        Func<ApplicationProxyTransport, BrowserAccessCredential, CancellationToken, Task<T>> send,
-        Func<T, DateTimeOffset, T> restrict, int status) where T : IDirectoryObservation
-    {
-        var state = await IdentityBrowserProof.CurrentAsync(http, clock, budget, BrowserMutationPurpose.Grants);
-        http.Features.Set(state.Binding);
-        await http.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(http);
-        budget.RequireCurrent();
-        if (state.Expiry(clock.GetUtcNow()) is null)
-        {
-            throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
-        }
-        var result = await send(http.RequestServices.GetRequiredService<ApplicationProxyTransport>(), state.Access, budget.Token);
-        var current = await IdentityBrowserProof.CurrentAsync(http, clock, budget, BrowserMutationPurpose.Grants);
-        if (!state.Same(current))
-        {
-            throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
-        }
-        var now = clock.GetUtcNow();
-        var receipt = restrict(result, DirectoryProxy.Deadline(result.ExpiresAt, state.Expiry(now), current.Expiry(now), now));
-        await ApplicationMutationBoundary.WriteAsync(http, receipt, status, budget, () => receipt.ExpiresAt > clock.GetUtcNow());
-    }
 
     /// <summary>Issues the request token for the single, literal grant proof route.</summary>
     internal static Task TokenAsync(HttpContext http) => IdentityBrowserProof.TokenAsync(http, BrowserMutationPurpose.Grants, context =>

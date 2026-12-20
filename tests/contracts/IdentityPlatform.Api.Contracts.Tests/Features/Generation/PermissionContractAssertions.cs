@@ -46,6 +46,7 @@ internal static class PermissionContractAssertions
     internal static void Require(JsonObject original, bool browser)
     {
         var source = original.ToJsonString();
+        RequireDashboard(original, browser);
         var path = browser ? Bff : Api;
         var read = Project(original, Read);
         Assert.NotNull(read[Paths]?[path]?[Get]);
@@ -160,4 +161,20 @@ internal static class PermissionContractAssertions
     /// <summary>Creates an independent test permission snapshot for each projection of the same source.</summary>
     private static JsonObject Project(JsonObject source, params string[] grants) =>
         PermissionContract.Create(source, grants.ToFrozenSet(StringComparer.Ordinal));
+
+    /// <summary>Require independent read visibility and both grants to expose the write and confirmation schema.</summary>
+    private static void RequireDashboard(JsonObject original, bool browser)
+    {
+        const string view = "configuration.read", evaluate = "configuration.evaluate", confirmation = "EvaluationConfirmation";
+        const string api = "/api/v1/configuration-health", proxy = "/bff/api/v1/configuration-health", suffix = "/{id}/evaluations";
+        var root = browser ? proxy : api;
+        var reader = Project(original, view);
+        Assert.NotNull(reader[Paths]?[root]?[Get]);
+        Assert.Null(reader[Paths]?[root + suffix]);
+        Assert.Null(reader[Components]?[Schemas]?[confirmation]);
+        Assert.Null(Project(original, evaluate)[Paths]?[root + suffix]);
+        var writer = Project(original, view, evaluate);
+        Assert.NotNull(writer[Paths]?[root + suffix]?[Post]);
+        Assert.NotNull(writer[Components]?[Schemas]?[confirmation]);
+    }
 }

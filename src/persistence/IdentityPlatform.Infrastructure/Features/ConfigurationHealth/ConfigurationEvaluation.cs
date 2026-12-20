@@ -1,4 +1,5 @@
 using System.Data;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -90,6 +91,46 @@ internal static class ConfigurationEvaluation
         return true;
     }
 
+    /// <summary>Stage one full result in an existing write transaction. The caller owns the atomic audit save and final commit.</summary>
+    internal static async Task<EvaluationOutcome> StageAsync(PlatformDbContext db, EvaluationRequest request, TimeProvider clock, CancellationToken token)
+    {
+        ConfigurationReport.RequireIdentifier(request.ApplicationId);
+        if (db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException();
+        }
+        var id = request.ApplicationId;
+        var policy = await db.Set<ApplicationPolicy>().AsNoTracking().SingleOrDefaultAsync(row => row.ApplicationId == id, token);
+        if (policy is null || policy.Retired || policy.ApplicationId != id)
+        {
+            return EvaluationOutcome.Unavailable;
+        }
+        var job = await db.Set<ConfigurationJob>().SingleOrDefaultAsync(row => row.ApplicationId == id, token);
+        var now = clock.GetUtcNow().ToUnixTimeSeconds();
+        if (job is not null && job.ApplicationId != id)
+        {
+            throw new InvalidDataException();
+        }
+        if ((job?.Revision ?? Guid.Empty) != request.Revision)
+        {
+            return EvaluationOutcome.Stale;
+        }
+        job ??= db.Add(new ConfigurationJob { ApplicationId = id }).Entity;
+        if (!job.CanEvaluate(request.Revision, now))
+        {
+            return EvaluationOutcome.Busy;
+        }
+        var result = (await ConfigurationReport.EvaluateAsync(db, [policy], now, token)).Single();
+        await ReconcileAsync(db, result, now, token);
+        var completed = clock.GetUtcNow().ToUnixTimeSeconds();
+        if (completed < now)
+        {
+            throw new InvalidOperationException();
+        }
+        job.CompleteInteractive(request.Revision, completed);
+        return EvaluationOutcome.Staged;
+    }
+
     /// <summary>Reconcile one explicit result, including a successful empty rule set. Never infer health from absence in a page.</summary>
     private static async Task ReconcileAsync(PlatformDbContext db, ConfigurationFinding result, long now, CancellationToken token)
     {
@@ -109,4 +150,10 @@ internal static class ConfigurationEvaluation
             db.Add(ConfigurationIssue.Open(result.ApplicationId, reason, now));
         }
     }
+}
+
+/// <summary>Only staged work may be persisted alongside the sanitized administrator event.</summary>
+internal enum EvaluationOutcome
+{
+    Unavailable, Stale, Busy, Staged
 }

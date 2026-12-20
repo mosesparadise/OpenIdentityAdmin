@@ -20,6 +20,7 @@ public sealed record AuditPage([property: MaxLength(ApplicationListQuery.Maximum
 /// <summary>Limits both management surfaces to reviewed security vocabulary. New event kinds remain concealed until reviewed.</summary>
 internal static class AuditRules
 {
+    internal const string ConfigurationEvaluated = "ApplicationConfigurationEvaluated";
     internal const string Permission = "audit.read", Route = "/audit-events";
     internal const string ApiPath = "/api/v1" + Route, BrowserPath = "/bff" + ApiPath;
     internal const string Withheld = "withheld";
@@ -40,7 +41,7 @@ internal static class AuditRules
         "session-created", "approved-for-native-processing", "verified-no-op", "created", "authority", "target", "storage", "clock" }.ToFrozenSet(StringComparer.Ordinal);
     internal static readonly FrozenSet<string> Actions = new[]
     {
-        "ApplicationCreated", "ApplicationEdited", "ApplicationPublicKeyRegistered", "ApplicationPublicKeyReplaced", "ApplicationSecretReplaced",
+        ConfigurationEvaluated, "ApplicationCreated", "ApplicationEdited", "ApplicationPublicKeyRegistered", "ApplicationPublicKeyReplaced", "ApplicationSecretReplaced",
         "ApplicationDisabled", "ApplicationEnabled", "ApplicationScopesAssigned", "ApplicationCloned", "ApplicationRetired",
         "ApplicationGrantRevocationAccepted", "ApplicationGrantRevocationContinued", "ApplicationGrantRevocationAdvanced",
         "ApplicationGrantRevocationSucceeded", "ApplicationGrantRevocationStopped", "ApplicationOfflineApproved", "ApplicationOfflineWithdrawn",

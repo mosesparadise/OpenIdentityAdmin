@@ -1,5 +1,7 @@
 using IdentityPlatform.Admin.Bff.Features.Applications;
+using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Directories;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace IdentityPlatform.Admin.Bff.Features.Directories;
@@ -30,5 +32,29 @@ internal static class IdentityBrowserProof
         var state = await ApplicationBrowserState.ReadAsync(http, clock, purpose);
         budget.RequireCurrent();
         return state?.Expiry(clock.GetUtcNow()) is not null ? state : throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
+    }
+
+    /// <summary>Keep the browser generation, antiforgery validation and deadline common to authenticated writes.</summary>
+    internal static async Task SendAsync<T>(HttpContext http, ApplicationReadBudget budget, TimeProvider clock, BrowserMutationPurpose purpose,
+        Func<ApplicationProxyTransport, BrowserAccessCredential, CancellationToken, Task<T>> send,
+        Func<T, DateTimeOffset, T> restrict, int status) where T : IDirectoryObservation
+    {
+        var state = await IdentityBrowserProof.CurrentAsync(http, clock, budget, purpose);
+        http.Features.Set(state.Binding);
+        await http.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(http);
+        budget.RequireCurrent();
+        if (state.Expiry(clock.GetUtcNow()) is null)
+        {
+            throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
+        }
+        var result = await send(http.RequestServices.GetRequiredService<ApplicationProxyTransport>(), state.Access, budget.Token);
+        var current = await IdentityBrowserProof.CurrentAsync(http, clock, budget, purpose);
+        if (!state.Same(current))
+        {
+            throw new ApplicationProxyRejected(StatusCodes.Status401Unauthorized);
+        }
+        var now = clock.GetUtcNow();
+        var receipt = restrict(result, DirectoryProxy.Deadline(result.ExpiresAt, state.Expiry(now), current.Expiry(now), now));
+        await ApplicationMutationBoundary.WriteAsync(http, receipt, status, budget, () => receipt.ExpiresAt > clock.GetUtcNow());
     }
 }

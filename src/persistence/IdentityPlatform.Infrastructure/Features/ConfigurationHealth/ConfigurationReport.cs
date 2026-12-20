@@ -1,4 +1,5 @@
 using System.Data;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Database;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
@@ -17,7 +18,6 @@ internal sealed record ConfigurationReport(long ObservedAt, int Page, int Examin
 {
     internal const int PageSize = 16, MaximumPage = 65535;
     private const int Callbacks = RegistrationCheck.CallbackLimit + 1, Metadata = RegistrationCheck.MetadataLimit + 1;
-    private const string IdentifierFormat = "D";
 
     /// <summary>Obtain a consistent local view without writes. An orphan, aliased key or failed dependency read prevents a partial report.</summary>
     internal static async Task<ConfigurationReport> ReadAsync(PlatformDbContext db, int page, TimeProvider clock, CancellationToken token)
@@ -42,7 +42,7 @@ internal sealed record ConfigurationReport(long ObservedAt, int Page, int Examin
     /// <summary>Generated keys have one canonical representation. Do not copy arbitrary identifiers to reports or persisted schedules.</summary>
     internal static void RequireIdentifier(string id)
     {
-        if (!Guid.TryParseExact(id, IdentifierFormat, out var key) || key == Guid.Empty || id != key.ToString())
+        if (!DashboardRules.Identifier(id))
         {
             throw new InvalidDataException();
         }

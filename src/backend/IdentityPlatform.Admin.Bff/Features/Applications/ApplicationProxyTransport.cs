@@ -5,6 +5,7 @@ using IdentityPlatform.Admin.Bff.Features.ApplicationGrants;
 using IdentityPlatform.Admin.Bff.Features.Audit;
 using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Admin.Bff.Features.Catalogue;
+using IdentityPlatform.Admin.Bff.Features.ConfigurationHealth;
 using IdentityPlatform.Admin.Bff.Features.Directories;
 using IdentityPlatform.Admin.Bff.Features.Documentation;
 using IdentityPlatform.Admin.Bff.Features.Roles;
@@ -13,6 +14,7 @@ using IdentityPlatform.Core.Features.Access;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Audit;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
 using Microsoft.AspNetCore.WebUtilities;
@@ -22,6 +24,15 @@ namespace IdentityPlatform.Admin.Bff.Features.Applications;
 /// <summary>Sends one bounded request to the fixed HTTPS API with only the protected session's credential.</summary>
 internal sealed class ApplicationProxyTransport : IDisposable
 {
+    /// <summary>Send one confirmed evaluation to the configured resource.</summary>
+    internal Task<EvaluationReceipt> EvaluateAsync(BrowserAccessCredential access, EvaluationRequest command, CancellationToken token) =>
+        DashboardTransport.EvaluateAsync(client, target, access, command, token);
+
+    /// <summary>Read a validated application health page from the fixed management origin.</summary>
+    internal Task<DashboardPage> ReadHealthAsync(BrowserAccessCredential access, DashboardQuery query, CancellationToken token) =>
+        DirectoryTransport.FetchAsync(client, new UriBuilder(new Uri(target, DashboardRules.ApiPath)) { Query = query.Query }.Uri,
+            access, bytes => DashboardTransport.Parse(bytes, query), token);
+
     /// <summary>Request one authenticated platform audit page at the fixed management origin.</summary>
     internal Task<AuditPage> ReadAuditAsync(BrowserAccessCredential access, AuditQuery query, CancellationToken token) =>
         AuditTransport.ReadAsync(client, target, access, query, token);

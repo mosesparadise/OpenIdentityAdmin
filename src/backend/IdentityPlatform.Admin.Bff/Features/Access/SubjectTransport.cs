@@ -20,7 +20,7 @@ internal static class SubjectTransport
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(target, AccessRoutes.Api + SubjectQuery.Route));
         request.Headers.Add(GrantRevocationRules.KeyHeader, key.ToString());
-        var bytes = await AccessTransport.PostAsync(client, request, access, input, HttpStatusCode.Accepted, token);
+        var bytes = await DirectoryTransport.PostAsync(client, request, access, input, HttpStatusCode.Accepted, token);
         return Parse(bytes, input.Subject, input.ResumeJobId, true);
     }
 

@@ -2,6 +2,7 @@ using IdentityPlatform.Admin.Api.Features.Access;
 using IdentityPlatform.Admin.Api.Features.Authentication;
 using IdentityPlatform.Core.Features.ApplicationGrants;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Core.Features.Identity.Authentication;
 using IdentityPlatform.Core.Features.Roles;
 using IdentityPlatform.Core.Features.Users;
@@ -56,6 +57,14 @@ internal sealed class ApiMutationAuthority
         this.source = source;
         this.deadline = deadline;
         started = scope.Owner.Clock.GetUtcNow();
+    }
+
+    /// <summary>Require current health visibility and evaluation authority within the original recent-MFA window.</summary>
+    internal static async Task<ApiMutationAuthority> AcquireEvaluationAsync(ProtocolStorageScope scope, ProtocolAdmissionOwnership ownership,
+        ApiIdentity identity, EvaluationRequest command, string callback, CancellationToken token)
+    {
+        var observation = await ObserveAsync(scope, ownership, identity, DashboardRules.Evaluate, true, callback, token, DashboardRules.Read);
+        return new(scope, ownership, identity, command, callback, observation.Source, observation.Deadline, DashboardRules.Evaluate, true, DashboardRules.Read);
     }
 
     /// <summary>Admits only the action's current persisted grant and original source/native deadlines after acquiring declared locks.</summary>

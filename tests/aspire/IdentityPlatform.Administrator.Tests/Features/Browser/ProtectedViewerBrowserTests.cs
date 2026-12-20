@@ -39,7 +39,7 @@ public sealed class ProtectedViewerBrowserTests(BootstrapFixture fixture)
     private const string Sidebar = ".t-doc__sidebar";
     private const string BrowserDocument = "/openapi/bff-v1.json";
     private const string AdminDocument = "/openapi/v1.json";
-    private static readonly string[] AccessOperations = ["/audit-events", "/authorizations", "/authorizations/{id}/revoke", "/tokens", "/sessions", "/subject-revocations"];
+    private static readonly string[] AccessOperations = ["/configuration-health", "/configuration-health/{id}/evaluations", "/audit-events", "/authorizations", "/authorizations/{id}/revoke", "/tokens", "/sessions", "/subject-revocations"];
     private const string BrowserCollection = "/bff/api/v1/applications";
     private const string AdminCollection = "/api/v1/applications";
     private const string Paths = "paths";

@@ -1,6 +1,7 @@
+import { target, clearTarget } from "../../ConfigurationHealth/investigation";
 import { ConsentPanel } from "./Consent/ConsentPanel";
 import { isKeyedProfile, keyedWebProfile } from "./input";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "../../../Components/Button";
 import type { SessionState } from "../../Session/observation";
 import { ApplicationsPanel } from "../ApplicationsPanel";
@@ -18,6 +19,13 @@ import { GrantPanel } from "./Grants/GrantPanel";
 /** Keeps create/details navigation in ephemeral memory on the existing native Aspire Applications route. */
 export function ApplicationsWorkspace({ session, retired = false }: { session: SessionState; retired?: boolean }) {
   const { state, owner } = useEditor(session);
+  useEffect(() => {
+    const id = target(window.location.hash);
+    if (session.kind === "authenticated" && owner.current && id) {
+      clearTarget();
+      void owner.current.details(id);
+    }
+  }, [session.kind, owner]);
   const heading = useRef<HTMLHeadingElement>(null);
   const createButton = useRef<HTMLButtonElement>(null);
   const listHeading = useRef<HTMLHeadingElement>(null);

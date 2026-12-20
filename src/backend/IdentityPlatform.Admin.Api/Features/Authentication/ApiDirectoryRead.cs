@@ -19,8 +19,14 @@ internal static class ApiDirectoryRead
             projection(database, services.GetRequiredService<ILookupNormalizer>(), query, expiry, current), token);
 
     /// <summary>Projects one authorized resource with the original identity, current profile and earliest source deadline.</summary>
-    internal static async Task<T> ProjectAsync<T>(IServiceScopeFactory factory, ApiIdentity identity, ApiResourceProfile profile,
-        TimeProvider clock, ApiReadResource resource, Func<IServiceProvider, PlatformDbContext, DateTimeOffset, CancellationToken, Task<T>> projection, CancellationToken token)
+    internal static Task<T> ProjectAsync<T>(IServiceScopeFactory factory, ApiIdentity identity, ApiResourceProfile profile,
+        TimeProvider clock, ApiReadResource resource, Func<IServiceProvider, PlatformDbContext, DateTimeOffset, CancellationToken, Task<T>> projection, CancellationToken token) =>
+        ProjectWithGrantsAsync(factory, identity, profile, clock, resource,
+            (services, db, expiry, _, current) => projection(services, db, expiry, current), token);
+
+    /// <summary>Derive UI capabilities from the same live snapshot as the authorized read. Each subsequent request checks authority anew.</summary>
+    internal static async Task<T> ProjectWithGrantsAsync<T>(IServiceScopeFactory factory, ApiIdentity identity, ApiResourceProfile profile,
+        TimeProvider clock, ApiReadResource resource, Func<IServiceProvider, PlatformDbContext, DateTimeOffset, IReadOnlySet<string>, CancellationToken, Task<T>> projection, CancellationToken token)
     {
         await using var scope = factory.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -33,7 +39,7 @@ internal static class ApiDirectoryRead
             throw new ApplicationHttpRejected(access.Status);
         }
         var expiry = await ApiCurrentAccess.ExpiryAsync(services, identity, access.SourceExpiry, clock, transaction.Token);
-        var page = await projection(services, database, expiry, transaction.Token);
+        var page = await projection(services, database, expiry, access.Grants, transaction.Token);
         transaction.RequireApiRead(database, identity.Subject);
         return page;
     }
