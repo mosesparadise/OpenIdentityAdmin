@@ -1,3 +1,4 @@
+import { messages } from "./english";
 import { Button } from "../../Components/Button";
 import { Icon } from "../../Components/Icon";
 import type { SessionState } from "./observation";
@@ -6,12 +7,7 @@ import type { SessionState } from "./observation";
 export function SessionPanel({ state, check, detail = false }: { state: SessionState; check: () => void; detail?: boolean }) {
   const live = state.kind === "authenticated";
   const loading = state.kind === "loading";
-  const title = live ? "You’re signed in" : loading ? "Checking your session…" : state.kind === "unavailable"
-    ? "We couldn’t check your session" : state.kind === "elapsed" ? "Your last checked session has expired" : "Not signed in";
-  const description = live ? "Your local session is active. You can review its details or sign out below."
-    : loading ? "Confirming the status of this browser session." : state.kind === "unavailable"
-    ? "Try checking again. Your previous session details are hidden until we can verify them."
-    : state.kind === "elapsed" ? "Check your session or sign in again to continue." : "Sign in with your password and verification code to view your account session.";
+  const { title, description } = messages[state.kind];
   return <section className="session-card" aria-labelledby="session-state" aria-busy={loading}>
     <div className="session-icon"><Icon name={live ? "check" : "shield"} /></div>
     <div className="session-content"><div role="status" aria-live="polite" aria-atomic="true"><h2 id="session-state">{title}</h2><p>{description}</p></div>

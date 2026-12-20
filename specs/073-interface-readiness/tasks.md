@@ -8,7 +8,7 @@
 - [x] T003 Externalize route names and keep overview content on its own route.
 - [x] T004 Externalize overview guidance and correct signed-in and passkey copy.
 - [x] T005 Externalize shell controls, appearance and environment labels.
-- [ ] T006 Describe all session states through typed English resources.
+- [x] T006 Describe all session states through typed English resources.
 - [ ] T007 Externalize session actions and preserve focus during rechecks.
 - [ ] T008 Guard resource coverage and prevent raw session and shell labels.
 - [ ] T009 Restore mobile disclosure focus and handle breakpoint changes.

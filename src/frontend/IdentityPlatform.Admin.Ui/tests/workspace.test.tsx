@@ -36,3 +36,24 @@ assert.match(shell, /href="#main">Skip to content/);
 for (const [key, name] of Object.entries({ system: "System", light: "Light", dark: "Dark" })) {
   assert.match(shell, new RegExp(`value="${key}"[^>]*>${name}</option>`));
 }
+
+import { SessionPanel } from "../Features/Session/SessionPanel";
+import type { SessionState } from "../Features/Session/observation";
+function panel(state: SessionState) {
+  return renderToStaticMarkup(<SessionPanel state={state} detail check={() => {}} />);
+}
+
+for (const [kind, title] of [
+  ["loading", "Checking your session…"], ["unavailable", "We couldn’t check your session"],
+  ["elapsed", "Your last checked session has expired"], ["anonymous", "Not signed in"]
+] as const) {
+  const view = panel({ kind });
+  assert.ok(view.includes(title));
+  assert.ok(view.includes(`aria-busy="${kind === "loading"}"`));
+  assert.ok(!view.includes('class="account-id"'));
+  assert.ok(!view.includes('href="/bff/logout"'));
+}
+assert.match(panel({ kind: "anonymous" }), /registered passkey/);
+const live = panel({ kind: "authenticated", subject: "fixture", expires: Date.now() + 60000 });
+assert.match(live, /You’re signed in/);
+assert.match(live, /class="account-id">fixture</);

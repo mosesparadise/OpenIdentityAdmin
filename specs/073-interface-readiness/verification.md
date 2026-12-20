@@ -9,3 +9,5 @@
 - T004 · Reproduced the signed-in prompt error before fixing it. Rendered tests now cover signed-in and anonymous content, passkey guidance and protected documentation links. Type checking and deterministic asset checks passed.
 
 - T005 · Reviewed resource bindings and preserved appearance storage identifiers. Rendered skip, home, navigation and theme controls, type checking and generated asset parity passed.
+
+- T006 · Reviewed all five states, passkey guidance and removal of stale account details. Render checks, 11 session tests, type checking and deterministic assets passed.
