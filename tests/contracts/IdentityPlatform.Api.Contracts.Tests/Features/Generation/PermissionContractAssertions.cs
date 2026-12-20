@@ -47,6 +47,7 @@ internal static class PermissionContractAssertions
     {
         var source = original.ToJsonString();
         RequireDashboard(original, browser);
+        RequireInventory(original, browser);
         var path = browser ? Bff : Api;
         var read = Project(original, Read);
         Assert.NotNull(read[Paths]?[path]?[Get]);
@@ -176,5 +177,23 @@ internal static class PermissionContractAssertions
         var writer = Project(original, view, evaluate);
         Assert.NotNull(writer[Paths]?[root + suffix]?[Post]);
         Assert.NotNull(writer[Components]?[Schemas]?[confirmation]);
+    }
+
+    /// <summary>Grant only the inventory operation and remove its entire model graph when authority is absent.</summary>
+    private static void RequireInventory(JsonObject original, bool browser)
+    {
+        const string grant = "keys.read", api = "/api/v1/key-inventory", proxy = "/bff/api/v1/key-inventory";
+        const string report = "InventoryReport", entry = "InventoryEntry", certificate = "CertificateInfo", closed = "additionalProperties";
+        var root = browser ? proxy : api;
+        var allowed = Project(original, grant);
+        var denied = Project(original, Read);
+        Assert.NotNull(allowed[Paths]?[root]?[Get]);
+        Assert.Null(allowed[Paths]?[root]?[Post]);
+        Assert.Null(denied[Paths]?[root]);
+        foreach (var schema in new[] { report, entry, certificate })
+        {
+            Assert.False(allowed[Components]?[Schemas]?[schema]?[closed]?.GetValue<bool>());
+            Assert.Null(denied[Components]?[Schemas]?[schema]);
+        }
     }
 }

@@ -22,6 +22,7 @@ internal static class UserDirectoryContract
     {
         Audit(document, browser);
         DashboardContract.Apply(document, browser);
+        InventoryContract.Apply(document, browser);
         Access(document, browser);
         SubjectContract.Apply(document, browser, Proof);
         RoleCreationContract.Apply(document, browser);

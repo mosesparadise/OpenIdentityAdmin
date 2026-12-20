@@ -23,3 +23,5 @@
 - T011 · Reviewed fixed target and browser generation checks. Fourteen focused tests passed including cross-site and both bare and populated query rejection.
 
 - T012 · Reviewed fixture isolation and passing only the dedicated directory to the API. Real PostgreSQL and SQL Server journeys passed over HTTPS with the same credential through failure, denial and restoration. Code-quality checks passed after naming expectations and explaining the local wire helper.
+
+- T013 · Checked exact path counts after adding one GET per surface. Four native document tests passed with positive and negative grant projections, closed schemas and visibility checks. Confirmed bounds and integer timestamps in the browser document.
