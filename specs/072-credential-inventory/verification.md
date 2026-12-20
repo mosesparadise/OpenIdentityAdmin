@@ -19,3 +19,5 @@
 - T009 · API review confirmed both host mappings, permission before storage and deadline enforcement. Ten focused cases passed including body, query, no-store and missing bearer checks.
 
 - T010 · Reviewed upstream shape, deadlines at full precision and independent validity checks. Eleven focused cases passed, including forged labels, null rows and future time.
+
+- T011 · Reviewed fixed target and browser generation checks. Fourteen focused tests passed including cross-site and both bare and populated query rejection.
