@@ -21,7 +21,7 @@
 - [x] T014 Externalize the shared administrator authenticator controls.
 - [x] T015 Externalize application administrator sign-in and MFA.
 - [x] T016 Externalize direct administrator sign-in and MFA.
-- [ ] T017 Externalize enrollment, setup and recovery code guidance.
+- [x] T017 Externalize enrollment, setup and recovery code guidance.
 - [ ] T018 Externalize pilot sign-in, unavailable, error and continuation states.
 - [ ] T019 Check Razor resource resolution and real issuer browser regressions.
 

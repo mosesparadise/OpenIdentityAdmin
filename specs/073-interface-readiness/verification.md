@@ -31,3 +31,5 @@
 - T015 · Reviewed unchanged intent, interaction, antiforgery and restart handling. Four Host cases passed including independently pinned generic denial and application guidance. Real presentation coverage follows in T019.
 
 - T016 · Four Host cases passed including real recovery links, password guidance and the challenge heading. Reviewed passkey links, generic errors, antiforgery and hidden state.
+
+- T017 · Five Host cases passed including the initial password form, absence of secret fields and one-time warnings. Reviewed encoded dynamic values and unchanged secret markers.

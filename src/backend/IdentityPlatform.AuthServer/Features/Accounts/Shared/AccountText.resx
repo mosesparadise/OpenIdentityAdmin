@@ -44,4 +44,15 @@
   <data name="UseRecovery"><value>Use a recovery code</value></data>
   <data name="Lost"><value>Lost your authenticator?</value></data>
   <data name="Restart"><value>Start a new sign-in</value></data>
+  <data name="Setup"><value>Set up administrator access</value></data>
+  <data name="Save"><value>Save your recovery codes</value></data>
+  <data name="SaveHelp"><value>Authenticator setup is complete. Save these codes in a secure password manager now. Each code can be used once to begin authenticator recovery.</value></data>
+  <data name="Once"><value>These codes are shown only once. Reloading or leaving this page will not show them again.</value></data>
+  <data name="Saved"><value>I have saved my codes</value></data>
+  <data name="Connect"><value>Connect your authenticator</value></data>
+  <data name="ConnectHelp"><value>Add a time-based account in your authenticator using this setup key. Keep the key private.</value></data>
+  <data name="SetupKey"><value>Setup key</value></data>
+  <data name="SetupHelp"><value>Use the credentials created during protected administrator initialization.</value></data>
+  <data name="RecoveryList"><value>Single-use recovery codes</value></data>
+  <data name="Enrolled"><value>Already enrolled?</value></data>
 </root>

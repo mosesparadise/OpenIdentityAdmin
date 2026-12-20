@@ -62,4 +62,19 @@ public sealed class AccountTextTests
         Assert.Equal("Unable to complete this request. Check your details or start again.", text[denied].Value);
         Assert.Equal("If this sign-in cannot continue, return to your application and start again.", text[restart].Value);
     }
+
+    /// <summary>Require the password entry state and neutral guidance before any secret is issued.</summary>
+    [Fact]
+    public async Task Given_InitialEnrollment_When_Rendered_Then_OfferSignInWithoutSetupSecrets()
+    {
+        const string enrollment = "/account/administrator/enrollment", once = "Once", list = "RecoveryList";
+        await using var host = await AccountHost.StartAsync(false, true);
+        var html = await host.Client.GetStringAsync(enrollment, TestContext.Current.CancellationToken);
+        Assert.Contains("id=\"heading\">Set up administrator access", html, StringComparison.Ordinal);
+        Assert.Contains("Already enrolled? <a href=\"/account/administrator/login\">Sign in", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-account-secret", html, StringComparison.Ordinal);
+        var text = host.Services.GetRequiredService<IStringLocalizer<AccountText>>();
+        Assert.Equal("Single-use recovery codes", text[list].Value);
+        Assert.Contains("These codes are shown only once.", text[once].Value, StringComparison.Ordinal);
+    }
 }
