@@ -20,7 +20,7 @@
 
 ## US3 · Investigate expiry
 - [x] T015 Build and test console inventory presentation rules.
-- [ ] T016 Add permission-aware navigation and the inventory view.
+- [x] T016 Add permission-aware navigation and the inventory view.
 - [ ] T017 Support purpose and lifecycle investigation with accessible results.
 - [ ] T018 Surface expiry alerts, ageing and safe refresh.
 - [ ] T019 Verify browser investigation on both providers.
