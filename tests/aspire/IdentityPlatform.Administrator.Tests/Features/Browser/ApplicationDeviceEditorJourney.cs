@@ -36,7 +36,7 @@ internal static class ApplicationDeviceEditorJourney
     /// <summary>Uses the accessible editor, verifies the exact outbound fields and checks integration settings against the chosen client.</summary>
     internal static async Task RunAsync(BootstrapFixture fixture, string provider)
     {
-        await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, managed: true);
+        await using var environment = await BrowserHttpsFixture.CreateAsync(fixture, provider, workspace: true, applications: true, managed: true, inventory: true);
         await using var session = await BrowserSession.CreateAsync();
         var page = await session.Context.NewPageAsync();
         // Bind the sign-in ceremony to one instant, then align the details observation with the browser clock.
@@ -46,6 +46,7 @@ internal static class ApplicationDeviceEditorJourney
         clock.Now = DateTimeOffset.UtcNow;
         var (clientId, displayName, id) = await RegisterAsync(environment, page);
         await DashboardBrowserJourney.RunAsync(environment, page, id);
+        await InventoryBrowserJourney.RunAsync(environment, page);
         await ApplicationDeviceApprovalJourney.RunAsync(environment, clientId, displayName);
     }
 

@@ -1,10 +1,10 @@
+using System.Text.Json;
+using IdentityPlatform.AuthServer.Features.Issuer.Credentials;
 using IdentityPlatform.AuthServer.Features.Issuer.DataProtection;
+using IdentityPlatform.Infrastructure.Features.Protection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System.Text.Json;
-using IdentityPlatform.AuthServer.Features.Issuer.Credentials;
-using IdentityPlatform.Infrastructure.Features.Protection;
 
 namespace IdentityPlatform.Host.Tests.Features.Configuration;
 

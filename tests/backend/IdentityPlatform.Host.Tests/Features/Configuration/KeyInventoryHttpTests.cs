@@ -1,10 +1,10 @@
-using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
-using InventoryProxy = IdentityPlatform.Admin.Bff.Features.KeyInventory.Setup;
-using Microsoft.AspNetCore.Http;
-using InventoryApi = IdentityPlatform.Admin.Api.Features.KeyInventory.Setup;
 using IdentityPlatform.Admin.Api.Features.Authentication;
+using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Core.Features.Identity.Permissions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using InventoryApi = IdentityPlatform.Admin.Api.Features.KeyInventory.Setup;
+using InventoryProxy = IdentityPlatform.Admin.Bff.Features.KeyInventory.Setup;
 
 namespace IdentityPlatform.Host.Tests.Features.Configuration;
 

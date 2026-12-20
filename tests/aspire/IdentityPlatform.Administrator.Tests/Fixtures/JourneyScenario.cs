@@ -1,6 +1,6 @@
-using IdentityPlatform.Infrastructure.Features.Protection;
 using IdentityPlatform.Infrastructure.Features.Identity.Ceremonies;
 using IdentityPlatform.Infrastructure.Features.Identity.Journeys;
+using IdentityPlatform.Infrastructure.Features.Protection;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 

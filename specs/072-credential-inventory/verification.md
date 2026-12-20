@@ -35,3 +35,5 @@
 - T017 · Reviewed independent local filters, labelled controls, reset and status announcements. All UI checks passed with full branch, line and function coverage of the inventory client and investigation modules.
 
 - T018 · Reviewed clearing on refresh and expiry, retained-key guidance and future staged certificates expiring soon. UI verification passed for deterministic assets, all suites, 104 dependencies and full coverage of both new modules.
+
+- T019 · Reviewed the shipped browser flow and applied solution whitespace and import formatting. Chromium passed on both providers, including filtered alerts, expanded identifiers during automated accessibility and theme checks, denial, clearing rows and successful refresh.

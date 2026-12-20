@@ -22,7 +22,10 @@ public sealed class KeyInventoryTests
         Assert.Equal("Valid", InventoryValidity.Classify(Signing, End - warning - 1));
         Assert.Equal("Expiring", InventoryValidity.Classify(Signing, End - warning));
         Assert.Equal("Expiring", InventoryValidity.Classify(Signing, End - 1));
-        Assert.Equal("Expired", InventoryValidity.Classify(Signing with { Role = retained }, End));
+        Assert.Equal("Expired", InventoryValidity.Classify(Signing with
+        {
+            Role = retained
+        }, End));
     }
 
     private static readonly CertificateInfo Encryption = Signing with { Purpose = "Encryption", KeySha256 = new('C', 64), CertificateSha256 = new('D', 64) };
@@ -34,7 +37,12 @@ public sealed class KeyInventoryTests
     {
         const int digest = 64, age = 900;
         const string staged = "Staged", wrapper = "Wrapping", active = "Active";
-        var extra = Signing with { Role = staged, KeySha256 = new('1', digest), CertificateSha256 = new('2', digest) };
+        var extra = Signing with
+        {
+            Role = staged,
+            KeySha256 = new('1', digest),
+            CertificateSha256 = new('2', digest)
+        };
         Assert.True(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra]));
         Assert.False(InventoryPolicy.Complete([Signing, Encryption, extra]));
         Assert.False(InventoryPolicy.Complete([Signing, Encryption, Wrapping, extra with { Purpose = wrapper }]));
