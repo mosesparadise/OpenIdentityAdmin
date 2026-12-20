@@ -35,3 +35,5 @@
 - T017 · Reviewed query changes, focus reset, cursors and narrow-screen details. npm run build, check and test passed including invalid rows, expired observations and cursor binding.
 
 - T018 · Reviewed fixed fragment destinations, including retired records, session admission and the exact target passed to fresh reads. UI build, type check and suite passed including destination permissions, fragment rejection and address cleanup.
+
+- T019 · UX review improved target descriptions, dialog focus and ambiguous expiry, touch targets and retained success on failed refresh. UI build, check and test passed. All three dashboard modules reached 100% lines, branches and functions, including single-send controls.

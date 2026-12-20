@@ -1,3 +1,5 @@
+import { eligible, uncertain } from "./evaluation";
+import { Confirmation } from "./Confirmation";
 import { links } from "./investigation";
 import { useEffect, useRef, useState } from "react";
 import { identifier } from "../Audit/client";
@@ -24,12 +26,15 @@ function status(item: Item) {
 }
 
 function Results({ expires }: { expires: number }) {
+  const workspace = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState("");
   const [{ query, cursors }, search] = useState<{ query: Query; cursors: string[] }>({ query: {}, cursors: [] });
   function edit(message: string) {
     setResult(undefined);
     setDraft(message);
+    setNotice("");
   }
   function load(next: Query, positions: string[] = []) {
     heading.current?.focus();
@@ -39,6 +44,16 @@ function Results({ expires }: { expires: number }) {
     }
     edit("");
     search({ query: { ...next, cursor: positions.at(-1) }, cursors: positions });
+  }
+  function finish(message: string | null) {
+    heading.current?.focus();
+    if (message) {
+      setNotice("");
+      setResult(message);
+      return;
+    }
+    load(query, cursors);
+    setNotice("Check completed.");
   }
   const [result, setResult] = useState<Page | string>();
   const page = typeof result === "object" ? result : undefined;
@@ -54,16 +69,29 @@ function Results({ expires }: { expires: number }) {
   }, [query, expires, draft]);
   useEffect(() => {
     if (!page) return;
-    const timer = window.setTimeout(() => setResult("Results expired. Refresh to check access."), Math.max(0, deadline - Date.now()));
-    return () => window.clearTimeout(timer);
+    function expire() {
+      if (Date.now() < deadline) return;
+      const dialog = workspace.current?.querySelector<HTMLDialogElement>("dialog[open]");
+      const pending = dialog?.getAttribute("aria-busy") === "true";
+      dialog?.close();
+      if (dialog) heading.current?.focus();
+      setResult(pending ? uncertain : "Results expired. Refresh to check access.");
+    }
+    const timer = window.setTimeout(expire, Math.max(0, deadline - Date.now()));
+    document.addEventListener("visibilitychange", expire);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", expire);
+    };
   }, [deadline, page]);
 
-  return <section className="applications-card health">
+  return <section ref={workspace} className="applications-card health">
     <Filters apply={load} edit={() => edit("Apply filters to update the results.")} />
     <div className="health-line"><h2 tabIndex={-1} ref={heading}>Application checks</h2>
       <Button secondary disabled={!result} onClick={() => load(query, cursors)}>Refresh</Button></div>
+    {notice && <p role="status">{notice}</p>}
     {draft ? <p role="status">{draft}</p> : !result ? <p role="status">Loading checks…</p> : typeof result === "string" ? <p role="alert">{result}</p> :
-      <Overview page={result} />}
+      <Overview page={result} deadline={deadline} finish={finish} />}
     {page && (page.nextCursor || cursors.length > 0) && <nav className="actions" aria-label="Health results">
       <Button secondary disabled={!cursors.length} onClick={() => load(query, cursors.slice(0, -1))}>Previous page</Button>
       <span>Page {cursors.length + 1}</span>
@@ -72,7 +100,7 @@ function Results({ expires }: { expires: number }) {
   </section>;
 }
 
-function Overview({ page }: { page: Page }) {
+function Overview({ page, deadline, finish }: { page: Page; deadline: number; finish: (message: string | null) => void }) {
   const active = page.items.filter(item => !item.retired);
   const counts = [
     ["Applications", page.items.length],
@@ -90,7 +118,10 @@ function Overview({ page }: { page: Page }) {
       {!item.retired && item.leaseUntil !== null && <p>{item.leaseUntil > page.observedAt ? "Check in progress" : "Check interrupted"} · Attempt {item.attempts}</p>}
       {!item.retired && item.dueAt !== null && <p>{item.dueAt <= page.observedAt ? "Due since" : "Next eligible check"} {stamp(item.dueAt)}</p>}
       <History issues={item.issues} />
-      <Investigation page={page} item={item} />
+      <div className="actions">
+        {eligible(page, item) && <Confirmation item={item} deadline={deadline} finish={finish} />}
+        <Investigation page={page} item={item} />
+      </div>
     </li>)}</ul>
   </>;
 }
@@ -98,8 +129,8 @@ function Overview({ page }: { page: Page }) {
 function Investigation({ page, item }: { page: Page; item: Item }) {
   const { application, audit } = links(page, item);
   if (!application && !audit) return null;
-  return <div className="actions">
+  return <>
     {application && <a className="text-link" href={application} aria-label={"View application " + item.applicationId}>View application</a>}
     {audit && <a className="text-link" href={audit} aria-label={"View audit history for " + item.applicationId}>View audit history</a>}
-  </div>;
+  </>;
 }

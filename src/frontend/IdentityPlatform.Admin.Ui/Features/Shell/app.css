@@ -214,3 +214,7 @@
   .health-history dl { grid-template-columns: minmax(0, 1fr); }
   .health-history dt { margin-top: 6px; }
 }
+.health dialog { margin: auto; width: min(420px, 92vw); padding: 24px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+.health dialog::backdrop { background: rgb(15 23 42 / 55%); }
+.health dialog p { margin: 12px 0; }
+.health .text-link { margin-top: 0; min-height: 44px; }

@@ -63,3 +63,58 @@ test('Given a finding When investigating Then link only allowed records and cons
   clearTarget();
   assert.deepEqual(call, [null, '', '/audit']);
 });
+
+import { eligible, evaluate, uncertain } from './ConfigurationHealth/evaluation.mjs';
+test('Given a confirmed check When sending Then bind one proof to one application and never retry', async () => {
+  const writable = { ...page, canEvaluate: true };
+  assert.equal(eligible(page, row), false);
+  assert.equal(eligible(writable, row), true);
+  assert.equal(eligible(writable, { ...row, retired: true }), false);
+  assert.equal(eligible(writable, { ...row, leaseUntil: 5 }), false);
+  assert.equal(eligible(writable, { ...row, leaseUntil: 4 }), true);
+  const end = Date.parse(expiresAt);
+  for (const changes of [{ retired: true }, { applicationId: empty }, { revision: 'other' }])
+    assert.match(await evaluate({ ...row, ...changes }, end, signal), /expired/);
+  assert.match(await evaluate(row, now, signal), /expired/);
+  assert.match(await evaluate(row, end, AbortSignal.abort()), /expired/);
+  const proof = { requestToken: 'synthetic-proof' };
+  for (const [status, value, expected] of [[401, {}, /expired/], [403, {}, /requires/], [404, {}, /available/],
+    [409, {}, /progress/], [412, {}, /changed/], [503, {}, /unknown/], [200, { applicationId: empty, expiresAt }, /unknown/],
+    [200, { applicationId, expiresAt }, null]]) {
+    let sent = 0;
+    globalThis.fetch = async request => {
+      sent++;
+      assert.equal(request.headers.has('Authorization'), false);
+      assert.equal(request.credentials, 'same-origin');
+      if (sent === 1) {
+        assert.equal(request.method, 'GET');
+        assert.ok(request.url.endsWith('/applications/antiforgery'));
+        return reply(proof);
+      }
+      assert.equal(request.method, 'POST');
+      assert.equal(request.url, window.location.origin + '/bff/api/v1/configuration-health/' + applicationId + '/evaluations');
+      assert.equal(request.headers.get('If-Match'), '"' + applicationId + '.' + applicationId + '"');
+      assert.equal(request.headers.get('X-CSRF-TOKEN'), proof.requestToken);
+      assert.deepEqual(await request.json(), { confirmed: true });
+      return reply(value, status);
+    };
+    const actual = await evaluate(row, end, signal);
+    if (expected === null) assert.equal(actual, null);
+    else assert.match(actual, expected);
+    assert.equal(sent, 2);
+  }
+  assert.ok(uncertain.includes('unknown'));
+});
+
+test('Given missing proof or cancellation When confirming Then never submit an evaluation', async () => {
+  for (const [status, data, abort] of [[401, {}, false], [503, {}, false], [200, {}, false],
+    [200, { requestToken: 1 }, false], [200, { requestToken: 'bad proof' }, false], [200, { requestToken: 'valid' }, true]]) {
+    const operation = new AbortController();
+    globalThis.fetch = async request => {
+      assert.equal(request.method, 'GET');
+      if (abort) operation.abort();
+      return reply(data, status);
+    };
+    assert.match(await evaluate({ ...row, revision: empty }, Date.parse(expiresAt), operation.signal), /expired|verify/);
+  }
+});
