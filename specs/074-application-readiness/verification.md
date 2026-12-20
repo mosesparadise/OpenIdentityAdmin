@@ -11,3 +11,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T004 · Pinned all eight option values and linked the selected profile guidance before the fields. The initial description assertion failed on the old markup. Reviewed PAR, RSA and single-view secret guidance against the selection matrix. All eight isolated renders, workspace checks and full UI verification passed.
 
 - T005 · Reviewed the carry-forward rules and value-free announcement for all eight profiles. The UI verifier, profile matrix and Chromium switch, focus and reset checks passed.
+
+- T006 · Reviewed labels, examples, summary links and descriptions across create, edit, replace and clone. Compared rendered HTML before and after for eight profiles with byte-identical results. The matrix, new mode assertions and UI verifier passed.
