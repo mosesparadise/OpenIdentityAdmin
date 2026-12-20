@@ -2174,6 +2174,44 @@
           "value": "SqlServer"
         }
       ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DashboardTests.Given_MixedHealth_When_Reading_Then_PagesAndFiltersAreExact(provider: \"PostgreSql\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "DashboardTests",
+        "methodName": "Given_MixedHealth_When_Reading_Then_PagesAndFiltersAreExact",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "PostgreSql"
+        }
+      ]
+    },
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DashboardTests.Given_MixedHealth_When_Reading_Then_PagesAndFiltersAreExact(provider: \"SqlServer\")": {
+      "type": {
+        "assemblyFullName": "IdentityPlatform.Persistence.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "namespace": "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility",
+        "typeName": "DashboardTests",
+        "methodName": "Given_MixedHealth_When_Reading_Then_PagesAndFiltersAreExact",
+        "methodArity": 0,
+        "returnTypeFullName": "System.Threading.Tasks.Task",
+        "parameterTypeFullNames": [
+          "System.String"
+        ]
+      },
+      "traits": [
+        {
+          "key": "Provider",
+          "value": "SqlServer"
+        }
+      ]
     }
   },
   "PostgreSql": [
@@ -2233,7 +2271,8 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditWorkloadTests.Given_SyntheticHistory_When_WorkersCompete_Then_AllJournalsRecoverAndReconcile(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConfigurationHealthTests.Given_ConfigurationDrift_When_CheckingPlatform_Then_OnlyCurrentManagedFindingsAreReported(provider: \"PostgreSql\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.FindingLifecycleTests.Given_ManagedDrift_When_WorkerReevaluates_Then_OnlyVerifiedChangesAffectHistory(provider: \"PostgreSql\")",
-    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.FindingLifecycleTests.Given_CompetingReplicas_When_ClaimsExpire_Then_OnlyTheLiveRevisionCanCommit(provider: \"PostgreSql\")"
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.FindingLifecycleTests.Given_CompetingReplicas_When_ClaimsExpire_Then_OnlyTheLiveRevisionCanCommit(provider: \"PostgreSql\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DashboardTests.Given_MixedHealth_When_Reading_Then_PagesAndFiltersAreExact(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Persistence.Tests.Features.DatabaseFailureTests.Partial_initialization_can_resume_and_outages_fail_safely_within_deadline(provider: SqlServer)",
@@ -2292,6 +2331,7 @@
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.AuditWorkloadTests.Given_SyntheticHistory_When_WorkersCompete_Then_AllJournalsRecoverAndReconcile(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConfigurationHealthTests.Given_ConfigurationDrift_When_CheckingPlatform_Then_OnlyCurrentManagedFindingsAreReported(provider: \"SqlServer\")",
     "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.FindingLifecycleTests.Given_ManagedDrift_When_WorkerReevaluates_Then_OnlyVerifiedChangesAffectHistory(provider: \"SqlServer\")",
-    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.FindingLifecycleTests.Given_CompetingReplicas_When_ClaimsExpire_Then_OnlyTheLiveRevisionCanCommit(provider: \"SqlServer\")"
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.FindingLifecycleTests.Given_CompetingReplicas_When_ClaimsExpire_Then_OnlyTheLiveRevisionCanCommit(provider: \"SqlServer\")",
+    "IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.DashboardTests.Given_MixedHealth_When_Reading_Then_PagesAndFiltersAreExact(provider: \"SqlServer\")"
   ]
 }

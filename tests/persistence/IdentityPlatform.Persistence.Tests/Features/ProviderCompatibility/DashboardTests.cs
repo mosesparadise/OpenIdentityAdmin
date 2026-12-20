@@ -1,0 +1,80 @@
+using IdentityPlatform.Core.Features.ConfigurationHealth;
+using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.Extensions.DependencyInjection;
+using static IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConfigurationHealthTests;
+
+namespace IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility;
+
+/// <summary>Check native ordinal seeks, same-issue filtering and schedule boundaries with actual migrated data.</summary>
+public sealed class DashboardTests
+{
+    private const string Postgres = "PostgreSql", Sql = "SqlServer", Provider = "Provider";
+    private const long Now = 1700000000, Lease = 90;
+    private const int Size = 10, Remaining = 2, InterruptedPosition = 2, RunningPosition = 3;
+    private const string State = "state", Rule = "rule", Cursor = "cursor", Target = "application";
+    private const string Open = "open", Resolved = "resolved", Interrupted = "interrupted", Retired = "retired";
+    private const string Running = "running", Pending = "unevaluated", Clean = "clean", Lifetime = "ExcessiveTokenLifetime";
+    private const string Missing = "MissingPkce", Invalid = "InvalidTokenLifetime";
+
+    /// <summary>Seek across a full window, then exercise each filter against the same deterministic evidence.</summary>
+    [Theory]
+    [InlineData(Postgres, Traits = [Provider, Postgres])]
+    [InlineData(Sql, Traits = [Provider, Sql])]
+    public async Task Given_MixedHealth_When_Reading_Then_PagesAndFiltersAreExact(string provider)
+    {
+        await using var fixture = await ManagedSchemaFixture.CreateAsync(provider);
+        await using var scope = fixture.Scope();
+        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        var ids = Seed(db);
+        await db.SaveChangesAsync(fixture.Token);
+        var first = await ReadAsync(db, fixture.Token);
+        Assert.Equal(Size, first.Items.Count);
+        var last = await ReadAsync(db, fixture.Token, cursor: Assert.IsType<string>(first.NextCursor));
+        Assert.Equal(Remaining, last.Items.Count);
+        Assert.Null(last.NextCursor);
+        Assert.Equal(ids.Order(StringComparer.Ordinal), first.Items.Concat(last.Items).Select(item => item.ApplicationId));
+        var item = Assert.Single((await ReadAsync(db, fixture.Token, target: ids[0])).Items);
+        Assert.Equal(Remaining, item.Issues.Count);
+        Assert.Contains(item.Issues, issue => issue.Reason == Invalid && issue.ResolvedAt is null);
+        Assert.Equal(ids[0], Assert.Single((await ReadAsync(db, fixture.Token, Open, Lifetime)).Items).ApplicationId);
+        Assert.Empty((await ReadAsync(db, fixture.Token, Open, Missing)).Items);
+        Assert.Equal(ids[0], Assert.Single((await ReadAsync(db, fixture.Token, Resolved, Missing)).Items).ApplicationId);
+        Assert.Empty((await ReadAsync(db, fixture.Token, Resolved, Lifetime)).Items);
+        Assert.Equal(ids[1], Assert.Single((await ReadAsync(db, fixture.Token, Clean)).Items).ApplicationId);
+        Assert.Equal(ids[^1], Assert.Single((await ReadAsync(db, fixture.Token, Retired)).Items).ApplicationId);
+        Assert.Equal(ids[^InterruptedPosition], Assert.Single((await ReadAsync(db, fixture.Token, Interrupted)).Items).ApplicationId);
+        Assert.Equal(ids[^RunningPosition], Assert.Single((await ReadAsync(db, fixture.Token, Running)).Items).ApplicationId);
+        Assert.Contains((await ReadAsync(db, fixture.Token, Pending)).Items, row => row.ApplicationId == ids[^InterruptedPosition]);
+    }
+
+    /// <summary>Use unrelated random native identifiers so ordering cannot depend on insertion order.</summary>
+    private static string[] Seed(PlatformDbContext db)
+    {
+        var policies = Enumerable.Range(0, Size + Remaining).Select(_ => Register(db).Policy).ToArray();
+        policies[^1].Enabled = false;
+        policies[^1].Retired = true;
+        var ids = policies.Select(policy => policy.ApplicationId).ToArray();
+        var resolved = ConfigurationIssue.Open(ids[0], Missing, Now);
+        resolved.Observe(null, Now);
+        db.AddRange(resolved, ConfigurationIssue.Open(ids[0], Invalid, Now));
+        foreach (var id in ids.Take(Remaining))
+        {
+            var job = db.Add(new ConfigurationJob { ApplicationId = id }).Entity;
+            job.Complete(job.Claim(Now)!, Now);
+        }
+        db.Add(new ConfigurationJob { ApplicationId = ids[^InterruptedPosition] }).Entity.Claim(Now - Lease);
+        db.Add(new ConfigurationJob { ApplicationId = ids[^RunningPosition] }).Entity.Claim(Now - Lease + 1);
+        return ids;
+    }
+
+    /// <summary>Use the public parser for every seek and selection.</summary>
+    private static Task<DashboardPage> ReadAsync(PlatformDbContext db, CancellationToken token,
+        string? state = null, string? rule = null, string? cursor = null, string? target = null)
+    {
+        var filters = new Dictionary<string, string?> { [State] = state, [Rule] = rule, [Cursor] = cursor, [Target] = target };
+        var query = DashboardQuery.Parse(filters.Where(pair => pair.Value is not null)
+            .Select(pair => new KeyValuePair<string, string[]>(pair.Key, [pair.Value!])));
+        return DashboardReader.ReadAsync(db, query!, Now, DateTimeOffset.MaxValue, token);
+    }
+}

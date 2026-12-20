@@ -7,3 +7,5 @@
 - T003 · Reviewed retirement precedence and exact lease expiry. Nine dashboard tests passed including an interrupted first attempt and a retained prior result.
 
 - T004 · Addressed read consistency review with a single query and ordinal lookahead. Checked rule binding, five-row history bound and alias rejection. Ten dashboard tests and code-quality controls passed. Engine translation follows in T005.
+
+- T005 · SQL Server rejected a duplicated collated outer ORDER BY. Kept the ordinal SQL limit and sorted the bounded materialized window. Both real provider cases passed on rerun, plus 24 selection tests and native inventories of 58 per provider.

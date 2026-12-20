@@ -19,7 +19,6 @@ internal static class DashboardReader
         var rows = await (from policy in window
                           join job in db.Set<ConfigurationJob>() on EF.Functions.Collate(policy.ApplicationId, ordinal) equals job.ApplicationId into jobs
                           from job in jobs.DefaultIfEmpty()
-                          orderby EF.Functions.Collate(policy.ApplicationId, ordinal)
                           select new
                           {
                               policy.ApplicationId,
@@ -28,7 +27,8 @@ internal static class DashboardReader
                               Issues = db.Set<ConfigurationIssue>().Where(issue => issue.ApplicationId == EF.Functions.Collate(policy.ApplicationId, ordinal))
                                   .OrderBy(issue => issue.Rule).ToArray()
                           }).AsNoTracking().AsSingleQuery().ToArrayAsync(token);
-        var items = rows.Take(DashboardQuery.Size).Select(row => Project(row.ApplicationId, row.Retired, row.Job, row.Issues)).ToArray();
+        // EF appends the policy key when shaping collections. Ordering by its collated alias again breaks SQL Server.
+        var items = rows.OrderBy(row => row.ApplicationId, StringComparer.Ordinal).Take(DashboardQuery.Size).Select(row => Project(row.ApplicationId, row.Retired, row.Job, row.Issues)).ToArray();
         if (items.Any(item => !DashboardStatus.Matches(item, now, query)))
         {
             throw new InvalidDataException();
