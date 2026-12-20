@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using IdentityPlatform.Admin.Api.Features.Applications;
 using IdentityPlatform.Core.Features.Access;
 using IdentityPlatform.Core.Features.Audit;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Core.Features.Documentation;
 using IdentityPlatform.Core.Features.Identity.Governance;
 using IdentityPlatform.Core.Features.Roles;
@@ -101,6 +102,7 @@ internal static class ApiCurrentAccess
     private static string Permission(ApiReadResource resource) => resource switch
     {
         ApiReadResource.Audit => AuditRules.Permission,
+        ApiReadResource.ConfigurationHealth => DashboardRules.Read,
         ApiReadResource.Access => AccessRoutes.GrantRead,
         ApiReadResource.Sessions => AccessRoutes.SessionRead,
         ApiReadResource.Applications => ReadPermission,
@@ -121,5 +123,5 @@ internal static class ApiCurrentAccess
 /// <summary>Enumerates fixed management read authority without accepting route-selected permission strings.</summary>
 internal enum ApiReadResource
 {
-    Access, Sessions, Applications, Scopes, Audiences, Users, UserProfile, Roles, RolePermissions, Disablement, AccountDeletion, Unlock, Recovery, Audit
+    Access, Sessions, Applications, Scopes, Audiences, Users, UserProfile, Roles, RolePermissions, Disablement, AccountDeletion, Unlock, Recovery, Audit, ConfigurationHealth
 }

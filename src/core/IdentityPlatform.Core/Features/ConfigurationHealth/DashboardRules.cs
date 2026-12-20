@@ -3,6 +3,8 @@ namespace IdentityPlatform.Core.Features.ConfigurationHealth;
 /// <summary>Canonical public identifiers and the complete version-one vocabulary shared by producers and consumers.</summary>
 internal static class DashboardRules
 {
+    internal const string Read = "configuration.read", Evaluate = "configuration.evaluate";
+    internal const string Route = "/configuration-health", ApiPath = "/api/v1" + Route, BrowserPath = "/bff" + ApiPath;
     internal const string Redirect = "UnsafeRedirect", Pkce = "MissingPkce", Scope = "InvalidScopeReference";
     internal const string Expiry = "ExpiredCredential", Excessive = "ExcessiveTokenLifetime", Invalid = "InvalidTokenLifetime";
     internal const int Version = 1, MaximumIssues = 5;
