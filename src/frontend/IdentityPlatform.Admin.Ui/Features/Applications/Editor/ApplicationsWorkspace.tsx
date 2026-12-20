@@ -1,3 +1,4 @@
+import { entry } from "./english";
 import { target, clearTarget } from "../../ConfigurationHealth/investigation";
 import { ConsentPanel } from "./Consent/ConsentPanel";
 import { isKeyedProfile, keyedWebProfile } from "./input";
@@ -43,12 +44,12 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
   }, [state]);
   const back = () => state.kind === "working" ? owner.current?.suspend() : owner.current?.list();
   if (state.kind === "list") return <>
-    <h2 tabIndex={-1} ref={listHeading}>Application actions</h2>
-    {!retired && <div className="application-create-bar"><Button ref={createButton} disabled={session.kind !== "authenticated"} onClick={() => owner.current?.newForm()}>Create application</Button>
-      <p>{session.kind === "authenticated" ? "Your current permissions are checked when you submit." : "Sign in to create an application."}</p></div>}
+    <h2 tabIndex={-1} ref={listHeading}>{entry.actions}</h2>
+    {!retired && <div className="application-create-bar"><Button ref={createButton} aria-describedby="create-help" disabled={session.kind !== "authenticated"} onClick={() => owner.current?.newForm()}>{entry.create}</Button>
+      <p id="create-help">{entry.help[session.kind]}</p></div>}
     <ApplicationsPanel retired={retired} onDetails={id => { void owner.current?.details(id); }} />
   </>;
-  const title = state.kind === "form" ? "Create application" : state.kind === "created" ? "Application created" : state.kind === "cloned" ? "Application cloned" : state.kind === "clone-form" ? "Clone application"
+  const title = state.kind === "form" ? entry.create : state.kind === "created" ? "Application created" : state.kind === "cloned" ? "Application cloned" : state.kind === "clone-form" ? "Clone application"
      : state.kind === "edit-form" ? "Edit application" : state.kind === "replacement-form" ? (isKeyedProfile(state.details.profile) ? "Replace public key" : "Replace secret") : state.kind === "updated" ? "Application updated" : state.kind === "replaced" ? "Secret replaced"
      : state.kind === "retire-form" ? "Permanently retire application" : state.kind === "disable-form" ? "Disable application" : state.kind === "enable-form" ? "Re-enable application"
     : state.kind === "details" ? "Application details" : state.kind === "working" ? state.operation === "retire" ? "Retiring application…" : state.operation === "clone" ? "Cloning application…" : (state.operation === "create" || state.operation === "create-device" || state.operation === "create-key" || state.operation === "create-native" || state.operation === "create-browser") ? "Creating application…" : state.operation === "edit" ? "Saving changes…" : state.operation === "replace-key" ? "Replacing public key…" : state.operation === "replace" ? "Replacing secret…" : state.operation === "disable" ? "Disabling application…" : state.operation === "enable" ? "Re-enabling application…" : "Loading application details…" : "Review application status";
