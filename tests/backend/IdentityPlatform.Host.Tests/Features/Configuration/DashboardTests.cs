@@ -1,9 +1,9 @@
-using IdentityPlatform.Core.Features.Audit;
-using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using System.Text.Json;
 using IdentityPlatform.Admin.Bff.Features.ConfigurationHealth;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Audit;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
+using IdentityPlatform.Infrastructure.Features.AuditDelivery;
 using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 
 namespace IdentityPlatform.Host.Tests.Features.Configuration;
@@ -31,7 +31,11 @@ public sealed class DashboardTests
     public void Given_ValidSeek_When_ChangingFilters_Then_OnlyTheOriginalQueryContinues()
     {
         const string state = "state", open = "open", check = "rule", cursor = "cursor", target = "application";
-        Dictionary<string, string[]> fields = new() { [state] = [open], [check] = [Missing] };
+        Dictionary<string, string[]> fields = new()
+        {
+            [state] = [open],
+            [check] = [Missing]
+        };
         var query = Assert.IsType<DashboardQuery>(DashboardQuery.Parse(fields));
         fields[cursor] = [query.Position(Id)];
         Assert.Equal(Id, DashboardQuery.Parse(fields)?.After);
@@ -66,10 +70,17 @@ public sealed class DashboardTests
         Assert.True(Match(DashboardQuery.Interrupted));
         Assert.False(Match(DashboardQuery.Running));
         Assert.False(Match(DashboardQuery.Clean));
-        item = item with { CompletedAt = previous, LeaseUntil = now + 1 };
+        item = item with
+        {
+            CompletedAt = previous,
+            LeaseUntil = now + 1
+        };
         Assert.True(Match(DashboardQuery.Clean));
         Assert.True(Match(DashboardQuery.Running));
-        item = item with { Retired = true };
+        item = item with
+        {
+            Retired = true
+        };
         Assert.True(Match(DashboardQuery.Retired));
         Assert.False(Match(DashboardQuery.Clean));
         Assert.False(Match(DashboardQuery.Running));
@@ -108,7 +119,11 @@ public sealed class DashboardTests
         Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { Revision = Guid.Empty }] }));
         Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { CompletedAt = now - 1 }] }));
         Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item with { Attempts = 1 }] }));
-        var inconsistent = item with { Attempts = 1, LeaseUntil = now - 1 };
+        var inconsistent = item with
+        {
+            Attempts = 1,
+            LeaseUntil = now - 1
+        };
         Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [inconsistent] }));
     }
 

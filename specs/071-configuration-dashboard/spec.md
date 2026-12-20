@@ -4,7 +4,7 @@ Approved v0.2 FR-13, FR-12 and [authority](../../docs/approval.md). M08-B builds
 
 ## User scenarios and testing
 
-1. US1 (P1) An auditor searches applications by health, finding or opaque ID. One consistent page distinguishes no evaluation, clean at last check, open findings, resolved history and retirement. An interrupted check leaves the last success visible.
+1. US1 (P1) An auditor searches applications by health, finding or opaque ID. One bounded page distinguishes no evaluation, clean at last check, open findings, resolved history and retirement. An interrupted check leaves the last success visible.
 2. US2 (P1) An administrator with current read and evaluation permissions and recent MFA checks a single live application. A conflicting lease or stale observation cannot overwrite a newer result. Success and one sanitized event commit together.
 3. US3 (P1) In the authenticated console an auditor examines a finding and opens permitted application and audit records. An evaluator confirms and refreshes a check. Losing authority clears results. Loading, no matches, stale work, denial and service failure remain distinct.
 

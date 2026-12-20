@@ -1,5 +1,5 @@
-using IdentityPlatform.Core.Features.ConfigurationHealth;
 using System.Data;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Database;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;

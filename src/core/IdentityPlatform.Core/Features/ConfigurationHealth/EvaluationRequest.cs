@@ -1,5 +1,5 @@
-using IdentityPlatform.Core.Features.Directories;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Directories;
 
 namespace IdentityPlatform.Core.Features.ConfigurationHealth;
 

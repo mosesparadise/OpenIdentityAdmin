@@ -1,7 +1,7 @@
-using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
-using IdentityPlatform.Core.Features.Directories;
 using IdentityPlatform.Admin.Bff.Features.Applications;
+using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.Directories;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace IdentityPlatform.Admin.Bff.Features.Directories;

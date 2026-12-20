@@ -91,7 +91,7 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
         () => page.GetByRole(AriaRole.Link, new() { Name = Users, Exact = true }).ClickAsync(), HttpStatusCode.OK);
 
     /// <summary>Checks each live editor in both themes across the retained keyboard, reflow and accessibility viewports.</summary>
-    private static async Task RequirePresentationAsync(IPage page)
+    internal static async Task RequirePresentationAsync(IPage page)
     {
         var appearance = page.GetByRole(AriaRole.Combobox, new()
         {

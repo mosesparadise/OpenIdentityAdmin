@@ -37,3 +37,26 @@
 - T018 · Reviewed fixed fragment destinations, including retired records, session admission and the exact target passed to fresh reads. UI build, type check and suite passed including destination permissions, fragment rejection and address cleanup.
 
 - T019 · UX review improved target descriptions, dialog focus and ambiguous expiry, touch targets and retained success on failed refresh. UI build, check and test passed. All three dashboard modules reached 100% lines, branches and functions, including single-send controls.
+
+- T020 · Reviewed browser focus, theme, permission switch, request count, operator guidance and inventory changes. Both Chromium journeys, static analysis, the architecture suite and the final checks below passed locally.
+
+## Traceability and reproduction
+
+| Scope | Independent checks |
+| --- | --- |
+| T001–T005 · FR-13, NFR-02/08 | Host DashboardTests and provider DashboardTests cover projection, keyset boundaries, rule identity, history, retirement and scheduling. |
+| T006–T007 · FR-13, NFR-05/08 | DashboardHttpTests, DashboardTransport hostile observations and the existing authenticated application registration journey exercise live authority and no-store. |
+| T008–T014 · FR-12/13, NFR-02/05/08 | DashboardTests.RequireWorkerRaceAsync, RequireRollbackAsync and DashboardHttpJourney run the staged and committed operations with stale, busy, rollback, replay and permission cases. |
+| T015 · FR-13, NFR-08 | PermissionContractAssertions projects both native documents. Browser compatibility tests cover both headers, numeric fields and six reasons across five rules. |
+| T016–T020 · FR-13, NFR-09/12 | AdministratorUiTests, health.test.mjs, DashboardBrowserJourney and ProtectedViewerBrowserTests exercise the shipped assets and reference UIs. |
+
+Use SDK 10.0.405 and Node 24.19.0. Run the Host and Persistence projects with the Dashboard filter. In Administrator tests use the existing Given_GenuineHttpsSession_When_ApplicationCreatedThenRead and Given_AuthenticatedAdministrator_When_RegisteringPublicDevice scenarios. Use isolated disposable databases, the trusted HTTPS fixture and the pinned browser engines. Run the contract tests with IDENTITY_CONTRACT_OUTPUT set to the repository artifacts/contracts directory. Use the Admin.Contracts generate, check, test and bundle scripts and the Admin.Ui build, check and test scripts. The rendered viewer tests require the bundled consumer.
+
+[PR #249 checks](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50563425600) cover the base tree only. All 155 jobs succeeded on attempt one for `fb03e64`. The squash tree at `19dd420` was identical. No deployment, worker activation, production performance, manual screen-reader assessment or certification is asserted here.
+
+### Local evidence · 20 December 2026
+
+- The final locked restore and solution build completed without warnings or errors. The static analysis self-test and all five architecture tests passed. Code-quality controls passed with the existing legacy baseline unchanged.
+- Checked the 2,679-case Host inventory. The focused Host run passed all 107 selected cases covering the dashboard, configuration rules, lifecycle and administrator assets. Seventeen selection, evidence, coverage and mutation tool suites passed 257 tests.
+- The real PostgreSQL and SQL Server provider tests and HTTPS fault journeys are recorded above. The final shipped Chromium device-registration journey passed once per engine with no skips. It includes a historical issue for the new registration, keyboard cancellation and confirmation, one conditional POST, resolution, read-only auditor access and links to details and audit evidence. Automated accessibility and reflow checks covered 320, 768 and 1280 pixels in light and dark themes. Firefox and WebKit remain hosted matrix checks.
+- The full UI verifier checked deterministic assets, all registered test reports and 104 locked dependencies. Reviewed the bounded read with architecture and performance review. A single SQL statement avoids a second round trip for histories. It does not promise snapshot isolation across concurrent writes under locking read committed.

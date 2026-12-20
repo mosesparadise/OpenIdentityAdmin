@@ -1,8 +1,8 @@
-using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
-using Microsoft.EntityFrameworkCore;
 using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
+using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using static IdentityPlatform.Persistence.Tests.Features.ProviderCompatibility.ConfigurationHealthTests;
 

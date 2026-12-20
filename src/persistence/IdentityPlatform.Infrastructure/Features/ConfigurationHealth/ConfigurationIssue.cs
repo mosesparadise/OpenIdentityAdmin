@@ -1,5 +1,5 @@
-using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Core.Features.Applications;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Database;
 using Microsoft.EntityFrameworkCore;
 

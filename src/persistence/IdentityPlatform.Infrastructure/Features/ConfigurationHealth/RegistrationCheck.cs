@@ -1,7 +1,7 @@
-using IdentityPlatform.Core.Features.ConfigurationHealth;
 using System.Text.Json;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Catalogue;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using OpenIddict.Abstractions;
 using static IdentityPlatform.Core.Features.Applications.ApplicationEditorRules;

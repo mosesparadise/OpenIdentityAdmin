@@ -1,12 +1,12 @@
-using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
-using BrowserEvaluation = IdentityPlatform.Admin.Bff.Features.ConfigurationHealth.EvaluationEndpoint;
 using System.Text;
-using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Admin.Api.Features.Applications;
-using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 using IdentityPlatform.Admin.Api.Features.ConfigurationHealth;
+using IdentityPlatform.Admin.Bff.Features.BrowserSessions;
+using IdentityPlatform.Core.Features.ConfigurationHealth;
+using IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using BrowserEvaluation = IdentityPlatform.Admin.Bff.Features.ConfigurationHealth.EvaluationEndpoint;
 
 namespace IdentityPlatform.Host.Tests.Features.Configuration;
 

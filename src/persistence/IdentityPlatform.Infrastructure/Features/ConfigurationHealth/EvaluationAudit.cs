@@ -25,13 +25,23 @@ internal static class EvaluationAudit
         }
         var audit = db.Add(Create(actor, id, completed)).Entity;
         var issues = db.Set<ConfigurationIssue>().Local.Where(row => row.ApplicationId == id).OrderBy(row => row.Rule).ToArray();
-        var expected = FactorBinding.Digest(new { audit, job, issues });
+        var expected = FactorBinding.Digest(new
+        {
+            audit,
+            job,
+            issues
+        });
         await db.SaveChangesAsync(token);
         var saved = await db.Set<SecurityAuditIntent>().AsNoTracking().SingleAsync(row => row.Id == audit.Id, token);
         var schedule = await db.Set<ConfigurationJob>().AsNoTracking().SingleAsync(row => row.ApplicationId == id, token);
         var history = await db.Set<ConfigurationIssue>().AsNoTracking().Where(row => row.ApplicationId == id)
             .OrderBy(row => row.Rule).ToArrayAsync(token);
-        if (expected != FactorBinding.Digest(new { audit = saved, job = schedule, issues = history }))
+        if (expected != FactorBinding.Digest(new
+        {
+            audit = saved,
+            job = schedule,
+            issues = history
+        }))
         {
             throw new InvalidDataException();
         }

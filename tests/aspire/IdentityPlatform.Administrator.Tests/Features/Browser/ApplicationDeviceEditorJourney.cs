@@ -44,12 +44,13 @@ internal static class ApplicationDeviceEditorJourney
         clock.Now = DateTimeOffset.UtcNow;
         await ApplicationAccessFixture.SignInAsync(environment, page);
         clock.Now = DateTimeOffset.UtcNow;
-        var (clientId, displayName) = await RegisterAsync(environment, page);
+        var (clientId, displayName, id) = await RegisterAsync(environment, page);
+        await DashboardBrowserJourney.RunAsync(environment, page, id);
         await ApplicationDeviceApprovalJourney.RunAsync(environment, clientId, displayName);
     }
 
     /// <summary>Registers through the keyboard editor and retains the exact BFF response to bind the device ceremony to the saved client.</summary>
-    private static async Task<(string ClientId, string DisplayName)> RegisterAsync(BrowserHttpsFixture environment, IPage page)
+    private static async Task<(string ClientId, string DisplayName, string Id)> RegisterAsync(BrowserHttpsFixture environment, IPage page)
     {
         await page.GotoAsync(new Uri(environment.Profile.ClientUri, Workspace).AbsoluteUri);
         var create = page.GetByRole(AriaRole.Button, new()
@@ -80,9 +81,9 @@ internal static class ApplicationDeviceEditorJourney
     }
 
     /// <summary>Checks the keyboard-opened integration example, saved name and device profile from the version-bound details view.</summary>
-    private static async Task<(string ClientId, string DisplayName)> ReadRegistrationAsync(IPage page, Uri origin, string version)
+    private static async Task<(string ClientId, string DisplayName, string Id)> ReadRegistrationAsync(IPage page, Uri origin, string version)
     {
-        var (_, settings) = await ApplicationEditorBinding.ReadIntegrationAsync(page, origin, Client, version);
+        var (id, settings) = await ApplicationEditorBinding.ReadIntegrationAsync(page, origin, Client, version);
         var values = page.Locator(DisplayValue);
         await Assertions.Expect(values.And(page.GetByText(DeviceLabel, new()
         {
@@ -102,6 +103,6 @@ internal static class ApplicationDeviceEditorJourney
             scope = OpenIddictConstants.Scopes.OpenId
         };
         Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(expected), example.RootElement));
-        return (example.RootElement.GetProperty(OpenIddictConstants.Parameters.ClientId).GetString()!, displayName);
+        return (example.RootElement.GetProperty(OpenIddictConstants.Parameters.ClientId).GetString()!, displayName, id);
     }
 }
