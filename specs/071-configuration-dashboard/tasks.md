@@ -14,7 +14,7 @@
 
 ## US2 · Check a correction
 
-- [ ] T008 Fence interactive checks against scheduled ownership in ConfigurationJob.cs.
+- [x] T008 Fence interactive checks against scheduled ownership in ConfigurationJob.cs.
 - [ ] T009 Reconcile a targeted check under the caller transaction in ConfigurationEvaluation.cs.
 - [ ] T010 Record and investigate a finite evaluation event in Core/Features/Audit and Infrastructure.
 - [ ] T011 Enforce current grants and recent MFA for the Admin.Api evaluation operation.

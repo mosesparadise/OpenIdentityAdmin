@@ -113,4 +113,27 @@ public sealed class DashboardTests
     /// <summary>Exercise strict wire decoding for an unfiltered page.</summary>
     private static DashboardPage Parse(DashboardPage page) =>
         DashboardTransport.Parse(JsonSerializer.SerializeToUtf8Bytes(page, ApplicationJson.Options), DashboardQuery.Parse([])!);
+
+    /// <summary>Never steal an active worker claim, reuse an observation or move a completion backward.</summary>
+    [Fact]
+    public void Given_ObservedJob_When_ManualCheckCompletes_Then_WorkerAndStaleObserversAreFenced()
+    {
+        const long start = 1000, lease = 90, interval = 3600;
+        var job = new ConfigurationJob { ApplicationId = Id };
+        job.CompleteInteractive(Guid.Empty, start);
+        Assert.Throws<InvalidOperationException>(() => job.CompleteInteractive(Guid.Empty, start));
+        Assert.False(job.CanEvaluate(job.Revision, start - 1));
+        var previous = job.Revision;
+        var claim = Assert.IsType<EvaluationLease>(job.Claim(start + interval));
+        var end = claim.ClaimedAt + lease;
+        Assert.False(job.CanEvaluate(claim.Revision, end - 1));
+        Assert.False(job.CanEvaluate(previous, end));
+        job.CompleteInteractive(claim.Revision, end);
+        Assert.Equal(end, job.CompletedAt);
+        Assert.Equal(end + interval, job.DueAt);
+        Assert.Equal(0, job.Attempts);
+        Assert.False(job.Owns(claim, end - 1));
+        job.CompleteInteractive(job.Revision, end);
+        Assert.False(job.CanEvaluate(claim.Revision, end));
+    }
 }

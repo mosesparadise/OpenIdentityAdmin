@@ -13,3 +13,5 @@
 - T006 · Traced both API host setups and the Aspire fixture to the live configuration.read branch and original publication deadline. Thirteen dashboard tests passed, including malformed, duplicate and unauthenticated requests with no-store.
 
 - T007 · Reviewed bounded upstream decoding and same-generation publication. Security review prompted rejection of a prior completion at or after a new lease deadline. Fourteen tests passed including that regression.
+
+- T008 · Reviewed empty, stale and current revisions, exact lease expiry and clock rollback. Fifteen dashboard and nine existing lifecycle tests passed.

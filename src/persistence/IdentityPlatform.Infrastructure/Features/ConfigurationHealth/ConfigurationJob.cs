@@ -78,6 +78,27 @@ internal sealed class ConfigurationJob
         {
             throw new InvalidOperationException();
         }
+        RecordCompletion(now);
+    }
+
+    /// <summary>Fence manual checks by observed revision and active worker ownership, independent of the periodic due time.</summary>
+    internal bool CanEvaluate(Guid expected, long now) =>
+        expected == Revision && now >= ClaimedAt && !(now < CompletedAt) && !Active(now);
+
+    /// <summary>Advance the schedule only after a successful check inside the caller's pending audit transaction.</summary>
+    internal void CompleteInteractive(Guid expected, long now)
+    {
+        if (!CanEvaluate(expected, now))
+        {
+            throw new InvalidOperationException();
+        }
+        ClaimedAt = now;
+        RecordCompletion(now);
+    }
+
+    /// <summary>Invalidate every previous observation on both completion paths.</summary>
+    private void RecordCompletion(long now)
+    {
         Attempts = 0;
         CompletedAt = now;
         DueAt = checked(now + IntervalSeconds);
