@@ -33,7 +33,7 @@ internal static class DashboardReader
         {
             throw new InvalidDataException();
         }
-        return new(items, now, rows.Length > DashboardQuery.Size ? query.Position(items[^1].ApplicationId) : null, expiry);
+        return new(items, now, rows.Length > DashboardQuery.Size ? query.Position(items[^1].ApplicationId) : null, expiry, false, false, false);
     }
 
     /// <summary>Apply state and optional rule to the same issue before the page limit. Never infer success from absent work.</summary>

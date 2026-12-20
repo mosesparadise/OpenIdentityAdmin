@@ -1564,6 +1564,15 @@
       "DashboardPage": {
         "additionalProperties": false,
         "properties": {
+          "canEvaluate": {
+            "type": "boolean"
+          },
+          "canReadApplications": {
+            "type": "boolean"
+          },
+          "canReadAudit": {
+            "type": "boolean"
+          },
           "expiresAt": {
             "format": "date-time",
             "type": "string"
@@ -1591,7 +1600,10 @@
           "items",
           "observedAt",
           "nextCursor",
-          "expiresAt"
+          "expiresAt",
+          "canEvaluate",
+          "canReadApplications",
+          "canReadAudit"
         ],
         "type": "object"
       },

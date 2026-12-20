@@ -9,6 +9,7 @@ namespace IdentityPlatform.Admin.Api.Features.ConfigurationHealth;
 /// <summary>Project only current, authorized health observations and finite public errors.</summary>
 internal static class ConfigurationEndpoint
 {
+    private const string ApplicationsRead = "applications.read";
     private const string Invalid = "Invalid configuration health request.", SignIn = "Sign in required.";
     private const string Forbidden = "Configuration health access denied.", Unavailable = "Configuration health unavailable.";
 
@@ -22,9 +23,18 @@ internal static class ConfigurationEndpoint
             throw new ApplicationHttpRejected(StatusCodes.Status400BadRequest);
         }
         var identity = await ApplicationHttpBoundary.AuthenticateAsync(http, budget, clock);
-        var page = await ApiDirectoryRead.ProjectAsync(http.RequestServices.GetRequiredService<IServiceScopeFactory>(), identity,
+        var page = await ApiDirectoryRead.ProjectWithGrantsAsync(http.RequestServices.GetRequiredService<IServiceScopeFactory>(), identity,
             http.RequestServices.GetRequiredService<ApiResourceProfile>(), clock, ApiReadResource.ConfigurationHealth,
-            (_, db, expiry, token) => DashboardReader.ReadAsync(db, query, clock.GetUtcNow().ToUnixTimeSeconds(), expiry, token), budget.Token);
+            async (_, db, expiry, grants, token) =>
+            {
+                var result = await DashboardReader.ReadAsync(db, query, clock.GetUtcNow().ToUnixTimeSeconds(), expiry, token);
+                return result with
+                {
+                    CanEvaluate = grants.Contains(DashboardRules.Evaluate),
+                    CanReadApplications = grants.Contains(ApplicationsRead),
+                    CanReadAudit = grants.Contains(Core.Features.Audit.AuditRules.Permission)
+                };
+            }, budget.Token);
         await ApplicationHttpBoundary.PublishAsync(http, page, StatusCodes.Status200OK, null, budget, () => page.ExpiresAt > clock.GetUtcNow());
     }, Title);
 

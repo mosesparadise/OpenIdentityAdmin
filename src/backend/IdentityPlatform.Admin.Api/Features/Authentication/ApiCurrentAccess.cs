@@ -23,18 +23,18 @@ internal static class ApiCurrentAccess
     private const string AudiencePermission = "audiences.read";
 
     /// <summary>Distinguishes current authentication denial from an otherwise eligible account lacking its persisted grant.</summary>
-    internal static async Task<(int Status, long SourceExpiry)> ReadAsync(IServiceProvider services, PlatformDbContext database,
+    internal static async Task<(int Status, long SourceExpiry, FrozenSet<string> Grants)> ReadAsync(IServiceProvider services, PlatformDbContext database,
         CeremonyTransaction transaction, ApiIdentity identity, string callback, TimeProvider clock, ApiReadResource resource = ApiReadResource.Applications)
     {
         var current = await PermissionsAsync(services, database, transaction, identity, callback, clock);
         if (current is null)
         {
-            return (StatusCodes.Status401Unauthorized, 0);
+            return (StatusCodes.Status401Unauthorized, 0, FrozenSet<string>.Empty);
         }
         var allowed = resource == ApiReadResource.RolePermissions
             ? GovernancePermissions.Required(GovernanceAction.AddGrant).IsSubsetOf(current.Grants)
             : current.Grants.Contains(Permission(resource));
-        return (allowed ? StatusCodes.Status200OK : StatusCodes.Status403Forbidden, current.ExpiresAt);
+        return (allowed ? StatusCodes.Status200OK : StatusCodes.Status403Forbidden, current.ExpiresAt, current.Grants);
     }
 
     /// <summary>Derives the complete current grant set from the same independently verified source session and native client profile as management reads.</summary>

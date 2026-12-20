@@ -15,7 +15,7 @@ public sealed record DashboardItem(string ApplicationId, bool Retired, Guid Revi
 /// <summary>One bounded observation under the original permission deadline.</summary>
 /// <example><code>var cursor = page.NextCursor; // Retain the original filters.</code></example>
 public sealed record DashboardPage([property: MaxLength(DashboardQuery.Size)] IReadOnlyList<DashboardItem> Items,
-    long ObservedAt, string? NextCursor, DateTimeOffset ExpiresAt) : IDirectoryObservation;
+    long ObservedAt, string? NextCursor, DateTimeOffset ExpiresAt, bool CanEvaluate, bool CanReadApplications, bool CanReadAudit) : IDirectoryObservation;
 
 /// <summary>Keep work state separate from the last observation. Resolution is a property of a specific issue.</summary>
 internal static class DashboardStatus

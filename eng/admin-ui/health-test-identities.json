@@ -1,0 +1,4 @@
+[
+  "Given a health observation When validating Then reject unsafe and inconsistent rows",
+  "Given a dashboard read When access changes Then return only validated same-origin observations"
+]

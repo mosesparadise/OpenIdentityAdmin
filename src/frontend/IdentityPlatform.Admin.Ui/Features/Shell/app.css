@@ -192,3 +192,14 @@
 .audit-selection { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
 .audit-report dd .button { display: flex; margin: 6px 0; }
 .audit-report .button:disabled { cursor: wait; }
+
+.health { overflow-wrap: anywhere; }
+.health-line { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.health p { color: var(--muted); font-size: 14px; }
+.health-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 12px; margin: 20px 0; }
+.health-counts div { padding: 14px 18px; background: var(--page); border: 1px solid var(--border); border-radius: 12px; }
+.health-counts dt { color: var(--muted); font-size: 14px; }
+.health-counts dd { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.health li { border-top: 1px solid var(--border); padding: 18px 0; }
+.health h3 { font: 600 14px/1.6 ui-monospace, monospace; }
+.health strong { color: var(--accent); font-size: 14px; }

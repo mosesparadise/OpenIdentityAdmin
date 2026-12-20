@@ -99,7 +99,7 @@ public sealed class DashboardTests
         const long now = 1000;
         var issue = new DashboardIssue(Missing, 1, now, now, now, null, 1);
         var item = new DashboardItem(Id, false, Guid.NewGuid(), now, now + 1, null, 0, [issue]);
-        var page = new DashboardPage([item], now, null, DateTimeOffset.UnixEpoch.AddSeconds(now + 1));
+        var page = new DashboardPage([item], now, null, DateTimeOffset.UnixEpoch.AddSeconds(now + 1), true, true, false);
         Assert.Equal(issue, Assert.Single(Assert.Single(Parse(page).Items).Issues));
         Assert.Throws<InvalidDataException>(() => Parse(page with { Items = [item, item] }));
         Assert.Throws<InvalidDataException>(() => Parse(page with { NextCursor = Id }));

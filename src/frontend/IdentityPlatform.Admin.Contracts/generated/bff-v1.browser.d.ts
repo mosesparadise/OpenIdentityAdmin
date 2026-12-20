@@ -1390,6 +1390,9 @@ export interface components {
             revision: string;
         };
         DashboardPage: {
+            canEvaluate: boolean;
+            canReadApplications: boolean;
+            canReadAudit: boolean;
             /** Format: date-time */
             expiresAt: string;
             items: components["schemas"]["DashboardItem"][];

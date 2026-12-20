@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { observed, read, unavailable, empty } from './ConfigurationHealth/client.mjs';
+
+globalThis.window = { location: { origin: 'https://admin.example.test' } };
+const applicationId = '63c6bc70-f79e-47d0-b581-75189c143365';
+const issue = { reason: 'InvalidTokenLifetime', version: 1, firstSeenAt: 1, openedAt: 2, lastSeenAt: 2, resolvedAt: null, occurrences: 2 };
+const row = { applicationId, retired: false, revision: applicationId, completedAt: 3, dueAt: 3603, attempts: 0, leaseUntil: null, issues: [issue] };
+const now = Date.now(), expiresAt = new Date(now + 60000).toISOString();
+const page = { observedAt: 4, nextCursor: null, expiresAt, items: [row], canEvaluate: false, canReadApplications: true, canReadAudit: true };
+const signal = new AbortController().signal;
+const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: {
+  'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'
+} });
+
+test('Given a health observation When validating Then reject unsafe and inconsistent rows', () => {
+  const valid = (changes, query = {}) => observed({ ...page, ...changes }, query, now);
+  assert.ok(valid({}));
+  assert.ok(valid({ items: [{ ...row, retired: true, completedAt: null, dueAt: null, revision: empty, issues: [{ ...issue, resolvedAt: 3 }] }] }));
+  for (const changes of [{ extra: true }, { canReadAudit: 1 }, { expiresAt: 'invalid' }, { observedAt: -1 }, { items: null },
+    { items: [row, row] }, { nextCursor: 'forged' }, { items: Array(11).fill(row) }]) assert.ok(!valid(changes));
+  for (const changes of [{ applicationId: empty }, { retired: 0 }, { revision: 'private' }, { completedAt: -1 },
+    { attempts: 4 }, { leaseUntil: 4 }, { dueAt: null }, { issues: null }, { issues: Array(6).fill(issue) }])
+    assert.ok(!valid({ items: [{ ...row, ...changes }] }));
+  for (const bad of [{ version: 0 }, { reason: 'constructor' }, { occurrences: 0 }, { openedAt: 0 }, { lastSeenAt: 0 },
+    { resolvedAt: 1 }, { firstSeenAt: -1 }, { extra: 'secret' }])
+    assert.ok(!valid({ items: [{ ...row, issues: [{ ...issue, ...bad }] }] }));
+  assert.ok(!valid({}, { application: empty }));
+  assert.ok(!valid({}, { cursor: applicationId + '..' }));
+  const items = Array.from({ length: 10 }, (_, index) => ({ ...row, applicationId: applicationId.slice(0, -1) + index }));
+  assert.ok(valid({ items, nextCursor: items.at(-1).applicationId + '.open.' }, { state: 'open' }));
+});
+
+test('Given a dashboard read When access changes Then return only validated same-origin observations', async () => {
+  globalThis.fetch = async request => {
+    assert.equal(request.url, window.location.origin + '/bff/api/v1/configuration-health?application=' + applicationId);
+    assert.equal(request.redirect, 'error');
+    assert.equal(request.cache, 'no-store');
+    assert.equal(request.headers.has('Authorization'), false);
+    return reply(page);
+  };
+  assert.deepEqual(await read({ application: applicationId }, signal), page);
+  for (const [status, text] of [[401, /Sign in/], [403, /permission/], [503, /unavailable/]]) {
+    globalThis.fetch = async () => reply({}, status);
+    assert.match(await read({}, signal), text);
+  }
+  globalThis.fetch = async () => reply({});
+  assert.equal(await read({}, signal), unavailable);
+});
