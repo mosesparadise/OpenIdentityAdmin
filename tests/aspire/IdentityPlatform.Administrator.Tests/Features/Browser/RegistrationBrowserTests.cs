@@ -59,6 +59,8 @@ public sealed class RegistrationBrowserTests(BootstrapFixture fixture)
         await OrdinarySessionJourney.InspectAsync(other, Dark, Folder);
         await CompleteAsync(other, code, Short);
         await other.GetByRole(AriaRole.Alert).WaitForAsync();
+        // The alert can be visible while the deferred focus script is still loading.
+        await other.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
         Assert.Equal(Alert, await other.EvaluateAsync<string>(Focused));
         await BrowserAccessibility.RequireNoViolationsAsync(other);
         await CompleteAsync(other, code, RegistrationHttpTests.Password);
