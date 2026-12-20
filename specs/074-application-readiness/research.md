@@ -16,3 +16,5 @@ Baseline [#252](https://github.com/mosesparadise/OpenIdentityAdmin/pull/252). So
 Architecture, test and UX reviewers independently identified the boundaries above. Preserve all existing permission and disclosure behavior. Add coverage for keyboard entry, corrections and confirmed outcomes. The [previous register](../../docs/engineering/interface-inventory.md) covers the rest of M09-A.
 
 EditorRecoveryJourney and EditorRecoveryView already check heading focus and activation of a directly focused client ID link. The remaining keyboard work includes natural Tab from the summary, associated help and error text, then disclosure, hide and return without a pointer.
+
+See the [profile and input matrix](../../docs/operations/application-creation.md) for registration choices and disclosure differences.
