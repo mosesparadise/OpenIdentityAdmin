@@ -2,12 +2,19 @@
   "use strict";
   const password = document.getElementById("password");
   const toggle = document.getElementById("show-password");
-  if (password && toggle) {
+  if (password && toggle && toggle.dataset.hideLabel) {
+    const revealLabel = toggle.textContent;
+    function mask() {
+      password.type = "password";
+      toggle.textContent = revealLabel;
+    }
+    window.addEventListener("pagehide", mask);
     toggle.hidden = false;
     toggle.addEventListener("click", () => {
-      const show = password.type === "password";
-      password.type = show ? "text" : "password";
-      toggle.textContent = show ? "Hide password" : "Show password";
+      if (password.type === "password") {
+        password.type = "text";
+        toggle.textContent = toggle.dataset.hideLabel;
+      } else mask();
     });
   }
   document.getElementById("error-summary")?.focus();

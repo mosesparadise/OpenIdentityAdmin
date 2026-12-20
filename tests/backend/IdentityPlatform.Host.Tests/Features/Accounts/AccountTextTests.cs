@@ -25,5 +25,11 @@ public sealed class AccountTextTests
         Assert.Contains("Skip to main content", html, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"Theme\"", html, StringComparison.Ordinal);
         Assert.Contains("value=\"system\">System", html, StringComparison.Ordinal);
+        if (administrator)
+        {
+            Assert.Contains("data-hide-label=\"Hide password\"", html, StringComparison.Ordinal);
+            Assert.Contains(">Show password</button>", html, StringComparison.Ordinal);
+            Assert.Contains("autocomplete=\"current-password\"", html, StringComparison.Ordinal);
+        }
     }
 }

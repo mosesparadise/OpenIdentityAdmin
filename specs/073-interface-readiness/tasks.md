@@ -16,7 +16,7 @@
 
 ## US3 · Issuer sign-in
 - [x] T011 Enable shared layout resources for every account host.
-- [ ] T012 Externalize password fields and restore masking on history transitions.
+- [x] T012 Externalize password fields and restore masking on history transitions.
 - [ ] T013 Preserve accessible submit labels while busy and on return.
 - [ ] T014 Externalize the shared administrator authenticator controls.
 - [ ] T015 Externalize application administrator sign-in and MFA.

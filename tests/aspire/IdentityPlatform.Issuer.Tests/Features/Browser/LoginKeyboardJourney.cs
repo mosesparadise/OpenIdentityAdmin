@@ -33,6 +33,7 @@ internal static class LoginKeyboardJourney
     private const string UsernameLabel = "Username";
     private const string PasswordLabel = "Password";
     private const string ShowPassword = "#show-password";
+    private const string LeavePage = "() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))";
     private const string HidePasswordLabel = "Hide password";
     private const string TextType = "text";
     private const string TypeAttribute = "type";
@@ -129,6 +130,9 @@ internal static class LoginKeyboardJourney
             Name = HidePasswordLabel,
             Exact = true
         }).PressAsync(Space);
+        Assert.Equal(PasswordType, await page.Locator(Password).GetAttributeAsync(TypeAttribute));
+        await page.Keyboard.PressAsync(Space);
+        await page.EvaluateAsync(LeavePage);
         Assert.Equal(PasswordType, await page.Locator(Password).GetAttributeAsync(TypeAttribute));
     }
 

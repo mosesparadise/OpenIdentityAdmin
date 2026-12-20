@@ -21,3 +21,5 @@
 - T010 · All eight WorkspaceBrowserTests passed on Chromium with PostgreSQL and SQL Server, including axe, responsive themes, offline retry, focus, expiry and no-script navigation. Full UI verification passed with 104 locked dependencies. Inspected only synthetic and anonymous evidence.
 
 - T011 · Reviewed common registration and preserving the pilot-only scheme. Both real TestServer profiles passed rendered layout, theme and independent resource resolution tests.
+
+- T012 · Reproduced a revealed password remaining visible on pagehide. Chromium then verified remasking with independent labels. Both Host tests passed. Reviewed native field semantics and updated the contrast fixture and pilot keyboard control.

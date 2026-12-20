@@ -20,4 +20,9 @@
   <data name="Light"><value>Light</value></data>
   <data name="Dark"><value>Dark</value></data>
   <data name="Footer"><value>Protected access, thoughtfully designed.</value></data>
+  <data name="Username"><value>Username</value></data>
+  <data name="Password"><value>Password</value></data>
+  <data name="ShowPassword"><value>Show password</value></data>
+  <data name="HidePassword"><value>Hide password</value></data>
+  <data name="Continue"><value>Continue</value></data>
 </root>
