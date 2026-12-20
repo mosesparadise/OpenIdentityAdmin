@@ -2,6 +2,7 @@
 """Verify finite UI tests, deterministic shipped bytes and the reviewed dependency graph."""
 import json
 import os
+import sys
 from pathlib import Path
 from check_contract_supply_chain import inventory_toolchain
 import check_interface_inventory
@@ -14,6 +15,7 @@ PACKAGE = ROOT / 'src/frontend/IdentityPlatform.Admin.Ui'
 
 def main():
     install_cancellation_handler()
+    execute([sys.executable, str(ROOT / "scripts/test_interface_inventory.py")], os.environ.copy(), timeout=30)
     check_interface_inventory.main()
     inventory = inventory_toolchain(PACKAGE, ROOT / 'eng/admin-ui')
     for command in ('check', 'test'):

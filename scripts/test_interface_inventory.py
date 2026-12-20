@@ -1,8 +1,9 @@
 """Exercise route drift independently of the current checked-in register."""
 from pathlib import Path
+from xml.etree import ElementTree
 from tempfile import TemporaryDirectory
 import unittest
-from check_interface_inventory import require_pages, require_routes, workspace
+from check_interface_inventory import account_keys, require_english, require_pages, require_routes, workspace
 
 
 class InventoryTests(unittest.TestCase):
@@ -28,6 +29,22 @@ class InventoryTests(unittest.TestCase):
             page.write_text('@page')
             with self.assertRaises(ValueError):
                 require_pages(table, root)
+
+    def test_neutral_account_text_must_match_static_references(self):
+        view = '@{ ViewData["Title"] = Copy["Label"]; }<p>@Copy["Label"]</p>'
+        model = 'const string Message = "Denied"; Error = text[Message].Value;'
+        keys = account_keys({'Entry': view}, model)
+        self.assertEqual({'Label', 'Denied'}, keys)
+        for source, code in ((view, 'Error = "Inline";'), ('@Copy[name]', model), ('<p>Label</p>', model)):
+            with self.assertRaises(ValueError):
+                account_keys({'Entry': source}, code)
+        label = '<data name="Label"><value>Title</value></data>'
+        denied = '<data name="Denied"><value>Try again</value></data>'
+        require_english(ElementTree.fromstring(f'<root>{label}{denied}</root>'), keys)
+        for case in ('', denied * 2, denied.replace('Try again', '  '),
+                     denied.replace('Denied', 'Wrong'), denied + label.replace('Label', 'Extra')):
+            with self.assertRaises(ValueError):
+                require_english(ElementTree.fromstring(f'<root>{label}{case}</root>'), keys)
 
 
 if __name__ == '__main__':

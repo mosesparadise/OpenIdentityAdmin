@@ -35,3 +35,5 @@
 - T017 · Five Host cases passed including the initial password form, absence of secret fields and one-time warnings. Reviewed encoded dynamic values and unchanged secret markers.
 
 - T018 · All seven Host cases passed, including both 400 responses without a form or continuation. Reviewed credential clearing, generic denial and local redirects. Retired seven page-model allowances. The quality inventory identified two remaining contrast fixture findings for T019.
+
+- T019 · Reviewed 56 neutral bindings and seeded parity failures. Fixed a shifted submit arrow after eight pixel failures. Rechecked with a private DejaVu Sans fontconfig matching the baseline, unchanged tolerances and localized accessible names. All 14 issuer and eight administrator sign-in Chromium cases passed across both stores, plus seven Host cases, UI verification and code quality. Retired both contrast markup allowances.

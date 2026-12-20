@@ -23,7 +23,7 @@
 - [x] T016 Externalize direct administrator sign-in and MFA.
 - [x] T017 Externalize enrollment, setup and recovery code guidance.
 - [x] T018 Externalize pilot sign-in, unavailable, error and continuation states.
-- [ ] T019 Check Razor resource resolution and real issuer browser regressions.
+- [x] T019 Check Razor resource resolution and real issuer browser regressions.
 
 ## US4 · Acceptance
 - [ ] T020 Reconcile evidence, operator checks, manual gates and roadmap.

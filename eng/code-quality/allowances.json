@@ -6802,26 +6802,6 @@
     },
     {
       "Finding": {
-        "Rule": "CQ002",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Features/Browser/ContrastExperimentPage.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Features.Browser.ContrastExperimentPage.Html(bool)",
-        "Fingerprint": "FF88868103D0D167F9C63E75292CE870A6E6152C33D0B2615EE23AC0AC6DEC14"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
-        "Rule": "CQ006",
-        "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Features/Browser/ContrastExperimentPage.cs",
-        "Symbol": "IdentityPlatform.Issuer.Tests.Features.Browser.ContrastExperimentPage.Html(bool)",
-        "Fingerprint": "FF88868103D0D167F9C63E75292CE870A6E6152C33D0B2615EE23AC0AC6DEC14"
-      },
-      "Task": "T015",
-      "Owner": "Implementation lead"
-    },
-    {
-      "Finding": {
         "Rule": "CQ001",
         "Path": "tests/aspire/IdentityPlatform.Issuer.Tests/Features/Browser/ContrastExperimentTests.cs",
         "Symbol": "IdentityPlatform.Issuer.Tests.Features.Browser.ContrastExperimentTests.Synthetic_dark_error_page_preserves_contrast_across_scanner_and_page_lifecycles(string)",
