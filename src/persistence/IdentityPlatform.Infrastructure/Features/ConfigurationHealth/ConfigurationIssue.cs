@@ -1,3 +1,4 @@
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Database;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,7 @@ internal enum ConfigurationRule
 /// <summary>Retain one bounded summary per affected managed application and versioned rule across corrections and recurrences.</summary>
 internal sealed class ConfigurationIssue
 {
-    internal const int CurrentVersion = 1;
+    internal const int CurrentVersion = DashboardRules.Version;
     private const int ReasonLength = 32;
     private const string State = "CK_ConfigurationIssue_State";
     private const string Valid = """

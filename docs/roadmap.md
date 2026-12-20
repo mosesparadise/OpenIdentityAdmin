@@ -1,8 +1,8 @@
 # Delivery roadmap and task register
 
-## Next — M08-B configuration dashboard
+## In progress — M08-B configuration dashboard
 
-Expose the durable issues through authorized, bounded management reads. Distinguish open, resolved, retired and unevaluated applications, show freshness and failed work, and link to permitted records and audit evidence. Include an explicit authorized rerun, browser coverage and accessible light and dark states. Keep key inventory and expiry alerting in M08-C.
+[Dashboard tasks](../specs/071-configuration-dashboard/tasks.md) cover authorized inspection, evaluation and investigation in order. [Review and evidence](../specs/071-configuration-dashboard/verification.md). M08-C follows with key inventory and expiry alerts.
 
 ## M08-B — Finding lifecycle, 19 December 2026
 

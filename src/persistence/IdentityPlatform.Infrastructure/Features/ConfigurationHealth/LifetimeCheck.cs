@@ -1,3 +1,4 @@
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using System.Globalization;
 using System.Text.Json;
 using IdentityPlatform.Infrastructure.Features.Applications;
@@ -10,7 +11,7 @@ namespace IdentityPlatform.Infrastructure.Features.ConfigurationHealth;
 /// <summary>Compare explicit OpenIddict settings with issuer ceilings without relaxing the stricter managed descriptor checks.</summary>
 internal static class LifetimeCheck
 {
-    internal const string Excessive = "ExcessiveTokenLifetime", Invalid = "InvalidTokenLifetime";
+    internal const string Excessive = DashboardRules.Excessive, Invalid = DashboardRules.Invalid;
     private const string Prefix = "tkn_lft:", Format = "c";
     private const int Depth = 2;
     private static readonly Dictionary<string, long> Limits = new(StringComparer.Ordinal)

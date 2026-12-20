@@ -1,3 +1,4 @@
+using IdentityPlatform.Core.Features.ConfigurationHealth;
 using System.Text.Json;
 using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Core.Features.Catalogue;
@@ -14,8 +15,8 @@ internal sealed record RegistrationMetadata(string Id, string? ClientId, string?
 /// <summary>Evaluate independent findings even when a registration no longer matches its approved editing profile.</summary>
 internal sealed class RegistrationCheck
 {
-    internal const string RedirectRule = "UnsafeRedirect", PkceRule = "MissingPkce", ScopeRule = "InvalidScopeReference";
-    internal const string ExpiryRule = "ExpiredCredential";
+    internal const string RedirectRule = DashboardRules.Redirect, PkceRule = DashboardRules.Pkce, ScopeRule = DashboardRules.Scope;
+    internal const string ExpiryRule = DashboardRules.Expiry;
     internal const int CallbackLimit = 131072, MetadataLimit = 4096;
     private const string ScopePrefix = OpenIddictConstants.Permissions.Prefixes.Scope;
     private const string ResponsePrefix = OpenIddictConstants.Permissions.Prefixes.ResponseType;
