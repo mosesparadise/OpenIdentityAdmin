@@ -51,3 +51,9 @@
 - T019 · Reviewed 56 neutral bindings and seeded parity failures. Fixed a shifted submit arrow after eight pixel failures. Rechecked with a private DejaVu Sans fontconfig matching the baseline, unchanged tolerances and localized accessible names. All 14 issuer and eight administrator sign-in Chromium cases passed across both stores, plus seven Host cases, UI verification and code quality. Retired both contrast markup allowances.
 
 - T020 · Full analysis found CA1716 on the public anchor in Shared. Moved the type and neutral file together into Accounts. Locked restore and full build passed with no warnings, as did static controls, formatting, code quality, five architecture and 49 focused Host tests, 2,701 Host inventory, UI verification, three inventory tests, 17 local links and the rerun of all 30 Chromium cases. Reviewed remaining manual gates and kept M09-A partial.
+
+## T010 follow-up after hosted verification
+
+The [SQL Server WebKit session job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50629976958/job/156228833532) observed the menu still expanded during an immediate attribute read after Enter. The failure alone cannot distinguish delayed rendering from lost input. Playwright now checks each rendered state before sending the next key. The test retains one keypress per action and checks focus, link visibility, Tab order, Escape and accessibility. No timeout, skip or application change was needed.
+
+The anonymous fixture passed 75 keyboard cycles in WebKit. The first local integration run against a stale dependency from the earlier PR failed Escape on both providers. After rebuilding all dependencies and verifying the exact UI bytes embedded in the test host, the two WebKit and two Chromium cases passed on PostgreSQL and SQL Server. The administrator test project build and code-quality checks passed.

@@ -86,31 +86,38 @@ internal static class WorkspacePresentation
         {
             Name = Navigation
         });
-        await menu.FocusAsync();
-        await page.Keyboard.PressAsync(Enter);
-        Assert.Equal(ExpandedValue, await menu.GetAttributeAsync(Expanded));
-        Assert.True(await page.GetByRole(AriaRole.Navigation, new()
+        var session = page.GetByRole(AriaRole.Navigation, new()
         {
             Name = Workspace
         }).GetByRole(AriaRole.Link, new()
         {
             Name = Session
-        }).IsVisibleAsync());
-        await BrowserAccessibility.RequireNoViolationsAsync(page);
-        await page.Keyboard.PressAsync(Enter);
-        Assert.Equal(CollapsedValue, await menu.GetAttributeAsync(Expanded));
-        await menu.PressAsync(Enter);
-        await page.Keyboard.PressAsync(Tab);
+        });
         var first = page.GetByRole(AriaRole.Link, new()
         {
             Name = Overview,
             Exact = true
         });
+        await menu.FocusAsync();
+        await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, CollapsedValue);
+        await page.Keyboard.PressAsync(Enter);
+        await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, ExpandedValue);
+        await Assertions.Expect(session).ToBeVisibleAsync();
+        await BrowserAccessibility.RequireNoViolationsAsync(page);
+        await Assertions.Expect(menu).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync(Enter);
+        await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, CollapsedValue);
+        await Assertions.Expect(session).ToBeHiddenAsync();
+        await Assertions.Expect(menu).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync(Enter);
+        await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, ExpandedValue);
+        await Assertions.Expect(first).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync(Tab);
         await Assertions.Expect(first).ToBeFocusedAsync();
         await page.Keyboard.PressAsync(Escape);
         await Assertions.Expect(menu).ToBeFocusedAsync();
         await Assertions.Expect(first).ToBeHiddenAsync();
-        Assert.Equal(CollapsedValue, await menu.GetAttributeAsync(Expanded));
+        await Assertions.Expect(menu).ToHaveAttributeAsync(Expanded, CollapsedValue);
         await page.Keyboard.PressAsync(Tab);
         await Assertions.Expect(page.GetByRole(AriaRole.Combobox, new()
         {
