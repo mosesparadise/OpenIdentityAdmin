@@ -79,3 +79,11 @@ function requireEnglish(group: object) {
   }
 }
 requireEnglish({ pages, introductions, overview, labels, actions, messages });
+
+import { menuAfterResize } from "../Features/Shell/useNavigation";
+
+// Enter can open the menu before a queued mobile breakpoint notification arrives.
+assert.equal(menuAfterResize(true, false, true), true);
+assert.equal(menuAfterResize(true, false, false), false);
+assert.equal(menuAfterResize(true, true, false), true);
+assert.equal(menuAfterResize(false, true, true), false);
