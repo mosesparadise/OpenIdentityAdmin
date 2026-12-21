@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 const scratch = await mkdtemp(path.join(os.tmpdir(), 'admin-editor-tests-'));
-const modules = ['input','observation','controller','client','lifecycle','focus','retirement'];
+const modules = ['validationText','input','observation','controller','client','lifecycle','focus','retirement'];
 try {
   await symlink(path.resolve('node_modules'), path.join(scratch,'node_modules'), 'dir');
   await build({ entryPoints: ['Features/Applications/Editor/Scopes/observation.ts'], outfile: path.join(scratch, 'scope-observation.mjs'), bundle: true, platform: 'node', format: 'esm' });

@@ -1,3 +1,4 @@
+import { validation } from "./validationText";
 import type { components } from "../../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 export type CloneInput = components["schemas"]["ApplicationClone"];
 export type CloneDraft = { confirmed: boolean; clientId: string; displayName: string; credentialExpiresAt: string };
@@ -65,18 +66,18 @@ export function utc(value: unknown, whole = false): number {
 /** Builds only the approved generated input fields; explicit expiry has no inferred duration or timezone conversion. */
 export function validate(draft: Draft, now: number): { input?: CreateInput; errors: Errors } {
   const errors: Errors = {};
-  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
-  if (!text(draft.displayName, 200)) errors.displayName = "Enter a name of 1–200 characters without control characters.";
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = validation.clientId;
+  if (!text(draft.displayName, 200)) errors.displayName = validation.displayName;
   const redirectUris = draft.redirectUris.split(/\r?\n/);
   if (redirectUris.length > 10 || redirectUris.some(value => !callback(value)) || new Set(redirectUris).size !== redirectUris.length)
-    errors.redirectUris = "Enter 1–10 different, exact HTTPS callbacks, one per line, without spaces, credentials or fragments.";
-  if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = "Enter a future UTC date and time as YYYY-MM-DDTHH:mm:ssZ.";
+    errors.redirectUris = validation.callbacks;
+  if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = validation.expiry;
   const destination = draft.postLogoutRedirectUri;
   if (destination && (!callback(destination) || /[?#]/u.test(destination) || redirectUris.includes(destination)))
-    errors.postLogoutRedirectUri = "Enter a separate HTTPS URL without a query or fragment.";
+    errors.postLogoutRedirectUri = validation.signOut;
   const input = { clientId: draft.clientId, displayName: draft.displayName, redirectUris, credentialExpiresAt: draft.credentialExpiresAt,
     ...(destination ? { postLogoutRedirectUri: destination } : {}) };
-  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = "The registration exceeds the 32 KiB request limit.";
+  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = validation.registrationSize;
   return Object.keys(errors).length ? { errors } : { errors, input };
 }
 /** Keeps the literal antiforgery endpoint and URL dot segments out of details navigation. */
@@ -85,39 +86,39 @@ export function addressable(id: string): boolean { return text(id, 400) && id !=
 /** Validates only mutable presentation fields; neither identity nor credential lifecycle can enter PUT input. */
 export function validateEdit(draft: EditDraft, profile: string | null = null): { input?: EditInput; errors: Errors } {
   const errors: Errors = {};
-  if (!text(draft.displayName, 200)) errors.displayName = "Enter a name of 1–200 characters without control characters.";
+  if (!text(draft.displayName, 200)) errors.displayName = validation.displayName;
   if (profile === deviceProfile) return Object.keys(errors).length ? { errors } : { errors, input: { displayName: draft.displayName, redirectUris: [] } };
   const machine = profile === machineProfile;
   const redirectUris = machine && !draft.redirectUris ? [] : draft.redirectUris.split(/\r?\n/);
   if (redirectUris.length > 10 || redirectUris.some(value => !callback(value)) || new Set(redirectUris).size !== redirectUris.length)
-    errors.redirectUris = "Enter 1–10 different, exact HTTPS callbacks, one per line, without spaces, credentials or fragments.";
-  if (machine && redirectUris.length) errors.redirectUris = "Machine clients cannot register callback URLs.";
-  if (profile === nativeProfile && !redirectUris.every(nativeCallback)) errors.redirectUris = "Use an exact HTTPS callback on a DNS name associated with your native application.";
+    errors.redirectUris = validation.callbacks;
+  if (machine && redirectUris.length) errors.redirectUris = validation.machineCallbacks;
+  if (profile === nativeProfile && !redirectUris.every(nativeCallback)) errors.redirectUris = validation.nativeCallbacks;
   const input = { displayName: draft.displayName, redirectUris };
-  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = "The change exceeds the 32 KiB request limit.";
+  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = validation.editSize;
   return Object.keys(errors).length ? { errors } : { errors, input };
 }
 /** Sends the permanent device ID and the name a user will recognize at consent. */
 export function validateDevice(draft: Draft): { input?: DeviceInput; errors: Errors } {
   const { errors } = validateEdit(draft, deviceProfile);
-  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = validation.clientId;
   return Object.keys(errors).length ? { errors } : { errors, input: { clientId: draft.clientId, displayName: draft.displayName } };
 }
 /** Constructs the secretless registration body without an expiry or any credential fields. */
 export function validateNative(draft: Draft): { input?: NativeInput; errors: Errors } {
   const { errors, input: edit } = validateEdit(draft, nativeProfile);
-  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = validation.clientId;
   if (!edit || Object.keys(errors).length) return { errors };
   const input = { clientId: draft.clientId, ...edit };
-  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) return { errors: { redirectUris: "The registration exceeds the 32 KiB request limit." } };
+  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) return { errors: { redirectUris: validation.registrationSize } };
   return { input, errors };
 }
 /** Builds service credentials without callbacks, user login or browser origin policy. */
 export function validateMachine(draft: Draft, now: number): { input?: MachineInput; errors: Errors } {
   const errors: Errors = {};
-  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
-  if (!text(draft.displayName, 200)) errors.displayName = "Enter a name of 1–200 characters without control characters.";
-  if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = "Enter a future UTC date and time as YYYY-MM-DDTHH:mm:ssZ.";
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = validation.clientId;
+  if (!text(draft.displayName, 200)) errors.displayName = validation.displayName;
+  if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = validation.expiry;
   const input = { clientId: draft.clientId, displayName: draft.displayName, credentialExpiresAt: draft.credentialExpiresAt };
   return Object.keys(errors).length ? { errors } : { input, errors };
 }
@@ -125,7 +126,7 @@ export function validateMachine(draft: Draft, now: number): { input?: MachineInp
 export function validatePublicKey(fields: KeyFields): { key?: PublicKey; errors: Errors } {
   const errors: Errors = {};
   const { kid = "", modulus = "", exponent = "" } = fields;
-  if (!/^[\x20-\x7e]{1,128}$/.test(kid)) errors.kid = "Enter a public key ID of 1–128 ASCII characters.";
+  if (!/^[\x20-\x7e]{1,128}$/.test(kid)) errors.kid = validation.kid;
   const unsigned = (value: string) => {
     if (!/^[A-Za-z0-9_-]{1,8192}$/.test(value)) return null;
     try {
@@ -134,8 +135,8 @@ export function validatePublicKey(fields: KeyFields): { key?: PublicKey; errors:
     } catch { return null; }
   };
   const bytes = unsigned(modulus);
-  if (!bytes || bytes.length * 8 - Math.clz32(bytes.charCodeAt(0)) + 24 < 3072) errors.modulus = "Enter the public modulus of an RSA key of at least 3072 bits.";
-  if (!unsigned(exponent)) errors.exponent = "Enter the unpadded base64url public exponent.";
+  if (!bytes || bytes.length * 8 - Math.clz32(bytes.charCodeAt(0)) + 24 < 3072) errors.modulus = validation.modulus;
+  if (!unsigned(exponent)) errors.exponent = validation.exponent;
   return Object.keys(errors).length ? { errors } : { errors, key: { kty: "RSA", kid, alg: "RS256", use: "sig", n: modulus, e: exponent } };
 }
 
@@ -148,27 +149,27 @@ export function browserOrigin(value: unknown): value is string {
 /** Builds independent callback and origin sets for a public browser application. */
 export function validateBrowser(draft: Draft): { input?: BrowserInput; errors: Errors } {
   const { errors, input: edit } = validateEdit(draft);
-  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = "Enter 1–100 characters without whitespace or control characters.";
+  if (!text(draft.clientId, 100) || whitespace.test(draft.clientId)) errors.clientId = validation.clientId;
   const origins = (draft.origins ?? "").split(/\r?\n/);
   if (origins.length > 10 || !origins.every(browserOrigin) || new Set(origins).size !== origins.length)
-    errors.origins = "Enter 1–10 distinct HTTPS origins, one per line. Omit the path and trailing slash.";
+    errors.origins = validation.origins;
   if (!edit || Object.keys(errors).length) return { errors };
   const input = { clientId: draft.clientId, ...edit, origins };
-  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) return { errors: { origins: "The registration exceeds the 32 KiB request limit." } };
+  if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) return { errors: { origins: validation.registrationSize } };
   return { input, errors };
 }
 /** Requires a fresh explicit confirmation and expiry, without accepting a previous or caller-selected secret. */
 export function validateReplacement(draft: ReplacementDraft, now: number): { input?: ReplacementInput; errors: Errors } {
   const errors: Errors = {};
-  if (draft.confirmed !== true) errors.confirmed = "Confirm that the current secret will stop working immediately.";
-  if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = "Enter a future UTC date and time as YYYY-MM-DDTHH:mm:ssZ.";
+  if (draft.confirmed !== true) errors.confirmed = validation.replacement;
+  if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = validation.expiry;
   return Object.keys(errors).length ? { errors } : { errors, input: { confirmed: true, credentialExpiresAt: draft.credentialExpiresAt } };
 }
 
 /** Validates new identity and expiry while callbacks remain the exact read-only source configuration. */
 export function validateClone(draft: CloneDraft, redirects: readonly string[], now: number): { input?: CloneInput; errors: Errors } {
   const checked = validate({ ...draft, redirectUris: redirects.join("\n") }, now);
-  if (!draft.confirmed) checked.errors.confirmed = "Confirm the reviewed configuration and new credential before cloning.";
+  if (!draft.confirmed) checked.errors.confirmed = validation.clone;
   if (!checked.input || Object.keys(checked.errors).length) return { errors: checked.errors };
   return { errors: {}, input: { confirmed: true, clientId: draft.clientId, displayName: draft.displayName, credentialExpiresAt: draft.credentialExpiresAt } };
 }

@@ -9,7 +9,7 @@ const scratch = await mkdtemp(path.join(os.tmpdir(), 'admin-health-tests-'));
 const modules = ['client', 'investigation', 'evaluation'];
 try {
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');
-  for (const file of [...modules.map(name => 'ConfigurationHealth/' + name), 'Audit/client', 'Applications/Editor/input', 'Applications/Editor/client', 'Collection/observation']) {
+  for (const file of [...modules.map(name => 'ConfigurationHealth/' + name), 'Audit/client', 'Applications/Editor/input', 'Applications/Editor/validationText', 'Applications/Editor/client', 'Collection/observation']) {
     const source = (await readFile('Features/' + file + '.ts', 'utf8')).replace(/from "(\.[^"]+)"/g, 'from "$1.mjs"');
     const destination = path.join(scratch, file + '.mjs');
     await mkdir(path.dirname(destination), { recursive: true });

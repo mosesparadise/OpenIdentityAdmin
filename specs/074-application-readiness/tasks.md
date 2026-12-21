@@ -9,7 +9,7 @@
 - [x] T006 Externalize shared field labels, examples and instructions across create modes.
 
 ## US2 · Correction and dispatch · FR-01, FR-19, NFR-09
-- [ ] T007 Centralize registration validation messages while preserving wire rules.
+- [x] T007 Centralize registration validation messages while preserving wire rules.
 - [ ] T008 Clear corrected field errors and keep remaining summary links actionable.
 - [ ] T009 Connect pending operation guidance and the stop-waiting action to focused status.
 - [ ] T010 Associate failure explanations and recovery instructions with the focused heading.

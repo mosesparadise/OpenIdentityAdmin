@@ -6,7 +6,7 @@ import path from 'node:path';
 const scratch = await mkdtemp(path.join(os.tmpdir(), 'admin-grant-tests-'));
 try {
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');
-  for (const name of ['input', 'observation', 'client']) {
+  for (const name of ['validationText', 'input', 'observation', 'client']) {
     const source = (await readFile(`Features/Applications/Editor/${name}.ts`, 'utf8')).replace(/from "\.\/(\w+)"/g, 'from "./editor-$1.mjs"');
     await writeFile(path.join(scratch, `editor-${name}.mjs`), (await transform(source, { loader: 'ts', target: 'es2022' })).code);
   }
