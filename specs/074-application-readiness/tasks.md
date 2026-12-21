@@ -19,7 +19,7 @@
 - [x] T012 Announce confirmed creation distinctly from reading application details.
 - [x] T013 Bind one-time handling instructions and support explicit, keyboard-safe dismissal.
 - [x] T014 Exercise entry, correction, confirmation and disclosure through the real browser journey.
-- [ ] T015 Guard English resource coverage and rendered profile forms against drift.
+- [x] T015 Guard English resource coverage and rendered profile forms against drift.
 
 ## US4 · Readiness evidence · FR-19, NFR-09, NFR-12
 - [ ] T016 Verify reflow, theme and focus visibility on the creation form and error states.

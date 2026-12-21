@@ -29,3 +29,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T013 · Reviewed creation, replacement and cloning. Static instructions describe the heading, read-only field and hide button. The UI verifier and Chromium component check passed for keyboard dismissal, removal of the field and instructions, and focus restoration using a fixture value.
 
 - T014 · Reviewed keyboard entry, linked correction, one submission, verified confirmation and explicit dismissal without logging field contents. Four real editor journeys passed across Chromium and WebKit with PostgreSQL and SQL Server. Code quality, analyzer build and formatting passed.
+
+- T015 · Reviewed the rendered profile matrix and negative controls for hardcoded JSX and validation messages. All eight forms produced identical HTML before and after the extraction. Required fields, labels, help references, warnings and the UI verifier passed.

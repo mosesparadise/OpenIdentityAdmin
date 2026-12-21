@@ -35,12 +35,24 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
     }}>
       {Object.entries(profiles).map(([value, choice]) => <option key={value} value={value}>{choice.name}</option>)}
     </select>
-    <p id="editor-profile-help" aria-live="polite" aria-atomic="true">{profiles[profile].help}{notice && <strong> {notice}</strong>}</p>
-    <CreateFields onCorrect={correct} device={profile === "device"} machine={profile === "machine" || profile === "keyed-machine"} keyed={profile === "keyed-machine" || profile === "keyed-web"} native={profile === "device" || profile === "native" || profile === "browser"} browser={profile === "browser"} draft={draft} errors={errors} setDraft={setDraft} summary={summary} />
-    {(profile === "web" || profile === "par-web" || profile === "machine") &&
-      <div className="editor-notice"><h3>{registration.save}</h3><p>{registration.once}</p></div>}
+    <RegistrationFields profile={profile} notice={notice} onCorrect={correct} draft={draft} errors={errors} setDraft={setDraft} summary={summary} />
     <div className="actions"><Button type="submit">{entry.create}</Button><Button secondary type="button" onClick={cancel}>{registration.cancel}</Button></div>
   </form>;
+}
+
+/** Maps a registration choice to its guidance, fields and credential disclosure policy. */
+export function RegistrationFields({ profile, notice, ...props }: {
+  profile: RegistrationType;
+  notice: string;
+} & Pick<React.ComponentProps<typeof CreateFields>, "onCorrect" | "draft" | "errors" | "setDraft" | "summary">) {
+  return <>
+    <p id="editor-profile-help" aria-live="polite" aria-atomic="true">{profiles[profile].help}{notice && <strong> {notice}</strong>}</p>
+    <CreateFields {...props} device={profile === "device"} machine={profile === "machine" || profile === "keyed-machine"}
+      keyed={profile === "keyed-machine" || profile === "keyed-web"} browser={profile === "browser"}
+      native={profile === "device" || profile === "native" || profile === "browser"} />
+    {(profile === "web" || profile === "par-web" || profile === "machine") &&
+      <div className="editor-notice"><h3>{registration.save}</h3><p>{registration.once}</p></div>}
+  </>;
 }
 
 /** Renders the same linked field/error projection for initial and failed local submissions. */
