@@ -31,3 +31,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T014 · Reviewed keyboard entry, linked correction, one submission, verified confirmation and explicit dismissal without logging field contents. Four real editor journeys passed across Chromium and WebKit with PostgreSQL and SQL Server. Code quality, analyzer build and formatting passed.
 
 - T015 · Reviewed the rendered profile matrix and negative controls for hardcoded JSX and validation messages. All eight forms produced identical HTML before and after the extraction. Required fields, labels, help references, warnings and the UI verifier passed.
+
+- T016 · Reproduced a clipped Chromium outline and an offscreen WebKit summary. Reviewed the submit-only scroll and field margins. The UI verifier, correction checks and [presentation matrix](presentation.md) passed with 288 focus measurements across 96 combinations.
