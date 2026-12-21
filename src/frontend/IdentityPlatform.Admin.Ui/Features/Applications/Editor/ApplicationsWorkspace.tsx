@@ -54,13 +54,14 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
   if (state.kind === "working") return <section className="applications-card application-editor" aria-labelledby="editor-heading">
     <WorkingView operation={state.operation} heading={heading} stop={back} />
   </section>;
+  const disclosing = state.kind === "created" || state.kind === "replaced" || state.kind === "cloned";
   const title = state.kind === "form" ? entry.create : state.kind === "created" ? confirmation.created : state.kind === "cloned" ? "Application cloned" : state.kind === "clone-form" ? "Clone application"
      : state.kind === "edit-form" ? "Edit application" : state.kind === "replacement-form" ? (isKeyedProfile(state.details.profile) ? "Replace public key" : "Replace secret") : state.kind === "updated" ? "Application updated" : state.kind === "replaced" ? "Secret replaced"
      : state.kind === "retire-form" ? "Permanently retire application" : state.kind === "disable-form" ? "Disable application" : state.kind === "enable-form" ? "Re-enable application"
     : confirmation.details;
   return <section className="applications-card application-editor" aria-labelledby="editor-heading">
     {state.kind === "problem" ? <ProblemView heading={heading} state={state} reload={() => { if (state.target) void owner.current?.details(state.target.id); }} /> :
-      <EditorHeading title={title} heading={heading} registered={state.kind === "details" && state.registered} />}
+      <EditorHeading title={title} disclosing={disclosing} heading={heading} registered={state.kind === "details" && state.registered} />}
     {state.kind === "form" && <>
       <CreateForm submit={(draft, native) => owner.current?.create(draft, native) ?? Promise.resolve({})} cancel={back} /></>}
     {state.kind === "clone-form" && <CloneForm base={state} submit={draft => owner.current?.clone(draft) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}
@@ -70,7 +71,7 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
     {(state.kind === "disable-form" || state.kind === "enable-form") && <LifecycleForm details={state.details} enabled={state.kind === "enable-form"}
       submit={input => owner.current?.lifecycle(input) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}
     {state.kind === "retire-form" && <LifecycleForm details={state.details} enabled={false} retire submit={input => owner.current?.retire(input) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}
-    {(state.kind === "details" || state.kind === "created" || state.kind === "updated" || state.kind === "replaced" || state.kind === "cloned") && <DetailsView retireRef={retireButton} retire={() => owner.current?.open("retire")} details={state.details} secret={state.kind === "created" || state.kind === "replaced" || state.kind === "cloned" ? state.secret : undefined} dismiss={() => owner.current?.dismiss()} edit={() => owner.current?.open("edit")} replace={() => owner.current?.open("replace")} cloneRef={cloneButton} clone={() => { void owner.current?.openClone(); }} lifecycleRef={lifecycleButton} lifecycle={() => owner.current?.open(state.details.enabled ? "disable" : "enable")} />}
+    {(state.kind === "details" || state.kind === "created" || state.kind === "updated" || state.kind === "replaced" || state.kind === "cloned") && <DetailsView retireRef={retireButton} retire={() => owner.current?.open("retire")} details={state.details} secret={disclosing ? state.secret : undefined} dismiss={() => owner.current?.dismiss()} edit={() => owner.current?.open("edit")} replace={() => owner.current?.open("replace")} cloneRef={cloneButton} clone={() => { void owner.current?.openClone(); }} lifecycleRef={lifecycleButton} lifecycle={() => owner.current?.open(state.details.enabled ? "disable" : "enable")} />}
     {(state.kind === "details" || state.kind === "updated") && state.details.editable && <ScopePanel key={`scopes:${state.details.id}:${state.etag}:${state.expires}`} base={state} reload={() => { void owner.current?.details(state.details.id); }} />}
     {(state.kind === "details" || state.kind === "updated") && state.details.editable && (state.details.profile === "managed-web-v1" || state.details.profile === keyedWebProfile) && <ConsentPanel key={`consent:${state.details.id}:${state.etag}:${state.expires}`} base={state} reload={() => { void owner.current?.details(state.details.id); }} />}
     {(state.kind === "details" || state.kind === "updated") && (state.details.editable || state.details.retired) && <GrantPanel key={`${state.details.id}:${state.etag}:${state.expires}`} base={state} />}

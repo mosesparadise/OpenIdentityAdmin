@@ -25,3 +25,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T011 · Reviewed confirmation after response validation, interruption, display expiry and replacement. All 61 editor tests and the UI verifier passed. Both public-key profiles retain creation status without secret guidance. A lost response remains uncertain.
 
 - T012 · Reviewed the transient completion flag on all five profiles without secret disclosure and its absence on reads and dismissal. The UI verifier passed. Chromium exposed confirmation in the focused details heading description without registration values.
+
+- T013 · Reviewed creation, replacement and cloning. Static instructions describe the heading, read-only field and hide button. The UI verifier and Chromium component check passed for keyboard dismissal, removal of the field and instructions, and focus restoration using a fixture value.

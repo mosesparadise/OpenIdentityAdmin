@@ -217,3 +217,8 @@ const registeredHeading = renderToStaticMarkup(<EditorHeading title="Application
 assert.match(registeredHeading, /role="status".*aria-describedby="editor-confirmation">Application details/);
 assert.match(registeredHeading, /id="editor-confirmation"[^>]*>Application created\./);
 assert.doesNotMatch(registeredHeading, /secret|credential/i);
+
+const disclosing = renderToStaticMarkup(<EditorHeading title="Application created" heading={null} disclosing />);
+assert.match(disclosing, /aria-describedby="secret-warning"/);
+assert.doesNotMatch(disclosing, /created-client-secret|textarea/);
+assert.doesNotMatch(readHeading, /secret-warning/);
