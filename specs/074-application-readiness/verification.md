@@ -27,3 +27,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T012 · Reviewed the transient completion flag on all five profiles without secret disclosure and its absence on reads and dismissal. The UI verifier passed. Chromium exposed confirmation in the focused details heading description without registration values.
 
 - T013 · Reviewed creation, replacement and cloning. Static instructions describe the heading, read-only field and hide button. The UI verifier and Chromium component check passed for keyboard dismissal, removal of the field and instructions, and focus restoration using a fixture value.
+
+- T014 · Reviewed keyboard entry, linked correction, one submission, verified confirmation and explicit dismissal without logging field contents. Four real editor journeys passed across Chromium and WebKit with PostgreSQL and SQL Server. Code quality, analyzer build and formatting passed.

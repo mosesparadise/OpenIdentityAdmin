@@ -48,6 +48,14 @@ internal static class ApplicationEditorJourney
     private const string CallbacksField = "#editor-redirectUris";
     private const string ExpiryField = "#editor-credentialExpiresAt";
     private const string SummaryFocus = "node => node === document.activeElement";
+    private const string TabKey = "Tab";
+    private const string Profile = "#editor-profile";
+    private const string DescribedBy = "aria-describedby";
+    private const string ProfileHelp = "editor-profile-help";
+    private const string ClientError = "a[href='#editor-clientId']";
+    private const string DisplayError = "a[href='#editor-displayName']";
+    private const string Warning = "secret-warning";
+    private const string Instructions = "secret-warning secret-help";
     private const string EnterKey = "Enter";
     private const string CreatedTitle = "Application created";
     private const string DetailsPrefix = "View details for ";
@@ -75,7 +83,7 @@ internal static class ApplicationEditorJourney
         var created = await CreateAsync(page, origin, now, presentation);
         var output = created.Secret;
         string id;
-        await Button(page, Hide).ClickAsync();
+        await HideAsync(page);
         await HeadingAsync(page, DetailsTitle);
         await BrowserSecretOracle.StorageAsync(page, [output]);
         await using var concurrent = await ConcurrentAsync(page);
@@ -132,15 +140,15 @@ internal static class ApplicationEditorJourney
     /// <summary>Review the mandatory push choice and restore the direct web profile before the original browser journey.</summary>
     private static async Task ReviewPushOptionAsync(IPage page, Func<IPage, Task>? presentation)
     {
-        const string field = "#editor-profile", push = "par-web", web = "web", explanation = "Direct authorization requests are blocked.";
+        const string push = "par-web", web = "web", explanation = "Direct authorization requests are blocked.";
         const string Logout = "#editor-postLogoutRedirectUri";
         await page.Locator(Logout).FillAsync(Callback);
-        await page.Locator(field).SelectOptionAsync(push);
+        await page.Locator(Profile).SelectOptionAsync(push);
         await Assertions.Expect(page.Locator(Logout)).ToHaveValueAsync(string.Empty);
         await page.Locator(Logout).FillAsync(UpdatedCallback);
         await Assertions.Expect(page.GetByText(explanation)).ToBeVisibleAsync();
         await PresentationAsync(page, presentation);
-        await page.Locator(field).SelectOptionAsync(web);
+        await page.Locator(Profile).SelectOptionAsync(web);
         await Assertions.Expect(page.Locator(Logout)).ToHaveValueAsync(string.Empty);
         await Assertions.Expect(page.GetByText(explanation)).ToHaveCountAsync(0);
         await PresentationAsync(page, presentation);
@@ -150,17 +158,20 @@ internal static class ApplicationEditorJourney
     private static async Task<(string Secret, string Version)> CreateAsync(IPage page, Uri origin, DateTimeOffset now, Func<IPage, Task>? presentation = null)
     {
         await page.GotoAsync(new Uri(origin, Applications).AbsoluteUri);
-        await Button(page, CreateAction).ClickAsync();
+        var create = Button(page, CreateAction);
+        await Assertions.Expect(create).ToBeEnabledAsync();
+        await create.PressAsync(EnterKey);
         await HeadingAsync(page, CreateAction);
+        await TabToAsync(page, page.Locator(Profile));
+        Assert.Equal(ProfileHelp, await page.Locator(Profile).GetAttributeAsync(DescribedBy));
         await ReviewPushOptionAsync(page, presentation);
-        await Button(page, CreateAction).ClickAsync();
-        await page.GetByRole(AriaRole.Alert).WaitForAsync();
-        Assert.True(await page.GetByRole(AriaRole.Alert).EvaluateAsync<bool>(SummaryFocus));
-        await page.Locator(ClientField).FillAsync(Client);
+        await create.PressAsync(EnterKey);
+        await CorrectIdentityAsync(page);
         await page.Locator(DisplayField).FillAsync(Display);
         await page.Locator(CallbacksField).FillAsync(Callback);
         await page.Locator(ExpiryField).FillAsync(now.AddMinutes(LifetimeMinutes).ToString(ExpiryFormat, CultureInfo.InvariantCulture));
-        await Button(page, CreateAction).FocusAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+        await create.FocusAsync();
         var response = await page.RunAndWaitForResponseAsync(() => page.Keyboard.PressAsync(EnterKey),
             item => item.Request.Method == Post && item.Url == new Uri(origin, CollectionPath).AbsoluteUri);
         Assert.Equal(CreatedStatus, response.Status);
@@ -169,6 +180,41 @@ internal static class ApplicationEditorJourney
         var output = await page.Locator(Secret).InputValueAsync();
         ApplicationEditorBinding.Secret(output);
         return (output, version);
+    }
+
+    /// <summary>Follows the first summary link and verifies correction removes only the resolved error without moving focus.</summary>
+    private static async Task CorrectIdentityAsync(IPage page)
+    {
+        var summary = page.GetByRole(AriaRole.Alert);
+        await summary.WaitForAsync();
+        Assert.True(await summary.EvaluateAsync<bool>(SummaryFocus));
+        await TabToAsync(page, summary.Locator(ClientError));
+        await page.Keyboard.PressAsync(EnterKey);
+        var client = page.Locator(ClientField);
+        Assert.True(await client.EvaluateAsync<bool>(SummaryFocus));
+        await client.FillAsync(Client);
+        await Assertions.Expect(summary.Locator(ClientError)).ToHaveCountAsync(0);
+        Assert.True(await client.EvaluateAsync<bool>(SummaryFocus));
+        Assert.True(await summary.Locator(DisplayError).IsVisibleAsync());
+    }
+
+    /// <summary>Checks references without reading disclosure text into a failure report and dismisses with the keyboard.</summary>
+    private static async Task HideAsync(IPage page)
+    {
+        var field = page.Locator(Secret);
+        Assert.True(await page.Locator(Heading).GetAttributeAsync(DescribedBy) == Warning);
+        Assert.True(await field.GetAttributeAsync(DescribedBy) == Instructions);
+        await TabToAsync(page, field);
+        await TabToAsync(page, Button(page, Hide));
+        await page.Keyboard.PressAsync(EnterKey);
+        Assert.Equal(0, await field.CountAsync());
+    }
+
+    /// <summary>Checks natural tab order without assigning focus or serializing the active control.</summary>
+    private static async Task TabToAsync(IPage page, ILocator target)
+    {
+        await page.Keyboard.PressAsync(TabKey);
+        Assert.True(await target.EvaluateAsync<bool>(SummaryFocus));
     }
 
     /// <summary>Opens the exact newly registered client through its actual protected list projection.</summary>
