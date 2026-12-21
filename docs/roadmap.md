@@ -1123,7 +1123,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-23 AI instructions | M01-A; evaluation per feature | Initial install/evaluation done; ongoing use |
 | FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; controlled mail and federation fixtures exercise account journeys. The actual Windows walkthrough remains open |
 | FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified. Private Config OP automation available. Official results and assessed controls remain open |
-| NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist; independent assessment pending |
+| NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist. The [Scalar browser parser advisory](../eng/contracts/README.md#selected-documentation-viewers) remains open for remediation and release review. Independent assessment remains pending. |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
 | NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
 | NFR-04 latency/error targets | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |

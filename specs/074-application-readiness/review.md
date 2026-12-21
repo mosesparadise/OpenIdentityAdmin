@@ -45,3 +45,11 @@ The following first attempts required a full rerun on the same commit. Each seco
 - [T004](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50672108465/attempts/1), [T011](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50750888408/attempts/1) and [T018](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50878454730/attempts/1) saw the WebKit federation journey receive HTTP 200 while expecting a 302 redirect. T011 also exceeded time limits during static analysis and SQL Server application grant verification.
 - [T008](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50713100540/attempts/1) exceeded the 30-minute PostgreSQL administrator protocol mutation job limit.
 - [T016](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50833516818/attempts/1) timed out waiting for WebKit navigation in the SQL Server security journey.
+
+### Viewer dependency finding during T020
+
+The [first contract check](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/50905745870/job/157137648581) stopped on a newly published high-severity parse5 advisory. The [assessment](../../eng/contracts/vendor/activation-review-2026-12-21.json) records the exact inventory and the [deployment constraints](../../eng/contracts/README.md#selected-documentation-viewers) for FR-16, NFR-01 and NFR-14. The parser is part of Scalar’s browser bundle. Permission filtering and restricted contract sources reduce exposure. Neither proves safe handling of all input.
+
+Security and test reviewers flagged this distinction. The review keeps the finding open for remediation and release assessment. The selected assets and deployment are unchanged. The evidence now binds the exact request check and shared document generator as well as the existing protected viewer files.
+
+The prior review rejected the new response locally. The updated live check and nine supply-chain tests passed. An altered advisory still failed. With the installed browser paths selected, 38 documentation and configured viewer cases passed in each of Chromium and WebKit. The authenticated viewer test passed on both databases in both engines. These checks exercise the deployment controls. They do not qualify a patched parser.
