@@ -4,13 +4,13 @@ These are expected states to review for FR-19. A row records scope and does not 
 
 ## Administrator workspace
 
-React source lives under `src/frontend/IdentityPlatform.Admin.Ui/Features`. All protected screens need loading, signed-out, expired, unavailable, denied and successful observations. Collection review includes no matches, empty results and navigation. Mutations require validation, pending, success, conflict and lost-response states where applicable. The shell, overview and session use typed English resources with rendered and source checks. All management workspaces retain a separate content review.
+React source lives under `src/frontend/IdentityPlatform.Admin.Ui/Features`. All protected screens need loading, signed-out, expired, unavailable, denied and successful observations. Collection review includes no matches, empty results and navigation. Mutations require validation, pending, success, conflict and lost-response states where applicable. The shell, overview and session use typed English resources with rendered and source checks. Application registration adds typed text for entry, profile selection, shared fields, local validation, pending states, confirmation and disclosure. The [creation register](../../specs/074-application-readiness/research.md) maps these states to implementation and tests. Review the remaining list, details, recovery and maintenance text and the other management workspaces separately.
 
 | Surface | Route | Feature | Additional states to inspect |
 | --- | --- | --- | --- |
 | React | `/` | Shell and Session | Overview, anonymous, checking, elapsed, failure, retry |
 | React | `/session` | Session | Current details, cleared identity, retry, logout choices |
-| React | `/applications` | Applications | Registration, edit, one-time disclosure, revocation and retirement |
+| React | `/applications` | Applications | Search, eight registration profiles, correction, interrupted and confirmed submissions, one-time disclosure, edit, replacement, clone, status, revocation and retirement |
 | React | `/retired-applications` | Applications | Retained history and cleanup |
 | React | `/scopes` | Catalogue | Assignment, blocked deletion and resumable work |
 | React | `/audiences` | Catalogue | Assignment, dependency and deletion |
@@ -25,7 +25,7 @@ React source lives under `src/frontend/IdentityPlatform.Admin.Ui/Features`. All 
 
 Routes come from AuthServer Features/Accounts. Availability depends on the selected host profile. The text column describes the page itself. AccountText indicates the seven pages checked with the common layout and two shared administrator controls. The pilot page model resolves its validation messages through the same resources. Existing passkey links keep their dedicated localizer. Partial indicates some localizer usage and Inline indicates no page-level localizer declaration. Review the remaining 32 pages and their shared controls individually.
 
-See the [reproduction and manual review procedure](../../specs/073-interface-readiness/quickstart.md). The next group covers application creation, including validation, errors, one-time disclosure and the trained administrator timing target.
+See the [reproduction and manual review procedure](../../specs/073-interface-readiness/quickstart.md). The [registration review](../../specs/074-application-readiness/review.md) tracks human timing, assistive technology, approved baselines and open browser evidence.
 
 | Surface | Route | Razor source | Text coverage | States to inspect |
 | --- | --- | --- | --- | --- |

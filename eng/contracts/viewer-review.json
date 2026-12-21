@@ -11,7 +11,9 @@
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/Assets/theme.css": "e35b6eee1de81df70384586d0bd90dec1610eb11694dc4cf5360cb6d69be16e5",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedViewer.cs": "cb68f0299d8527a923d909e075067ba46ac9be7c7022cd5f8eca96c9b24fa84a",
     "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedDocumentEndpoint.cs": "e63855da312c4b8f8a85fe0ae839587847ae183361af2b928801c9625f0aebfa",
-    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationTransport.cs": "82593e10642ba5f79d7e5b19682ff5c21b61f11d73d5c2623ec1fe6929f6b9f2"
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/DocumentationTransport.cs": "82593e10642ba5f79d7e5b19682ff5c21b61f11d73d5c2623ec1fe6929f6b9f2",
+    "src/backend/IdentityPlatform.Admin.Bff/Features/Applications/ApplicationBrowserRequest.cs": "d5ece32dd88d1c9c550ad40d06656b1db680d303292b97467eab486e386c6a7d",
+    "src/backend/Shared/Features/Documentation/DocumentationDocument.cs": "9147a9a8c5fe566fa2a001d7000f2fc2a591e16dfa69dfcf6b70faa869a853a8"
   },
   "requestSha256": "a1bfb2660c41d6e70af6e1a18572671e3c49d5988aad2f1dbc7d95d4e470f51d",
   "responseSha256": "fee478013509915cc5b39932381816b84adb0615935fd0034e61b250fbebffa1",
@@ -23,5 +25,5 @@
   "nativeLinkConfigurationAssessment": "vendor/configuration-review-2026-10-27.json",
   "latestAdvisoryAssessment": "vendor/advisory-review-2026-11-21.json",
   "protectedCompositionAssessment": "vendor/protected-composition-review-2026-11-28.json",
-  "selectedPackagesAssessment": "vendor/activation-review-2026-12-17.json"
+  "selectedPackagesAssessment": "vendor/activation-review-2026-12-21.json"
 }
