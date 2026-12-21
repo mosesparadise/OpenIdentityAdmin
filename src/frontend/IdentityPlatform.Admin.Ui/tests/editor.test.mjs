@@ -946,3 +946,56 @@ test('Given_keyed_web_rotation_When_the_version_or_callbacks_change_Then_only_th
     { ...result, value: { ...rotated, clientSecret: secret } }
   ]) assert.equal(await keyReplaced(drift, original, expiry, now), null);
 });
+
+test('Given_each_registration_profile_When_interrupted_Then_recovery_matches_the_dispatch_boundary', async t => {
+  const service = { ...details, redirectUris: [], profile: 'managed-machine-v1' };
+  const native = { ...details, credential: null, profile: 'managed-native-v1' };
+  const origins = ['https://portal.example'];
+  const profiles = [
+    ['web', 'create', details, 'unknown', 'created'],
+    ['par-web', 'create', { ...details, requirePar: true }, 'unknown', 'created'],
+    ['machine', 'createMachine', service, 'unknown', 'created'],
+    ['keyed-machine', 'createMachineKey', { ...service, profile: 'managed-machine-key-v1' }, 'key-unknown', 'key-created'],
+    ['keyed-web', 'createWebKey', keyedWeb, 'key-unknown', 'key-created'],
+    ['native', 'createNative', native, 'native-unknown', 'native-created'],
+    ['browser', 'createBrowser', { ...native, profile: 'managed-browser-v1', origins }, 'browser-unknown', 'browser-created'],
+    ['device', 'createDevice', { ...native, profile: 'managed-device-v1', redirectUris: [] }, 'device-unknown', 'device-created']
+  ];
+  for (const [profile, method, application, uncertain, confirmed] of profiles) {
+    const disclosed = confirmed === 'created';
+    const value = disclosed ? { application, clientSecret: secret } : application;
+    const fields = { ...draft, ...(profile.startsWith('keyed-') ? webKeyFields : {}),
+      redirectUris: application.redirectUris.join('\n'), origins: application.origins?.join('\n') };
+    for (const phase of ['proof', 'pending', 'lost', 'confirmed']) {
+      const delayed = deferred();
+      let sends = 0;
+      const { owner, states } = setup(t, {
+        token: () => phase === 'proof' ? delayed.promise : Promise.resolve(proof),
+        [method]: () => { sends++; return delayed.promise; }
+      });
+      owner.newForm();
+      const work = owner.create(fields, profile);
+      await Promise.resolve();
+      assert.equal(sends, phase === 'proof' ? 0 : 1, profile);
+      const interrupted = phase === 'pending' || phase === 'proof';
+      if (interrupted) owner.suspend();
+      const count = states.length;
+      if (phase === 'lost') delayed.reject(new Error(secret));
+      else delayed.resolve(phase === 'proof' ? proof : { status: 201, value, etag: read.etag });
+      await work;
+      if (interrupted) assert.equal(states.length, count);
+      if (phase === 'confirmed') {
+        assert.equal(states.at(-1).kind, disclosed ? 'created' : 'details', profile);
+        owner.suspend();
+      }
+      const result = states.at(-1);
+      assert.equal(result.kind, 'problem');
+      assert.equal(result.outcome, phase === 'proof' ? 'not-sent' : phase === 'confirmed' ? confirmed : uncertain, profile);
+      const html = renderToStaticMarkup(createElement(ProblemView, { state: result }));
+      assert.equal(html.includes('may have been created'), phase === 'lost' || phase === 'pending');
+      assert.equal(html.includes('undisplayed secret'), disclosed && (phase === 'lost' || phase === 'pending'));
+      assert.equal(html.includes(secret) || JSON.stringify(result).includes(secret), false);
+      assert.equal(sends, phase === 'proof' ? 0 : 1);
+    }
+  }
+});

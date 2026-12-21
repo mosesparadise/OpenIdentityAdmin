@@ -33,3 +33,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T015 · Reviewed the rendered profile matrix and negative controls for hardcoded JSX and validation messages. All eight forms produced identical HTML before and after the extraction. Required fields, labels, help references, warnings and the UI verifier passed.
 
 - T016 · Reproduced a clipped Chromium outline and an offscreen WebKit summary. Reviewed the submit-only scroll and field margins. The UI verifier, correction checks and [presentation matrix](presentation.md) passed with 288 focus measurements across 96 combinations.
+
+- T017 · Reviewed synthetic lost replies alongside the real lifecycle and recovery jobs. All 32 creation combinations passed with bounded sends, correct outcomes and no retained fixture secret in recovery. All 62 editor tests and the UI verifier passed. See [interruption evidence](recovery.md).
