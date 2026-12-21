@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using Microsoft.Playwright;
 
@@ -12,18 +13,25 @@ internal static class EditorRecoveryJourney
     private const string ClientError = "clientId";
     private const string DisplayError = "displayName";
     private const string ConfirmationError = "confirmed";
+    private const string AutomationReport = "Automated creation to focused confirmation, elapsed milliseconds {0:F0}";
     private const int SecretLength = 44;
 
     /// <summary>Creates one real registration for authority negatives without repeating presentation matrices owned by the recovery theory.</summary>
     internal static async Task<string[]> RegisterAsync(BrowserHttpsFixture environment, IPage page)
     {
         await page.GotoAsync(new Uri(environment.Profile.ClientUri, EditorRecoveryView.Applications).AbsoluteUri);
-        await EditorRecoveryView.Button(page, EditorRecoveryView.Create).ClickAsync();
+        var create = EditorRecoveryView.Button(page, EditorRecoveryView.Create);
+        await Assertions.Expect(create).ToBeEnabledAsync();
+        // The browser clock is fixed for authority tests. Measure only the automated interaction with a monotonic clock.
+        var started = Stopwatch.GetTimestamp();
+        await create.ClickAsync();
         await EditorRecoveryView.HeadingAsync(page, EditorRecoveryView.Create);
         await EditorRecoveryView.FillCreateAsync(page, environment.Issuer.Account.Journey.Clock.Now);
         await page.Locator(EditorRecoveryView.DisplayField).FillAsync(EditorRecoveryView.ChangedDisplay);
         await EditorRecoveryView.Button(page, EditorRecoveryView.Create).ClickAsync();
         await EditorRecoveryView.HeadingAsync(page, Created);
+        var elapsed = Stopwatch.GetElapsedTime(started);
+        TestContext.Current.TestOutputHelper?.WriteLine(AutomationReport, elapsed.TotalMilliseconds);
         var secret = await page.Locator(EditorRecoveryView.Secret).InputValueAsync();
         Assert.True(secret.Length == SecretLength);
         await EditorRecoveryView.Button(page, EditorRecoveryView.Hide).ClickAsync();
