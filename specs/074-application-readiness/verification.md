@@ -19,3 +19,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T008 · Reviewed local validation reuse and the unchanged dispatch boundary. The UI verifier and Chromium passed for invalid edits, corrections, remaining keyboard links, resubmission and final removal. Shared URL error and description checks passed.
 
 - T009 · Reviewed all 13 operations and the existing suspend handler. The UI verifier and Chromium keyboard check passed. The focused heading describes progress and the effect of stopping. Tab and Enter invoked Stop waiting once.
+
+- T010 · Reviewed failure paths and checked the Chromium accessibility tree. The reason and recovery are in the heading description. The submitted clone ID stays outside it and Sign in remains keyboard accessible. The UI verifier passed.

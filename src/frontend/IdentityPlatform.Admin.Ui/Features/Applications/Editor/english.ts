@@ -132,3 +132,9 @@ export const stopWaiting = {
   read: "Choose Stop waiting to stop loading details.",
   change: "Choose Stop waiting to leave this screen. A change already sent may still take effect."
 };
+
+export const recovery = {
+  title: "Review application status",
+  clone: "Check the applications list for the submitted client ID before another explicit clone. The source details do not report clone completion.",
+  client: "Submitted client ID"
+};

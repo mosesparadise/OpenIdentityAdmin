@@ -12,7 +12,7 @@
 - [x] T007 Centralize registration validation messages while preserving wire rules.
 - [x] T008 Clear corrected field errors and keep remaining summary links actionable.
 - [x] T009 Connect pending operation guidance and the stop-waiting action to focused status.
-- [ ] T010 Associate failure explanations and recovery instructions with the focused heading.
+- [x] T010 Associate failure explanations and recovery instructions with the focused heading.
 
 ## US3 · Confirmed outcomes · FR-02, FR-03, FR-19
 - [ ] T011 Preserve the correct completion identity for public-key creation after interruption.
