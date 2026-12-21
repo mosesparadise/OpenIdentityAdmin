@@ -13,3 +13,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T005 · Reviewed the carry-forward rules and value-free announcement for all eight profiles. The UI verifier, profile matrix and Chromium switch, focus and reset checks passed.
 
 - T006 · Reviewed labels, examples, summary links and descriptions across create, edit, replace and clone. Compared rendered HTML before and after for eight profiles with byte-identical results. The matrix, new mode assertions and UI verifier passed.
+
+- T007 · Reviewed 15 shared messages at 26 sites. Substituting the text back reproduced the original validation module byte for byte. The UI verifier passed with the resource included in editor coverage and dependent test environments.
