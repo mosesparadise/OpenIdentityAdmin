@@ -2,7 +2,7 @@ import { changeProfile } from "./profileChange";
 import { entry, fields, labels, profiles, registration } from "./english";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../Components/Button";
-import { emptyDraft, type RegistrationType, type Draft, type Errors } from "./input";
+import { checkRegistration, emptyDraft, type RegistrationType, type Draft, type Errors } from "./input";
 /** Presents explicit, bounded registration choices with linked errors and no default credential lifetime. */
 export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile: RegistrationType) => Promise<Errors>; cancel: () => void }) {
   const [profile, setProfile] = useState<RegistrationType>("web");
@@ -10,8 +10,20 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
   const [notice, setNotice] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const summary = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (Object.keys(errors).length) summary.current?.focus(); }, [errors]);
-  return <form className="application-editor-form" noValidate autoComplete="off" onSubmit={async event => { event.preventDefault(); setErrors(await submit({ ...draft }, profile)); }}>
+  const focusSummary = useRef(false);
+  useEffect(() => {
+    if (focusSummary.current) summary.current?.focus();
+    focusSummary.current = false;
+  }, [errors]);
+  function correct(next: Draft) {
+    if (Object.keys(errors).length) setErrors(checkRegistration(next, profile, Date.now()).errors);
+  }
+  return <form className="application-editor-form" noValidate autoComplete="off" onSubmit={async event => {
+    event.preventDefault();
+    const problems = await submit({ ...draft }, profile);
+    focusSummary.current = Object.keys(problems).length > 0;
+    setErrors(problems);
+  }}>
     <label htmlFor="editor-profile">{registration.type}</label>
     <select id="editor-profile" aria-describedby="editor-profile-help" value={profile} onChange={event => {
       const next = event.target.value as RegistrationType;
@@ -24,7 +36,7 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
       {Object.entries(profiles).map(([value, choice]) => <option key={value} value={value}>{choice.name}</option>)}
     </select>
     <p id="editor-profile-help" aria-live="polite" aria-atomic="true">{profiles[profile].help}{notice && <strong> {notice}</strong>}</p>
-    <CreateFields device={profile === "device"} machine={profile === "machine" || profile === "keyed-machine"} keyed={profile === "keyed-machine" || profile === "keyed-web"} native={profile === "device" || profile === "native" || profile === "browser"} browser={profile === "browser"} draft={draft} errors={errors} setDraft={setDraft} summary={summary} />
+    <CreateFields onCorrect={correct} device={profile === "device"} machine={profile === "machine" || profile === "keyed-machine"} keyed={profile === "keyed-machine" || profile === "keyed-web"} native={profile === "device" || profile === "native" || profile === "browser"} browser={profile === "browser"} draft={draft} errors={errors} setDraft={setDraft} summary={summary} />
     {(profile === "web" || profile === "par-web" || profile === "machine") &&
       <div className="editor-notice"><h3>{registration.save}</h3><p>{registration.once}</p></div>}
     <div className="actions"><Button type="submit">{entry.create}</Button><Button secondary type="button" onClick={cancel}>{registration.cancel}</Button></div>
@@ -32,9 +44,13 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
 }
 
 /** Renders the same linked field/error projection for initial and failed local submissions. */
-export function CreateFields({ draft, errors, setDraft, summary, mode = "create", native = false, browser = false, device = false, machine = false, keyed = false }: { device?: boolean; keyed?: boolean; machine?: boolean; browser?: boolean; native?: boolean; mode?: "create" | "edit" | "replace" | "clone"; draft: Draft; errors: Errors; setDraft: React.Dispatch<React.SetStateAction<Draft>>; summary: React.RefObject<HTMLDivElement | null> }) {
+export function CreateFields({ onCorrect, draft, errors, setDraft, summary, mode = "create", native = false, browser = false, device = false, machine = false, keyed = false }: { onCorrect?: (next: Draft) => void; device?: boolean; keyed?: boolean; machine?: boolean; browser?: boolean; native?: boolean; mode?: "create" | "edit" | "replace" | "clone"; draft: Draft; errors: Errors; setDraft: React.Dispatch<React.SetStateAction<Draft>>; summary: React.RefObject<HTMLDivElement | null> }) {
   const field = (name: keyof Draft) => ({ id: `editor-${name}`, name, value: draft[name] ?? "",
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(value => ({ ...value, [name]: event.target.value })),
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const next = { ...draft, [name]: event.target.value };
+      setDraft(next);
+      onCorrect?.(next);
+    },
     "aria-invalid": !!errors[name], "aria-describedby": `editor-${name}-help${errors[name] ? ` editor-${name}-error` : ""}` });
   const error = (name: keyof Draft) => errors[name] && <p className="field-error" id={`editor-${name}-error`}>{errors[name]}</p>;
   return <>

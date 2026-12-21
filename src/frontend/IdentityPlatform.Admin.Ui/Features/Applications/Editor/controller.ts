@@ -2,7 +2,7 @@ import { retired } from "./retirement";
 import { assignment } from "./Scopes/observation";
 import type { SessionState } from "../../Session/observation";
 import type { EditorClient } from "./client";
-import { validate, validateDevice, type NativeInput, validateNative, validateBrowser, validateMachine, validatePublicKey, machineProfile, keyedMachineProfile, isKeyedProfile, type MachineInput, type BrowserInput, type RegistrationType, type CreateInput, validateClone, type CloneDraft, type Draft, type Errors, type EditDraft, type ReplacementDraft, type LifecycleInput, type LifecycleDraft, validateEdit, validateReplacement, utc } from "./input";
+import { checkRegistration, type NativeInput, validatePublicKey, machineProfile, keyedMachineProfile, isKeyedProfile, type MachineInput, type BrowserInput, type RegistrationType, type CreateInput, validateClone, type CloneDraft, type Draft, type Errors, type EditDraft, type ReplacementDraft, type LifecycleInput, type LifecycleDraft, validateEdit, validateReplacement, utc } from "./input";
 import { created, cloned, edited, replaced, keyReplaced, lifecycleChanged, object, observe, reason, type Observed, type Reason } from "./observation";
 export type EditorAction = "edit" | "replace" | "disable" | "enable" | "clone" | "retire";
 export type Outcome = "device-created" | "device-unknown" | "key-unknown" | "browser-created" | "browser-unknown" | "native-created" | "native-unknown" | "not-sent" | "unknown" | "created" | "updated" | "replaced" | "cloned";
@@ -71,10 +71,8 @@ export class EditorController {
   /** Sets the single-send fence before token acquisition; any post-dispatch non-success remains potentially committed. */
   async create(draft: Draft, profile: RegistrationType = "web"): Promise<Errors> {
     if (this.stopped || this.state.kind !== "form") return {};
-    const keyed = profile === "keyed-machine" || profile === "keyed-web";
-    const publicKey = keyed ? validatePublicKey(draft) : undefined;
-    const checked = profile === "keyed-machine" || profile === "machine" ? validateMachine(draft, this.now()) : profile === "device" ? validateDevice(draft) : profile === "browser" ? validateBrowser(draft) : profile === "native" ? validateNative(draft) : validate(draft, this.now());
-    if (!checked.input || keyed && !publicKey?.key) return { ...checked.errors, ...publicKey?.errors };
+    const { keyed, publicKey, checked, errors } = checkRegistration(draft, profile, this.now());
+    if (!checked.input || keyed && !publicKey?.key) return errors;
     if (!this.currentSession()) { this.fail("expired", "not-sent"); return {}; }
     const input = profile === "par-web" ? { ...checked.input, requirePar: true } : checked.input;
     const confidential = (value: typeof input): value is CreateInput | MachineInput => "credentialExpiresAt" in value;
