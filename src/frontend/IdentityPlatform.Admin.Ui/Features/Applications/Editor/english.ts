@@ -1,4 +1,4 @@
-import type { RegistrationType } from "./input";
+import type { Draft, Errors, RegistrationType } from "./input";
 import type { SessionState } from "../../Session/observation";
 
 export const entry = {
@@ -65,4 +65,43 @@ export const resetText = {
   publicKey: "public key details",
   describe: (fields: string[]) =>
     `Changing the application type cleared ${new Intl.ListFormat("en").format(fields)}.`
+};
+
+export const labels = {
+  postLogoutRedirectUri: "Sign-out return URL",
+  kid: "Public key ID",
+  modulus: "RSA public modulus",
+  exponent: "RSA public exponent",
+  origins: "Allowed browser origins",
+  reason: "Reason",
+  confirmed: "Confirm replacement",
+  clientId: "Client ID",
+  displayName: "Display name",
+  redirectUris: "HTTPS callbacks",
+  credentialExpiresAt: "Secret expiry (UTC)"
+} satisfies Record<keyof Errors, string>;
+
+export const fields = {
+  check: "Check these fields",
+  clone: "Confirm cloning",
+  keyExpiry: "Key expiry (UTC)",
+  optional: "(optional)",
+  required: "(required)",
+  serviceName: "The name shown in the service registration.",
+  examples: {
+    redirectUris: "https://app.example/callback",
+    origins: "https://portal.example",
+    credentialExpiresAt: "2030-12-31T23:59:59Z"
+  },
+  help: {
+    clientId: "A unique, permanent identifier. Case-sensitive; no spaces. It cannot be renamed.",
+    redirectUris: "One exact HTTPS URL per line, up to 10. No spaces, credentials or fragments. Values are not trimmed or changed.",
+    origins: "One HTTPS origin per line, up to 10. Include any non-default port. Omit the path and trailing slash.",
+    postLogoutRedirectUri: "Enable issuer sign-out with a separate HTTPS URL without a query or fragment. Set this only at creation. Clones omit it.",
+    credentialExpiresAt: "Choose a future time in UTC: YYYY-MM-DDTHH:mm:ssZ. There is no default expiry or local-time conversion.",
+    displayName: "The application name shown during sign-in and consent.",
+    kid: "Use the key identifier from the public JWK.",
+    modulus: "Copy the public JWK n value. Use an RSA key of at least 3072 bits.",
+    exponent: "Copy the public JWK e value, commonly AQAB."
+  } satisfies Record<keyof Draft, string>
 };

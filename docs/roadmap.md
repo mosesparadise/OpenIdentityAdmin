@@ -2,7 +2,7 @@
 
 ## Next — M09-A interface and accessibility readiness
 
-[Application readiness](../specs/074-application-readiness/tasks.md) · 5 of 20 items complete. See the [state inventory](../specs/074-application-readiness/research.md) and [review record](../specs/074-application-readiness/verification.md).
+[Application readiness](../specs/074-application-readiness/tasks.md) · 6 of 20 items complete. See the [state inventory](../specs/074-application-readiness/research.md) and [review record](../specs/074-application-readiness/verification.md).
 
 Continue with the administrator application creation journey, from entry and validation through confirmation and one-time disclosure. Review English resources and keyboard behavior across loading, empty, denied, error and success states. Record the trained administrator five-minute timing result separately. Remaining screens, approved light and dark baselines, qualified WCAG 2.2 AA checks and cross-browser release evidence stay open.
 

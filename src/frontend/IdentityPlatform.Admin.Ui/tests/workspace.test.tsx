@@ -146,3 +146,19 @@ for (const profile of ["web", "par-web", "keyed-web", "machine", "keyed-machine"
 }
 assert.equal(changeProfile({ ...emptyDraft, origins: "fixture-origin" }, "web").notice,
   "Changing the application type cleared browser origins.");
+
+import { CreateFields } from "../Features/Applications/Editor/CreateForm";
+
+for (const mode of ["create", "clone", "replace", "edit"] as const) {
+  const rendered = renderToStaticMarkup(<CreateFields mode={mode} draft={emptyDraft} setDraft={() => {}}
+    errors={mode === "clone" ? { confirmed: "Review" } : {}} summary={{ current: null }} />);
+  assert.equal(rendered.includes('for="editor-clientId"'), mode === "create" || mode === "clone");
+  assert.equal(rendered.includes('placeholder="https://app.example/callback"'), mode !== "replace");
+  assert.equal(rendered.includes("Secret expiry (UTC)"), mode !== "edit");
+  assert.equal(rendered.includes("Confirm cloning: Review"), mode === "clone");
+}
+const keyForm = renderToStaticMarkup(<CreateFields keyed draft={emptyDraft} errors={{ credentialExpiresAt: "Review" }}
+  setDraft={() => {}} summary={{ current: null }} />);
+assert.match(keyForm, /Key expiry \(UTC\): Review/);
+assert.match(keyForm, /for="editor-credentialExpiresAt">Key expiry \(UTC\)/);
+assert.doesNotMatch(keyForm, /Secret expiry/);
