@@ -14,7 +14,10 @@ function checkText(path, source) {
       requireResource(node.whenTrue);
       requireResource(node.whenFalse);
     }
-    if (ts.isBinaryExpression(node)) requireResource(node.right);
+    if (ts.isBinaryExpression(node)) {
+      if (node.operatorToken.kind === ts.SyntaxKind.PlusToken) requireResource(node.left);
+      requireResource(node.right);
+    }
     if (ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateExpression(node)) {
       const value = ts.isTemplateExpression(node) ? [node.head, ...node.templateSpans.map(span => span.literal)]
         .map(part => part.text).join('') : node.text;
@@ -32,7 +35,8 @@ function checkText(path, source) {
   walk(tree);
 }
 
-for (const fixture of ['<p>Continue</p>', '<a title="Open"/>', '<p aria-label={"Label"}/>',
+for (const fixture of ['<input placeholder="Example"/>', '<span>{"Required " + copy.name}</span>',
+  '<p>Continue</p>', '<a title="Open"/>', '<p aria-label={"Label"}/>',
   '<p>{busy ? "Waiting" : labels.done}</p>', '<p>{ok && `Load ${n}`}</p>']) {
   assert.throws(() => checkText('fixture.tsx', fixture), /needs an English resource/);
 }
@@ -44,3 +48,32 @@ for (const folder of ['Features/Shell', 'Features/Session']) {
     checkText(path, await readFile(path, 'utf8'));
   }
 }
+
+const editor = 'Features/Applications/Editor/';
+for (const file of ['CreateForm.tsx', 'WorkingView.tsx', 'EditorHeading.tsx']) {
+  checkText(editor + file, await readFile(editor + file, 'utf8'));
+}
+
+/** Keep registration validation explanations in the message catalogue, including nested returns. */
+function checkValidation(source) {
+  const tree = ts.createSourceFile('input.ts', source, ts.ScriptTarget.Latest, true);
+  function walk(node) {
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        (ts.isPropertyAccessExpression(node.left) || ts.isElementAccessExpression(node.left)) &&
+        /(?:^|\.)errors$/.test(node.left.expression.getText(tree))) {
+      assert.match(node.right.getText(tree), /^validation\.\w+$/, 'Use a validation resource');
+    }
+    if (ts.isPropertyAssignment(node) && node.name.getText(tree) === 'errors' && ts.isObjectLiteralExpression(node.initializer)) {
+      for (const property of node.initializer.properties) {
+        if (ts.isPropertyAssignment(property)) assert.match(property.initializer.getText(tree), /^validation\.\w+$/, 'Use a validation resource');
+      }
+    }
+    ts.forEachChild(node, walk);
+  }
+  walk(tree);
+}
+for (const fixture of ['errors.clientId = "Invalid"', 'errors[field] = "Invalid"', 'checked.errors.confirmed = "Confirm"',
+  'const result = { errors: { origins: "Invalid" } }']) {
+  assert.throws(() => checkValidation(fixture), /Use a validation resource/);
+}
+checkValidation(await readFile(editor + 'input.ts', 'utf8'));

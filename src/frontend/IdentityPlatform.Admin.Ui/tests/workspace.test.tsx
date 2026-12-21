@@ -222,3 +222,29 @@ const disclosing = renderToStaticMarkup(<EditorHeading title="Application create
 assert.match(disclosing, /aria-describedby="secret-warning"/);
 assert.doesNotMatch(disclosing, /created-client-secret|textarea/);
 assert.doesNotMatch(readHeading, /secret-warning/);
+
+import { RegistrationFields } from "../Features/Applications/Editor/CreateForm";
+import { profiles } from "../Features/Applications/Editor/english";
+
+const webFields = ["redirectUris", "postLogoutRedirectUri", "credentialExpiresAt"];
+const keyFields = ["kid", "modulus", "exponent", "credentialExpiresAt"];
+const requirements = {
+  web: webFields, "par-web": webFields, "keyed-web": ["redirectUris", ...keyFields],
+  machine: ["credentialExpiresAt"], "keyed-machine": keyFields, browser: ["redirectUris", "origins"],
+  native: ["redirectUris"], device: []
+};
+assert.deepEqual(Object.keys(profiles).sort(), Object.keys(requirements).sort());
+for (const profile of Object.keys(requirements) as (keyof typeof requirements)[]) {
+  const html = renderToStaticMarkup(<RegistrationFields profile={profile} notice="" draft={emptyDraft}
+    setDraft={() => {}} summary={{ current: null }} errors={{}} />);
+  const controls = [...html.matchAll(/<(?:input|textarea) [^>]*id="editor-(\w+)"[^>]*>/g)];
+  assert.deepEqual(controls.map(m => m[1]), ["clientId", "displayName", ...requirements[profile]], profile);
+  assert.ok(html.includes(profiles[profile].help) && profiles[profile].help.trim().length > 0);
+  for (const [control, name] of controls) {
+    assert.ok(html.includes('for="editor-' + name + '"'));
+    assert.ok(html.includes('id="editor-' + name + '-help">'));
+    assert.ok(control.includes('aria-describedby="editor-' + name + '-help"'));
+    assert.equal(control.includes('required=""'), name !== "postLogoutRedirectUri");
+  }
+  assert.equal(html.includes("generated secret is shown once"), ["web", "par-web", "machine"].includes(profile));
+}
