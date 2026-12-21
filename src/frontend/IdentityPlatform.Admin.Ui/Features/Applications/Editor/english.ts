@@ -134,6 +134,7 @@ export const stopWaiting = {
 };
 
 export const recovery = {
+  keyCreated: "The application was created with a public key. Find its client ID in Applications to review the registration.",
   title: "Review application status",
   clone: "Check the applications list for the submitted client ID before another explicit clone. The source details do not report clone completion.",
   client: "Submitted client ID"

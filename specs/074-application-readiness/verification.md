@@ -21,3 +21,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T009 · Reviewed all 13 operations and the existing suspend handler. The UI verifier and Chromium keyboard check passed. The focused heading describes progress and the effect of stopping. Tab and Enter invoked Stop waiting once.
 
 - T010 · Reviewed failure paths and checked the Chromium accessibility tree. The reason and recovery are in the heading description. The submitted clone ID stays outside it and Sign in remains keyboard accessible. The UI verifier passed.
+
+- T011 · Reviewed confirmation after response validation, interruption, display expiry and replacement. All 61 editor tests and the UI verifier passed. Both public-key profiles retain creation status without secret guidance. A lost response remains uncertain.

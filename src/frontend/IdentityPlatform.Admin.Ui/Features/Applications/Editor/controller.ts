@@ -5,7 +5,7 @@ import type { EditorClient } from "./client";
 import { checkRegistration, type NativeInput, validatePublicKey, machineProfile, keyedMachineProfile, isKeyedProfile, type MachineInput, type BrowserInput, type RegistrationType, type CreateInput, validateClone, type CloneDraft, type Draft, type Errors, type EditDraft, type ReplacementDraft, type LifecycleInput, type LifecycleDraft, validateEdit, validateReplacement, utc } from "./input";
 import { created, cloned, edited, replaced, keyReplaced, lifecycleChanged, object, observe, reason, type Observed, type Reason } from "./observation";
 export type EditorAction = "edit" | "replace" | "disable" | "enable" | "clone" | "retire";
-export type Outcome = "device-created" | "device-unknown" | "key-unknown" | "browser-created" | "browser-unknown" | "native-created" | "native-unknown" | "not-sent" | "unknown" | "created" | "updated" | "replaced" | "cloned";
+export type Outcome = "device-created" | "device-unknown" | "key-created" | "key-unknown" | "browser-created" | "browser-unknown" | "native-created" | "native-unknown" | "not-sent" | "unknown" | "created" | "updated" | "replaced" | "cloned";
 export type EditorState =
   | { kind: "list" | "form" }
   | { kind: "working"; operation: "read" | "create" | "create-native" | "create-browser" | "create-device" | "create-key" | "replace-key" | EditorAction }
@@ -101,7 +101,7 @@ export class EditorController {
       if (!value) { this.fail("unavailable", "unknown"); return {}; }
       const expires = Math.min(value.expires, this.session!.expires, value.details.credential ? utc(value.details.credential.expiresAt) : value.expires);
       if (expires <= this.now()) { this.fail("display-expired", "unknown"); return {}; }
-      this.dispatched = false; this.completed = keyed ? "updated" : profile === "device" ? "device-created" : profile === "browser" ? "browser-created" : profile === "native" ? "native-created" : "created";
+      this.dispatched = false; this.completed = keyed ? "key-created" : profile === "device" ? "device-created" : profile === "browser" ? "browser-created" : profile === "native" ? "native-created" : "created";
       this.emit("secret" in value && typeof value.secret === "string" ? { ...value, expires, kind: "created", secret: value.secret } : { ...value, expires, kind: "details" }); this.arm(expires);
     } catch { if (this.live(operation.version)) this.fail("unavailable", this.dispatched ? "unknown" : "not-sent"); }
     return {};
