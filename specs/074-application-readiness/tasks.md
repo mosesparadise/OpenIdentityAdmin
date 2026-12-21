@@ -15,7 +15,7 @@
 - [x] T010 Associate failure explanations and recovery instructions with the focused heading.
 
 ## US3 · Confirmed outcomes · FR-02, FR-03, FR-19
-- [ ] T011 Preserve the correct completion identity for public-key creation after interruption.
+- [x] T011 Preserve the correct completion identity for public-key creation after interruption.
 - [ ] T012 Announce confirmed creation distinctly from reading application details.
 - [ ] T013 Bind one-time handling instructions and support explicit, keyboard-safe dismissal.
 - [ ] T014 Exercise entry, correction, confirmation and disclosure through the real browser journey.

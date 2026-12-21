@@ -825,6 +825,16 @@ test('Given_a_machine_registration_When_created_Then_the_service_receives_one_se
  assert.ok((await keys.owner.replace({credentialExpiresAt:body.credentialExpiresAt,confirmed:false})).confirmed);
  await keys.owner.replace({...publicFields,kid:'replacement',credentialExpiresAt:body.credentialExpiresAt,confirmed:true});
  assert.equal(sawRotation,true);assert.ok(keys.states.some(state => state.kind === 'working' && state.operation === 'replace-key'));assert.equal(keys.states.at(-1).kind,'updated');assert.equal(keys.states.at(-1).secret,undefined);
+ keys.owner.suspend();
+ assert.equal(keys.states.at(-1).outcome,'updated');
+ const confirmed=setup(t,{createMachineKey:async()=>generated});
+ confirmed.owner.newForm();
+ await confirmed.owner.create({...service,...publicFields},'keyed-machine');
+ confirmed.owner.suspend();
+ assert.equal(confirmed.states.at(-1).outcome,'key-created');
+ const completed=renderToStaticMarkup(createElement(ProblemView,{state:confirmed.states.at(-1)}));
+ assert.match(completed,/created with a public key/);
+ assert.doesNotMatch(completed,/secret|changes were saved|may have been created/i);
  const lost=setup(t,{createMachineKey:async()=>({status:503})});
  lost.owner.newForm();await lost.owner.create({...service,...publicFields},'keyed-machine');
  assert.equal(lost.states.at(-1).outcome,'key-unknown');
@@ -844,6 +854,16 @@ const keyedWeb = { ...details, profile: 'managed-web-key-v1' };
 const keyedWebCreated = { status: 201, value: keyedWeb, etag: read.etag };
 
 test('Given_a_keyed_web_client_When_registered_and_edited_Then_exact_callbacks_and_S256_settings_are_preserved', async t => {
+  const confirmed = setup(t, { createWebKey: async () => keyedWebCreated });
+  confirmed.owner.newForm();
+  await confirmed.owner.create({ ...draft, ...webKeyFields }, 'keyed-web');
+  confirmed.owner.suspend();
+  assert.equal(confirmed.states.at(-1).outcome, 'key-created');
+  const expired = renderToStaticMarkup(createElement(ProblemView, {
+    state: { ...confirmed.states.at(-1), reason: 'display-expired' }
+  }));
+  assert.match(expired, /created with a public key/);
+  assert.doesNotMatch(expired, /secret|changes were saved|may have been created/i);
   const redirects = ['https://client.example/after-edit'];
   const next = { ...keyedWeb, displayName: 'Revised', redirectUris: redirects };
   const { owner, states, calls } = setup(t, {
