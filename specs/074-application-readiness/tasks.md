@@ -23,7 +23,7 @@
 
 ## US4 · Readiness evidence · FR-19, NFR-09, NFR-12
 - [x] T016 Verify reflow, theme and focus visibility on the creation form and error states.
-- [ ] T017 Verify application creation recovery across interruption and lost responses.
+- [x] T017 Verify application creation recovery across interruption and lost responses.
 - [ ] T018 Deliver a repeatable trained administrator timing exercise with a separate automation control.
 - [ ] T019 Publish an operator recovery guide for ambiguous submissions and missed disclosures.
 - [ ] T020 Reconcile the evidence, state register, roadmap and outstanding manual gates.
