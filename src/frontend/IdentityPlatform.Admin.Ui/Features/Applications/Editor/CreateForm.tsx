@@ -12,7 +12,10 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
   const summary = useRef<HTMLDivElement>(null);
   const focusSummary = useRef(false);
   useEffect(() => {
-    if (focusSummary.current) summary.current?.focus();
+    if (focusSummary.current) {
+      summary.current?.focus();
+      summary.current?.scrollIntoView({ block: "center" });
+    }
     focusSummary.current = false;
   }, [errors]);
   function correct(next: Draft) {
