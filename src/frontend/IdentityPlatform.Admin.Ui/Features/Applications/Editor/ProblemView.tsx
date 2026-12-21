@@ -1,7 +1,9 @@
+import type { Ref } from "react";
+import { recovery } from "./english";
 import { Button } from "../../../Components/Button";
 import type { EditorState } from "./controller";
 /** Describes uncertainty without claiming rollback or presenting an automatic mutation retry. */
-export function ProblemView({ state, reload }: { state: Extract<EditorState, { kind: "problem" }>; reload?: () => void }) {
+export function ProblemView({ state, reload, heading }: { heading?: Ref<HTMLHeadingElement>; state: Extract<EditorState, { kind: "problem" }>; reload?: () => void }) {
   const key = state.target?.key || state.outcome === "key-unknown";
   const publicClient = state.outcome === "device-created" || state.outcome === "device-unknown" || state.outcome === "browser-created" || state.outcome === "browser-unknown" || state.outcome === "native-created" || state.outcome === "native-unknown";
   const lifecycle = state.target?.action === "disable" || state.target?.action === "enable";
@@ -17,16 +19,25 @@ export function ProblemView({ state, reload }: { state: Extract<EditorState, { k
     : state.reason === "invalid" ? "The server could not accept this request."
     : state.reason === "cleared" ? "The editor was cleared when you left or hid this view."
     : "We couldn’t confirm the requested operation.";
-  return <div className="editor-notice"><p>{message}</p>
-    {retiring && <p>After reloading or signing in again, use <a href="/retired-applications">Retired applications</a> to find retained details and the exact revocation job. Recovery does not require the original browser request key.</p>}
-    {(state.outcome === "key-unknown" || state.outcome === "unknown" || state.outcome === "native-unknown" || state.outcome === "browser-unknown" || state.outcome === "device-unknown") && <p><strong>{state.target?.action === "edit" ? "Your changes may have been saved." : state.target?.key ? "The public key may have changed." : state.target?.action === "replace" ? "The secret may have changed." : retiring ? "The application may already be permanently retired and revocation accepted." : lifecycle ? "The application status may have changed." : "The application may have been created."}</strong> {cloning ? `Check the applications list for client ID ${state.target?.clientId ?? "you submitted"} before another explicit clone. The source details do not report clone completion.` : state.target ? "Reload current details before explicitly making another change." : "Check the applications list and details before attempting another create."} {!key && !publicClient && !retiring && !lifecycle && state.target?.action !== "edit" && "An undisplayed secret cannot be recovered. You can explicitly replace it from current details."}</p>}
-    {(state.outcome === "created" || state.outcome === "replaced" || state.outcome === "cloned") && <p>The {state.outcome === "created" ? "application was created" : state.outcome === "cloned" ? "application was cloned" : "secret was replaced"}, but its one-time secret has been removed from this view. Details cannot retrieve it; you can explicitly replace it from current details.</p>}
-    {state.outcome === "device-created" && <p>The device application was created. Reload its details for integration settings.</p>}
-    {state.outcome === "browser-created" && <p>The browser application was created. Reload details to read its callbacks and allowed origins.</p>}
-    {state.outcome === "native-created" && <p>The native application was created. Reload details to read its registered callbacks.</p>}
-    {state.outcome === "updated" && <p>Your changes were saved. Reload details to read the current configuration.</p>}
-    {state.outcome === "not-sent" && <p>No {state.target?.action === "edit" ? "edit" : state.target?.key ? "key replacement" : state.target?.action === "replace" ? "secret replacement" : retiring ? "retirement" : lifecycle ? "lifecycle" : "creation"} request was sent by this operation.</p>}
-    {state.target && !(cloning && state.outcome === "unknown") && state.reason !== "expired" && <div className="actions"><Button onClick={reload}>Reload current details</Button></div>}
-    {(state.reason === "expired" || state.reason === "forbidden" && sensitive) && <div className="actions"><Button asChild><a href="/bff/login">Sign in</a></Button></div>}
-  </div>;
+  return <>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h2 id="editor-heading" tabIndex={-1} ref={heading} aria-describedby="editor-problem-help">{recovery.title}</h2>
+    </div>
+    <div className="editor-notice">
+      <div id="editor-problem-help">
+        <p>{message}</p>
+        {retiring && <p>After reloading or signing in again, use <a href="/retired-applications">Retired applications</a> to find retained details and the exact revocation job. Recovery does not require the original browser request key.</p>}
+        {(state.outcome === "key-unknown" || state.outcome === "unknown" || state.outcome === "native-unknown" || state.outcome === "browser-unknown" || state.outcome === "device-unknown") && <p><strong>{state.target?.action === "edit" ? "Your changes may have been saved." : state.target?.key ? "The public key may have changed." : state.target?.action === "replace" ? "The secret may have changed." : retiring ? "The application may already be permanently retired and revocation accepted." : lifecycle ? "The application status may have changed." : "The application may have been created."}</strong> {cloning ? recovery.clone : state.target ? "Reload current details before explicitly making another change." : "Check the applications list and details before attempting another create."} {!key && !publicClient && !retiring && !lifecycle && state.target?.action !== "edit" && "An undisplayed secret cannot be recovered. You can explicitly replace it from current details."}</p>}
+        {(state.outcome === "created" || state.outcome === "replaced" || state.outcome === "cloned") && <p>The {state.outcome === "created" ? "application was created" : state.outcome === "cloned" ? "application was cloned" : "secret was replaced"}, but its one-time secret has been removed from this view. Details cannot retrieve it; you can explicitly replace it from current details.</p>}
+        {state.outcome === "device-created" && <p>The device application was created. Reload its details for integration settings.</p>}
+        {state.outcome === "browser-created" && <p>The browser application was created. Reload details to read its callbacks and allowed origins.</p>}
+        {state.outcome === "native-created" && <p>The native application was created. Reload details to read its registered callbacks.</p>}
+        {state.outcome === "updated" && <p>Your changes were saved. Reload details to read the current configuration.</p>}
+        {state.outcome === "not-sent" && <p>No {state.target?.action === "edit" ? "edit" : state.target?.key ? "key replacement" : state.target?.action === "replace" ? "secret replacement" : retiring ? "retirement" : lifecycle ? "lifecycle" : "creation"} request was sent by this operation.</p>}
+      </div>
+      {cloning && state.outcome === "unknown" && state.target?.clientId && <p>{recovery.client} <bdi>{state.target.clientId}</bdi></p>}
+      {state.target && !(cloning && state.outcome === "unknown") && state.reason !== "expired" && <div className="actions"><Button onClick={reload}>Reload current details</Button></div>}
+      {(state.reason === "expired" || state.reason === "forbidden" && sensitive) && <div className="actions"><Button asChild><a href="/bff/login">Sign in</a></Button></div>}
+    </div>
+  </>;
 }

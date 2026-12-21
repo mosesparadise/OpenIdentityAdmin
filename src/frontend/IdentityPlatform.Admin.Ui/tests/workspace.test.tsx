@@ -192,3 +192,19 @@ for (const operation of Object.keys(pending) as (keyof typeof pending)[]) {
   assert.equal(waiting.includes("Creating application…"), operation.startsWith("create"));
   assert.equal(waiting.includes("one-time secret"), operation === "create");
 }
+
+import { ProblemView } from "../Features/Applications/Editor/ProblemView";
+
+for (const outcome of ["unknown", "key-unknown", "native-unknown", "browser-unknown", "device-unknown", "not-sent"] as const) {
+  const markup = renderToStaticMarkup(<ProblemView state={{ kind: "problem", reason: "unavailable", outcome }} />);
+  assert.match(markup, /<h2[^>]*aria-describedby="editor-problem-help">Review application status<\/h2>/);
+  const help = markup.split('id="editor-problem-help">')[1].split("</div>")[0];
+  assert.match(help, /confirm the requested operation/);
+  assert.match(help, outcome === "not-sent" ? /No creation request/ : /may have been created.*Check the applications list/);
+  assert.equal(help.includes("undisplayed secret"), outcome === "unknown");
+}
+const cloneRecovery = renderToStaticMarkup(<ProblemView state={{
+  kind: "problem", reason: "expired", outcome: "unknown", target: { action: "clone", id: "source", clientId: "fixture-id" }
+}} />);
+assert.match(cloneRecovery, /id="editor-problem-help".*<\/div><p>Submitted client ID <bdi>fixture-id<\/bdi>/);
+assert.doesNotMatch(cloneRecovery.split('id="editor-problem-help">')[1].split("</div>")[0], /fixture-id|href="\/bff\/login"/);
