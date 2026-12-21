@@ -1,3 +1,4 @@
+import type { EditorState } from "./controller";
 import type { Draft, Errors, RegistrationType } from "./input";
 import type { SessionState } from "../../Session/observation";
 
@@ -104,4 +105,30 @@ export const fields = {
     modulus: "Copy the public JWK n value. Use an RSA key of at least 3072 bits.",
     exponent: "Copy the public JWK e value, commonly AQAB."
   } satisfies Record<keyof Draft, string>
+};
+
+const creating = "Creating application…";
+const changing = "Keep this page visible. This change is sent once. An interrupted response may leave an unknown outcome. It will not be retried automatically.";
+const lookup = "If the response is lost, check the applications list for its client ID.";
+
+export const pending = {
+  read: { title: "Loading application details…", help: "Checking current access and reading sanitized metadata." },
+  create: { title: creating, help: "Keep this page visible. Creation is sent once. An interrupted response may leave a created application without its one-time secret." },
+  "create-key": { title: creating, help: "Registering the application’s public key. If the response is interrupted, look up the client ID in Applications." },
+  "create-device": { title: creating, help: `Registering the device application. ${lookup}` },
+  "create-browser": { title: creating, help: `Registering the browser application. ${lookup}` },
+  "create-native": { title: creating, help: `Registering the public native application. ${lookup}` },
+  edit: { title: "Saving changes…", help: changing },
+  "replace-key": { title: "Replacing public key…", help: changing },
+  replace: { title: "Replacing secret…", help: changing },
+  retire: { title: "Retiring application…", help: changing },
+  clone: { title: "Cloning application…", help: changing },
+  disable: { title: "Disabling application…", help: changing },
+  enable: { title: "Re-enabling application…", help: changing }
+} satisfies Record<Extract<EditorState, { kind: "working" }>["operation"], { title: string; help: string }>;
+
+export const stopWaiting = {
+  label: "Stop waiting",
+  read: "Choose Stop waiting to stop loading details.",
+  change: "Choose Stop waiting to leave this screen. A change already sent may still take effect."
 };

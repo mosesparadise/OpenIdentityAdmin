@@ -17,3 +17,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T007 · Reviewed 15 shared messages at 26 sites. Substituting the text back reproduced the original validation module byte for byte. The UI verifier passed with the resource included in editor coverage and dependent test environments.
 
 - T008 · Reviewed local validation reuse and the unchanged dispatch boundary. The UI verifier and Chromium passed for invalid edits, corrections, remaining keyboard links, resubmission and final removal. Shared URL error and description checks passed.
+
+- T009 · Reviewed all 13 operations and the existing suspend handler. The UI verifier and Chromium keyboard check passed. The focused heading describes progress and the effect of stopping. Tab and Enter invoked Stop waiting once.
