@@ -173,3 +173,15 @@ export function validateClone(draft: CloneDraft, redirects: readonly string[], n
   if (!checked.input || Object.keys(checked.errors).length) return { errors: checked.errors };
   return { errors: {}, input: { confirmed: true, clientId: draft.clientId, displayName: draft.displayName, credentialExpiresAt: draft.credentialExpiresAt } };
 }
+
+/** Use the same local rules for correction and submission, including errors that depend on two fields. */
+export function checkRegistration(draft: Draft, profile: RegistrationType, now: number) {
+  const keyed = profile === "keyed-machine" || profile === "keyed-web";
+  const publicKey = keyed ? validatePublicKey(draft) : undefined;
+  const checked = profile === "keyed-machine" || profile === "machine" ? validateMachine(draft, now)
+    : profile === "device" ? validateDevice(draft)
+    : profile === "browser" ? validateBrowser(draft)
+    : profile === "native" ? validateNative(draft)
+    : validate(draft, now);
+  return { keyed, publicKey, checked, errors: { ...checked.errors, ...publicKey?.errors } };
+}

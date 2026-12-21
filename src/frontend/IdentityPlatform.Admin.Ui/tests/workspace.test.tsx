@@ -162,3 +162,20 @@ const keyForm = renderToStaticMarkup(<CreateFields keyed draft={emptyDraft} erro
 assert.match(keyForm, /Key expiry \(UTC\): Review/);
 assert.match(keyForm, /for="editor-credentialExpiresAt">Key expiry \(UTC\)/);
 assert.doesNotMatch(keyForm, /Secret expiry/);
+
+import { checkRegistration } from "../Features/Applications/Editor/input";
+
+const sameUrl = "https://app.example/callback";
+const invalidDraft = { ...emptyDraft, redirectUris: sameUrl, postLogoutRedirectUri: sameUrl };
+const issues = checkRegistration(invalidDraft, "web", 0).errors;
+assert.ok(issues.postLogoutRedirectUri && issues.clientId && issues.displayName);
+const correctedDraft = { ...invalidDraft, redirectUris: "https://app.example/return", clientId: "valid" };
+const remaining = checkRegistration(correctedDraft, "web", 0).errors;
+assert.deepEqual(Object.keys(remaining), ["displayName", "credentialExpiresAt"]);
+const corrected = renderToStaticMarkup(<CreateFields draft={correctedDraft} errors={remaining}
+  setDraft={() => {}} summary={{ current: null }} />);
+assert.doesNotMatch(corrected, /href="#editor-(clientId|postLogoutRedirectUri)"/);
+for (const field of Object.keys(remaining)) {
+  assert.ok(corrected.includes('href="#editor-' + field + '"'));
+  assert.ok(corrected.includes('aria-describedby="editor-' + field + '-help editor-' + field + '-error"'));
+}
