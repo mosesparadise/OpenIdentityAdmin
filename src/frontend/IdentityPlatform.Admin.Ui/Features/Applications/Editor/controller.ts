@@ -9,7 +9,8 @@ export type Outcome = "device-created" | "device-unknown" | "key-created" | "key
 export type EditorState =
   | { kind: "list" | "form" }
   | { kind: "working"; operation: "read" | "create" | "create-native" | "create-browser" | "create-device" | "create-key" | "replace-key" | EditorAction }
-  | ({ kind: "details" | "edit-form" | "replacement-form" | "disable-form" | "enable-form" | "retire-form" | "updated" } & Observed)
+  | ({ kind: "details"; registered?: true } & Observed)
+  | ({ kind: "edit-form" | "replacement-form" | "disable-form" | "enable-form" | "retire-form" | "updated" } & Observed)
   | ({ kind: "clone-form"; scopes: string[] } & Observed)
   | ({ kind: "created" | "replaced" | "cloned"; secret: string } & Observed)
   | { kind: "problem"; reason: Reason; outcome: Outcome; target?: { id: string; action: EditorAction; key?: boolean; clientId?: string } };
@@ -102,7 +103,7 @@ export class EditorController {
       const expires = Math.min(value.expires, this.session!.expires, value.details.credential ? utc(value.details.credential.expiresAt) : value.expires);
       if (expires <= this.now()) { this.fail("display-expired", "unknown"); return {}; }
       this.dispatched = false; this.completed = keyed ? "key-created" : profile === "device" ? "device-created" : profile === "browser" ? "browser-created" : profile === "native" ? "native-created" : "created";
-      this.emit("secret" in value && typeof value.secret === "string" ? { ...value, expires, kind: "created", secret: value.secret } : { ...value, expires, kind: "details" }); this.arm(expires);
+      this.emit("secret" in value && typeof value.secret === "string" ? { ...value, expires, kind: "created", secret: value.secret } : { ...value, expires, kind: "details", registered: true }); this.arm(expires);
     } catch { if (this.live(operation.version)) this.fail("unavailable", this.dispatched ? "unknown" : "not-sent"); }
     return {};
   }

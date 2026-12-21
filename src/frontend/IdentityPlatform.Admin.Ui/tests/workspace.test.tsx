@@ -208,3 +208,12 @@ const cloneRecovery = renderToStaticMarkup(<ProblemView state={{
 }} />);
 assert.match(cloneRecovery, /id="editor-problem-help".*<\/div><p>Submitted client ID <bdi>fixture-id<\/bdi>/);
 assert.doesNotMatch(cloneRecovery.split('id="editor-problem-help">')[1].split("</div>")[0], /fixture-id|href="\/bff\/login"/);
+
+import { EditorHeading } from "../Features/Applications/Editor/EditorHeading";
+
+const readHeading = renderToStaticMarkup(<EditorHeading title="Application details" heading={null} />);
+assert.doesNotMatch(readHeading, /editor-confirmation|Application created/);
+const registeredHeading = renderToStaticMarkup(<EditorHeading title="Application details" heading={null} registered />);
+assert.match(registeredHeading, /role="status".*aria-describedby="editor-confirmation">Application details/);
+assert.match(registeredHeading, /id="editor-confirmation"[^>]*>Application created\./);
+assert.doesNotMatch(registeredHeading, /secret|credential/i);

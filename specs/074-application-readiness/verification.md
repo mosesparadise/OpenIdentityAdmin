@@ -23,3 +23,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T010 · Reviewed failure paths and checked the Chromium accessibility tree. The reason and recovery are in the heading description. The submitted clone ID stays outside it and Sign in remains keyboard accessible. The UI verifier passed.
 
 - T011 · Reviewed confirmation after response validation, interruption, display expiry and replacement. All 61 editor tests and the UI verifier passed. Both public-key profiles retain creation status without secret guidance. A lost response remains uncertain.
+
+- T012 · Reviewed the transient completion flag on all five profiles without secret disclosure and its absence on reads and dismissal. The UI verifier passed. Chromium exposed confirmation in the focused details heading description without registration values.

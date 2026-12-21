@@ -16,7 +16,7 @@
 
 ## US3 · Confirmed outcomes · FR-02, FR-03, FR-19
 - [x] T011 Preserve the correct completion identity for public-key creation after interruption.
-- [ ] T012 Announce confirmed creation distinctly from reading application details.
+- [x] T012 Announce confirmed creation distinctly from reading application details.
 - [ ] T013 Bind one-time handling instructions and support explicit, keyboard-safe dismissal.
 - [ ] T014 Exercise entry, correction, confirmation and disclosure through the real browser journey.
 - [ ] T015 Guard English resource coverage and rendered profile forms against drift.

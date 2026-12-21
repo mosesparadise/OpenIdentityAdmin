@@ -76,7 +76,7 @@ test('Given_new_form_When_submitted_twice_Then_only_one_native_token_and_mutatio
  const pending=deferred();let posts=0;const {owner,states,calls}=setup(t,{token:()=>{calls.token++;return pending.promise},create:async(body,csrf)=>{posts++;assert.deepEqual(body,input);assert.equal(csrf,proof.value.requestToken);return success}});
  owner.newForm();const first=owner.create(draft);assert.equal(states.at(-1).kind,'working');await owner.create(draft);pending.resolve(proof);await first;
  assert.equal(calls.token,1);assert.equal(posts,1);assert.equal(states.at(-1).secret,secret);assert.equal(states.at(-1).expires,now+60000);
- owner.dismiss();assert.equal(states.at(-1).kind,'details');assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);owner.dismiss();owner.list();assert.deepEqual(states.at(-1),{kind:'list'});
+ owner.dismiss();assert.equal(states.at(-1).kind,'details');assert.equal(JSON.stringify(states.at(-1)).includes(secret),false); assert.equal(states.at(-1).registered, undefined);owner.dismiss();owner.list();assert.deepEqual(states.at(-1),{kind:'list'});
  {
  const sent=[];
  const {owner,states}=setup(t,{create:async(body,csrf)=>{sent.push({body,csrf});return {...success,value:{...success.value,application:{...details,requirePar:true}}}}});
@@ -140,7 +140,7 @@ test('Given_pending_mutation_When_view_or_authority_changes_Then_late_success_ca
 });
 
 test('Given_verified_details_When_read_or_superseded_Then_only_current_sanitized_data_is_visible',async t=>{
- const {owner,states}=setup(t);await owner.details(details.id);assert.equal(states.at(-1).kind,'details');assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);
+ const {owner,states}=setup(t);await owner.details(details.id);assert.equal(states.at(-1).kind,'details'); assert.equal(states.at(-1).registered, undefined);assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);
  for(const value of [{status:401},{status:403},{status:404},{status:503},{status:200,value:{}}]){const item=setup(t,{details:async()=>value});await item.owner.details(details.id);assert.equal(item.states.at(-1).kind,'problem');item.owner.dispose();}
  for(const fail of [false,true]){const delayed=deferred();const item=setup(t,{details:()=>delayed.promise});const work=item.owner.details(details.id);item.owner.list();const length=item.states.length;if(fail)delayed.reject(new Error(secret));else delayed.resolve(read);await work;assert.equal(item.states.length,length);item.owner.dispose();}
  const failed=setup(t,{details:async()=>{throw new Error(secret)}});await failed.owner.details(details.id);assert.equal(failed.states.at(-1).reason,'unavailable');
@@ -681,7 +681,7 @@ test('Given_a_native_registration_When_created_Then_the_exact_public_client_is_d
    return result;
  }});
  owner.newForm();
- await owner.create(draft, "native");
+ await owner.create(draft, "native"); assert.equal(states.at(-1).registered, true);
  assert.equal(submissions, 1);
  assert.equal(calls.create, 0);
  assert.equal(states.at(-1).kind, 'details');
@@ -745,7 +745,7 @@ test('Given_a_browser_registration_When_created_Then_separate_origins_and_callba
  const application={...details, profile:'managed-browser-v1', credential:null, origins:[origin]};
  const result={status:201,value:application,etag:read.etag};
  const {owner,states}=setup(t,{createBrowser: async input => {assert.deepEqual(input,body);return result;}});
- owner.newForm(); await owner.create(browserDraft,'browser');
+ owner.newForm(); await owner.create(browserDraft,'browser'); assert.equal(states.at(-1).registered, true);
  const base=states.at(-1);assert.equal(base.kind,'details');
  const html=renderToStaticMarkup(createElement(DetailsView,{details:base.details,dismiss(){}}));
  assert.match(html,/allowed browser origins shown above and omit cookies/);
@@ -767,7 +767,7 @@ test('Given_a_public_device_When_registered_and_renamed_Then_only_its_identifier
  const result = { status: 201, value: application, etag: read.etag };
  const { owner, states } = setup(t, { createDevice: async input => { assert.deepEqual(input, fields); return result; } });
  owner.newForm();
- await owner.create(deviceDraft, 'device');
+ await owner.create(deviceDraft, 'device'); assert.equal(states.at(-1).registered, true);
  const saved = states.at(-1);
  assert.equal(saved.kind, 'details');
  const html = renderToStaticMarkup(createElement(DetailsView, { details: saved.details, dismiss() {} }));
@@ -819,7 +819,7 @@ test('Given_a_machine_registration_When_created_Then_the_service_receives_one_se
  }});
  keys.owner.newForm();
  assert.ok((await keys.owner.create(service,'keyed-machine')).modulus);
- await keys.owner.create({...service,...publicFields},'keyed-machine');
+ await keys.owner.create({...service,...publicFields},'keyed-machine'); assert.equal(keys.states.at(-1).registered, true);
  assert.equal(keys.states.at(-1).kind,'details');assert.equal(keys.states.at(-1).secret,undefined);
  keys.owner.open('replace');
  assert.ok((await keys.owner.replace({credentialExpiresAt:body.credentialExpiresAt,confirmed:false})).confirmed);
@@ -884,7 +884,7 @@ test('Given_a_keyed_web_client_When_registered_and_edited_Then_exact_callbacks_a
   assert.ok((await owner.create({ ...draft, ...webKeyFields, redirectUris: '' }, 'keyed-web')).redirectUris);
   assert.ok((await owner.create(draft, 'keyed-web')).modulus);
   assert.equal(calls.token, 0);
-  await owner.create({ ...draft, ...webKeyFields }, 'keyed-web');
+  await owner.create({ ...draft, ...webKeyFields }, 'keyed-web'); assert.equal(states.at(-1).registered, true);
   const saved = states.at(-1);
   assert.equal(saved.kind, 'details');
   assert.equal(saved.secret, undefined);
