@@ -179,3 +179,16 @@ for (const field of Object.keys(remaining)) {
   assert.ok(corrected.includes('href="#editor-' + field + '"'));
   assert.ok(corrected.includes('aria-describedby="editor-' + field + '-help editor-' + field + '-error"'));
 }
+
+import { WorkingView } from "../Features/Applications/Editor/WorkingView";
+import { pending } from "../Features/Applications/Editor/english";
+
+for (const operation of Object.keys(pending) as (keyof typeof pending)[]) {
+  const waiting = renderToStaticMarkup(<WorkingView operation={operation} heading={null} stop={() => {}} />);
+  assert.match(waiting, /<h2[^>]*tabindex="-1"[^>]*aria-describedby="editor-progress editor-stop-help"/i);
+  assert.match(waiting, /<button[^>]*aria-describedby="editor-stop-help"[^>]*>Stop waiting<\/button>/);
+  assert.ok(waiting.includes('id="editor-progress"') && waiting.includes('id="editor-stop-help"'));
+  assert.equal(waiting.includes("may still take effect"), operation !== "read");
+  assert.equal(waiting.includes("Creating application…"), operation.startsWith("create"));
+  assert.equal(waiting.includes("one-time secret"), operation === "create");
+}
