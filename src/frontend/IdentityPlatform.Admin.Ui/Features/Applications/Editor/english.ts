@@ -139,3 +139,9 @@ export const recovery = {
   clone: "Check the applications list for the submitted client ID before another explicit clone. The source details do not report clone completion.",
   client: "Submitted client ID"
 };
+
+export const confirmation = {
+  created: "Application created",
+  details: "Application details",
+  registered: "Application created. Review the registration details below."
+};
