@@ -37,3 +37,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T017 · Reviewed synthetic lost replies alongside the real lifecycle and recovery jobs. All 32 creation combinations passed with bounded sends, correct outcomes and no retained fixture secret in recovery. All 62 editor tests and the UI verifier passed. See [interruption evidence](recovery.md).
 
 - T018 · Reviewed the [timing exercise](timing.md), start and stop points, and redacted measurements. Quality, analyzer build, format and both providers passed on Chromium and WebKit. Scripted intervals ranged from 907 to 1663 ms. Human timing remains pending.
+
+- T019 · Reviewed unsent, uncertain, conflicting, retired and confirmed registrations against UI labels and replacement behavior. Checked exact ID lookup, coordination and credential safeguards. The eight-profile render comparison, 62 editor tests and documentation controls passed.
