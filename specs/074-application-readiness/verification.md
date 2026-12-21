@@ -35,3 +35,5 @@ See the [state inventory](research.md) for requirements and test boundaries. Hos
 - T016 · Reproduced a clipped Chromium outline and an offscreen WebKit summary. Reviewed the submit-only scroll and field margins. The UI verifier, correction checks and [presentation matrix](presentation.md) passed with 288 focus measurements across 96 combinations.
 
 - T017 · Reviewed synthetic lost replies alongside the real lifecycle and recovery jobs. All 32 creation combinations passed with bounded sends, correct outcomes and no retained fixture secret in recovery. All 62 editor tests and the UI verifier passed. See [interruption evidence](recovery.md).
+
+- T018 · Reviewed the [timing exercise](timing.md), start and stop points, and redacted measurements. Quality, analyzer build, format and both providers passed on Chromium and WebKit. Scripted intervals ranged from 907 to 1663 ms. Human timing remains pending.
