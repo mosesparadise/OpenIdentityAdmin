@@ -145,3 +145,11 @@ export const confirmation = {
   details: "Application details",
   registered: "Application created. Review the registration details below."
 };
+
+export const disclosure = {
+  title: "Save your client secret now",
+  warning: "Store it in your application’s secret store. This is the only time it is shown. Switching tabs, hiding this page or session expiry clears this view.",
+  label: "Client secret",
+  copy: "Select and copy the value using your browser. Hiding it here is permanent. Copies you make elsewhere are not removed.",
+  hide: "I’ve saved it — hide secret"
+};

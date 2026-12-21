@@ -1,3 +1,4 @@
+import { disclosure } from "./english";
 import type { Ref } from "react";
 import { Button } from "../../../Components/Button";
 import { deviceProfile, browserProfile, nativeProfile, machineProfile, keyedMachineProfile, keyedWebProfile, isKeyedProfile } from "./input";
@@ -11,11 +12,15 @@ export function DetailsView({ details, secret, dismiss, edit, replace, clone, cl
   const device = details.profile === deviceProfile;
   const publicClient = native || browser || device;
   return <>
-    {secret !== undefined && <section className="editor-secret" aria-labelledby="secret-heading"><h3 id="secret-heading">Save your client secret now</h3>
-      <p>Store it in your application’s secret store. This is the only time it is shown. Switching tabs, hiding this page or session expiry clears this view.</p>
-      <label htmlFor="created-client-secret">Client secret</label><textarea id="created-client-secret" value={secret} readOnly rows={2} spellCheck={false} autoComplete="off" aria-describedby="secret-help" />
-      <p id="secret-help">Select and copy the value using your browser. Copies you make elsewhere are not removed when you hide it here.</p>
-      <Button type="button" secondary onClick={dismiss}>I’ve saved it — hide secret</Button></section>}
+    {secret !== undefined && <section className="editor-secret" aria-labelledby="secret-heading">
+      <h3 id="secret-heading">{disclosure.title}</h3>
+      <p id="secret-warning">{disclosure.warning}</p>
+      <label htmlFor="created-client-secret">{disclosure.label}</label>
+      <textarea id="created-client-secret" value={secret} readOnly rows={2} spellCheck={false}
+        autoComplete="off" aria-describedby="secret-warning secret-help" />
+      <p id="secret-help">{disclosure.copy}</p>
+      <Button type="button" secondary aria-describedby="secret-help" onClick={dismiss}>{disclosure.hide}</Button>
+    </section>}
     <dl className="application-detail-grid"><div><dt>Display name</dt><dd>{details.displayName || "Unnamed application"}</dd></div>
       <div><dt>Client ID</dt><dd className="application-client-id">{details.clientId}</dd></div>
       <div><dt>Registration</dt><dd>{details.retired ? "Permanently retired managed application" : details.profile === keyedWebProfile ? "Managed confidential web application with a public key" : device ? "Managed public device application" : machine ? "Managed machine client" : browser ? "Managed public browser application" : native ? "Managed public native application" : details.editable ? "Managed confidential web application" : "Read-only registration"}</dd></div>

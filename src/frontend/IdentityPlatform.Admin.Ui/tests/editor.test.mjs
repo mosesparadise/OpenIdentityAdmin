@@ -227,7 +227,12 @@ test('Given_rendered_forms_and_details_When_reviewed_Then_labels_safe_text_and_o
  for(const name of ['clientId','displayName','redirectUris','credentialExpiresAt']){assert.ok(form.includes(`for="editor-${name}"`));assert.ok(form.includes(`id="editor-${name}-help"`));}
  assert.ok(form.includes('YYYY-MM-DDTHH:mm:ssZ'));assert.ok(form.includes('explicitly replace a lost secret'));assert.equal(form.includes('value="2030'),false);
  const visible=renderToStaticMarkup(createElement(DetailsView,{details:{...details,displayName:'<img src=x onerror=evil()>'},secret,dismiss:()=>{}}));assert.ok(visible.includes(secret));assert.ok(visible.includes('&lt;img'));assert.equal(visible.includes('<img'),false);assert.equal(visible.includes('aria-live'),false);assert.match(visible, /readonly=""/i);
+ assert.match(visible, /id="secret-warning">[^<]*only time/);
+ assert.match(visible, /<textarea[^>]*aria-describedby="secret-warning secret-help"/);
+ assert.match(visible, /<button[^>]*type="button"[^>]*aria-describedby="secret-help"[^>]*>I’ve saved it — hide secret/);
+ assert.equal(visible.split(secret).length, 2);
  const hidden=renderToStaticMarkup(createElement(DetailsView,{details,dismiss:()=>{}}));assert.equal(hidden.includes(secret),false);assert.ok(hidden.includes('Details never return'));
+ assert.doesNotMatch(hidden, /secret-help|secret-warning|created-client-secret/);
  const readonly=renderToStaticMarkup(createElement(DetailsView,{details:{...details,editable:false,credential:null,redirectUris:[],displayName:null},dismiss:()=>{}}));assert.ok(readonly.includes('Read-only registration'));assert.ok(readonly.includes('Unnamed application'));
  for(const reason of ['expired','forbidden','missing','conflict','invalid','cleared','unavailable','display-expired'])for(const outcome of ['unknown','created','not-sent']){const html=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason,outcome}}));assert.equal(html.includes(secret),false);if(outcome==='unknown')assert.ok(html.includes('may have been created'));assert.equal(html.includes('Retry'),false);}
 });
