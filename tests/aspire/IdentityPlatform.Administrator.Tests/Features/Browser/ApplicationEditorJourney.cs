@@ -61,6 +61,7 @@ internal static class ApplicationEditorJourney
     private const string DetailsPrefix = "View details for ";
     private const string UpdatedTitle = "Application updated";
     private const string ReplaceAction = "Replace secret";
+    private const string CancelAction = "Cancel";
     private const string ConfirmationField = "#editor-confirmed";
     private const string ReplacedTitle = "Secret replaced";
     private const string LightTheme = "light";
@@ -255,7 +256,7 @@ internal static class ApplicationEditorJourney
         await replace.PressAsync(EnterKey);
         await HeadingAsync(page, ReplaceAction);
         await page.Locator(ConfirmationField).CheckAsync();
-        await Button(page, EditorRecoveryView.Cancel).PressAsync(EnterKey);
+        await Button(page, CancelAction).PressAsync(EnterKey);
         await Assertions.Expect(replace).ToBeFocusedAsync();
         await page.Keyboard.PressAsync(EnterKey);
         await HeadingAsync(page, ReplaceAction);
