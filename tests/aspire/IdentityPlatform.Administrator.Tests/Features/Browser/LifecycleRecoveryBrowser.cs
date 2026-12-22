@@ -30,6 +30,8 @@ internal static class LifecycleRecoveryBrowser
         await PrepareAsync(environment, page);
         await using var concurrent = await ApplicationEditorJourney.ConcurrentAsync(page);
         var other = await concurrent.NewPageAsync();
+        // Match the primary page and issuer even when presentation checks outlast the observation window.
+        await other.Clock.SetFixedTimeAsync(environment.Issuer.Account.Journey.Clock.Now.UtcDateTime);
         try
         {
             await EditorRecoveryView.OpenAsync(other, environment.Profile.ClientUri);

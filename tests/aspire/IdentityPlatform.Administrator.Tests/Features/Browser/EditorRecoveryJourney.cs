@@ -71,14 +71,22 @@ internal static class EditorRecoveryJourney
     /// <summary>Edits presentation only, checking linked validation, immutable identity and saved visible configuration.</summary>
     private static async Task EditAsync(IPage page)
     {
-        await EditorRecoveryView.Button(page, EditorRecoveryView.Edit).ClickAsync();
+        var edit = EditorRecoveryView.Button(page, EditorRecoveryView.Edit);
+        await edit.PressAsync(EditorRecoveryView.Enter);
+        await EditorRecoveryView.HeadingAsync(page, EditorRecoveryView.Edit);
+        await EditorRecoveryView.Button(page, EditorRecoveryView.Cancel).PressAsync(EditorRecoveryView.Enter);
+        await Assertions.Expect(edit).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync(EditorRecoveryView.Enter);
         await EditorRecoveryView.HeadingAsync(page, EditorRecoveryView.Edit);
         await EditorRecoveryView.PresentationAsync(page);
         await page.Locator(EditorRecoveryView.DisplayField).FillAsync(string.Empty);
         await EditorRecoveryView.Button(page, EditorRecoveryView.Save).ClickAsync();
         await EditorRecoveryView.ErrorsAsync(page, DisplayError);
-        await page.Locator(EditorRecoveryView.DisplayField).FillAsync(EditorRecoveryView.ChangedDisplay);
-        await EditorRecoveryView.Button(page, EditorRecoveryView.Save).ClickAsync();
+        var display = page.Locator(EditorRecoveryView.DisplayField);
+        await display.FillAsync(EditorRecoveryView.ChangedDisplay);
+        await Assertions.Expect(page.Locator(EditorRecoveryView.Summary)).ToHaveCountAsync(0);
+        await Assertions.Expect(display).ToBeFocusedAsync();
+        await EditorRecoveryView.Button(page, EditorRecoveryView.Save).PressAsync(EditorRecoveryView.Enter);
         await EditorRecoveryView.HeadingAsync(page, Updated);
         await EditorRecoveryView.PresentationAsync(page);
     }

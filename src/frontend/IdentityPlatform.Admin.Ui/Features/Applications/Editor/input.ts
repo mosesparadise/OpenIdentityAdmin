@@ -84,7 +84,7 @@ export function validate(draft: Draft, now: number): { input?: CreateInput; erro
 export function addressable(id: string): boolean { return text(id, 400) && id !== "." && id !== ".." && id.toLowerCase() !== "antiforgery"; }
 
 /** Validates only mutable presentation fields; neither identity nor credential lifecycle can enter PUT input. */
-export function validateEdit(draft: EditDraft, profile: string | null = null): { input?: EditInput; errors: Errors } {
+export function validateEdit(draft: EditDraft, profile: string | null = null, signOut?: string | null): { input?: EditInput; errors: Errors } {
   const errors: Errors = {};
   if (!text(draft.displayName, 200)) errors.displayName = validation.displayName;
   if (profile === deviceProfile) return Object.keys(errors).length ? { errors } : { errors, input: { displayName: draft.displayName, redirectUris: [] } };
@@ -94,6 +94,7 @@ export function validateEdit(draft: EditDraft, profile: string | null = null): {
     errors.redirectUris = validation.callbacks;
   if (machine && redirectUris.length) errors.redirectUris = validation.machineCallbacks;
   if (profile === nativeProfile && !redirectUris.every(nativeCallback)) errors.redirectUris = validation.nativeCallbacks;
+  if (signOut && redirectUris.includes(signOut)) errors.redirectUris = validation.signOutCollision;
   const input = { displayName: draft.displayName, redirectUris };
   if (new TextEncoder().encode(JSON.stringify(input)).length > 32768) errors.redirectUris = validation.editSize;
   return Object.keys(errors).length ? { errors } : { errors, input };
