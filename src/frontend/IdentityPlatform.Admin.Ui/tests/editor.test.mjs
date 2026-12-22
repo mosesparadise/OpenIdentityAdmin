@@ -686,6 +686,7 @@ test('Given explicit retirement When confirmed cancelled or denied Then one inte
  assert.ok((await item.owner.retire({reason:'other',confirm:true})).reason);
  await item.owner.retire({reason:'security',confirm:true});assert.equal(sends.length,1);assert.equal(item.states.at(-1).details.retired,true);
  item.owner.open('enable');assert.equal(item.states.at(-1).kind,'updated');assert.equal(sends.length,1);
+ item.owner.suspend();assert.equal(item.states.at(-1).outcome,'updated');assert.equal(item.states.at(-1).target.action,'retire');
  for(const status of [400,401,403,409,412,503]){
   const denied=setup(t,{retire:async()=>({status})});await denied.owner.details(details.id);denied.owner.open('retire');await denied.owner.retire({reason:'configuration',confirm:true});
   assert.equal(denied.states.at(-1).kind,'problem');assert.equal(denied.states.at(-1).target.action,'retire');
@@ -707,12 +708,16 @@ test('Given retirement browser client When invoked Then canonical key preconditi
 test('Given retirement forms and terminal views When rendered Then permanent effects retained navigation and offline limits are explicit',()=>{
  const form=renderToStaticMarkup(createElement(LifecycleForm,{details,enabled:false,retire:true,submit:async()=>({}),cancel:()=>{}}));
  for(const text of ['Retirement is permanent','client ID stays reserved','history is retained','cannot re-enable','Tokens validated offline','both application lifecycle','permanently retired with history retained','Permanently retire application'])assert.ok(form.includes(text),text);
+ assert.match(form,/aria-describedby="lifecycle-identity lifecycle-effect"/);assert.match(form,/moves from the normal list/);
  const view=renderToStaticMarkup(createElement(DetailsView,{details:retiredDetails,dismiss:()=>{}}));
  assert.ok(view.includes('Permanently retired'));assert.ok(view.includes('cannot be re-enabled'));assert.ok(!view.includes('Edit application'));assert.ok(!view.includes('Clone application'));
- for(const reason of ['unavailable','forbidden','expired']){
+ assert.match(view,/client ID stays reserved/);assert.doesNotMatch(view,/Re-enable application|Replace secret|Retire application/);
+ for(const reason of ['unavailable','forbidden','expired','display-expired','conflict','stale']){
  const problem=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason,outcome:'unknown',target:{id:details.id,action:'retire'}},reload:()=>{}}));
- assert.ok(problem.includes('/retired-applications'));assert.ok(problem.includes('permanently retired'));assert.ok(!problem.includes('undisplayed secret'));
+ assert.ok(problem.includes('/retired-applications'));assert.ok(problem.includes('permanently retired'));assert.doesNotMatch(problem,/secret|Your draft|Revocation completed/);
  }
+ const saved=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason:'cleared',outcome:'updated',target:{id:details.id,action:'retire'}}}));
+ assert.match(saved,/Grant revocation was accepted/);assert.match(saved,/original revocation job/);assert.doesNotMatch(saved,/completed|may already|secret/);
  const notSent=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason:'forbidden',outcome:'not-sent',target:{id:details.id,action:'retire'}}}));assert.ok(notSent.includes('No retirement request'));
 });
 

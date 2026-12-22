@@ -236,6 +236,18 @@ export const statusChange = {
 export const retirement = {
   effect: "Retirement is permanent. New sign-ins and token issuance will stop, and grant revocation will be queued. The client ID stays reserved and history is retained. You cannot re-enable, edit or clone this application. Tokens validated offline may remain valid until expiry, and sessions in other applications may continue.",
   permission: "This action requires both application lifecycle and grant-revocation permissions, plus a recent MFA sign-in. Any incomplete grant job must be resolved first.",
-  confirm: "permanently retired with history retained",
+  confirm: "I confirm that this application should be permanently retired with history retained.",
+  destination: "The application moves from the normal list to Retired applications, where you can check revocation progress.",
+  heading: "Application permanently retired",
+  accepted: "Grant revocation was accepted. Check the recorded job for progress.",
+  saved: "The application was permanently retired. Its client ID stays reserved and history is retained.",
+  uncertain: "The application may already be permanently retired and revocation accepted.",
+  verify: "Reload current details to check retirement and revocation progress before taking further action.",
+  unsent: "No retirement request was sent by this operation.",
+  denied: "Retirement requires both lifecycle and grant-revocation permissions and a recent MFA sign-in.",
+  expired: "The retirement view expired. Reload current details to check the application status.",
+  review: "Reload current details. Check for an existing revocation job and resolve any incomplete work before confirming retirement.",
+  navigation: "Retired applications",
+  recover: "Find the retained details and original revocation job in",
   action: "Permanently retire application"
 } as const;

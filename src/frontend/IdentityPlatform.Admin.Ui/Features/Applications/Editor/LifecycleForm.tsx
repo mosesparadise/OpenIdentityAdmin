@@ -18,14 +18,16 @@ export function LifecycleForm({ details, enabled, retire = false, submit, cancel
   }
   const machine = details.profile === machineProfile || details.profile === keyedMachineProfile;
   const effect = enabled ? (machine ? text.startMachine : text.start) : (machine ? text.stopMachine : text.stop);
+  const description = retire ? "lifecycle-identity lifecycle-effect" : "lifecycle-effect";
   return <form className="application-editor-form" noValidate autoComplete="off" onSubmit={async event => {
     event.preventDefault();
     report(await submit(draft));
   }}>
-    <p>{text.application} <strong className="application-client-id"><bdi>{details.clientId}</bdi></strong></p>
+    <p id="lifecycle-identity">{text.application} <strong className="application-client-id"><bdi>{details.clientId}</bdi></strong></p>
     <div className="editor-notice" id="lifecycle-effect">
       <p>{retire ? retirement.effect : effect}</p>
       {!retire && enabled && details.credential && <p>{isKeyedProfile(details.profile) ? text.key : text.secret} {text.expires} <time dateTime={details.credential.expiresAt}>{details.credential.expiresAt}</time></p>}
+      {retire && <p>{retirement.destination}</p>}
       <p>{retire ? retirement.permission : text.permission}</p>
     </div>
     {hasErrors && <div className="editor-notice" role="alert" tabIndex={-1} ref={summary}>
@@ -42,7 +44,7 @@ export function LifecycleForm({ details, enabled, retire = false, submit, cancel
     {errors.reason && <p className="field-error" id="lifecycle-reason-error">{errors.reason}</p>}
     <label className="editor-confirmation" htmlFor="lifecycle-confirm"><input id="lifecycle-confirm" type="checkbox" checked={draft.confirm}
       onChange={event => correct({ ...draft, confirm: event.target.checked })} aria-invalid={!!errors.confirmed}
-      aria-describedby={errors.confirmed ? "lifecycle-effect lifecycle-confirm-error" : "lifecycle-effect"} required />
+      aria-describedby={errors.confirmed ? `${description} lifecycle-confirm-error` : description} required />
       {retire ? retirement.confirm : enabled ? text.enable : text.disable}</label>
     {errors.confirmed && <p className="field-error" id="lifecycle-confirm-error">{errors.confirmed}</p>}
     <div className="actions"><Button type="submit">{retire ? retirement.action : enabled ? detail.enable : detail.disable}</Button>

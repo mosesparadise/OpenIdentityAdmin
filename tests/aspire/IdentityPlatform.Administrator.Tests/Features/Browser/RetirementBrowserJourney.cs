@@ -41,6 +41,8 @@ internal static class RetirementBrowserJourney
         GrantRecoveryView.Require(Assert.Single(traffic.Posts), retirement, ApplicationVersion.Create(registration.Id, before.Policy.Revision));
         Assert.Equal(receipt.RequestKey, traffic.Posts[0].Key);
         Assert.Single(accepted.Approvals);
+        await RetirementBrowserView.RecoverAsync(page, environment, registration, receipt.GrantJobId);
+        Assert.Single(traffic.Posts);
         var signIn = await RetirementBrowserView.ReloginAsync(page, environment, registration, receipt.GrantJobId);
         await GrantRecoveryBrowserStore.UnchangedAsync(environment, registration.Id, accepted);
         var terminal = await GrantRecoveryBrowserStore.ConfigurationAsync(environment, registration.Id);
@@ -66,6 +68,7 @@ internal static class RetirementBrowserJourney
         var response = await page.RunAndWaitForResponseAsync(() => RetirementBrowserView.SendAsync(page),
             value => value.Url == retirement && value.Request.Method == GrantRecoveryTraffic.Post);
         Assert.Equal(GrantRecoveryView.Accepted, response.Status);
+        await RetirementBrowserView.AcceptedAsync(page);
         var receipt = await RetirementBrowserStore.ReceiptAsync(environment, registration.Id);
         Assert.True(await GrantRecoveryBrowserStore.BatchAsync(environment, receipt.GrantJobId));
         await GrantRecoveryBrowserStore.StopAsync(environment, registration.Id, receipt.GrantJobId);

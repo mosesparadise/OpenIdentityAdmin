@@ -41,7 +41,19 @@ internal static class RetirementBrowserView
         await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeFocusedAsync();
         await GrantRecoveryView.PresentationAsync(page);
         await page.Locator(Reason).SelectOptionAsync(Security);
-        await page.Locator(Confirmation).CheckAsync();
+        const string Description = "aria-describedby";
+        const string Effects = "lifecycle-identity lifecycle-effect";
+        const string Problems = Effects + " lifecycle-confirm-error";
+        const string Space = "Space";
+        var confirm = page.Locator(Confirmation);
+        Assert.False(await confirm.IsCheckedAsync());
+        await Assertions.Expect(confirm).ToHaveAttributeAsync(Description, Problems);
+        await page.GetByRole(AriaRole.Alert).GetByRole(AriaRole.Link).PressAsync(Enter);
+        await Assertions.Expect(confirm).ToBeFocusedAsync();
+        await confirm.PressAsync(Space);
+        await Assertions.Expect(confirm).ToBeFocusedAsync();
+        await Assertions.Expect(confirm).ToHaveAttributeAsync(Description, Effects);
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
     }
 
     /// <summary>Sends only through the keyboard-activated shipped form.</summary>
@@ -50,13 +62,45 @@ internal static class RetirementBrowserView
     /// <summary>Requires exclusion from normal navigation and loads terminal details from the separate retained list.</summary>
     internal static async Task OpenAsync(IPage page, BrowserHttpsFixture environment, ApplicationEditorRegistration registration, Guid job)
     {
+        const string Results = "#application-state";
+        const string Registered = "Registered applications";
         await page.GotoAsync(new Uri(environment.Profile.ClientUri, Applications).AbsoluteUri);
+        await Assertions.Expect(page.Locator(Results)).ToHaveTextAsync(Registered);
         await Assertions.Expect(Button(page, Details + registration.ClientId)).ToHaveCountAsync(0);
         await page.GetByRole(AriaRole.Link, new()
         {
             Name = RetiredNavigation,
             Exact = true
         }).ClickAsync();
+        await RequireRetainedAsync(page, environment, registration, job);
+    }
+
+    /// <summary>Uses the recovery link in the interrupted editor and checks the original job before any sign-out.</summary>
+    internal static async Task RecoverAsync(IPage page, BrowserHttpsFixture environment, ApplicationEditorRegistration registration, Guid job)
+    {
+        const string Recovery = "#editor-problem-help";
+        await page.Locator(Recovery).GetByRole(AriaRole.Link, new()
+        {
+            Name = RetiredNavigation,
+            Exact = true
+        }).PressAsync(Enter);
+        await RequireRetainedAsync(page, environment, registration, job);
+    }
+
+    /// <summary>Distinguishes permanent retirement from the separate asynchronous revocation outcome.</summary>
+    internal static async Task AcceptedAsync(IPage page)
+    {
+        const string Title = "Application permanently retired";
+        const string ConfirmationText = "#editor-confirmation";
+        const string Accepted = "Grant revocation was accepted. Check the recorded job for progress.";
+        await Assertions.Expect(page.Locator(Heading)).ToHaveTextAsync(Title);
+        await Assertions.Expect(page.Locator(Heading)).ToBeFocusedAsync();
+        await Assertions.Expect(page.Locator(ConfirmationText)).ToHaveTextAsync(Accepted);
+    }
+
+    /// <summary>Both navigation paths must reach the same retained identity with no active application actions.</summary>
+    private static async Task RequireRetainedAsync(IPage page, BrowserHttpsFixture environment, ApplicationEditorRegistration registration, Guid job)
+    {
         await Assertions.Expect(page).ToHaveURLAsync(new Uri(environment.Profile.ClientUri, RetiredPath).AbsoluteUri);
         await Button(page, Details + registration.ClientId).ClickAsync();
         await Assertions.Expect(page.GetByText(Permanent, new()
