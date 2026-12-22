@@ -102,7 +102,7 @@ def verify_renderers():
     if digest(bundle) != notices['bundleSha256']:
         raise ValueError('Selected notice manifest names a different delivered notice bundle')
     require_shipped_notice(bundle)
-    packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'IdentityPlatform.Vendor.SwaggerUI'}
+    packages = {'scalar': 'IdentityPlatform.Vendor.Scalar', 'swagger': 'IdentityPlatform.Vendor.SwaggerUI'}
     versions = {node.get('Include'): node.get('Version') for node in ET.parse(ROOT / 'Directory.Packages.props').findall('.//PackageVersion')}
     cache = Path(os.environ.get('NUGET_PACKAGES', str(Path.home() / '.nuget/packages')))
     if assessment['renderers'].keys() != packages.keys():
@@ -114,7 +114,7 @@ def verify_renderers():
             raise ValueError('Renderer version changed without embedded-component provenance review')
         restored = cache / package.lower() / record['version']
         archive = restored / f"{package.lower()}.{record['version']}.nupkg"
-        assembly_name = package if name == 'scalar' else 'Swashbuckle.AspNetCore.SwaggerUI'
+        assembly_name = 'Scalar.AspNetCore' if name == 'scalar' else 'Swashbuckle.AspNetCore.SwaggerUI'
         assembly = f'lib/net10.0/{assembly_name}.dll'
         if digest(archive) != record['archiveSha256'] or record['assemblyPath'] != assembly:
             raise ValueError('Renderer archive or assembly identity differs from review')
@@ -127,8 +127,9 @@ def verify_renderers():
         wrappers = [(item['name'], item['version']) for item in inventory['components'] if item['type'] == 'nuget']
         if inventory.get('inventoryComplete') is not True or wrappers != [(package, record['version'])]:
             raise ValueError('Renderer component inventory is incomplete or belongs to a different wrapper')
-        if name == 'swagger':
-            require_rebuild_evidence(directory, inventory, archive)
+        require_rebuild_evidence(directory, inventory, archive)
+        if name == 'scalar':
+            require_scalar_parser(directory, inventory)
         components = {}
         for item in inventory['components']:
             if item['type'] == 'npm':
@@ -164,7 +165,28 @@ def require_rebuild_evidence(directory, inventory, archive):
     for item in evidence:
         reviewed_file(directory, item)
     if digest(reviewed_file(directory, inventory['localPackage'])) != digest(archive):
-        raise ValueError('Restored Swagger wrapper differs from the reviewed local package')
+        raise ValueError('Restored viewer wrapper differs from the reviewed local package')
+
+
+def require_scalar_parser(directory, inventory):
+    """Bind the remediation to emitted sources as well as the selected advisory versions."""
+    required = {'scalar-wrapper/build.py', 'scalar-wrapper/Wrapper.csproj.in', 'scalar-wrapper/graph.json.gz',
+                'scalar177-reproduction/rebuild.py', 'scalar177-reproduction/proof.json',
+                'scalar177-reproduction/webpack-stats.json.gz', 'scalar219-bundle-inventory.json'}
+    evidence = {item['path']: item for item in inventory['rebuildEvidence']}
+    if not required.issubset(evidence):
+        raise ValueError('Missing Scalar rebuild inputs or module graph')
+    path = reviewed_file(directory, evidence['scalar-wrapper/graph.json.gz'])
+    graph = json.loads(gzip.decompress(path.read_bytes()))
+    modules = [item['name'] for item in graph['modules']]
+    for package, version, count in [('parse5', '8.1.1', 13), ('entities', '9.0.0', 4)]:
+        prefix = f'../../node_modules/.pnpm/{package}@{version}/node_modules/{package}/'
+        matches = [name for name in modules if f'/{package}@' in name or f'/node_modules/{package}/' in name]
+        if (inventory['advisoryPackages'].get(package) != [version] or len(matches) != count
+                or len(set(matches)) != count or any(not name.startswith(prefix) for name in matches)):
+            raise ValueError(f'Unexpected Scalar {package} modules or inventory')
+        if package == 'parse5' and prefix + 'dist/tokenizer/preprocessor.js' not in matches:
+            raise ValueError('Missing Scalar tokenizer preprocessor')
 
 
 def require_notices(manifest, bundle, required):
@@ -249,10 +271,11 @@ def fetch_nuget_json(url):
 
 
 def check_nuget_advisories(assessment, directory):
-    """Scan the original wrapper ID as well as restored IDs after local repackaging."""
+    """Scan the original wrapper IDs as well as restored IDs after local repackaging."""
     reviewed = json.loads(reviewed_file(directory, assessment['nugetAdvisoryAssessment']).read_bytes())
     selected = {item['packageId']: item['version'] for item in assessment['renderers'].values()}
-    if reviewed['selectedPackages'] != selected or reviewed['upstreamPackages'] != {'Swashbuckle.AspNetCore.SwaggerUI': '11.0.1'}:
+    upstream = {'Scalar.AspNetCore': '2.19.0', 'Swashbuckle.AspNetCore.SwaggerUI': '11.0.1'}
+    if reviewed['selectedPackages'] != selected or reviewed['upstreamPackages'] != upstream:
         raise ValueError('NuGet advisory review does not cover the selected and upstream wrappers')
     names = {name.lower() for name in selected | reviewed['upstreamPackages']}
     accepted = {name: [finding for page in reviewed['pages'] for finding in page['selectedPackageEntries'].get(name, [])]

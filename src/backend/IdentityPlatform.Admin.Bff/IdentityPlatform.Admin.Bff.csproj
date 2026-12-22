@@ -16,7 +16,7 @@
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="../../../eng/contracts/vendor/selected-viewer-notices-2026-12-04.txt" Link="third-party-notices/viewers.txt"
+    <Content Include="../../../eng/contracts/vendor/selected-viewer-notices-2026-12-22.txt" Link="third-party-notices/viewers.txt"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
@@ -27,7 +27,7 @@
     <PackageReference Include="Microsoft.OpenApi" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
-    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="IdentityPlatform.Vendor.Scalar" />
     <PackageReference Include="IdentityPlatform.Vendor.SwaggerUI" />
     <InternalsVisibleTo Include="IdentityPlatform.Api.Contracts.Tests" />
     <InternalsVisibleTo Include="IdentityPlatform.Host.Tests" />

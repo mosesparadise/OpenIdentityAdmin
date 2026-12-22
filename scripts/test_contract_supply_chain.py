@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import io
 import copy
@@ -134,6 +135,35 @@ class ContractSupplyChainTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'advisory evidence changed'): guard.check_viewer_advisories(assessment, vendor)
                 fetch.assert_called_once()
 
+    def test_scalar_parser_requires_the_fixed_graph_including_the_preprocessor(self):
+        graph = 'scalar-wrapper/graph.json.gz'
+        original = guard.POLICY / 'vendor'
+        inputs = json.loads((original / 'scalar219-parse5811-inventory.json').read_bytes())['rebuildEvidence']
+        data = json.loads(gzip.decompress((original / graph).read_bytes()))
+        modules = [item['name'] for item in data['modules']]
+        fixed = next(name for name in modules if name.endswith('/parse5/dist/tokenizer/preprocessor.js'))
+        stale = fixed.replace('8.1.1', '7.3.0')
+        packages = {'parse5': ['8.1.1'], 'entities': ['9.0.0']}
+        with tempfile.TemporaryDirectory() as directory:
+            vendor = Path(directory)
+            path = vendor / graph
+            path.parent.mkdir()
+            inventory = {'advisoryPackages': packages}
+            for missing in [graph, 'scalar-wrapper/build.py', 'scalar-wrapper/Wrapper.csproj.in']:
+                inventory['rebuildEvidence'] = [item for item in inputs if item['path'] != missing]
+                with self.assertRaisesRegex(ValueError, 'Missing Scalar rebuild'):
+                    guard.require_scalar_parser(original, inventory)
+            for changes in [[], modules + [stale], [stale if m == fixed else m for m in modules],
+                            [m.replace('preprocessor.js', 'other.js') for m in modules],
+                            [m.replace('entities@9.0.0', 'entities@6.0.1') for m in modules], modules]:
+                path.write_bytes(gzip.compress(json.dumps({'modules': [{'name': m} for m in changes]}).encode()))
+                inventory['rebuildEvidence'] = [item for item in inputs if item['path'] != graph]
+                inventory['rebuildEvidence'].append({'path': graph, 'sha256': guard.digest(path)})
+                if changes == modules:
+                    inventory['advisoryPackages'] = dict(packages, parse5=['7.3.0'])
+                with self.assertRaisesRegex(ValueError, 'Scalar'):
+                    guard.require_scalar_parser(vendor, inventory)
+
     def test_selected_gate_binds_bytes_reached_by_both_renderer_packages(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -154,10 +184,10 @@ class ContractSupplyChainTests(unittest.TestCase):
             project_xml = ('<Project><Content Include="../../../vendor/notices.txt" Link="third-party-notices/viewers.txt" '
                        'CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></Project>')
             bff.write_text(project_xml)
-            request = {'example': ['1.0.0']}
+            request = {'example': ['1.0.0'], 'parse5': ['8.1.1'], 'entities': ['9.0.0']}
             selected['advisoryRequest'] = reviewed('request.json', json.dumps(request))
-            packages = {'scalar': 'Scalar.AspNetCore', 'swagger': 'IdentityPlatform.Vendor.SwaggerUI'}
-            identities = [('npm', 'example', '1.0.0'), *(('nuget', name, '1.0') for name in packages.values())]
+            packages = {'scalar': 'IdentityPlatform.Vendor.Scalar', 'swagger': 'IdentityPlatform.Vendor.SwaggerUI'}
+            identities = [*(('npm', name, versions[0]) for name, versions in request.items()), *(('nuget', name, '1.0') for name in packages.values())]
             notices = [{'type': kind, 'name': name, 'version': version, 'sections': [section]} for kind, name, version in identities]
             manifest = {'bundleSha256': selected['notices']['bundle']['sha256'], 'packageRecords': notices, 'uniqueNoticeSections': 1}
             selected['notices']['manifest'] = reviewed('notices.json', json.dumps(manifest))
@@ -167,7 +197,7 @@ class ContractSupplyChainTests(unittest.TestCase):
             path = vendor / 'selected.json'
             for key, name in packages.items():
                 (vendor / (key + '.json')).write_text('{"notices":[]}')
-                assembly_name = name if key == 'scalar' else 'Swashbuckle.AspNetCore.SwaggerUI'
+                assembly_name = 'Scalar.AspNetCore' if key == 'scalar' else 'Swashbuckle.AspNetCore.SwaggerUI'
                 dll = f'lib/net10.0/{assembly_name}.dll'
                 installed = cache / name.lower() / '1.0'
                 (installed / dll).parent.mkdir(parents=True)
@@ -175,13 +205,22 @@ class ContractSupplyChainTests(unittest.TestCase):
                 archive = installed / (name.lower() + '.1.0.nupkg')
                 with zipfile.ZipFile(archive, 'w') as content:
                     content.write(installed / dll, dll)
-                inventory = {'inventoryComplete': True, 'components': [{'type': 'npm', 'name': 'example', 'version': '1.0.0'},
-                    {'type': 'nuget', 'name': name, 'version': '1.0'}], 'advisoryPackages': request}
-                if key == 'swagger':
-                    vendor_archive = vendor / archive.name
-                    vendor_archive.write_bytes(archive.read_bytes())
-                    inventory['localPackage'] = {'path': archive.name, 'sha256': guard.digest(vendor_archive)}
-                    inventory['rebuildEvidence'] = [reviewed('source-receipt.json', 'fixture')]
+                packages_in_viewer = request if key == 'scalar' else {'example': ['1.0.0']}
+                components = [{'type': 'npm', 'name': pkg, 'version': versions[0]} for pkg, versions in packages_in_viewer.items()]
+                components.append({'type': 'nuget', 'name': name, 'version': '1.0'})
+                vendor_archive = vendor / archive.name
+                vendor_archive.write_bytes(archive.read_bytes())
+                inventory = {'inventoryComplete': True, 'components': components, 'advisoryPackages': packages_in_viewer,
+                             'localPackage': {'path': archive.name, 'sha256': guard.digest(vendor_archive)},
+                             'rebuildEvidence': [reviewed('source-receipt.json', 'fixture')]}
+                if key == 'scalar':
+                    original = guard.POLICY / 'vendor'
+                    inputs = json.loads((original / 'scalar219-parse5811-inventory.json').read_bytes())['rebuildEvidence']
+                    for item in inputs:
+                        target = vendor / item['path']
+                        target.parent.mkdir(exist_ok=True)
+                        target.write_bytes((original / item['path']).read_bytes())
+                    inventory['rebuildEvidence'].extend(inputs)
                 selected['renderers'][key] = {'packageId': name, 'version': '1.0', 'archiveSha256': guard.digest(archive),
                     'assemblyPath': dll, 'assemblySha256': guard.digest(installed / dll),
                     'inventory': reviewed(key + '-inventory.json', json.dumps(inventory))}
@@ -222,20 +261,24 @@ class ContractSupplyChainTests(unittest.TestCase):
         package = 'IdentityPlatform.Vendor.SwaggerUI'
         upstream = 'Swashbuckle.AspNetCore.SwaggerUI'
         known = {'url': 'https://example.test/old', 'versions': '(, 1.0)'}
-        receipt = {'selectedPackages': {package: 'local'}, 'upstreamPackages': {upstream: '11.0.1'},
+        scalar = 'IdentityPlatform.Vendor.Scalar'
+        receipt = {'selectedPackages': {package: 'local', scalar: 'local'},
+                   'upstreamPackages': {upstream: '11.0.1', 'Scalar.AspNetCore': '2.19.0'},
                    'pages': [{'selectedPackageEntries': {upstream.lower(): [known]}}]}
         index = [{'@name': 'base', '@id': guard.NUGET_VULNERABILITY_PAGES + 'test'}]
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
             path = directory / 'review.json'
             path.write_text(json.dumps(receipt))
-            assessment = {'renderers': {'swagger': {'packageId': package, 'version': 'local'}},
+            assessment = {'renderers': {'swagger': {'packageId': package, 'version': 'local'},
+                                        'scalar': {'packageId': scalar, 'version': 'local'}},
                           'nugetAdvisoryAssessment': {'path': path.name, 'sha256': guard.digest(path)}}
             with patch.object(guard, 'fetch_nuget_json', side_effect=[index, {upstream.lower(): [known]}]):
                 self.assertEqual(index, guard.check_nuget_advisories(assessment, directory)['index'])
             for responses in [[[]], [[dict(index[0], **{'@id': 'https://example.test/invalid'})]],
                               [index, []], [index, {upstream.lower(): [dict(known, versions='(, 12.0)')]}],
-                              [index, {package.lower(): [known]}]]:
+                              [index, {package.lower(): [known]}], [index, {'scalar.aspnetcore': [known]}],
+                              [index, {scalar.lower(): [known]}]]:
                 with self.subTest(responses=responses), patch.object(guard, 'fetch_nuget_json', side_effect=responses):
                     with self.assertRaises(ValueError):
                         guard.check_nuget_advisories(assessment, directory)

@@ -6,6 +6,12 @@ Continue with application search, details and maintenance. Review English copy, 
 
 Keep the [trained administrator timing exercise](../specs/074-application-readiness/timing.md), qualified WCAG 2.2 AA review, visual baseline approval, intermittent CI failures and nightly browser evidence open. See the [review record](../specs/074-application-readiness/review.md).
 
+## Scalar security remediation, 22 December 2026
+
+[Tasks](../specs/075-scalar-parser/tasks.md) · [Verification](../specs/075-scalar-parser/verification.md) · [Dependency review](../eng/contracts/README.md#selected-documentation-viewers)
+
+The protected Scalar viewer now uses parse5 8.1.1 for both HTML consumers. Continue monitoring the build-only Vite advisory and both upstream NuGet identities. The independent security assessment and release decision remain open.
+
 ## M09-A — Administrator application creation, 21 December 2026
 
 [Application readiness](../specs/074-application-readiness/tasks.md) · 20 of 20 items complete. The [state inventory](../specs/074-application-readiness/research.md) covers eight profiles, keyboard correction, pending and interrupted submissions, confirmation and one-time disclosure. See the [verification record](../specs/074-application-readiness/verification.md) and [operator guide](operations/application-creation.md). M09-A remains partial.
@@ -1123,7 +1129,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-23 AI instructions | M01-A; evaluation per feature | Initial install/evaluation done; ongoing use |
 | FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; controlled mail and federation fixtures exercise account journeys. The actual Windows walkthrough remains open |
 | FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified. Private Config OP automation available. Official results and assessed controls remain open |
-| NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist. The [Scalar browser parser advisory](../eng/contracts/README.md#selected-documentation-viewers) remains open for remediation and release review. Independent assessment remains pending. |
+| NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist. The [Scalar browser parser fix](../eng/contracts/README.md#selected-documentation-viewers) covers the selected protected viewer. Independent assessment remains pending. |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
 | NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
 | NFR-04 latency/error targets | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |

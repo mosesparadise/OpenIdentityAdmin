@@ -372,12 +372,12 @@
           "IdentityPlatform.Database.SqlServer": "[1.0.0, )",
           "IdentityPlatform.Infrastructure": "[1.0.0, )",
           "IdentityPlatform.ServiceDefaults": "[1.0.0, )",
+          "IdentityPlatform.Vendor.Scalar": "[2.19.0-identityplatform.1, )",
           "IdentityPlatform.Vendor.SwaggerUI": "[11.0.1-identityplatform.1, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.16, )",
           "Microsoft.OpenApi": "[2.13.0, )",
           "OpenIddict.Client.AspNetCore": "[7.7.2, )",
-          "OpenIddict.Client.SystemNetHttp": "[7.7.2, )",
-          "Scalar.AspNetCore": "[2.19.0, )"
+          "OpenIddict.Client.SystemNetHttp": "[7.7.2, )"
         }
       },
       "identityplatform.core": {
@@ -444,6 +444,12 @@
           "Microsoft.AspNetCore.OpenApi": "10.0.10",
           "Microsoft.OpenApi": "[2.7.5, 3.0.0)"
         }
+      },
+      "IdentityPlatform.Vendor.Scalar": {
+        "type": "CentralTransitive",
+        "requested": "[2.19.0-identityplatform.1, )",
+        "resolved": "2.19.0-identityplatform.1",
+        "contentHash": "3483fT0Lpy0e2UPxE2vtYvKLbTlrHBa8j/CfR/86NjFCzkkne5Y5pW+jmsCHZHkGm7116T4NcUYQstLiIGbzRA=="
       },
       "IdentityPlatform.Vendor.SwaggerUI": {
         "type": "CentralTransitive",
@@ -605,12 +611,6 @@
         "dependencies": {
           "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.20.1, 2.0.0)"
         }
-      },
-      "Scalar.AspNetCore": {
-        "type": "CentralTransitive",
-        "requested": "[2.19.0, )",
-        "resolved": "2.19.0",
-        "contentHash": "nTXL9wsg6UhQ27KPUhuMr3/BE02H3zjuii2I5x7vbx7myPHkJzvzGDj7hfd1lKZBmJgUcKI+W7wcIzDdV/N/Dg=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",
