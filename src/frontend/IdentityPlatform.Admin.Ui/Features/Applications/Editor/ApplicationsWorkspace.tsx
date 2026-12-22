@@ -1,7 +1,7 @@
 import { EditorHeading } from "./EditorHeading";
 import { WorkingView } from "./WorkingView";
 import { detail } from "./detailsText";
-import { confirmation, editing, entry } from "./english";
+import { confirmation, editing, entry, replacement } from "./english";
 import { target, clearTarget } from "../../ConfigurationHealth/investigation";
 import { ConsentPanel } from "./Consent/ConsentPanel";
 import { isKeyedProfile, keyedWebProfile } from "./input";
@@ -34,12 +34,14 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
   const createButton = useRef<HTMLButtonElement>(null);
   const listHeading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(state.kind);
+  const replaceButton = useRef<HTMLButtonElement>(null);
   const editButton = useRef<HTMLButtonElement>(null);
   const cloneButton = useRef<HTMLButtonElement>(null);
   const retireButton = useRef<HTMLButtonElement>(null);
   const lifecycleButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     if (state.kind === "details" && previous.current === "edit-form") editButton.current?.focus();
+    else if (state.kind === "details" && previous.current === "replacement-form") replaceButton.current?.focus();
     else if (state.kind === "details" && previous.current === "retire-form") retireButton.current?.focus();
     else if (state.kind === "details" && (previous.current === "disable-form" || previous.current === "enable-form")) lifecycleButton.current?.focus();
     else if (state.kind === "details" && previous.current === "clone-form") cloneButton.current?.focus();
@@ -59,7 +61,8 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
   </section>;
   const disclosing = state.kind === "created" || state.kind === "replaced" || state.kind === "cloned";
   const title = state.kind === "form" ? entry.create : state.kind === "created" ? confirmation.created : state.kind === "cloned" ? "Application cloned" : state.kind === "clone-form" ? "Clone application"
-     : state.kind === "edit-form" ? detail.edit : state.kind === "replacement-form" ? (isKeyedProfile(state.details.profile) ? "Replace public key" : "Replace secret") : state.kind === "updated" ? editing.updated : state.kind === "replaced" ? "Secret replaced"
+     : state.kind === "edit-form" ? detail.edit : state.kind === "replacement-form" ? (isKeyedProfile(state.details.profile) ? detail.replaceKey : detail.replaceSecret)
+     : state.kind === "updated" ? (state.keyReplaced ? replacement.key : editing.updated) : state.kind === "replaced" ? replacement.secret
      : state.kind === "retire-form" ? "Permanently retire application" : state.kind === "disable-form" ? "Disable application" : state.kind === "enable-form" ? "Re-enable application"
     : confirmation.details;
   return <section className="applications-card application-editor" aria-labelledby="editor-heading">
@@ -74,7 +77,7 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
     {(state.kind === "disable-form" || state.kind === "enable-form") && <LifecycleForm details={state.details} enabled={state.kind === "enable-form"}
       submit={input => owner.current?.lifecycle(input) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}
     {state.kind === "retire-form" && <LifecycleForm details={state.details} enabled={false} retire submit={input => owner.current?.retire(input) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}
-    {(state.kind === "details" || state.kind === "created" || state.kind === "updated" || state.kind === "replaced" || state.kind === "cloned") && <DetailsView editRef={editButton} retireRef={retireButton} retire={() => owner.current?.open("retire")} details={state.details} secret={disclosing ? state.secret : undefined} dismiss={() => owner.current?.dismiss()} edit={() => owner.current?.open("edit")} replace={() => owner.current?.open("replace")} cloneRef={cloneButton} clone={() => { void owner.current?.openClone(); }} lifecycleRef={lifecycleButton} lifecycle={() => owner.current?.open(state.details.enabled ? "disable" : "enable")} />}
+    {(state.kind === "details" || state.kind === "created" || state.kind === "updated" || state.kind === "replaced" || state.kind === "cloned") && <DetailsView replaceRef={replaceButton} editRef={editButton} retireRef={retireButton} retire={() => owner.current?.open("retire")} details={state.details} secret={disclosing ? state.secret : undefined} dismiss={() => owner.current?.dismiss()} edit={() => owner.current?.open("edit")} replace={() => owner.current?.open("replace")} cloneRef={cloneButton} clone={() => { void owner.current?.openClone(); }} lifecycleRef={lifecycleButton} lifecycle={() => owner.current?.open(state.details.enabled ? "disable" : "enable")} />}
     {(state.kind === "details" || state.kind === "updated") && state.details.editable && <ScopePanel key={`scopes:${state.details.id}:${state.etag}:${state.expires}`} base={state} reload={() => { void owner.current?.details(state.details.id); }} />}
     {(state.kind === "details" || state.kind === "updated") && state.details.editable && (state.details.profile === "managed-web-v1" || state.details.profile === keyedWebProfile) && <ConsentPanel key={`consent:${state.details.id}:${state.etag}:${state.expires}`} base={state} reload={() => { void owner.current?.details(state.details.id); }} />}
     {(state.kind === "details" || state.kind === "updated") && (state.details.editable || state.details.retired) && <GrantPanel key={`${state.details.id}:${state.etag}:${state.expires}`} base={state} />}

@@ -25,6 +25,8 @@ internal static class ApplicationKeyedWebEditor
     private const string DisplayField = "#editor-displayName";
     private const string CallbackField = "#editor-redirectUris";
     private const string ExpiryField = "#editor-credentialExpiresAt";
+    private const string ReplaceKey = "Replace public key";
+    private const string ConfirmationLink = "Confirm public key replacement";
     private const string SecretOutput = "#created-client-secret";
     private const int LifetimeMinutes = 30;
 
@@ -37,6 +39,7 @@ internal static class ApplicationKeyedWebEditor
         var input = new ApplicationKeyWebCreate(new(Client, Display, [callback], expiry), publicKey);
         var version = await CreateAsync(page, origin, input);
         var (id, settings) = await ApplicationEditorBinding.ReadIntegrationAsync(page, origin, Client, version);
+        await RequireReplacementReviewAsync(page);
         using var example = JsonDocument.Parse(settings);
         var expected = new
         {
@@ -51,6 +54,33 @@ internal static class ApplicationKeyedWebEditor
         Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(expected), example.RootElement));
         return new(id, example.RootElement.GetProperty(OpenIddictConstants.Parameters.ClientId).GetString()!,
             Assert.Single(example.RootElement.GetProperty(RedirectUris).EnumerateArray()).GetString()!);
+    }
+
+    /// <summary>Invalid key replacement stays local and cancellation returns to the same action before signed exchange.</summary>
+    private static async Task RequireReplacementReviewAsync(IPage page)
+    {
+        var replace = EditorRecoveryView.Button(page, ReplaceKey);
+        await replace.PressAsync(EditorRecoveryView.Enter);
+        await EditorRecoveryView.HeadingAsync(page, ReplaceKey);
+        var confirmed = page.Locator(EditorRecoveryView.Confirmation);
+        Assert.False(await confirmed.IsCheckedAsync());
+        await replace.PressAsync(EditorRecoveryView.Enter);
+        var summary = page.GetByRole(AriaRole.Alert);
+        await Assertions.Expect(summary).ToBeFocusedAsync();
+        await summary.GetByRole(AriaRole.Link, new()
+        {
+            Name = ConfirmationLink
+        }).PressAsync(EditorRecoveryView.Enter);
+        await Assertions.Expect(confirmed).ToBeFocusedAsync();
+        await confirmed.CheckAsync();
+        await Assertions.Expect(summary.GetByText(ConfirmationLink)).ToHaveCountAsync(0);
+        Assert.Equal(0, await page.Locator(SecretOutput).CountAsync());
+        await EditorRecoveryView.Button(page, EditorRecoveryView.Cancel).PressAsync(EditorRecoveryView.Enter);
+        await Assertions.Expect(replace).ToBeFocusedAsync();
+        await replace.PressAsync(EditorRecoveryView.Enter);
+        Assert.False(await confirmed.IsCheckedAsync());
+        await EditorRecoveryView.Button(page, EditorRecoveryView.Cancel).PressAsync(EditorRecoveryView.Enter);
+        await Assertions.Expect(replace).ToBeFocusedAsync();
     }
 
     /// <summary>Observes the real CSRF-protected create request and waits for the server-confirmed key metadata in the editor.</summary>

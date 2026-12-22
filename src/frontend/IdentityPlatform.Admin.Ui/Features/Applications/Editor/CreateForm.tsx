@@ -1,5 +1,5 @@
 import { changeProfile } from "./profileChange";
-import { entry, fields, labels, profiles, registration } from "./english";
+import { entry, fields, labels, profiles, registration, replacement } from "./english";
 import { useState } from "react";
 import { useFieldErrors } from "./useFieldErrors";
 import { Button } from "../../../Components/Button";
@@ -60,7 +60,7 @@ export function CreateFields({ onCorrect, draft, errors, setDraft, summary, mode
     "aria-invalid": !!errors[name], "aria-describedby": `editor-${name}-help${errors[name] ? ` editor-${name}-error` : ""}` });
   const error = (name: keyof Draft) => errors[name] && <p className="field-error" id={`editor-${name}-error`}>{errors[name]}</p>;
   return <>
-    {!!Object.keys(errors).length && <div className="editor-notice" role="alert" tabIndex={-1} ref={summary}><h3>{fields.check}</h3><ul>{(Object.keys(errors) as (keyof Errors)[]).map(name => <li key={name}><a href={`#editor-${name}`}>{mode === "clone" && name === "confirmed" ? fields.clone : keyed && name === "credentialExpiresAt" ? fields.keyExpiry : labels[name]}: {errors[name]}</a></li>)}</ul></div>}
+    {!!Object.keys(errors).length && <div className="editor-notice" role="alert" tabIndex={-1} ref={summary}><h3>{fields.check}</h3><ul>{(Object.keys(errors) as (keyof Errors)[]).map(name => <li key={name}><a href={`#editor-${name}`}>{mode === "clone" && name === "confirmed" ? fields.clone : keyed && name === "confirmed" ? replacement.keyConfirmation : keyed && name === "credentialExpiresAt" ? fields.keyExpiry : labels[name]}: {errors[name]}</a></li>)}</ul></div>}
     {(mode === "create" || mode === "clone") && <div><label htmlFor="editor-clientId">{labels.clientId} <span>{fields.required}</span></label><input {...field("clientId")} maxLength={100} required spellCheck={false} />
       <p id="editor-clientId-help">{fields.help.clientId}</p>{error("clientId")}</div>}
     {mode !== "replace" && <><div><label htmlFor="editor-displayName">{labels.displayName} <span>{fields.required}</span></label><input {...field("displayName")} maxLength={200} required />

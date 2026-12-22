@@ -251,7 +251,13 @@ internal static class ApplicationEditorJourney
     /// <summary>Requires unchecked confirmation, independent output and synchronous pagehide erasure, then verifies no browser persistence.</summary>
     private static async Task<string> ReplaceAsync(IPage page, DateTimeOffset now, string previous, string callback, Func<IPage, Task>? presentation)
     {
-        await Button(page, ReplaceAction).ClickAsync();
+        var replace = Button(page, ReplaceAction);
+        await replace.PressAsync(EnterKey);
+        await HeadingAsync(page, ReplaceAction);
+        await page.Locator(ConfirmationField).CheckAsync();
+        await Button(page, EditorRecoveryView.Cancel).PressAsync(EnterKey);
+        await Assertions.Expect(replace).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync(EnterKey);
         await HeadingAsync(page, ReplaceAction);
         await PresentationAsync(page, presentation);
         Assert.False(await page.Locator(ConfirmationField).IsCheckedAsync());
@@ -265,6 +271,8 @@ internal static class ApplicationEditorJourney
         await page.Keyboard.PressAsync(EnterKey);
         Assert.True(await page.Locator(ConfirmationField).EvaluateAsync<bool>(SummaryFocus));
         await page.Keyboard.PressAsync(SpaceKey);
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(ConfirmationField)).ToBeFocusedAsync();
         await Button(page, ReplaceAction).ClickAsync();
         await HeadingAsync(page, ReplacedTitle);
         var output = await page.Locator(Secret).InputValueAsync();

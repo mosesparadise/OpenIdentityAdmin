@@ -160,11 +160,19 @@ export function validateBrowser(draft: Draft): { input?: BrowserInput; errors: E
   return { input, errors };
 }
 /** Requires a fresh explicit confirmation and expiry, without accepting a previous or caller-selected secret. */
-export function validateReplacement(draft: ReplacementDraft, now: number): { input?: ReplacementInput; errors: Errors } {
+export function validateReplacement(draft: ReplacementDraft, now: number, keyed = false): {
+  input?: ReplacementInput; key?: PublicKey; errors: Errors;
+} {
   const errors: Errors = {};
-  if (draft.confirmed !== true) errors.confirmed = validation.replacement;
+  if (draft.confirmed !== true) {
+    if (keyed) errors.confirmed = validation.keyReplacement;
+    else errors.confirmed = validation.replacement;
+  }
   if (!(utc(draft.credentialExpiresAt, true) > now)) errors.credentialExpiresAt = validation.expiry;
-  return Object.keys(errors).length ? { errors } : { errors, input: { confirmed: true, credentialExpiresAt: draft.credentialExpiresAt } };
+  const result = keyed ? validatePublicKey(draft) : undefined;
+  if (Object.keys(errors).length || result && !result.key) return { errors: { ...errors, ...result?.errors } };
+  const input = { confirmed: true, credentialExpiresAt: draft.credentialExpiresAt };
+  return result ? { input, errors, key: result.key } : { input, errors };
 }
 
 /** Validates new identity and expiry while callbacks remain the exact read-only source configuration. */

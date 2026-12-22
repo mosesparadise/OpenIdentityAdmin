@@ -169,3 +169,22 @@ export const editing = {
   saved: "Your changes were saved. Reload details to read the current configuration.",
   reload: "Reload current details"
 };
+
+export const replacement = {
+  secret: "Secret replaced",
+  key: "Public key replaced",
+  keySaved: "The public key was replaced. Use the replacement key for new assertions.",
+  warning: "Replacement requires current credential permission and a recent MFA sign-in.",
+  publicOnly: "Enter only the public JWK fields. Keep the private key on the application server.",
+  keyImpact: "The current key will stop working immediately",
+  secretImpact: "The current secret will stop working immediately",
+  prepareKey: "Configure the application to sign fresh assertions with the replacement key.",
+  prepareSecret: "Save the replacement secret when shown and update your application’s secret store. A lost secret cannot be retrieved. Pending sign-ins must start again.",
+  confirmKey: "I confirm that the current key for",
+  confirmSecret: "I confirm that the current secret for",
+  immediate: "will stop working immediately.",
+  keyConfirmation: "Confirm public key replacement",
+  keyUnknown: "The public key may have changed.",
+  secretUnknown: "The secret may have changed.",
+  verify: "Review the current registration and audit history before deciding whether to replace the credential again."
+};
