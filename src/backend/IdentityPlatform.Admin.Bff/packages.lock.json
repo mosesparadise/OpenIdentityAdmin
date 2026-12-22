@@ -22,6 +22,12 @@
           "Microsoft.OpenApi": "[2.7.5, 3.0.0)"
         }
       },
+      "IdentityPlatform.Vendor.Scalar": {
+        "type": "Direct",
+        "requested": "[2.19.0-identityplatform.1, )",
+        "resolved": "2.19.0-identityplatform.1",
+        "contentHash": "3483fT0Lpy0e2UPxE2vtYvKLbTlrHBa8j/CfR/86NjFCzkkne5Y5pW+jmsCHZHkGm7116T4NcUYQstLiIGbzRA=="
+      },
       "IdentityPlatform.Vendor.SwaggerUI": {
         "type": "Direct",
         "requested": "[11.0.1-identityplatform.1, )",
@@ -68,12 +74,6 @@
           "Microsoft.Extensions.Http.Resilience": "10.8.0",
           "OpenIddict.Client": "7.7.2"
         }
-      },
-      "Scalar.AspNetCore": {
-        "type": "Direct",
-        "requested": "[2.19.0, )",
-        "resolved": "2.19.0",
-        "contentHash": "nTXL9wsg6UhQ27KPUhuMr3/BE02H3zjuii2I5x7vbx7myPHkJzvzGDj7hfd1lKZBmJgUcKI+W7wcIzDdV/N/Dg=="
       },
       "Asp.Versioning.Abstractions": {
         "type": "Transitive",

@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 2,
+  "reviewedDate": "2026-12-22",
+  "scope": "Authenticated, opt-in development documentation for the management API and browser BFF contracts.",
+  "inventoryComplete": true,
+  "protectedProfileAcceptance": "Runtime checks for the selected assets are recorded separately in the project verification register.",
+  "externalRelease": {
+    "scope": "Production deployment, public distribution and external declarations",
+    "status": "Not assessed or authorized by this internal qualification."
+  },
+  "advisoryRequest": {
+    "path": "selected-candidate-advisory-request-2026-12-22.json",
+    "sha256": "a4a038cfe02d93ad3c732e8f2d8e951982a257ee5de123497a1af2fd57cf38d0"
+  },
+  "advisoryResponse": {
+    "path": "selected-candidate-advisory-response-2026-12-22.json",
+    "sha256": "33501e4500217c764e4b904686ecb7de7b59398019fa8c87673401fd179a388e"
+  },
+  "advisoryQueryUtc": "2026-12-22T01:01:12.575700+00:00",
+  "advisoryResult": "Only the build-time Vite advisory remains. The affected server is absent from this configuration.",
+  "nugetAdvisoryAssessment": {
+    "path": "selected-nuget-advisories-2026-12-22.json",
+    "sha256": "753e95c7ac34393e5b432da2c7f78f763933e7909b5190cde3954a9c0ac367ec"
+  },
+  "notices": {
+    "manifest": {
+      "path": "selected-viewer-notices-2026-12-22.json",
+      "sha256": "bfa5f4580b62ec7fe4717b0df1b3f3162daf81d9472f12ae6e312a7997f5139b"
+    },
+    "bundle": {
+      "path": "selected-viewer-notices-2026-12-22.txt",
+      "sha256": "53d1449725f09e13b5ad05a65c0000e0f5da5351b8770333929ff78384bc9913"
+    }
+  },
+  "renderers": {
+    "scalar": {
+      "packageId": "IdentityPlatform.Vendor.Scalar",
+      "version": "2.19.0-identityplatform.1",
+      "archiveSha256": "5c5e0a2affd955b77aac2d7bb408dbae61b2c68b499b1874e3e048d8314e2fb0",
+      "assemblyPath": "lib/net10.0/Scalar.AspNetCore.dll",
+      "assemblySha256": "f8f8da0ab6cd5a8252a79514528cf404b05bf4e4f8ac3b9e8b502a665540057c",
+      "resourceName": "ScalarStaticAssets.scalar.js",
+      "resourceSha256": "103bda4e0957b730f5b227623c9375ca4b6a74c3ada4d1439c450ae63a37e23c",
+      "inventory": {
+        "path": "scalar219-parse5811-inventory.json",
+        "sha256": "96f630fbc693b49056b125deb1b10d6066a773ccf706d86cd224d5deeb5d8e32"
+      },
+      "resources": [
+        {
+          "name": "ScalarStaticAssets.favicon.svg",
+          "sha256": "fa72920db72b88ab188dddf9153fb8ce6365dd56f688585786174443bf83dd6f",
+          "bytes": 997,
+          "encodedSha256": "349ff6f16737e16b006b0278c8853ea76894febbd1f365b92107496eae89340e",
+          "httpPath": "/docs/scalar/favicon.svg"
+        },
+        {
+          "name": "ScalarStaticAssets.scalar.aspnetcore.js",
+          "sha256": "33728da79ad3d2f92dd75d85e0cfc45c364bf412ad8b62a9737088b159492427",
+          "bytes": 2632,
+          "encodedSha256": "d8696b7d37117bedaa51bf00079fa866c230e7be589f9cdd4e5dd83519485e0b",
+          "httpPath": "/docs/scalar/scalar.aspnetcore.js"
+        },
+        {
+          "name": "ScalarStaticAssets.scalar.js",
+          "sha256": "103bda4e0957b730f5b227623c9375ca4b6a74c3ada4d1439c450ae63a37e23c",
+          "bytes": 4939453,
+          "encodedSha256": "a740e98bb60230a47cccbc52dbd9f623f660643bb1a7d41fb40ca2c6daa0f8c6",
+          "httpPath": "/docs/scalar/scalar.js"
+        }
+      ]
+    },
+    "swagger": {
+      "packageId": "IdentityPlatform.Vendor.SwaggerUI",
+      "version": "11.0.1-identityplatform.1",
+      "archiveSha256": "fd4482640f97aba7bce3d6bb1697535b18c9c4df81cb67ab9619420c292f1ee2",
+      "inventory": {
+        "path": "swagger5341-dompurify351-inventory.json",
+        "sha256": "03e37c63f08a5a6a30c4b8948f4869d606443bf614e8fe0a9df3ad3ce5471d01"
+      },
+      "assemblyPath": "lib/net10.0/Swashbuckle.AspNetCore.SwaggerUI.dll",
+      "assemblySha256": "29cb78d43f65a8a4f2afc2b82a5ada24eb92ca8ed79778e36d55b7751078499e",
+      "resources": [
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.index.html",
+          "sha256": "891fa98d05fe03dfda6b5dced19c64fc0e608d1e58189dbc1d504df05266ebce",
+          "bytes": 739,
+          "encodedSha256": "891fa98d05fe03dfda6b5dced19c64fc0e608d1e58189dbc1d504df05266ebce"
+        },
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.index.js",
+          "sha256": "ab67e6316510d6524006820c957791a41a0ddcdaea50a4940b61aa0e10eaeadd",
+          "bytes": 2840,
+          "encodedSha256": "ab67e6316510d6524006820c957791a41a0ddcdaea50a4940b61aa0e10eaeadd"
+        },
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.node_modules.swagger_ui_dist.swagger-ui-bundle.js",
+          "sha256": "445ff3258f1bf494638606c7c9cc957635c57a72f34d81764cc6a0093ec957fa",
+          "bytes": 1687476,
+          "encodedSha256": "74e849368f3b58d45d11055d321be6e0e5b298695c58eb6f13ed86d8df8bb3bf",
+          "httpPath": "/docs/swagger/swagger-ui-bundle.js"
+        },
+        {
+          "name": "Swashbuckle.AspNetCore.SwaggerUI.node_modules.swagger_ui_dist.swagger-ui.css",
+          "sha256": "ff25647c497a0084f764e2683fad8c8092954c5f1bf090a7f0e7f5c8aad1e6c7",
+          "bytes": 187539,
+          "encodedSha256": "2f6d0e5c9ffa660e66cd6f359d1e857457e7d266750af77fc7362dfda9eacfee",
+          "httpPath": "/docs/swagger/swagger-ui.css"
+        }
+      ]
+    }
+  },
+  "priorSelection": {
+    "path": "activation-review-2026-12-21.json",
+    "sha256": "ab24fbd5b4bb4e092492b826b4e77e7aeab52f484f1c4862c965bd144bd77ac6"
+  },
+  "advisoryReviews": [
+    {
+      "id": 1253290,
+      "package": "vite",
+      "version": "8.3.4",
+      "firstPatchedVersion": "8.3.7",
+      "componentRole": "Scalar CSS and UMD build generator",
+      "sourceEvidence": [
+        "scalar177-reproduction/rebuild.py",
+        "scalar177-reproduction/proof.json",
+        "scalar177-reproduction/webpack-stats.json.gz",
+        "scalar-wrapper/build.py",
+        "scalar-wrapper/graph.json.gz"
+      ],
+      "assessment": "The reproduction runs the standalone build command. None of the 2,945 modules in the hash-verified graph comes from the vite package. ASP.NET Core serves the pinned embedded resources. No Vite server is part of either viewer or this application. Use a patched version for any future dev server."
+    }
+  ],
+  "remediation": {
+    "advisory": "GHSA-wp8c-jm64-5g84",
+    "package": "parse5",
+    "version": "8.1.1",
+    "assessment": "Both HTML consumers resolve the fixed parser. All 13 mapped parser sources including the tokenizer preprocessor match the pinned archive."
+  }
+}

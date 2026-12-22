@@ -45,6 +45,7 @@ BenchmarkDotNet.Artifacts/
 *.binlog
 *.nupkg
 !eng/contracts/vendor/swagger-wrapper/feed/IdentityPlatform.Vendor.SwaggerUI.*.nupkg
+!eng/contracts/vendor/scalar-wrapper/feed/IdentityPlatform.Vendor.Scalar.*.nupkg
 *.snupkg
 *.pubxml
 *.publishsettings
