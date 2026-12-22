@@ -16,6 +16,24 @@ internal static class LocalDemoNavigation
         context.SetDefaultNavigationTimeout(NavigationTimeoutMilliseconds);
     }
 
+    /// <summary>Check canonical browser TLS and the new listener once, before introducing credentials from the previous run.</summary>
+    internal static async Task RequireFreshOriginAsync(IPage page, string health)
+    {
+        const string NotReady = "Fresh browser readiness failed.";
+        const string Healthy = "Healthy";
+        if ((await page.Context.CookiesAsync()).Count != 0)
+        {
+            throw new InvalidOperationException(NotReady);
+        }
+        var response = await page.GotoAsync(health);
+        if (response is null || response.Request.RedirectedFrom is not null || response.Url != health || page.Url != health ||
+            response.Status != (int)System.Net.HttpStatusCode.OK || await response.TextAsync() != Healthy ||
+            (await page.Context.CookiesAsync()).Count != 0)
+        {
+            throw new InvalidOperationException(NotReady);
+        }
+    }
+
     /// <summary>Arms the existing navigation budget before one click; observes both tasks and retains an action failure as primary.</summary>
     internal static Task SubmitAsync(IPage page, ILocator submit, string destination) =>
         SubmitAsync(page, submit, value => string.Equals(value, destination, StringComparison.Ordinal));

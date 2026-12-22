@@ -37,7 +37,8 @@ internal sealed class LocalDemoBrowser : IAsyncDisposable
     private const string SetupKey = "#setup-key";
     private const string RecoveryCodes = ".recovery-codes code";
     private const string StartLabel = "Start sign-in";
-    private const string SessionPath = "/bff/session";
+    internal const string StatusUrl = Client + "/bff/session";
+    internal const string HealthUrl = Client + "/health";
     private const string AuthenticatedField = "authenticated";
     private const string LogoutPath = "/bff/logout";
     private const string IssuerChoice = "button[name=Mode][value=issuer]";
@@ -257,16 +258,15 @@ internal sealed class LocalDemoBrowser : IAsyncDisposable
     /// <summary>Checks the same protected-session contract for the live browser or an isolated replay context.</summary>
     private static async Task RequireStatusAsync(IPage page, bool authenticated)
     {
-        const string statusUrl = Client + SessionPath;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         deadline.CancelAfter(LocalDemoNavigation.NavigationTimeoutMilliseconds);
-        var response = await page.GotoAsync(statusUrl, new()
+        var response = await page.GotoAsync(StatusUrl, new()
         {
             WaitUntil = WaitUntilState.Commit,
             Timeout = LocalDemoNavigation.NavigationTimeoutMilliseconds
         });
         Assert.NotNull(response);
-        Assert.True(response.Request.RedirectedFrom is null && string.Equals(response.Url, statusUrl, StringComparison.Ordinal));
+        Assert.True(response.Request.RedirectedFrom is null && string.Equals(response.Url, StatusUrl, StringComparison.Ordinal));
         Assert.Equal(SuccessStatus, response.Status);
         using var body = JsonDocument.Parse(await response.BodyAsync().WaitAsync(deadline.Token));
         Assert.Equal(authenticated, body.RootElement.GetProperty(AuthenticatedField).GetBoolean());

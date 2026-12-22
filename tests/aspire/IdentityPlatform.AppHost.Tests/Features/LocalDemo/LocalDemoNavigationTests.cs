@@ -104,21 +104,22 @@ public sealed class LocalDemoNavigationTests
                 Body = body
             });
         });
-        await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireFreshOriginAsync(page));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => LocalDemoNavigation.RequireFreshOriginAsync(page, health));
         Assert.Equal(1, requests);
         status = HttpStatusCode.OK;
         body = invalid;
-        await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireFreshOriginAsync(page));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => LocalDemoNavigation.RequireFreshOriginAsync(page, health));
         Assert.Equal(rejected, requests);
         body = healthy;
-        await SampleRuntimeScenario.RequireFreshOriginAsync(page);
+        await LocalDemoNavigation.RequireFreshOriginAsync(page, health);
         Assert.Equal(total, requests);
-        await RequireRestorationAsync(context, page);
+        await RequireRestorationAsync(context, page, health);
+        await RequireAdministratorPairAsync(context);
         Assert.Equal(total, requests);
     }
 
     /// <summary>Reject missing replay state and reject a probe attempted after session restoration without sending a request.</summary>
-    private static async Task RequireRestorationAsync(Microsoft.Playwright.IBrowserContext context, Microsoft.Playwright.IPage page)
+    private static async Task RequireRestorationAsync(Microsoft.Playwright.IBrowserContext context, Microsoft.Playwright.IPage page, string health)
     {
         const string value = "synthetic-sample-session";
         var cookie = new Microsoft.Playwright.Cookie
@@ -132,7 +133,37 @@ public sealed class LocalDemoNavigationTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireRestoredAsync(context, [cookie]));
         await context.AddCookiesAsync([cookie]);
         await SampleRuntimeScenario.RequireRestoredAsync(context, [cookie]);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => SampleRuntimeScenario.RequireFreshOriginAsync(page));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => LocalDemoNavigation.RequireFreshOriginAsync(page, health));
+    }
+
+    /// <summary>Rejects partial and mismatched authority without navigating with credentials or exposing their values.</summary>
+    private static async Task RequireAdministratorPairAsync(Microsoft.Playwright.IBrowserContext context)
+    {
+        const string Session = "__Host-identity-admin-session", Generation = "__Host-identity-admin-generation";
+        const string Original = "synthetic-original", Changed = "synthetic-changed";
+        Microsoft.Playwright.Cookie[] pair = [AdministratorCookie(Session, Original), AdministratorCookie(Generation, Original)];
+        await context.ClearCookiesAsync();
+        await context.AddCookiesAsync([pair[0]]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => LocalDemoRuntimeTests.RequireRestoredAsync(context, pair));
+        await context.AddCookiesAsync([AdministratorCookie(Generation, Changed)]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => LocalDemoRuntimeTests.RequireRestoredAsync(context, pair));
+        await context.AddCookiesAsync(pair);
+        await LocalDemoRuntimeTests.RequireRestoredAsync(context, pair);
+    }
+
+    /// <summary>Constructs only synthetic host-scoped authority for the in-memory restoration controls.</summary>
+    private static Microsoft.Playwright.Cookie AdministratorCookie(string name, string value)
+    {
+        const string Root = "/";
+        return new()
+        {
+            Name = name,
+            Domain = new Uri(LocalDemoBrowser.StatusUrl).Host,
+            Path = Root,
+            Value = value,
+            Secure = true,
+            HttpOnly = true
+        };
     }
 
     /// <summary>Requires a failed callback document to end the one-click journey with its status and safe parameter shape.</summary>
