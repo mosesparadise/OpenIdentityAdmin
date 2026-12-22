@@ -206,3 +206,36 @@ export const cloning = {
   uncertain: "The application may already have been cloned.",
   unsent: "No clone request was sent by this operation."
 } as const;
+
+export const statusChange = {
+  application: "Application",
+  reason: "Reason",
+  maintenance: "Maintenance",
+  security: "Security",
+  configuration: "Configuration",
+  review: "Review the reason and confirmation before continuing.",
+  confirm: "Confirmation",
+  disable: "I confirm that this application should be disabled.",
+  enable: "I confirm that this application should be re-enabled.",
+  permission: "This action requires current application lifecycle permission and a recent MFA sign-in.",
+  denied: "Changing application status requires current lifecycle permission and a recent MFA sign-in. Sign in again or contact your administrator.",
+  stop: "New sign-ins and token issuance will stop. Existing grants are not revoked. Sessions in other applications and already issued tokens validated offline may continue.",
+  stopMachine: "New token issuance will stop. Existing grants are not revoked. Tokens validated offline may remain valid until expiry.",
+  start: "New sign-ins can start again. Old sign-in attempts remain invalid.",
+  startMachine: "The service can request tokens again with a valid credential.",
+  secret: "Re-enabling does not extend the secret’s expiry.",
+  key: "Re-enabling does not extend the public key’s expiry.",
+  expires: "Expired credentials cannot authenticate. Current expiry",
+  disabled: "Application disabled. Existing grants are not revoked.",
+  enabled: "Application re-enabled.",
+  uncertain: "The application status may have changed.",
+  verify: "Reload current details and check the status before making another change.",
+  unsent: "No lifecycle request was sent by this operation."
+} as const;
+
+export const retirement = {
+  effect: "Retirement is permanent. New sign-ins and token issuance will stop, and grant revocation will be queued. The client ID stays reserved and history is retained. You cannot re-enable, edit or clone this application. Tokens validated offline may remain valid until expiry, and sessions in other applications may continue.",
+  permission: "This action requires both application lifecycle and grant-revocation permissions, plus a recent MFA sign-in. Any incomplete grant job must be resolved first.",
+  confirm: "permanently retired with history retained",
+  action: "Permanently retire application"
+} as const;

@@ -195,3 +195,17 @@ export function checkRegistration(draft: Draft, profile: RegistrationType, now: 
     : validate(draft, now);
   return { keyed, publicKey, checked, errors: { ...checked.errors, ...publicKey?.errors } };
 }
+
+/** Collect both errors without widening the fixed reasons or accepting truthy confirmation values. */
+export function validateLifecycle({ reason, confirm }: LifecycleDraft, retire = false): { input?: LifecycleInput; errors: Errors } {
+  const errors: Errors = {};
+  if (confirm !== true) {
+    if (retire) errors.confirmed = validation.retirement;
+    else errors.confirmed = validation.lifecycle;
+  }
+  if (reason === "maintenance" || reason === "security" || reason === "configuration") {
+    return confirm === true ? { input: { reason, confirm }, errors } : { errors };
+  }
+  errors.reason = validation.reason;
+  return { errors };
+}

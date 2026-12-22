@@ -500,6 +500,7 @@ test('Given_lifecycle_form_When_confirmation_or_reason_is_invalid_Then_no_reques
  for(const enabled of [false,true]){
   const {owner,states,calls,sent}=await lifecycleSetup(t,enabled);
   assert.equal(states.at(-1).kind,enabled?'enable-form':'disable-form');
+  assert.deepEqual(Object.keys(await owner.lifecycle({reason:'unknown',confirm:false})).sort(),['confirmed','reason']);
   for(const confirm of [false,undefined,1,'true'])assert.ok((await owner.lifecycle({...lifecycleInput,confirm})).confirmed);
   for(const reason of ['','Maintenance',' maintenance','maintenance ','unexpected'])assert.ok((await owner.lifecycle({...lifecycleInput,reason})).reason);
   assert.equal(calls.token,0);assert.equal(sent.length,0);owner.cancelForm();assert.equal(states.at(-1).kind,'details');assert.equal(states.at(-1).details.enabled,!enabled);assert.equal(states.at(-1).expires,now+60000);
@@ -512,7 +513,7 @@ test('Given_confirmed_lifecycle_change_When_submitted_twice_Then_one_frozen_requ
   const delayed=deferred();const {owner,states,sent}=await lifecycleSetup(t,enabled,{token:()=>delayed.promise});
   const input={reason,confirm:true};const work=owner.lifecycle(input);input.reason='tampered';await owner.lifecycle(lifecycleInput);delayed.resolve(proof);await work;
   assert.equal(sent.length,1);assert.deepEqual(sent[0].slice(0,5),[details.id,read.etag,{reason,confirm:true},enabled,proof.value.requestToken]);
-  assert.equal(states.at(-1).kind,'updated');assert.equal(states.at(-1).details.enabled,enabled);assert.equal(states.at(-1).expires,now+60000);assert.equal('secret' in states.at(-1),false);
+  assert.equal(states.at(-1).kind,'updated');assert.equal(states.at(-1).details.enabled,enabled);assert.equal(states.at(-1).statusAction,enabled?'enable':'disable');assert.equal(states.at(-1).expires,now+60000);assert.equal('secret' in states.at(-1),false);
   await owner.lifecycle(lifecycleInput);assert.equal(sent.length,1);
  }
 });
@@ -559,6 +560,13 @@ test('Given_lifecycle_views_When_rendered_Then_state_expiry_effects_confirmation
  for(const enabled of [false,true]){
   const html=renderToStaticMarkup(createElement(LifecycleForm,{details,enabled,submit:async()=>({}),cancel:()=>{}}));
   assert.ok(html.includes('for="lifecycle-reason"'));assert.ok(html.includes('for="lifecycle-confirm"'));assert.ok(html.includes('type="checkbox"'));assert.equal(html.includes('checked=""'),false);assert.equal((html.match(/<option /g)||[]).length,3);assert.equal(html.includes('textarea'),false);
+  assert.match(html,/aria-describedby="lifecycle-effect"/);
+  const review=profile=>renderToStaticMarkup(createElement(LifecycleForm,{details:{...details,profile,credential:profile==='managed-device-v1'?null:details.credential},enabled,submit:async()=>({}),cancel:()=>{}}));
+  assert.doesNotMatch(review('managed-device-v1'),/secret|public key|<time/);
+  const service=review('managed-machine-key-v1');
+  assert.doesNotMatch(service,/sign-ins|secret/);
+  assert.match(service,enabled?/public key’s expiry/:/New token issuance will stop/);
+  if(enabled){assert.ok(service.includes(details.credential.expiresAt));assert.match(review('managed-web-key-v1'),/Expired credentials cannot authenticate/);}
   assert.ok(html.includes(enabled?'does not extend the secret’s expiry':'Existing grants are not revoked'));
   const view=renderToStaticMarkup(createElement(DetailsView,{details:{...details,enabled},dismiss:()=>{}}));assert.ok(view.includes(enabled?'Disable application':'Re-enable application'));assert.ok(view.includes(enabled?'<dd>Enabled</dd>':'<dd>Disabled</dd>'));
   for(const outcome of ['not-sent','unknown']){

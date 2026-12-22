@@ -211,6 +211,12 @@ assert.doesNotMatch(cloneRecovery.split('id="editor-problem-help">')[1].split("<
 
 import { EditorHeading } from "../Features/Applications/Editor/EditorHeading";
 
+for (const action of ["enable", "disable"] as const) {
+  const result = renderToStaticMarkup(<EditorHeading title="Application updated" heading={null} statusAction={action} />);
+  assert.match(result, /aria-describedby="editor-confirmation"/);
+  assert.match(result, action === "enable" ? /Application re-enabled/ : /Application disabled. Existing grants are not revoked/);
+  assert.doesNotMatch(result, /secret|clientId|credential/i);
+}
 const readHeading = renderToStaticMarkup(<EditorHeading title="Application details" heading={null} />);
 assert.doesNotMatch(readHeading, /editor-confirmation|Application created/);
 const registeredHeading = renderToStaticMarkup(<EditorHeading title="Application details" heading={null} registered />);

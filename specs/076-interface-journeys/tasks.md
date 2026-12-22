@@ -6,7 +6,7 @@
 - [x] T003 Edit applications and recover from conflicts.
 - [x] T004 Replace secrets and public keys.
 - [x] T005 Clone an application.
-- [ ] T006 Enable and disable applications.
+- [x] T006 Enable and disable applications.
 - [ ] T007 Permanently retire applications with retained history.
 
 ## Other administrator workspaces · FR-19, NFR-09
