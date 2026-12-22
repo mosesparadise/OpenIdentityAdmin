@@ -64,13 +64,30 @@ internal static class ApplicationStateJourney
         await SubmitAsync(page, origin, registration, enabled, presentation, previousRevision);
     }
 
+    /// <summary>Follows the linked error by keyboard and verifies that correction keeps focus and the effect description.</summary>
+    private static async Task CorrectAsync(IPage page)
+    {
+        const string Description = "aria-describedby";
+        const string Effect = "lifecycle-effect";
+        const string Problems = "lifecycle-effect lifecycle-confirm-error";
+        var summary = page.GetByRole(AriaRole.Alert);
+        var confirmation = page.Locator(Confirm);
+        Assert.False(await confirmation.IsCheckedAsync());
+        await Assertions.Expect(confirmation).ToHaveAttributeAsync(Description, Problems);
+        await summary.GetByRole(AriaRole.Link).PressAsync(Enter);
+        await Assertions.Expect(confirmation).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync(Space);
+        await Assertions.Expect(summary).ToHaveCountAsync(0);
+        await Assertions.Expect(confirmation).ToBeFocusedAsync();
+        await Assertions.Expect(confirmation).ToHaveAttributeAsync(Description, Effect);
+    }
+
     /// <summary>Submits one confirmed keyboard action and verifies committed output before checking success focus and presentation.</summary>
     private static async Task SubmitAsync(IPage page, Uri origin, ApplicationEditorRegistration registration, bool enabled, Func<IPage, Task>? presentation, long? previousRevision)
     {
         var action = enabled ? Enable : Disable;
         await page.Locator(Reason).SelectOptionAsync(Maintenance);
-        await page.Locator(Confirm).FocusAsync();
-        await page.Keyboard.PressAsync(Space);
+        await CorrectAsync(page);
         await Button(page, action).FocusAsync();
         var url = new Uri(origin, Collection + Uri.EscapeDataString(registration.Id) + (enabled ? EnableSuffix : DisableSuffix)).AbsoluteUri;
         using var submissions = new ApplicationSubmission(page, Post, url);
@@ -80,6 +97,10 @@ internal static class ApplicationStateJourney
         Assert.True(await response.Request.HeaderValueAsync(Precondition) == ApplicationEditorBinding.Version(registration.Id, previous));
         Assert.True(await ApplicationEditorBinding.HeadersAsync(response) == ApplicationEditorBinding.Version(registration.Id, previous + 1));
         await HeadingAsync(page, UpdatedTitle);
+        const string Notice = "#editor-confirmation";
+        const string Enabled = "Application re-enabled.";
+        const string Disabled = "Application disabled. Existing grants are not revoked.";
+        await Assertions.Expect(page.Locator(Notice)).ToHaveTextAsync(enabled ? Enabled : Disabled);
         Assert.True(await page.Locator(EditorHeading).EvaluateAsync<bool>(Focused));
         var state = page.Locator(StatusRows).Filter(new()
         {

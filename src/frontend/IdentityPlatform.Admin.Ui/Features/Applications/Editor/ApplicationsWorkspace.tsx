@@ -1,7 +1,7 @@
 import { EditorHeading } from "./EditorHeading";
 import { WorkingView } from "./WorkingView";
 import { detail } from "./detailsText";
-import { cloning, confirmation, editing, entry, replacement } from "./english";
+import { cloning, confirmation, editing, entry, replacement, retirement } from "./english";
 import { target, clearTarget } from "../../ConfigurationHealth/investigation";
 import { ConsentPanel } from "./Consent/ConsentPanel";
 import { isKeyedProfile, keyedWebProfile } from "./input";
@@ -63,11 +63,11 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
   const title = state.kind === "form" ? entry.create : state.kind === "created" ? confirmation.created : state.kind === "cloned" ? cloning.success : state.kind === "clone-form" ? detail.clone
      : state.kind === "edit-form" ? detail.edit : state.kind === "replacement-form" ? (isKeyedProfile(state.details.profile) ? detail.replaceKey : detail.replaceSecret)
      : state.kind === "updated" ? (state.keyReplaced ? replacement.key : editing.updated) : state.kind === "replaced" ? replacement.secret
-     : state.kind === "retire-form" ? "Permanently retire application" : state.kind === "disable-form" ? "Disable application" : state.kind === "enable-form" ? "Re-enable application"
+     : state.kind === "retire-form" ? retirement.action : state.kind === "disable-form" ? detail.disable : state.kind === "enable-form" ? detail.enable
     : confirmation.details;
   return <section className="applications-card application-editor" aria-labelledby="editor-heading">
     {state.kind === "problem" ? <ProblemView heading={heading} state={state} reload={() => { if (state.target) void owner.current?.details(state.target.id); }} /> :
-      <EditorHeading title={title} disclosing={disclosing} heading={heading} registered={state.kind === "details" && state.registered} />}
+      <EditorHeading title={title} disclosing={disclosing} heading={heading} statusAction={state.kind === "updated" ? state.statusAction : undefined} registered={state.kind === "details" && state.registered} />}
     {state.kind === "form" && <>
       <CreateForm submit={(draft, native) => owner.current?.create(draft, native) ?? Promise.resolve({})} cancel={back} /></>}
     {state.kind === "clone-form" && <CloneForm base={state} submit={draft => owner.current?.clone(draft) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}

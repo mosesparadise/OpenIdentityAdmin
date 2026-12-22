@@ -2,7 +2,7 @@ import { retired } from "./retirement";
 import { assignment } from "./Scopes/observation";
 import type { SessionState } from "../../Session/observation";
 import type { EditorClient } from "./client";
-import { checkRegistration, type NativeInput, machineProfile, keyedMachineProfile, isKeyedProfile, type MachineInput, type BrowserInput, type RegistrationType, type CreateInput, validateClone, type CloneDraft, type Draft, type Errors, type EditDraft, type ReplacementDraft, type LifecycleInput, type LifecycleDraft, validateEdit, validateReplacement, utc } from "./input";
+import { checkRegistration, type NativeInput, machineProfile, keyedMachineProfile, isKeyedProfile, type MachineInput, type BrowserInput, type RegistrationType, type CreateInput, validateClone, validateLifecycle, type CloneDraft, type Draft, type Errors, type EditDraft, type ReplacementDraft, type LifecycleDraft, validateEdit, validateReplacement, utc } from "./input";
 import { created, cloned, edited, replaced, keyReplaced, lifecycleChanged, object, observe, reason, type Observed, type Reason } from "./observation";
 export type EditorAction = "edit" | "replace" | "disable" | "enable" | "clone" | "retire";
 export type Outcome = "device-created" | "device-unknown" | "key-created" | "key-unknown" | "browser-created" | "browser-unknown" | "native-created" | "native-unknown" | "not-sent" | "unknown" | "created" | "updated" | "replaced" | "cloned";
@@ -11,7 +11,7 @@ export type EditorState =
   | { kind: "working"; operation: "read" | "create" | "create-native" | "create-browser" | "create-device" | "create-key" | "replace-key" | EditorAction }
   | ({ kind: "details"; registered?: true } & Observed)
   | ({ kind: "edit-form" | "replacement-form" | "disable-form" | "enable-form" | "retire-form" } & Observed)
-  | ({ kind: "updated"; keyReplaced?: true } & Observed)
+  | ({ kind: "updated"; keyReplaced?: true; statusAction?: "enable" | "disable" } & Observed)
   | ({ kind: "clone-form"; scopes: string[] } & Observed)
   | ({ kind: "created" | "replaced" | "cloned"; secret: string } & Observed)
   | { kind: "problem"; reason: Reason; outcome: Outcome; target?: { id: string; action: EditorAction; key?: boolean; clientId?: string } };
@@ -185,9 +185,9 @@ export class EditorController {
   /** Sends one explicit lifecycle command; neither a stale result nor an ambiguous outcome can trigger a retry. */
   async lifecycle(input: LifecycleDraft): Promise<Errors> {
     if (this.stopped || this.state.kind !== "disable-form" && this.state.kind !== "enable-form") return {};
-    if (input.confirm !== true) return { confirmed: "Confirm the lifecycle change before continuing." };
-    if (input.reason !== "maintenance" && input.reason !== "security" && input.reason !== "configuration") return { reason: "Choose a listed reason." };
-    const frozen: LifecycleInput = { reason: input.reason, confirm: true };
+    const checked = validateLifecycle(input);
+    if (!checked.input) return checked.errors;
+    const frozen = checked.input;
     const base = this.state, enabled = base.kind === "enable-form";
     return this.mutate(base, enabled ? "enable" : "disable",
       (token, signal) => this.client.lifecycle(base.details.id, base.etag!, frozen, enabled, token, signal),
@@ -196,9 +196,9 @@ export class EditorController {
   /** Confirms permanent retirement once; lost responses are recovered by reading retained details, never automatic resubmission. */
   async retire(input: LifecycleDraft): Promise<Errors> {
     if (this.stopped || this.state.kind !== "retire-form") return {};
-    if (input.confirm !== true) return { confirmed: "Confirm permanent retirement before continuing." };
-    if (input.reason !== "maintenance" && input.reason !== "security" && input.reason !== "configuration") return { reason: "Choose a listed reason." };
-    const frozen: LifecycleInput = { reason: input.reason, confirm: true }, base = this.state, key = crypto.randomUUID();
+    const checked = validateLifecycle(input, true);
+    if (!checked.input) return checked.errors;
+    const frozen = checked.input, base = this.state, key = crypto.randomUUID();
     return this.mutate(base, "retire", (token, signal) => this.client.retire(base.details.id, base.etag!, key, frozen, token, signal),
       result => retired(result, base, key, this.now()));
   }
@@ -227,7 +227,8 @@ export class EditorController {
       this.dispatched = false; this.completed = value.secret === undefined ? "updated" : action === "clone" ? "cloned" : "replaced";
       if (action === "clone") this.target = { id: value.details.id, action: "replace" };
       const keyReplaced = action === "replace" && this.target?.key;
-      this.emit(value.secret === undefined ? { ...value, expires, kind: "updated", ...(keyReplaced && { keyReplaced: true as const }) } : { ...value, secret: value.secret, expires, kind: action === "clone" ? "cloned" : "replaced" }); this.arm(expires);
+      const statusAction = action === "enable" || action === "disable" ? action : undefined;
+      this.emit(value.secret === undefined ? { ...value, expires, kind: "updated", ...(statusAction && { statusAction }), ...(keyReplaced && { keyReplaced: true as const }) } : { ...value, secret: value.secret, expires, kind: action === "clone" ? "cloned" : "replaced" }); this.arm(expires);
     } catch { if (this.live(operation.version)) this.fail("unavailable", this.dispatched ? "unknown" : "not-sent"); }
     return {};
   }
