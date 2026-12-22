@@ -2,7 +2,7 @@
 
 ## Next — M09-A interface and accessibility readiness
 
-Continue with application search, details and maintenance. Review English copy, keyboard recovery and state changes for edits, credential replacement, cloning, status changes and permanent retirement. Track the remaining React and issuer surfaces in the [interface inventory](engineering/interface-inventory.md).
+[Administrator and issuer journeys](../specs/076-interface-journeys/tasks.md) · [Verification](../specs/076-interface-journeys/verification.md) · [Interface inventory](engineering/interface-inventory.md) · 1 of 20 items complete.
 
 Keep the [trained administrator timing exercise](../specs/074-application-readiness/timing.md), qualified WCAG 2.2 AA review, visual baseline approval, intermittent CI failures and nightly browser evidence open. See the [review record](../specs/074-application-readiness/review.md).
 

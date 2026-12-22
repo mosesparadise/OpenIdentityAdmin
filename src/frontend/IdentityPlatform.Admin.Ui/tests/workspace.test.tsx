@@ -248,3 +248,12 @@ for (const profile of Object.keys(requirements) as (keyof typeof requirements)[]
   }
   assert.equal(html.includes("generated secret is shown once"), ["web", "par-web", "machine"].includes(profile));
 }
+
+import { resultMessage, pageSummary } from "../Features/Applications/listText";
+const emptyApplications = { kind: "ready" as const, items: [], page: 1, pageSize: 25, hasNextPage: false, expires: 1 };
+assert.equal(resultMessage(emptyApplications, false, false).title, "No registered applications");
+assert.equal(resultMessage(emptyApplications, false, true).title, "No retired applications");
+assert.equal(resultMessage(emptyApplications, true, false).title, "No matching applications");
+assert.match(resultMessage({ ...emptyApplications, page: 2 }, true, false).description, /Previous/);
+assert.equal(pageSummary(2, 1), "Page 2 · 1 application");
+assert.equal(pageSummary(1, 25), "Page 1 · 25 applications");

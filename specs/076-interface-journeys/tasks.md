@@ -1,0 +1,27 @@
+# M09-A · [Specification](spec.md) · [Plan](plan.md) · [Verification](verification.md)
+
+## Application administration · FR-01–03, FR-19, NFR-09
+- [x] T001 Search, filter and page through applications.
+- [ ] T002 Inspect details and integration settings.
+- [ ] T003 Edit applications and recover from conflicts.
+- [ ] T004 Replace secrets and public keys.
+- [ ] T005 Clone an application.
+- [ ] T006 Enable and disable applications.
+- [ ] T007 Permanently retire applications with retained history.
+
+## Other administrator workspaces · FR-19, NFR-09
+- [ ] T008 Review scopes and audiences.
+- [ ] T009 Manage users.
+- [ ] T010 Manage roles and permissions.
+- [ ] T011 Review grants and revocation.
+- [ ] T012 Search audit records and reports.
+- [ ] T013 Review configuration health.
+- [ ] T014 Inspect issuer keys.
+
+## Shared acceptance · FR-19, NFR-09, NFR-12
+- [ ] T015 Cover the remaining 32 issuer Razor pages.
+- [ ] T016 Reconcile English resource coverage.
+- [ ] T017 Check responsive layouts and obtain light and dark visual approval.
+- [ ] T018 Assess keyboard and screen reader journeys.
+- [ ] T019 Record a qualified manual WCAG 2.2 AA assessment.
+- [ ] T020 Measure the five-minute application creation target with trained administrators.

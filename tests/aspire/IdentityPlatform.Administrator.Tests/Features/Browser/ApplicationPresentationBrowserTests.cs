@@ -27,6 +27,9 @@ public sealed class ApplicationPresentationBrowserTests(BootstrapFixture fixture
     private const string Reload = "Reload applications";
     private const string Search = "Search";
     private const string Prefix = "Client ID starts with";
+    private const string PerPage = "Per page";
+    private const string LargerPage = "50";
+    private const string Pending = "Select Search to apply your changes. Paging and reload use the last search.";
     private const string Appearance = "Appearance";
     private const string Permission = "applications.read";
     private const int FirstPageCount = 25;
@@ -79,6 +82,35 @@ public sealed class ApplicationPresentationBrowserTests(BootstrapFixture fixture
     /// <summary>Keyboard pagination waits for actual changed rows and checks the exact final-page client identifiers before checking focus.</summary>
     private static async Task RequirePagingAsync(IPage page)
     {
+        var prefix = page.GetByLabel(Prefix, new()
+        {
+            Exact = true
+        });
+        var size = page.GetByLabel(PerPage, new()
+        {
+            Exact = true
+        });
+        await prefix.FillAsync(ClientPrefix);
+        await size.SelectOptionAsync(LargerPage);
+        var pending = page.GetByText(Pending, new()
+        {
+            Exact = true
+        });
+        await Assertions.Expect(pending).ToBeVisibleAsync();
+        await RequireOriginalPagesAsync(page);
+        await Assertions.Expect(prefix).ToHaveValueAsync(ClientPrefix);
+        await Assertions.Expect(size).ToHaveValueAsync(LargerPage);
+        await prefix.PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Rows)).ToHaveCountAsync(ExtraApplications);
+        await Assertions.Expect(pending).ToHaveCountAsync(0);
+        await Assertions.Expect(prefix).ToBeFocusedAsync();
+        Assert.True(await Button(page, Previous).IsDisabledAsync());
+        Assert.True(await Button(page, Next).IsDisabledAsync());
+    }
+
+    /// <summary>Pages through the original collection while both filter edits are still pending.</summary>
+    private static async Task RequireOriginalPagesAsync(IPage page)
+    {
         await Button(page, Next).FocusAsync();
         await page.Keyboard.PressAsync(Enter);
         await HeadingAsync(page, Registered);
@@ -116,10 +148,12 @@ public sealed class ApplicationPresentationBrowserTests(BootstrapFixture fixture
         probe.Fault = ApplicationProxyFault.None;
         await Button(page, Search).ClickAsync();
         await HeadingAsync(page, Registered);
+        await Assertions.Expect(page.Locator(Rows)).ToHaveCountAsync(ExtraApplications);
         await page.EvaluateAsync(PageHide);
         Assert.Equal(0, await page.Locator(Rows).CountAsync());
         await page.EvaluateAsync(PageShow);
         await HeadingAsync(page, Registered);
+        await Assertions.Expect(page.Locator(Rows)).ToHaveCountAsync(ExtraApplications);
     }
 
     /// <summary>A real committed permission removal replaces the current table with an explicit forbidden state.</summary>

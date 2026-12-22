@@ -51,6 +51,19 @@ test('Given_overlapping_searches_When_old_response_finishes_Then_only_latest_col
     if(failure) old.reject(new Error('private')); else old.resolve({status:401}); await pending;
     assert.equal(states.at(-1).kind,'ready'); owner.dispose();
   }
+  const first = deferred();
+  const states = [];
+  const latest = { ...query, pageSize: 50, search: 'other' };
+  const result = { ...page, pageSize: 50, items: [{ ...item, clientId: 'other-client' }] };
+  const owner = applicationController(q => q === query ? first.promise : Promise.resolve({ status: 200, value: result }),
+    state => states.push(state), () => now);
+  const pending = owner.check(query);
+  await owner.check(latest);
+  first.resolve(live);
+  await pending;
+  assert.deepEqual(states.at(-1).items, result.items);
+  assert.equal(states.at(-1).pageSize, 50);
+  owner.dispose();
 });
 
 test('Given_failed_read_When_reloaded_Then_previous_collection_is_cleared',async()=>{
