@@ -7,7 +7,7 @@
 - [x] T004 Replace secrets and public keys.
 - [x] T005 Clone an application.
 - [x] T006 Enable and disable applications.
-- [ ] T007 Permanently retire applications with retained history.
+- [x] T007 Permanently retire applications with retained history.
 
 ## Other administrator workspaces · FR-19, NFR-09
 - [ ] T008 Review scopes and audiences.

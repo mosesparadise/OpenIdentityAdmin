@@ -217,6 +217,10 @@ for (const action of ["enable", "disable"] as const) {
   assert.match(result, action === "enable" ? /Application re-enabled/ : /Application disabled. Existing grants are not revoked/);
   assert.doesNotMatch(result, /secret|clientId|credential/i);
 }
+const retiredHeading = renderToStaticMarkup(<EditorHeading title="Application permanently retired" heading={null} statusAction="retire" />);
+assert.match(retiredHeading, /aria-describedby="editor-confirmation"/);
+assert.match(retiredHeading, /Grant revocation was accepted/);
+assert.doesNotMatch(retiredHeading, /completed|secret|credential|clientId/i);
 const readHeading = renderToStaticMarkup(<EditorHeading title="Application details" heading={null} />);
 assert.doesNotMatch(readHeading, /editor-confirmation|Application created/);
 const registeredHeading = renderToStaticMarkup(<EditorHeading title="Application details" heading={null} registered />);
