@@ -53,7 +53,7 @@ const applications = 'Features/Applications/ApplicationsPanel.tsx';
 checkText(applications, await readFile(applications, 'utf8'));
 
 const editor = 'Features/Applications/Editor/';
-for (const file of ['CreateForm.tsx', 'WorkingView.tsx', 'EditorHeading.tsx', 'DetailsView.tsx', 'IntegrationSettings.tsx']) {
+for (const file of ['CreateForm.tsx', 'WorkingView.tsx', 'EditorHeading.tsx', 'DetailsView.tsx', 'IntegrationSettings.tsx', 'UpdateForm.tsx']) {
   checkText(editor + file, await readFile(editor + file, 'utf8'));
 }
 

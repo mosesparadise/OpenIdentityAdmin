@@ -862,6 +862,9 @@ test('Given_a_machine_registration_When_created_Then_the_service_receives_one_se
  assert.equal(sawRotation,true);assert.ok(keys.states.some(state => state.kind === 'working' && state.operation === 'replace-key'));assert.equal(keys.states.at(-1).kind,'updated');assert.equal(keys.states.at(-1).secret,undefined);
  keys.owner.suspend();
  assert.equal(keys.states.at(-1).outcome,'updated');
+ const replacedKey = renderToStaticMarkup(createElement(ProblemView, {state:keys.states.at(-1)}));
+ assert.match(replacedKey, /public key was replaced/);
+ assert.doesNotMatch(replacedKey, /secret/i);
  const confirmed=setup(t,{createMachineKey:async()=>generated});
  confirmed.owner.newForm();
  await confirmed.owner.create({...service,...publicFields},'keyed-machine');
@@ -961,6 +964,9 @@ test('Given_keyed_web_rotation_When_the_version_or_callbacks_change_Then_only_th
   owner.open('replace');
   const form = renderToStaticMarkup(createElement(UpdateForm, { details: keyedWeb, action: 'replace' }));
   assert.match(form, /Key expiry \(UTC\)/);
+  assert.match(form, /Keep the private key on the application server/);
+  assert.match(form, /aria-describedby="replacement-help"/);
+  assert.doesNotMatch(form, /checked=""|secret/i);
   assert.match(form, /editor-confirmed/);
   assert.doesNotMatch(form, /editor-redirectUris|Replace secret/);
   assert.ok((await owner.replace({ ...webKeyFields, credentialExpiresAt: expiry, confirmed: false })).confirmed);
@@ -968,6 +974,36 @@ test('Given_keyed_web_rotation_When_the_version_or_callbacks_change_Then_only_th
   assert.equal(states.at(-1).kind, 'updated');
   assert.equal(states.at(-1).secret, undefined);
   assert.deepEqual(states.at(-1).details, rotated);
+  assert.equal(states.at(-1).keyReplaced, true);
+  const pending = { ...webKeyFields, credentialExpiresAt: expiry, confirmed: true };
+  const invalid = validateReplacement({ ...pending, confirmed: false }, now, true);
+  assert.match(invalid.errors.confirmed, /current key/);
+  assert.equal(invalid.input, undefined);
+  for (const phase of ['denied', 'stale', 'lost']) {
+    let attempts = 0;
+    const recovery = setup(t, {
+      details: async () => ({ ...read, value: keyedWeb }),
+      token: async () => phase === 'denied' ? { status: 403 } : proof,
+      replaceKey: async () => {
+        attempts++;
+        if (phase === 'lost') throw new Error(secret);
+        return { status: 412 };
+      }
+    });
+    await recovery.owner.details(keyedWeb.id);
+    recovery.owner.open('replace');
+    await recovery.owner.replace(pending);
+    const failure = recovery.states.at(-1);
+    assert.equal(failure.outcome, phase === 'denied' ? 'not-sent' : 'key-unknown');
+    const help = renderToStaticMarkup(createElement(ProblemView, {state:failure, reload() {}}));
+    assert.match(help, /Reload current details/);
+    assert.match(help, phase === 'denied' ? /recent MFA/ : /public key may have changed/);
+    assert.doesNotMatch(help, /secret|Retry/i);
+    for (const value of [secret, pending.modulus]) assert.ok(!help.includes(value));
+    await recovery.owner.replace(pending);
+    await recovery.owner.details(keyedWeb.id);
+    assert.equal(attempts, phase === 'denied' ? 0 : 1);
+  }
   assert.ok(states.some(state => state.kind === 'working' && state.operation === 'replace-key'));
   for (const drift of [
     { ...result, etag: original.etag },

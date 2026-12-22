@@ -14,6 +14,7 @@ export const validation = {
   modulus: "Enter the public modulus of an RSA key of at least 3072 bits.",
   exponent: "Enter the unpadded base64url public exponent.",
   origins: "Enter 1–10 distinct HTTPS origins, one per line. Omit the path and trailing slash.",
+  keyReplacement: "Confirm that the current key will stop authenticating.",
   replacement: "Confirm that the current secret will stop working immediately.",
   clone: "Confirm the reviewed configuration and new credential before cloning."
 } as const;

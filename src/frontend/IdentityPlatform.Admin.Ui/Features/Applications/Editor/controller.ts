@@ -2,7 +2,7 @@ import { retired } from "./retirement";
 import { assignment } from "./Scopes/observation";
 import type { SessionState } from "../../Session/observation";
 import type { EditorClient } from "./client";
-import { checkRegistration, type NativeInput, validatePublicKey, machineProfile, keyedMachineProfile, isKeyedProfile, type MachineInput, type BrowserInput, type RegistrationType, type CreateInput, validateClone, type CloneDraft, type Draft, type Errors, type EditDraft, type ReplacementDraft, type LifecycleInput, type LifecycleDraft, validateEdit, validateReplacement, utc } from "./input";
+import { checkRegistration, type NativeInput, machineProfile, keyedMachineProfile, isKeyedProfile, type MachineInput, type BrowserInput, type RegistrationType, type CreateInput, validateClone, type CloneDraft, type Draft, type Errors, type EditDraft, type ReplacementDraft, type LifecycleInput, type LifecycleDraft, validateEdit, validateReplacement, utc } from "./input";
 import { created, cloned, edited, replaced, keyReplaced, lifecycleChanged, object, observe, reason, type Observed, type Reason } from "./observation";
 export type EditorAction = "edit" | "replace" | "disable" | "enable" | "clone" | "retire";
 export type Outcome = "device-created" | "device-unknown" | "key-created" | "key-unknown" | "browser-created" | "browser-unknown" | "native-created" | "native-unknown" | "not-sent" | "unknown" | "created" | "updated" | "replaced" | "cloned";
@@ -10,7 +10,8 @@ export type EditorState =
   | { kind: "list" | "form" }
   | { kind: "working"; operation: "read" | "create" | "create-native" | "create-browser" | "create-device" | "create-key" | "replace-key" | EditorAction }
   | ({ kind: "details"; registered?: true } & Observed)
-  | ({ kind: "edit-form" | "replacement-form" | "disable-form" | "enable-form" | "retire-form" | "updated" } & Observed)
+  | ({ kind: "edit-form" | "replacement-form" | "disable-form" | "enable-form" | "retire-form" } & Observed)
+  | ({ kind: "updated"; keyReplaced?: true } & Observed)
   | ({ kind: "clone-form"; scopes: string[] } & Observed)
   | ({ kind: "created" | "replaced" | "cloned"; secret: string } & Observed)
   | { kind: "problem"; reason: Reason; outcome: Outcome; target?: { id: string; action: EditorAction; key?: boolean; clientId?: string } };
@@ -167,18 +168,17 @@ export class EditorController {
   /** Replaces a credential once, with explicit confirmation and a newly chosen future expiry. */
   async replace(draft: ReplacementDraft): Promise<Errors> {
     if (this.stopped || this.state.kind !== "replacement-form") return {};
-    const checked = validateReplacement({ ...draft }, this.now());
-    if (isKeyedProfile(this.state.details.profile)) {
-      const { key, errors } = validatePublicKey(draft);
-      if (checked.errors.confirmed) checked.errors.confirmed = "Confirm that the current key will stop authenticating.";
-      if (!checked.input || !key) return { ...checked.errors, ...errors };
-      const base = this.state, expiry = checked.input.credentialExpiresAt;
+    const base = this.state;
+    const keyed = isKeyedProfile(base.details.profile);
+    const { input, errors, key } = validateReplacement(draft, this.now(), keyed);
+    if (!input) return errors;
+    if (keyed) {
+      if (!key) return errors;
+      const expiry = input.credentialExpiresAt;
       return this.mutate(base, "replace", (token, signal) => this.client.replaceKey(base.details.id, base.etag!,
         { publicKey: key, credentialExpiresAt: expiry, confirm: true }, token, signal),
         result => keyReplaced(result, base, expiry, this.now()), utc(expiry, true));
     }
-    if (!checked.input) return checked.errors;
-    const input = checked.input, base = this.state;
     return this.mutate(base, "replace", (token, signal) => this.client.replace(base.details.id, base.etag!, input, token, signal),
       result => replaced(result, base, input, this.now()), utc(input.credentialExpiresAt, true));
   }
@@ -226,7 +226,8 @@ export class EditorController {
       if (expires <= this.now()) { this.fail("display-expired", "unknown"); return {}; }
       this.dispatched = false; this.completed = value.secret === undefined ? "updated" : action === "clone" ? "cloned" : "replaced";
       if (action === "clone") this.target = { id: value.details.id, action: "replace" };
-      this.emit(value.secret === undefined ? { ...value, expires, kind: "updated" } : { ...value, secret: value.secret, expires, kind: action === "clone" ? "cloned" : "replaced" }); this.arm(expires);
+      const keyReplaced = action === "replace" && this.target?.key;
+      this.emit(value.secret === undefined ? { ...value, expires, kind: "updated", ...(keyReplaced && { keyReplaced: true as const }) } : { ...value, secret: value.secret, expires, kind: action === "clone" ? "cloned" : "replaced" }); this.arm(expires);
     } catch { if (this.live(operation.version)) this.fail("unavailable", this.dispatched ? "unknown" : "not-sent"); }
     return {};
   }

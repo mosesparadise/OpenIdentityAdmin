@@ -8,7 +8,7 @@ import { IntegrationSettings } from "./IntegrationSettings";
 
 type Props = {
   details: Details; secret?: string; dismiss: () => void;
-  edit?: () => void; editRef?: Ref<HTMLButtonElement>; replace?: () => void;
+  edit?: () => void; editRef?: Ref<HTMLButtonElement>; replace?: () => void; replaceRef?: Ref<HTMLButtonElement>;
   clone?: () => void; cloneRef?: Ref<HTMLButtonElement>;
   lifecycle?: () => void; lifecycleRef?: Ref<HTMLButtonElement>;
   retire?: () => void; retireRef?: Ref<HTMLButtonElement>;
@@ -29,7 +29,7 @@ function registration({ profile, requirePar }: Details): RegistrationType | null
 }
 
 /** Shows checked registration data. Disclosure is kept separate from public integration settings. */
-export function DetailsView({ details, secret, dismiss, edit, editRef, replace, clone, cloneRef, lifecycle, lifecycleRef, retire, retireRef }: Props) {
+export function DetailsView({ details, secret, dismiss, edit, editRef, replace, replaceRef, clone, cloneRef, lifecycle, lifecycleRef, retire, retireRef }: Props) {
   const profile = registration(details);
   const keyed = isKeyedProfile(details.profile);
   const machine = profile === "machine" || profile === "keyed-machine";
@@ -51,7 +51,7 @@ export function DetailsView({ details, secret, dismiss, edit, editRef, replace, 
     <p className="editor-help">{details.retired ? text.history : details.editable ? text.immutable : text.unmanaged}</p>
     {details.editable && profile && <div className="actions">
       {profile !== "keyed-machine" && <Button ref={editRef} onClick={edit}>{text.edit}</Button>}
-      {!publicClient && <Button secondary onClick={replace}>{keyed ? text.replaceKey : text.replaceSecret}</Button>}
+      {!publicClient && <Button secondary ref={replaceRef} onClick={replace}>{keyed ? text.replaceKey : text.replaceSecret}</Button>}
       {!publicClient && !machine && !keyed && <Button secondary ref={cloneRef} onClick={clone}>{text.clone}</Button>}
       <Button secondary ref={lifecycleRef} onClick={lifecycle}>{details.enabled ? text.disable : text.enable}</Button>
       <Button secondary ref={retireRef} onClick={retire}>{text.retire}</Button>
