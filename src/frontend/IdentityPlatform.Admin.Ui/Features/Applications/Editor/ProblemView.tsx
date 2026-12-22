@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { editing, recovery, replacement } from "./english";
+import { cloning as cloneText, editing, recovery, replacement } from "./english";
 import { Button } from "../../../Components/Button";
 import type { EditorState } from "./controller";
 /** Describes uncertainty without claiming rollback or presenting an automatic mutation retry. */
@@ -28,14 +28,16 @@ export function ProblemView({ state, reload, heading }: { heading?: Ref<HTMLHead
         <p>{message}</p>
         {(state.reason === "stale" || state.reason === "conflict" && state.target?.action === "edit") && <p>{editing.compare}</p>}
         {retiring && <p>After reloading or signing in again, use <a href="/retired-applications">Retired applications</a> to find retained details and the exact revocation job. Recovery does not require the original browser request key.</p>}
-        {(state.outcome === "key-unknown" || state.outcome === "unknown" || state.outcome === "native-unknown" || state.outcome === "browser-unknown" || state.outcome === "device-unknown") && <p><strong>{state.target?.action === "edit" ? editing.uncertain : state.target?.key ? replacement.keyUnknown : state.target?.action === "replace" ? replacement.secretUnknown : retiring ? "The application may already be permanently retired and revocation accepted." : lifecycle ? "The application status may have changed." : "The application may have been created."}</strong> {cloning ? recovery.clone : state.target?.action === "replace" ? replacement.verify : state.target ? "Reload current details before explicitly making another change." : "Check the applications list and details before attempting another create."} {!key && !publicClient && !retiring && !lifecycle && state.target?.action !== "edit" && "An undisplayed secret cannot be recovered. You can explicitly replace it from current details."}</p>}
-        {(state.outcome === "created" || state.outcome === "replaced" || state.outcome === "cloned") && <p>The {state.outcome === "created" ? "application was created" : state.outcome === "cloned" ? "application was cloned" : "secret was replaced"}, but its one-time secret has been removed from this view. Details cannot retrieve it; you can explicitly replace it from current details.</p>}
+        {(state.outcome === "key-unknown" || state.outcome === "unknown" || state.outcome === "native-unknown" || state.outcome === "browser-unknown" || state.outcome === "device-unknown") && <p><strong>{state.target?.action === "edit" ? editing.uncertain : state.target?.key ? replacement.keyUnknown : state.target?.action === "replace" ? replacement.secretUnknown : cloning ? cloneText.uncertain : retiring ? "The application may already be permanently retired and revocation accepted." : lifecycle ? "The application status may have changed." : "The application may have been created."}</strong> {cloning ? recovery.clone : state.target?.action === "replace" ? replacement.verify : state.target ? "Reload current details before explicitly making another change." : "Check the applications list and details before attempting another create."} {!key && !publicClient && !retiring && !lifecycle && state.target?.action !== "edit" && "An undisplayed secret cannot be recovered. You can explicitly replace it from current details."}</p>}
+        {(state.outcome === "created" || state.outcome === "replaced") && <p>The {state.outcome === "created" ? "application was created"  : "secret was replaced"}, but its one-time secret has been removed from this view. Details cannot retrieve it; you can explicitly replace it from current details.</p>}
         {state.outcome === "key-created" && <p>{recovery.keyCreated}</p>}
         {state.outcome === "device-created" && <p>The device application was created. Reload its details for integration settings.</p>}
         {state.outcome === "browser-created" && <p>The browser application was created. Reload details to read its callbacks and allowed origins.</p>}
         {state.outcome === "native-created" && <p>The native application was created. Reload details to read its registered callbacks.</p>}
         {state.outcome === "updated" && <p>{state.target?.key ? replacement.keySaved : editing.saved}</p>}
-        {state.outcome === "not-sent" && <p>No {state.target?.action === "edit" ? "edit" : state.target?.key ? "key replacement" : state.target?.action === "replace" ? "secret replacement" : retiring ? "retirement" : lifecycle ? "lifecycle" : "creation"} request was sent by this operation.</p>}
+        {state.outcome === "cloned" && <p>{cloneText.cleared}</p>}
+        {state.outcome === "not-sent" && cloning && <p>{cloneText.unsent}</p>}
+        {state.outcome === "not-sent" && !cloning && <p>No {state.target?.action === "edit" ? "edit" : state.target?.key ? "key replacement" : state.target?.action === "replace" ? "secret replacement" : retiring ? "retirement" : lifecycle ? "lifecycle" : "creation"} request was sent by this operation.</p>}
       </div>
       {cloning && state.outcome === "unknown" && state.target?.clientId && <p>{recovery.client} <bdi>{state.target.clientId}</bdi></p>}
       {state.target && !(cloning && state.outcome === "unknown") && state.reason !== "expired" && <div className="actions"><Button onClick={reload}>{editing.reload}</Button></div>}

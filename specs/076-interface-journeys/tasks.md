@@ -5,7 +5,7 @@
 - [x] T002 Inspect details and integration settings.
 - [x] T003 Edit applications and recover from conflicts.
 - [x] T004 Replace secrets and public keys.
-- [ ] T005 Clone an application.
+- [x] T005 Clone an application.
 - [ ] T006 Enable and disable applications.
 - [ ] T007 Permanently retire applications with retained history.
 

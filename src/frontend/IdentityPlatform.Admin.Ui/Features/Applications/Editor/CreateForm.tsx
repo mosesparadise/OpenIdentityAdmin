@@ -1,5 +1,5 @@
 import { changeProfile } from "./profileChange";
-import { entry, fields, labels, profiles, registration, replacement } from "./english";
+import { cloning, entry, fields, labels, profiles, registration, replacement } from "./english";
 import { useState } from "react";
 import { useFieldErrors } from "./useFieldErrors";
 import { Button } from "../../../Components/Button";
@@ -66,7 +66,7 @@ export function CreateFields({ onCorrect, draft, errors, setDraft, summary, mode
     {mode !== "replace" && <><div><label htmlFor="editor-displayName">{labels.displayName} <span>{fields.required}</span></label><input {...field("displayName")} maxLength={200} required />
       <p id="editor-displayName-help">{machine ? fields.serviceName : fields.help.displayName}</p>{error("displayName")}</div>
     {!machine && !device && <div><label htmlFor="editor-redirectUris">{labels.redirectUris} <span>{fields.required}</span></label><textarea {...field("redirectUris")} readOnly={mode === "clone"} rows={4} maxLength={20489} required spellCheck={false} placeholder={fields.examples.redirectUris} />
-      <p id="editor-redirectUris-help">{fields.help.redirectUris}</p>{error("redirectUris")}</div>}</>}
+      <p id="editor-redirectUris-help">{mode === "clone" ? cloning.callbacks : fields.help.redirectUris}</p>{error("redirectUris")}</div>}</>}
     {browser && <div><label htmlFor="editor-origins">{labels.origins} <span>{fields.required}</span></label>
       <textarea {...field("origins")} rows={3} maxLength={3009} required spellCheck={false} placeholder={fields.examples.origins} />
       <p id="editor-origins-help">{fields.help.origins}</p>{error("origins")}</div>}
