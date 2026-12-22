@@ -24,7 +24,7 @@ A dash means the field is absent. Only the public key rows request RSA parameter
 - For web profiles offering sign-out, use a separate HTTPS destination without a query or fragment. Set this at creation. A clone omits it.
 - Where required, enter an explicit future UTC instant using `YYYY-MM-DDTHH:mm:ssZ`. The form does no timezone conversion.
 - For a public key, supply a printable ASCII key ID of 1–128 characters and the unpadded base64url public modulus and exponent from an RSA JWK of at least 3072 bits. Keep the private key in the server's key store.
-- For required pushed authorization requests (PAR), configure the client to use HTTP Basic at `/connect/par` and PKCE S256. A direct authorization request will fail.
+- For required pushed authorization requests (PAR), configure the client to use HTTP Basic at `/connect/par` and PKCE S256. In **Client integration settings**, check that the guide shows the push step. Send only `client_id` and the returned `request_uri` to `/connect/authorize`. A direct authorization request will fail. See the [issuer instructions](administrator-accounts.md) for the exact request fields and lifetime.
 
 If a secret is expected, have the approved secret store ready before submission. The value appears once. Leaving the page, hiding it, switching tabs or reaching the display deadline can remove it. A lost secret requires deliberate replacement. Never paste it into a support request, screenshot or test record.
 

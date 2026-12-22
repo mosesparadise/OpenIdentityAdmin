@@ -426,6 +426,17 @@ test('Given_update_views_When_rendered_Then_confirmation_immutable_identity_and_
  }
  const registration={...details, redirectUris:[...details.redirectUris,'https://other.example/exact']};
  const markup=renderToStaticMarkup(createElement(DetailsView,{details:registration,secret,dismiss:()=>{}}));
+ assert.doesNotMatch(markup, /<a[ >]|\/connect\/par/);
+ const pushed = renderToStaticMarkup(createElement(DetailsView, {
+   details: { ...registration, requirePar: true, enabled: false }, secret, dismiss() {}
+ }));
+ const guide = pushed.match(/<details[^>]*>([\s\S]+?)<\/details>/)[1];
+ assert.ok(guide.startsWith('<summary>Client integration settings</summary>'));
+ for (const message of ['disabled', '/connect/par', 'HTTP Basic', 'PKCE S256', 'Omit client_id',
+   '/connect/authorize', 'only client_id and the returned request_uri', 'Never replay']) assert.ok(guide.includes(message), message);
+ assert.equal(guide.includes(secret), false);
+ assert.doesNotMatch(guide, /private_key_jwt|client_credentials|<a[ >]/);
+ assert.equal(pushed.split(secret).length, 2);
  const integration=markup.match(/<pre class="integration-example">([^<]+)<\/pre>/);
  assert.ok(integration);
  const config=JSON.parse(integration[1].replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>'));
@@ -803,6 +814,8 @@ test('Given_a_machine_registration_When_created_Then_the_service_receives_one_se
  assert.match(html,/client_credentials/); assert.match(html,/client_secret_basic/);
  const keyed = {...application,profile:'managed-machine-key-v1'};
  const keyedPage = renderToStaticMarkup(createElement(DetailsView,{details:keyed,dismiss(){}}));
+ assert.match(html, /Managed machine client with a shared secret/);
+ assert.match(keyedPage, /Managed machine client with a public key/);
  assert.match(keyedPage,/private_key_jwt/); assert.match(keyedPage,/RS256/); assert.match(keyedPage,/Retire application/);
  assert.doesNotMatch(keyedPage,/Replace secret|Edit application|client_secret_basic|client_secret&quot;/);
  assert.match(keyedPage,/Replace public key/);
