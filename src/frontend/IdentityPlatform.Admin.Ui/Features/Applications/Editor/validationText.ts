@@ -8,6 +8,7 @@ export const validation = {
   registrationSize: "The registration exceeds the 32 KiB request limit.",
   machineCallbacks: "Machine clients cannot register callback URLs.",
   nativeCallbacks: "Use an exact HTTPS callback on a DNS name associated with your native application.",
+  signOutCollision: "Use a sign-in callback separate from the sign-out return URL.",
   editSize: "The change exceeds the 32 KiB request limit.",
   kid: "Enter a public key ID of 1–128 ASCII characters.",
   modulus: "Enter the public modulus of an RSA key of at least 3072 bits.",

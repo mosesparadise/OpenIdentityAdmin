@@ -1,6 +1,7 @@
 import { changeProfile } from "./profileChange";
 import { entry, fields, labels, profiles, registration } from "./english";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useFieldErrors } from "./useFieldErrors";
 import { Button } from "../../../Components/Button";
 import { checkRegistration, emptyDraft, type RegistrationType, type Draft, type Errors } from "./input";
 /** Presents explicit, bounded registration choices with linked errors and no default credential lifetime. */
@@ -8,24 +9,14 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
   const [profile, setProfile] = useState<RegistrationType>("web");
   const [draft, setDraft] = useState<Draft>({ ...emptyDraft });
   const [notice, setNotice] = useState("");
-  const [errors, setErrors] = useState<Errors>({});
-  const summary = useRef<HTMLDivElement>(null);
-  const focusSummary = useRef(false);
-  useEffect(() => {
-    if (focusSummary.current) {
-      summary.current?.focus();
-      summary.current?.scrollIntoView({ block: "center" });
-    }
-    focusSummary.current = false;
-  }, [errors]);
+  const { errors, setErrors, summary, report } = useFieldErrors();
   function correct(next: Draft) {
     if (Object.keys(errors).length) setErrors(checkRegistration(next, profile, Date.now()).errors);
   }
   return <form className="application-editor-form" noValidate autoComplete="off" onSubmit={async event => {
     event.preventDefault();
     const problems = await submit({ ...draft }, profile);
-    focusSummary.current = Object.keys(problems).length > 0;
-    setErrors(problems);
+    report(problems);
   }}>
     <label htmlFor="editor-profile">{registration.type}</label>
     <select id="editor-profile" aria-describedby="editor-profile-help" value={profile} onChange={event => {

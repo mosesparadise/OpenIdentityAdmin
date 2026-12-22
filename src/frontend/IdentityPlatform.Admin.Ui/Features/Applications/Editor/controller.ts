@@ -158,11 +158,9 @@ export class EditorController {
   /** Submits only presentation changes against the original strong version. */
   async edit(draft: EditDraft): Promise<Errors> {
     if (this.stopped || this.state.kind !== "edit-form") return {};
-    const checked = validateEdit(draft, this.state.details.profile);
+    const checked = validateEdit(draft, this.state.details.profile, this.state.details.postLogoutRedirectUri);
     if (!checked.input) return checked.errors;
     const input = checked.input, base = this.state;
-    if (base.details.postLogoutRedirectUri && input.redirectUris.includes(base.details.postLogoutRedirectUri))
-      return { redirectUris: "Use a sign-in callback separate from the sign-out return URL." };
     return this.mutate(base, "edit", (token, signal) => this.client.edit(base.details.id, base.etag!, input, token, signal),
       result => edited(result, base, input, this.now()));
   }

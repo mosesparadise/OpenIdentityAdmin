@@ -323,6 +323,10 @@ async function updateSetup(t,action,overrides={},clock=()=>now){
 }
 
 test('Given_edit_and_replacement_input_When_validated_Then_identity_is_immutable_and_confirmation_expiry_are_explicit',()=>{
+ const collision = validateEdit(editDraft, details.profile, editDraft.redirectUris);
+ assert.equal(collision.input, undefined);
+ assert.match(collision.errors.redirectUris, /separate from the sign-out return URL/);
+ assert.deepEqual(validateEdit(editDraft, details.profile, 'https://other.example/logout').input, editInput);
  assert.deepEqual(validateEdit({...editDraft,clientId:'injected',credentialExpiresAt:draft.credentialExpiresAt}).input,editInput);
  for(const invalid of [{displayName:''},{displayName:'x'.repeat(201)},{redirectUris:''},{redirectUris:'http://bad.example/'},{redirectUris:Array(11).fill(draft.redirectUris).join('\n')},{redirectUris:draft.redirectUris+'\n'+draft.redirectUris},{redirectUris:'x'.repeat(32769)}])assert.ok(Object.keys(validateEdit({...editDraft,...invalid}).errors).length);
  assert.equal(validateEdit({...editDraft,redirectUris:'https://z.example/\nhttps://a.example/'}).input.redirectUris.length,2);
@@ -370,7 +374,20 @@ test('Given_update_preflight_or_dispatch_failure_When_reported_Then_action_and_u
   await owner[action](action==='edit'?editDraft:replacementDraft);
   assert.equal(states.at(-1).kind,'problem');assert.equal(states.at(-1).outcome,phase==='token'?'not-sent':'unknown');assert.deepEqual(states.at(-1).target,{id:details.id,action});
   assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);await owner[action](action==='edit'?editDraft:replacementDraft);assert.equal(sends,1);
-  if(failure.status===412||failure.status===428){assert.equal(states.at(-1).reason,'stale');await owner.details(details.id);assert.equal(states.at(-1).kind,'details');}
+  if ([409, 412, 428].includes(failure.status)) {
+   assert.equal(states.at(-1).reason, failure.status === 409 ? 'conflict' : 'stale');
+   const help = renderToStaticMarkup(createElement(ProblemView, {state:states.at(-1),reload() {}}));
+   if (action === 'edit') {
+    assert.match(help, /compare them with your intended changes/);
+    assert.match(help, /Your draft will not be reapplied/);
+    assert.match(help, phase === 'token' ? /No edit request/ : /Your changes may have been saved/);
+    for (const value of [editDraft.displayName, editDraft.redirectUris, secret]) assert.equal(help.includes(value), false);
+   }
+   await owner.details(details.id);
+   assert.equal(states.at(-1).kind,'details');
+   assert.deepEqual(states.at(-1).details,details);
+   assert.equal(sends,1);
+  }
   owner.dispose();
  }
 });

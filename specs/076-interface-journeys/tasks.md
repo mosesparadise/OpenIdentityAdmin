@@ -3,7 +3,7 @@
 ## Application administration · FR-01–03, FR-19, NFR-09
 - [x] T001 Search, filter and page through applications.
 - [x] T002 Inspect details and integration settings.
-- [ ] T003 Edit applications and recover from conflicts.
+- [x] T003 Edit applications and recover from conflicts.
 - [ ] T004 Replace secrets and public keys.
 - [ ] T005 Clone an application.
 - [ ] T006 Enable and disable applications.

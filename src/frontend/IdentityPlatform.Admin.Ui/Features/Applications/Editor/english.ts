@@ -153,3 +153,19 @@ export const disclosure = {
   copy: "Select and copy the value using your browser. Hiding it here is permanent. Copies you make elsewhere are not removed.",
   hide: "I’ve saved it — hide secret"
 };
+
+export const editing = {
+  identity: "Client ID (cannot be changed)",
+  save: "Save changes",
+  updated: "Application updated",
+  nameOnly: "Only the display name can be changed here.",
+  native: "Use an exact HTTPS callback on a domain associated with your native application.",
+  browser: "Editing callbacks leaves the allowed browser origins unchanged.",
+  separate: "Keep the sign-in callbacks separate from the registered sign-out return URL.",
+  stale: "This version is no longer current.",
+  conflict: "The server reported a registration conflict.",
+  compare: "Reload current details and compare them with your intended changes. Your draft will not be reapplied. Enter only the changes still needed.",
+  uncertain: "Your changes may have been saved.",
+  saved: "Your changes were saved. Reload details to read the current configuration.",
+  reload: "Reload current details"
+};
