@@ -576,12 +576,16 @@ const cloneBase={details,expires:now+60000,etag:read.etag};
 function cloneSetup(t,overrides={},clock=()=>now){return setup(t,{scopes:async()=>scopeRead,clone:async()=>cloneSuccess,...overrides},clock)}
 
 test('Given_clone_confirmation_When_validated_Then_only_new_identity_and_expiry_are_sent',()=>{
- assert.deepEqual(validateClone(cloneDraft,details.redirectUris,now),{input:cloneDraft,errors:{}});
- assert.ok(validateClone({...cloneDraft,confirmed:false},details.redirectUris,now).errors.confirmed);
- assert.ok(validateClone({...cloneDraft,clientId:''},details.redirectUris,now).errors.clientId);
+ assert.deepEqual(validateClone(cloneDraft,details,now),{input:cloneDraft,errors:{}});
+ for(const confirmed of [false,null,1,'true'])assert.ok(validateClone({...cloneDraft,confirmed},details,now).errors.confirmed);
+ assert.ok(validateClone({...cloneDraft,clientId:details.clientId},details,now).errors.clientId);
+ assert.ok(validateClone({...cloneDraft,clientId:''},details,now).errors.clientId);
 });
 test('Given_clone_output_When_identity_state_or_configuration_is_substituted_Then_only_exact_disabled_destination_is_accepted',async()=>{
  assert.equal((await cloned(cloneSuccess,cloneBase,cloneDraft,now)).secret,secret);
+ const sameId={...cloneDraft,clientId:details.clientId};
+ assert.equal(await cloned({...cloneSuccess,value:{...cloneSuccess.value,application:{...clonedDetails,clientId:details.clientId}}},cloneBase,sameId,now),null);
+ assert.equal(await cloned(cloneSuccess,cloneBase,{...cloneDraft,confirmed:1},now),null);
  const pushBase={...cloneBase,details:{...cloneBase.details,requirePar:true}};
  assert.equal(await cloned(cloneSuccess,pushBase,cloneDraft,now),null);
  assert.equal((await cloned({...cloneSuccess,value:{...cloneSuccess.value,application:{...clonedDetails,requirePar:true}}},pushBase,cloneDraft,now)).details.requirePar,true);
@@ -595,6 +599,7 @@ test('Given_clone_output_When_identity_state_or_configuration_is_substituted_The
 test('Given_current_source_preview_When_cloning_twice_Then_one_frozen_request_and_new_secret_are_published',async t=>{
  let posts=0;const gate=deferred();const {owner,states}=cloneSetup(t,{clone:async(id,etag,body,csrf)=>{posts++;assert.equal(id,details.id);assert.equal(etag,read.etag);assert.deepEqual(body,cloneDraft);assert.equal(csrf,proof.value.requestToken);return gate.promise}});
  await owner.clone(cloneDraft);await owner.openClone();await owner.details(details.id);await owner.openClone();assert.equal(states.at(-1).kind,'clone-form');assert.deepEqual(states.at(-1).scopes,['email']);
+ assert.ok((await owner.clone({...cloneDraft,clientId:details.clientId})).clientId);assert.equal(posts,0);
  assert.ok((await owner.clone({...cloneDraft,confirmed:false})).confirmed);owner.cancelForm();assert.equal(states.at(-1).kind,'details');await owner.openClone();
  const first=owner.clone(cloneDraft);await new Promise(resolve=>setImmediate(resolve));await owner.clone(cloneDraft);assert.equal(posts,1);gate.resolve(cloneSuccess);await first;
  assert.equal(states.at(-1).kind,'cloned');assert.equal(states.at(-1).secret,secret);owner.dismiss();assert.equal(states.at(-1).details.id,clonedDetails.id);assert.equal(JSON.stringify(states.at(-1)).includes(secret),false);owner.suspend();assert.equal(states.at(-1).outcome,'cloned');owner.dispose();await owner.openClone();await owner.clone(cloneDraft);
@@ -621,8 +626,15 @@ test('Given_generated_clone_transport_When_dispatched_Then_source_path_precondit
 });
 test('Given_clone_views_When_rendered_Then_configuration_confirmation_disabled_state_and_recovery_are_explicit',()=>{
  const form=renderToStaticMarkup(createElement(CloneForm,{base:{...cloneBase,scopes:['email']},submit:async()=>({}),cancel:()=>{}}));assert.match(form,/starts disabled/);assert.match(form,/email/);assert.match(form,/readOnly=""/);assert.match(form,/editor-confirmed/);
+ assert.match(form,/callbacks are read-only/);assert.doesNotMatch(form,/One exact HTTPS URL per line/);
+ assert.match(form,/id="editor-confirmed"[^>]*required=""[^>]*aria-describedby="clone-warning"/);
+ const review=renderToStaticMarkup(createElement(CloneForm,{base:{...cloneBase,details:{...details,requirePar:true,postLogoutRedirectUri:'https://app.example/logout'},scopes:[]},submit:async()=>({}),cancel:()=>{}}));
+ assert.match(review,/omit the sign-out return URL/);assert.match(review,/pushed authorization requests/);assert.doesNotMatch(review,/editor-postLogoutRedirectUri/);
  const empty=renderToStaticMarkup(createElement(CloneForm,{base:{...cloneBase,scopes:[]},submit:async()=>({}),cancel:()=>{}}));assert.match(empty,/No additional scopes/);
  const problem=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason:'forbidden',outcome:'unknown',target:{id:details.id,action:'clone',clientId:cloneDraft.clientId}}}));assert.match(problem,/recent MFA/);assert.match(problem,/Check the applications list/);assert.doesNotMatch(problem,/>Reload current details</);
+ assert.match(problem,/<bdi>separate-client<\/bdi>/);
+ const unsent=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason:'stale',outcome:'not-sent',target:{id:details.id,action:'clone'}}}));
+ assert.match(unsent,/No clone request was sent/);assert.match(unsent,/>Reload current details</);
  const known=renderToStaticMarkup(createElement(ProblemView,{state:{kind:'problem',reason:'cleared',outcome:'cloned'}}));assert.match(known,/application was cloned/);
 });
 

@@ -20,6 +20,8 @@ public sealed class LocalDemoRuntimeTests
     private const string IssuerDeniedPhase = "old issuer cookie denial";
     private const string LiveReplayPhase = "live session replay on the original run";
     private const string DisposalPhase = "owned graph disposal";
+    private const string ReadinessPhase = "fresh administrator HTTPS readiness without cookies";
+    private const string ReplayPhase = "restored administrator session invalidation";
     private const string RestartPhase = "new disposable run invalidation";
     private const string FailurePrefix = "Local demo verification failed during ";
     private const string FailureSuffix = ". No private browser or process output is retained.";
@@ -39,8 +41,14 @@ public sealed class LocalDemoRuntimeTests
             var cookies = await CompleteJourneysAsync(provider, value => phase = value, deadline.Token);
             phase = RestartPhase;
             await using var fresh = await LocalDemoRuntime.StartAsync(provider, deadline.Token);
+            // Launch Chromium only after the last sample containers have joined the new network.
+            await fresh.WaitForSamplesAsync(deadline.Token);
             await using var replay = await LocalDemoBrowser.CreateAsync();
+            phase = ReadinessPhase;
+            await LocalDemoNavigation.RequireFreshOriginAsync(replay.Page, LocalDemoBrowser.HealthUrl);
+            phase = ReplayPhase;
             await replay.RestoreAsync(cookies);
+            await RequireRestoredAsync(replay.Context, cookies);
             await replay.RequireStatusAsync(false);
         }
         catch (Exception error)
@@ -50,10 +58,30 @@ public sealed class LocalDemoRuntimeTests
             throw new InvalidOperationException(FailurePrefix + phase + FailureSuffix + diagnostic);
         }
     }
+
+    /// <summary>Rejects anonymous replay caused by a missing or replaced session or generation cookie before the single status request.</summary>
+    internal static async Task RequireRestoredAsync(IBrowserContext context, Cookie[] cookies)
+    {
+        const string Session = "__Host-identity-admin-session";
+        const string Generation = "__Host-identity-admin-generation";
+        const string Missing = "The previous administrator session was not restored.";
+        var active = await context.CookiesAsync(LocalDemoBrowser.StatusUrl);
+        foreach (var name in new[] { Session, Generation })
+        {
+            var original = cookies.SingleOrDefault(cookie => cookie.Name == name);
+            var restored = active.SingleOrDefault(cookie => cookie.Name == name);
+            if (string.IsNullOrEmpty(original?.Value) || restored is not { Secure: true, HttpOnly: true } || restored.Value != original.Value)
+            {
+                throw new InvalidOperationException(Missing);
+            }
+        }
+    }
+
     /// <summary>Proves independent issuer revocation and retains a genuinely live final session for the new-run invalidation control.</summary>
     private static async Task<Cookie[]> CompleteJourneysAsync(string provider, Action<string> phase, CancellationToken token)
     {
         await using var runtime = await LocalDemoRuntime.StartAsync(provider, token);
+        await runtime.WaitForSamplesAsync(token);
         await using var browser = await LocalDemoBrowser.CreateAsync();
         phase(InitializationPhase);
         await runtime.InitializeAsync(token);

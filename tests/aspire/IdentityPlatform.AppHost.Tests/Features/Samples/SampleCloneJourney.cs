@@ -75,14 +75,43 @@ internal static class SampleCloneJourney
             Exact = true
         })).ToBeVisibleAsync();
         await PresentationAsync(page);
-        await Button(page, Clone).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeFocusedAsync();
+        await CorrectAsync(page, source.ClientId);
+        return await SubmitAsync(page, source, sourcePath, sourceVersion);
+    }
+
+    /// <summary>Requires fresh identity and consent, linked errors and stable keyboard focus while correcting each field.</summary>
+    private static async Task CorrectAsync(IPage page, string source)
+    {
+        const string Required = "required";
+        const string DescribedBy = "aria-describedby";
+        const string Warning = "clone-warning";
+        const string Space = "Space";
+        const string True = "true";
+        const string Invalid = "aria-invalid";
+        const string ConfirmationLink = "a[href='#editor-confirmed']";
+        var client = page.Locator(ClientField);
+        var confirmation = page.Locator(Confirm);
+        var summary = page.GetByRole(AriaRole.Alert);
+        Assert.Empty(await client.InputValueAsync());
+        Assert.Empty(await page.Locator(Expiry).InputValueAsync());
+        Assert.False(await confirmation.IsCheckedAsync());
+        Assert.NotNull(await confirmation.GetAttributeAsync(Required));
+        await client.FillAsync(source);
+        await Button(page, Clone).PressAsync(Enter);
+        await Assertions.Expect(summary).ToBeFocusedAsync();
         await PresentationAsync(page);
-        await page.Locator(ClientField).FillAsync(Client);
+        await Assertions.Expect(client).ToHaveAttributeAsync(Invalid, True);
+        await client.FillAsync(Client);
+        await Assertions.Expect(client).ToBeFocusedAsync();
         await page.Locator(DisplayField).FillAsync(Display);
         await page.Locator(Expiry).FillAsync(DateTimeOffset.UtcNow.AddMinutes(LifetimeMinutes).ToString(Format, CultureInfo.InvariantCulture));
-        await page.Locator(Confirm).CheckAsync();
-        return await SubmitAsync(page, source, sourcePath, sourceVersion);
+        await Assertions.Expect(summary.GetByRole(AriaRole.Link)).ToHaveCountAsync(1);
+        await summary.Locator(ConfirmationLink).PressAsync(Enter);
+        await Assertions.Expect(confirmation).ToBeFocusedAsync();
+        await confirmation.PressAsync(Space);
+        await Assertions.Expect(summary).ToHaveCountAsync(0);
+        await Assertions.Expect(confirmation).ToBeFocusedAsync();
+        await Assertions.Expect(confirmation).ToHaveAttributeAsync(DescribedBy, Warning);
     }
 
     /// <summary>Binds exact source If-Match, single-send and distinct new revision-one identity, then clears visible credentials before safe presentation checks.</summary>

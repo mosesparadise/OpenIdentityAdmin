@@ -1,7 +1,7 @@
 import { EditorHeading } from "./EditorHeading";
 import { WorkingView } from "./WorkingView";
 import { detail } from "./detailsText";
-import { confirmation, editing, entry, replacement } from "./english";
+import { cloning, confirmation, editing, entry, replacement } from "./english";
 import { target, clearTarget } from "../../ConfigurationHealth/investigation";
 import { ConsentPanel } from "./Consent/ConsentPanel";
 import { isKeyedProfile, keyedWebProfile } from "./input";
@@ -60,7 +60,7 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
     <WorkingView operation={state.operation} heading={heading} stop={back} />
   </section>;
   const disclosing = state.kind === "created" || state.kind === "replaced" || state.kind === "cloned";
-  const title = state.kind === "form" ? entry.create : state.kind === "created" ? confirmation.created : state.kind === "cloned" ? "Application cloned" : state.kind === "clone-form" ? "Clone application"
+  const title = state.kind === "form" ? entry.create : state.kind === "created" ? confirmation.created : state.kind === "cloned" ? cloning.success : state.kind === "clone-form" ? detail.clone
      : state.kind === "edit-form" ? detail.edit : state.kind === "replacement-form" ? (isKeyedProfile(state.details.profile) ? detail.replaceKey : detail.replaceSecret)
      : state.kind === "updated" ? (state.keyReplaced ? replacement.key : editing.updated) : state.kind === "replaced" ? replacement.secret
      : state.kind === "retire-form" ? "Permanently retire application" : state.kind === "disable-form" ? "Disable application" : state.kind === "enable-form" ? "Re-enable application"
@@ -71,7 +71,7 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
     {state.kind === "form" && <>
       <CreateForm submit={(draft, native) => owner.current?.create(draft, native) ?? Promise.resolve({})} cancel={back} /></>}
     {state.kind === "clone-form" && <CloneForm base={state} submit={draft => owner.current?.clone(draft) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}
-    {state.kind === "cloned" && <p className="editor-help">The clone is disabled. Save its new secret, then explicitly enable the application when ready. No credentials, user grants or consent were copied.</p>}
+    {state.kind === "cloned" && <p className="editor-help">{cloning.next}</p>}
     {(state.kind === "edit-form" || state.kind === "replacement-form") && <UpdateForm details={state.details} action={state.kind === "edit-form" ? "edit" : "replace"}
       edit={draft => owner.current?.edit(draft) ?? Promise.resolve({})} replace={draft => owner.current?.replace(draft) ?? Promise.resolve({})} cancel={() => owner.current?.cancelForm()} />}
     {(state.kind === "disable-form" || state.kind === "enable-form") && <LifecycleForm details={state.details} enabled={state.kind === "enable-form"}

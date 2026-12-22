@@ -176,9 +176,10 @@ export function validateReplacement(draft: ReplacementDraft, now: number, keyed 
 }
 
 /** Validates new identity and expiry while callbacks remain the exact read-only source configuration. */
-export function validateClone(draft: CloneDraft, redirects: readonly string[], now: number): { input?: CloneInput; errors: Errors } {
-  const checked = validate({ ...draft, redirectUris: redirects.join("\n") }, now);
-  if (!draft.confirmed) checked.errors.confirmed = validation.clone;
+export function validateClone(draft: CloneDraft, source: { clientId: string; redirectUris: readonly string[] }, now: number): { input?: CloneInput; errors: Errors } {
+  const checked = validate({ ...draft, redirectUris: source.redirectUris.join("\n") }, now);
+  if (draft.clientId === source.clientId) checked.errors.clientId = validation.cloneIdentity;
+  if (draft.confirmed !== true) checked.errors.confirmed = validation.clone;
   if (!checked.input || Object.keys(checked.errors).length) return { errors: checked.errors };
   return { errors: {}, input: { confirmed: true, clientId: draft.clientId, displayName: draft.displayName, credentialExpiresAt: draft.credentialExpiresAt } };
 }

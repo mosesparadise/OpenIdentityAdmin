@@ -188,3 +188,21 @@ export const replacement = {
   secretUnknown: "The secret may have changed.",
   verify: "Review the current registration and audit history before deciding whether to replace the credential again."
 };
+
+export const cloning = {
+  from: "Clone configuration from",
+  separate: "The new application starts disabled and gets a new one-time secret. User grants, consent, sessions and history stay with the source.",
+  logout: "The clone will omit the sign-out return URL and issuer sign-out permission.",
+  par: "The clone will also require pushed authorization requests (PAR) for every sign-in.",
+  callbacks: "These callbacks are read-only. The new application will use the exact URLs shown.",
+  assignments: "Assigned scopes to copy",
+  empty: "No additional scopes.",
+  version: "Each scope must still be eligible when you clone this version of the application.",
+  confirm: "I reviewed this configuration and want a separate disabled application with a new credential.",
+  warning: "Save the new secret immediately. Hiding the page clears it. If you lose it, you will need to replace it.",
+  success: "Application cloned",
+  next: "The clone is disabled. Save its new secret, then enable the application when ready. No credentials, user grants or consent were copied.",
+  cleared: "The application was cloned. Its one-time secret has been removed from this view. You can replace it from the new application’s details.",
+  uncertain: "The application may already have been cloned.",
+  unsent: "No clone request was sent by this operation."
+} as const;

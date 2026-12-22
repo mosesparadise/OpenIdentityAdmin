@@ -135,7 +135,7 @@ export async function lifecycleChanged(result: Result, base: Observed, enabled: 
 
 /** Binds new disabled clone identity, reviewed callbacks and fresh credential expiry without accepting source identity or inherited lifecycle. */
 export async function cloned(result: Result, base: Observed, input: CloneInput, now: number): Promise<(Observed & { secret: string }) | null> {
-  if (result.status !== 201 || !input.confirmed || base.expires <= now || !base.details.editable || !base.details.credential ||
+  if (result.status !== 201 || input.confirmed !== true || input.clientId === base.details.clientId || base.expires <= now || !base.details.editable || !base.details.credential ||
       !object(result.value, ["application", "clientSecret"]) || typeof result.value.clientSecret !== "string" ||
       !/^[A-Za-z0-9+/]{43}=$/.test(result.value.clientSecret)) return null;
   const secret = result.value.clientSecret;

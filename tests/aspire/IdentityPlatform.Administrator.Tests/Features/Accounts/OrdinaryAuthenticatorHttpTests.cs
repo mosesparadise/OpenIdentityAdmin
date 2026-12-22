@@ -236,8 +236,10 @@ public sealed class OrdinaryAuthenticatorHttpTests(BootstrapFixture fixture)
         Assert.False(await FinishAsync(browser, login, refresh[Proof]));
         var current = await NextAsync(seed, enrollment[Code], first, refresh[Proof]);
         Assert.True(await FinishAsync(browser, login, current));
+        // Wait for an unused current proof before starting the time-limited replacement ceremony.
+        var proof = await NextAsync(seed, enrollment[Code], first, refresh[Proof], current);
         var (replacement, form) = await SetupAsync(browser, Manage);
-        form[Proof] = await NextAsync(seed, enrollment[Code], first, refresh[Proof], current);
+        form[Proof] = proof;
         var rotated = await ChangeAsync(browser, Manage, form);
         Assert.Empty(rotated.Intersect(fresh));
         await RequireAuditAsync(host, id, Replaced);

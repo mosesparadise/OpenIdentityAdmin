@@ -30,7 +30,7 @@ class BrowserArchiveTests(unittest.TestCase):
         self.assertEqual(continuation.replace('azure.archive.', 'archive.'), rewrite(continuation, True))
 
     def test_Given_hosted_sources_When_preparing_Then_all_https_mirrors_keep_the_declared_suites(self):
-        """Keep suite and signing options, and pin the three official mirrors with an HTTPS-only ordered list."""
+        """Require a single preferred archive, ordered HTTPS fallbacks and unchanged suites and signing options."""
         selector = 'mirror+file:/etc/apt/apt-mirrors.txt'
         managed = 'mirror+file:/etc/apt/identity-browser-mirrors.txt'
         ordinary = SOURCE.replace('http://azure.archive.ubuntu.com/ubuntu/', selector)
@@ -54,7 +54,7 @@ class BrowserArchiveTests(unittest.TestCase):
             old.write_bytes(legacy.encode())
             prepare(root)
             mirror_list = root / 'identity-browser-mirrors.txt'
-            self.assertEqual(['https://azure.archive.ubuntu.com/ubuntu/\tpriority:1', 'https://archive.ubuntu.com/ubuntu/\tpriority:1',
+            self.assertEqual(['https://archive.ubuntu.com/ubuntu/\tpriority:1', 'https://azure.archive.ubuntu.com/ubuntu/\tpriority:2',
                               'https://security.ubuntu.com/ubuntu/\tpriority:3'], mirror_list.read_text().splitlines())
             self.assertEqual(0o644, mirror_list.stat().st_mode & 0o7777)
             self.assertEqual(expected, path.read_text())

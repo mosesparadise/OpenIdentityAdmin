@@ -142,7 +142,7 @@ export class EditorController {
   /** Sends a confirmed clone once; neither source grants nor credential material enters the request. */
   async clone(draft: CloneDraft): Promise<Errors> {
     if (this.stopped || this.state.kind !== "clone-form") return {};
-    const base = this.state, checked = validateClone({ ...draft }, base.details.redirectUris, this.now());
+    const base = this.state, checked = validateClone({ ...draft }, base.details, this.now());
     if (!checked.input) return checked.errors;
     const input = checked.input;
     this.target = { id: base.details.id, action: "clone", clientId: input.clientId };

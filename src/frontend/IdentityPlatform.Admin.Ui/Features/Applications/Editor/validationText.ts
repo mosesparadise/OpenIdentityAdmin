@@ -16,5 +16,6 @@ export const validation = {
   origins: "Enter 1–10 distinct HTTPS origins, one per line. Omit the path and trailing slash.",
   keyReplacement: "Confirm that the current key will stop authenticating.",
   replacement: "Confirm that the current secret will stop working immediately.",
+  cloneIdentity: "Choose a client ID different from the source application.",
   clone: "Confirm the reviewed configuration and new credential before cloning."
 } as const;
