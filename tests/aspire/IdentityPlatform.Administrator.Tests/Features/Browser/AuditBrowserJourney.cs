@@ -14,6 +14,8 @@ internal static class AuditBrowserJourney
     internal const string Actor = "2ad5c9b0-d145-48fc-9ad2-d1ea71267e90", User = "User", Accepted = "Accepted";
     private const string Search = "Search", Next = "Next page", Previous = "Previous page", Rows = "ol[aria-label='Audit events'] > li";
     private const string Forbidden = "You do not have permission to view audit history.";
+    private const string Enter = "Enter", Described = "aria-describedby", IdHelp = "audit-help audit-error", Dates = "audit-dates audit-error";
+    private const string From = "#from", Until = "#until", StartTime = "2026-01-01T00:00", TooLate = "2026-02-02T00:00";
     private const int PageSize = 25;
 
     /// <summary>Read real login records and ensure switching journals clears the old report and filters.</summary>
@@ -126,9 +128,23 @@ internal static class AuditBrowserJourney
         page.Request += observe;
         try
         {
-            await page.GetByLabel(ActorLabel).FillAsync(canary);
-            await ClickAsync(page, Search);
+            var actor = page.GetByLabel(ActorLabel);
+            await actor.FillAsync(canary);
+            await actor.PressAsync(Enter);
+            await Assertions.Expect(actor).ToBeFocusedAsync();
+            await Assertions.Expect(actor).ToHaveAttributeAsync(Described, IdHelp);
             await Assertions.Expect(page.GetByText(invalid)).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(Rows)).ToHaveCountAsync(0);
+            await actor.FillAsync(Actor);
+            await Assertions.Expect(page.GetByText(invalid)).ToHaveCountAsync(0);
+            await Assertions.Expect(actor).ToBeFocusedAsync();
+            await page.Locator(From).FillAsync(StartTime);
+            await ClickAsync(page, Search);
+            var until = page.Locator(Until);
+            await Assertions.Expect(until).ToBeFocusedAsync();
+            await Assertions.Expect(until).ToHaveAttributeAsync(Described, Dates);
+            await until.FillAsync(TooLate);
+            await Assertions.Expect(until).ToHaveAttributeAsync(Described, Dates);
             await Assertions.Expect(page.Locator(Rows)).ToHaveCountAsync(0);
             Assert.False(sent);
         }
