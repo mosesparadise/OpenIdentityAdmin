@@ -7,7 +7,7 @@ const scratch = await mkdtemp(path.join(os.tmpdir(), 'admin-scope-tests-'));
 const modules = ['observation', 'controller', 'client'];
 try {
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');
-  for (const file of [...modules.map(name => `Applications/Editor/Scopes/${name}`), 'Catalogue/input', 'Catalogue/observation', 'Catalogue/client', 'Applications/Editor/input', 'Applications/Editor/validationText', 'Applications/Editor/observation', 'Applications/Editor/client']) {
+  for (const file of [...modules.map(name => `Applications/Editor/Scopes/${name}`), 'Catalogue/input', 'Catalogue/validationText', 'Catalogue/observation', 'Catalogue/client', 'Applications/Editor/input', 'Applications/Editor/validationText', 'Applications/Editor/observation', 'Applications/Editor/client']) {
     const source = (await readFile(`Features/${file}.ts`, 'utf8')).replace(/from "(\.[^"]+)"/g, 'from "$1.mjs"');
     const destination = path.join(scratch, `${file}.mjs`); await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, (await transform(source, { loader: 'ts', target: 'es2022' })).code);

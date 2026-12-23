@@ -4,13 +4,13 @@ import { detail } from "./detailsText";
 import { registration, retirement, statusChange as text } from "./english";
 import { isKeyedProfile, keyedMachineProfile, machineProfile, validateLifecycle, type Errors, type LifecycleDraft } from "./input";
 import type { Details } from "./observation";
-import { useFieldErrors } from "./useFieldErrors";
+import { useFieldErrors } from "../../../Components/useFieldErrors";
 
 /** Explains the bounded effect before one confirmed lifecycle request. */
 export function LifecycleForm({ details, enabled, retire = false, submit, cancel }: { details: Details; enabled: boolean; retire?: boolean;
   submit: (input: LifecycleDraft) => Promise<Errors>; cancel: () => void }) {
   const [draft, setDraft] = useState<LifecycleDraft>({ reason: "maintenance", confirm: false });
-  const { errors, setErrors, summary, report } = useFieldErrors();
+  const { errors, setErrors, summary, report } = useFieldErrors<keyof Errors>();
   const hasErrors = !!Object.keys(errors).length;
   function correct(next: LifecycleDraft) {
     setDraft(next);

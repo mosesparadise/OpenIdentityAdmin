@@ -180,6 +180,10 @@ test('Given scope panel When first rendered Then staged sign-in consequences and
   for (const ids of [[], ["a", "a"], [" a"], ["a\n"], ["a/b"], [".."], Array.from({ length: 17 }, (_, i) => String(i))]) assert.equal(population("external", ids), false);
   assert.ok(population("first-party", [])); assert.equal(population("explicit", ["account"]), false);
   const html = renderToStaticMarkup(React.createElement(ScopePanel, { base, reload: () => {} }));
+  for (const profile of ['managed-machine-v1','managed-machine-key-v1']) {
+    const machine = renderToStaticMarkup(React.createElement(ScopePanel,{base:{...base,details:{...base.details,profile}},reload:()=>{}}));
+    assert.match(machine,/Only API scopes/);assert.doesNotMatch(machine,/OpenID-only|Return to explicit consent|pending sign-ins/);
+  }
   assert.match(html, /Application scopes/); assert.match(html, /Return to explicit consent before assigning additional scopes/);
   assert.match(html, /Assignment changes invalidate pending sign-ins and codes/); assert.match(html, /Existing grants are not revoked/);
   assert.match(html, /aria-labelledby="application-scopes-heading"/); assert.match(html, /role="status"/); assert.match(html, /aria-busy="true"/);

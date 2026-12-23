@@ -5,13 +5,13 @@ import { detail } from "./detailsText";
 import { cloning, registration } from "./english";
 import { emptyDraft, validateClone, type CloneDraft, type Draft, type Errors } from "./input";
 import type { Observed } from "./observation";
-import { useFieldErrors } from "./useFieldErrors";
+import { useFieldErrors } from "../../../Components/useFieldErrors";
 
 /** Reviews one source version without editable callbacks/scopes and requires explicit new identity, expiry and confirmation. */
 export function CloneForm({ base, submit, cancel }: { base: Observed & { scopes: string[] }; submit: (draft: CloneDraft) => Promise<Errors>; cancel: () => void }) {
   const [draft, setDraft] = useState<Draft>({ ...emptyDraft, displayName: base.details.displayName!, redirectUris: base.details.redirectUris.join("\n") });
   const [confirmed, setConfirmed] = useState(false);
-  const { errors, setErrors, summary, report } = useFieldErrors();
+  const { errors, setErrors, summary, report } = useFieldErrors<keyof Errors>();
   function destination({ clientId, displayName, credentialExpiresAt }: Draft, accepted: boolean): CloneDraft {
     return { confirmed: accepted, clientId, displayName, credentialExpiresAt };
   }

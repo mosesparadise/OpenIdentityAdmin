@@ -25,7 +25,7 @@ internal static class CatalogueBrowserJourney
     private const string KindErrorLink = "a[href='#catalogue-kind']";
     private const string Email = "email";
     private const string SelectedOption = "option:checked";
-    private const string RetainedSelection = "selected; outside these search results";
+    private const string RetainedSelection = "selected outside these search results";
     private const string ReadOnlyAttribute = "readonly";
     private const string Search = "Search audiences";
     private const string NoMatch = "absent";
@@ -57,9 +57,15 @@ internal static class CatalogueBrowserJourney
         await Button(page, CreateAudience).ClickAsync();
         await Button(page, CreateAudience).ClickAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToBeFocusedAsync();
+        const string NameError = "a[href='#catalogue-name']";
+        await page.Locator(NameError).PressAsync(Enter);
+        await Assertions.Expect(page.Locator(NameField)).ToBeFocusedAsync();
         await page.Locator(NameField).FillAsync(resource);
+        await Assertions.Expect(page.Locator(NameError)).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(NameField)).ToBeFocusedAsync();
         await page.Locator(DisplayField).FillAsync(AudienceName);
         await page.Locator(OwnerField).FillAsync(Owner);
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
         await PresentationAsync(page);
         await Button(page, CreateAudience).PressAsync(Enter);
         await RequireHeadingAsync(page, AudienceDetails);
@@ -76,7 +82,12 @@ internal static class CatalogueBrowserJourney
         await page.Locator(AudienceField).SelectOptionAsync(audience);
         await RequireEmailErrorAsync(page, name);
         await page.Locator(SearchField).FillAsync(NoMatch);
-        await Button(page, Search).ClickAsync();
+        const string Feedback = "#catalogue-audienceId-help";
+        const string Empty = "No matching audiences.";
+        await page.Locator(SearchField).PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Feedback)).ToContainTextAsync(Empty);
+        await Assertions.Expect(page.Locator(SearchField)).ToBeFocusedAsync();
+        await Assertions.Expect(Button(page, Search)).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(AudienceField)).ToHaveValueAsync(audience);
         await Assertions.Expect(page.Locator(AudienceField).Locator(SelectedOption)).ToContainTextAsync(RetainedSelection);
         await PresentationAsync(page);
@@ -102,12 +113,21 @@ internal static class CatalogueBrowserJourney
         await page.Locator(KindErrorLink).PressAsync(Enter);
         await Assertions.Expect(page.Locator(KindField)).ToBeFocusedAsync();
         await page.Locator(NameField).FillAsync(name);
+        await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(NameField)).ToBeFocusedAsync();
     }
 
     /// <summary>Native scope mapping makes the audience visibly referenced and prevents the UI from offering a deletion confirmation.</summary>
     internal static async Task RequireReferencedAsync(IPage page, Uri origin)
     {
         await page.GotoAsync(new Uri(origin, Audiences).AbsoluteUri);
+        const string Prefix = "#catalogue-search", Applied = "#catalogue-current", Empty = "No matching audiences.";
+        const string Clear = "Clear search";
+        await page.Locator(Prefix).FillAsync(NoMatch);
+        await page.Locator(Prefix).PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Applied)).ToContainTextAsync(Empty);
+        await Button(page, Clear).PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Prefix)).ToHaveValueAsync(string.Empty);
         await Button(page, View + AudienceName).ClickAsync();
         await RequireHeadingAsync(page, AudienceDetails);
         await Assertions.Expect(Button(page, DeleteAudience)).ToBeDisabledAsync();
@@ -120,6 +140,8 @@ internal static class CatalogueBrowserJourney
         await page.GotoAsync(new Uri(origin, scope ? Scopes : Audiences).AbsoluteUri);
         await Button(page, View + (scope ? UpdatedScope : AudienceName)).ClickAsync();
         await Button(page, scope ? DeleteScope : DeleteAudience).ClickAsync();
+        const string Target = "#catalogue-delete-target";
+        await Assertions.Expect(page.Locator(Target)).ToContainTextAsync(scope ? Name : Resource);
         await Assertions.Expect(Button(page, Confirm)).ToBeDisabledAsync();
         await PresentationAsync(page);
         await page.GetByLabel(scope ? ScopeConfirmation : AudienceConfirmation, new()

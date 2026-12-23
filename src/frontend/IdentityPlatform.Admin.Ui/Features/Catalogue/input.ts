@@ -1,3 +1,4 @@
+import { validation } from "./validationText";
 import type { components } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { text } from "../Applications/Editor/input";
 export type Kind = "scope" | "audience";
@@ -32,18 +33,18 @@ export function draft(details?: Details): Draft {
 /** Validates finite identity/API policies locally; the API independently rechecks current audiences and all authority. */
 export function validate(kind: Kind, value: Draft): { input?: Input; errors: Errors } {
   const errors: Errors = {};
-  if (typeof value.enabled !== "boolean") errors.enabled = "Choose whether the entry is enabled.";
-  if (!protocol(value.name, kind === "audience")) errors.name = "Enter a unique supported identifier. System names are reserved.";
-  if (!text(value.displayName, 200)) errors.displayName = "Enter a display name of 1–200 characters.";
+  if (typeof value.enabled !== "boolean") errors.enabled = validation.enabled;
+  if (!protocol(value.name, kind === "audience")) errors.name = validation.name;
+  if (!text(value.displayName, 200)) errors.displayName = validation.displayName;
   if (kind === "audience") {
-    if (!text(value.owner, 200)) errors.owner = "Enter an owner or team of 1–200 characters.";
+    if (!text(value.owner, 200)) errors.owner = validation.owner;
     return { errors, ...(Object.keys(errors).length ? {} : { input: { resource: value.name, displayName: value.displayName, owner: value.owner, enabled: value.enabled } }) };
   }
-  if (!text(value.consentText, 500)) errors.consentText = "Enter clear consent text of 1–500 characters.";
-  if (value.kind !== "identity" && value.kind !== "api") errors.kind = "Choose an identity or API scope.";
-  if (value.kind === "api" && !addressable(value.audienceId)) errors.audienceId = "Choose an audience.";
+  if (!text(value.consentText, 500)) errors.consentText = validation.consentText;
+  if (value.kind !== "identity" && value.kind !== "api") errors.kind = validation.kind;
+  if (value.kind === "api" && !addressable(value.audienceId)) errors.audienceId = validation.audienceId;
   if (!["none", "email"].includes(value.disclosure) || value.kind === "api" && value.disclosure !== "none" ||
-      value.name.toLowerCase() === "email" && (value.name !== "email" || value.kind !== "identity" || value.disclosure !== "email")) errors[value.kind === "api" ? "kind" : "disclosure"] = "The email scope must be an identity scope sharing email and its verification status.";
+      value.name.toLowerCase() === "email" && (value.name !== "email" || value.kind !== "identity" || value.disclosure !== "email")) errors[value.kind === "api" ? "kind" : "disclosure"] = validation.email;
   const input: ScopeInput = { name: value.name, displayName: value.displayName, enabled: value.enabled, kind: value.kind as ScopeInput["kind"],
     consentText: value.consentText, audienceId: value.kind === "api" ? value.audienceId : null, disclosure: value.disclosure as ScopeInput["disclosure"] };
   return { errors, ...(Object.keys(errors).length ? {} : { input }) };
