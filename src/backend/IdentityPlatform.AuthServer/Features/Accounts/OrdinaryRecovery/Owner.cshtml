@@ -1,31 +1,32 @@
 @page "/account/recovery/account"
 @using IdentityPlatform.Core.Features.Users
 @model IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery.OwnerModel
-@{ ViewData["Title"] = "Account recovery settings"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["RecoverySettings"]; }
 <section class="card" aria-labelledby="heading">
-  <h1 id="heading">Account recovery settings</h1>
+  <h1 id="heading">@Copy["RecoverySettings"]</h1>
   @if (Model.Verified)
   {
-    <p role="status">You signed in to your recovery settings.</p>
+    <p role="status">@Copy["SignedInToSettings"]</p>
     @if (Model.Requested)
     {
-      <p>If the address matches your unconfirmed recovery email, you’ll receive a code. Enter it on the confirmation page.</p>
-      <a href="/account/recovery/confirm-address">Confirm recovery email</a>
+      <p>@Copy["EmailSent"]</p>
+      <a href="/account/recovery/confirm-address">@Copy["ConfirmRecovery"]</a>
     }
     else
     {
-      <a href="/account/recovery/account">Verify a recovery email</a>
+      <a href="/account/recovery/account">@Copy["VerifyEmail"]</a>
     }
   }
   else
   {
-    @if (Model.Attempted) { <p role="alert">We couldn’t verify your account details.</p> }
+    @if (Model.Attempted) { <p id="error-summary" class="error-summary" role="alert" tabindex="-1">@Copy["RecoveryDenied"]</p> }
     <form asp-antiforgery="true" method="post" action="/account/recovery/account">
-      <label for="username">Username</label><input id="username" name="username" required maxlength="@UserDirectoryRules.UserNameLength" autocomplete="username" />
-      <label for="password">Current password</label><input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password" />
-      <label for="email">Recovery email (optional)</label><input id="email" name="email" type="email" maxlength="@UserProfileRules.EmailLength" autocomplete="email" aria-describedby="email-help" />
-      <p id="email-help">Enter the address on your account to receive a verification code.</p>
-      <button type="submit">Sign in</button>
+      <label for="username">@Copy["Username"]</label><input id="username" name="username" required maxlength="@UserDirectoryRules.UserNameLength" autocomplete="username" aria-describedby="@(Model.Attempted ? "error-summary" : null)" />
+      <label for="password">@Copy["CurrentPassword"]</label><input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password" aria-describedby="@(Model.Attempted ? "error-summary" : null)" />
+      <label for="email">@Copy["OptionalRecoveryEmail"]</label><input id="email" name="email" type="email" maxlength="@UserProfileRules.EmailLength" autocomplete="email" aria-describedby="@(Model.Attempted ? "email-help error-summary" : "email-help")" />
+      <p id="email-help">@Copy["RecoveryEmailHelp"]</p>
+      <button type="submit">@Copy["SignIn"]</button>
     </form>
   }
 </section>

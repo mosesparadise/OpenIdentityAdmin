@@ -1,16 +1,17 @@
 @page "/account/administrator/security/replacement"
 @model IdentityPlatform.AuthServer.Features.Accounts.Security.ReplacementModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
-@{ ViewData["Title"] = "Replace your authenticator"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["ReplaceAuthenticator"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Account security</p>
-  <h1 id="heading">Replace your authenticator</h1>
-  <p>Verify your password and current authenticator first. Your existing authenticator stays active until you confirm the new one.</p>
+  <p class="eyebrow">@Copy["AccountSecurity"]</p>
+  <h1 id="heading">@Copy["ReplaceAuthenticator"]</h1>
+  <p>@Copy["ReplacementHelp"]</p>
   <p>@PasskeyText["Retired"]</p>
   @if (Model.Error is not null)
   {
-    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
+    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
   }
   <form asp-antiforgery="true" method="post" action="/account/administrator/security/replacement"><partial name="/Features/Accounts/Shared/_AdministratorPassword.cshtml" /></form>
-  <p class="footnote"><a href="/account/administrator/login">Return to sign in</a></p>
+  <p class="footnote"><a href="/account/administrator/login">@Copy["ReturnToSignIn"]</a></p>
 </section>

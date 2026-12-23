@@ -1,48 +1,49 @@
 @page "/account/administrator/roles/permissions/confirm"
 @using IdentityPlatform.AuthServer.Features.Accounts.RolePermissions
 @model ConfirmModel
-@{ ViewData["Title"] = "Review role permission change"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["PermissionsTitle"]; }
 <section class="card" aria-labelledby="heading">
   @if (Model.Selection is { } selection)
   {
-    <h1 id="heading">Review role permission change</h1>
+    <h1 id="heading">@Copy["PermissionsTitle"]</h1>
     <dl>
-      <dt>Role</dt><dd>@selection.RoleName</dd>
-      <dt>Permission</dt><dd><code>@selection.Permission</code></dd>
-      <dt>Change</dt><dd>@(selection.Add ? "Restore permission" : "Remove permission")</dd>
+      <dt>@Copy["Role"]</dt><dd>@selection.RoleName</dd>
+      <dt>@Copy["Permission"]</dt><dd><code>@selection.Permission</code></dd>
+      <dt>@Copy["Change"]</dt><dd>@(selection.Add ? Copy["RestorePermission"] : Copy["RemovePermission"])</dd>
     </dl>
-    <p>Confirm this change with your password and an unused code from your authenticator.</p>
+    <p>@Copy["PermissionHelp"]</p>
     <form id="confirm-permission" method="post" asp-antiforgery="true" action="/account/administrator/roles/permissions/confirm">
       <input type="hidden" name="Action" value="Confirm" />
       <input type="hidden" name="Intent" value="@Model.Handle" />
       <input type="hidden" name="Review" value="@Model.Review" />
       <div class="field">
-        <label for="permission-password">Password</label>
+        <label for="permission-password">@Copy["Password"]</label>
         <input id="permission-password" name="Password" type="password" autocomplete="current-password" maxlength="256" required />
       </div>
       <div class="field">
-        <label for="permission-code">Authenticator code</label>
+        <label for="permission-code">@Copy["Code"]</label>
         <input id="permission-code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required />
       </div>
-      <button type="submit" class="primary">Confirm change</button>
+      <button type="submit" class="primary">@Copy["ConfirmChange"]</button>
     </form>
     <form id="cancel-permission" method="post" asp-antiforgery="true" action="/account/administrator/roles/permissions/confirm">
       <input type="hidden" name="Action" value="Cancel" />
       <input type="hidden" name="Intent" value="@Model.Handle" />
       <input type="hidden" name="Review" value="@Model.Review" />
-      <button type="submit">Cancel request</button>
+      <button type="submit">@Copy["CancelRequest"]</button>
     </form>
   }
   else
   {
     <h1 id="heading">@(Model.Result switch {
-      RolePermissionResult.Confirmed => "Request confirmed",
-      RolePermissionResult.Cancelled => "Request cancelled",
-      RolePermissionResult.Unchanged => "Permissions already current",
-      RolePermissionResult.Uncertain => "Request outcome unavailable",
-      _ => "Role permission request unavailable"
+      RolePermissionResult.Confirmed => Copy["RequestConfirmed"],
+      RolePermissionResult.Cancelled => Copy["RequestCancelled"],
+      RolePermissionResult.Unchanged => Copy["AlreadyCurrent"],
+      RolePermissionResult.Uncertain => Copy["RequestUnknown"],
+      _ => Copy["PermissionUnavailable"]
     })</h1>
-    <p>Return to Roles to check the current permissions before starting another request.</p>
+    <p>@Copy["ReturnToRolesHelp"]</p>
   }
-  <p><a href="@Model.ReturnUrl">Return to Roles</a></p>
+  <p><a href="@Model.ReturnUrl">@Copy["ReturnToRoles"]</a></p>
 </section>

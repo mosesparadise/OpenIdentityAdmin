@@ -1,52 +1,53 @@
 @page "/account/administrator/security"
 @model IdentityPlatform.AuthServer.Features.Accounts.Security.IndexModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
-@{ ViewData["Title"] = "Account security"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["AccountSecurity"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Your account</p>
-  <h1 id="heading">Account security</h1>
+  <p class="eyebrow">@Copy["YourAccount"]</p>
+  <h1 id="heading">@Copy["AccountSecurity"]</h1>
   <p>@PasskeyText[Model.Passkey ? "SignedIn" : "Manual"]</p>
   <dl>
     @if (!Model.Passkey)
     {
-      <dt>Password verified</dt><dd><time datetime="@Model.PasswordVerifiedAt.ToString("O")">@Model.PasswordVerifiedAt.ToString("u")</time></dd>
+      <dt>@Copy["PasswordVerified"]</dt><dd><time datetime="@Model.PasswordVerifiedAt.ToString("O")">@Model.PasswordVerifiedAt.ToString("u")</time></dd>
     }
     <dt>@PasskeyText[Model.Passkey ? "Verified" : "AppVerified"]</dt><dd><time datetime="@Model.FactorVerifiedAt.ToString("O")">@Model.FactorVerifiedAt.ToString("u")</time></dd>
-    <dt>Session expires</dt><dd><time datetime="@Model.ExpiresAt.ToString("O")">@Model.ExpiresAt.ToString("u")</time></dd>
+    <dt>@Copy["SessionExpires"]</dt><dd><time datetime="@Model.ExpiresAt.ToString("O")">@Model.ExpiresAt.ToString("u")</time></dd>
   </dl>
   @if (Model.Grants.Length > 0)
   {
-    <h2>Application access</h2>
-    <p>Withdrawing remembered consent also ends access issued under that decision. An application may keep its own session.</p>
+    <h2>@Copy["ApplicationAccess"]</h2>
+    <p>@Copy["WithdrawalHelp"]</p>
     @foreach (var grant in Model.Grants)
     {
       <form asp-antiforgery="true" method="post" action="/account/administrator/security">
-        <p id="grant-@grant.Id"><strong>@grant.Client</strong> · @(grant.Remembered ? "Remembered consent" : "Individual grant")
+        <p id="grant-@grant.Id"><strong>@grant.Client</strong> · @(grant.Remembered ? Copy["RememberedConsent"] : Copy["IndividualGrant"])
           · <time datetime="@grant.CreatedAt.ToString("O")">@grant.CreatedAt.ToString("u")</time><br />@grant.Scopes</p>
         <input type="hidden" name="Grant" value="@grant.Id" />
-        <label class="grant-confirm"><input type="checkbox" name="Confirm" value="yes" required aria-describedby="grant-@grant.Id" /> Confirm withdrawal</label>
-        <button class="secondary" type="submit" aria-describedby="grant-@grant.Id">Withdraw access</button>
+        <label class="grant-confirm"><input type="checkbox" name="Confirm" value="yes" required aria-describedby="grant-@grant.Id" /> @Copy["ConfirmWithdrawal"]</label>
+        <button class="secondary" type="submit" aria-describedby="grant-@grant.Id">@Copy["Withdraw"]</button>
       </form>
     }
   }
   @if (Model.Access.Length > 0)
   {
-    <h2>Offline access</h2>
-    <p>Withdraw access to stop future renewals. An application may keep its own session until you sign out there.</p>
+    <h2>@Copy["OfflineAccess"]</h2>
+    <p>@Copy["WithdrawOfflineHelp"]</p>
     @foreach (var item in Model.Access)
     {
       var expires = DateTimeOffset.FromUnixTimeSeconds(item.ExpiresAt);
       <form asp-antiforgery="true" method="post" action="/account/administrator/security">
-        <p id="access-@item.Handle"><strong>@item.Client</strong> · Ends <time datetime="@expires.ToString("O")">@expires.ToString("u") UTC</time></p>
+        <p id="access-@item.Handle"><strong>@item.Client</strong> · @Copy["Ends"] <time datetime="@expires.ToString("O")">@expires.ToString("u") @Copy["Utc"]</time></p>
         <input type="hidden" name="Family" value="@item.Handle" />
-        <button class="secondary" type="submit" aria-describedby="access-@item.Handle">Withdraw offline access</button>
+        <button class="secondary" type="submit" aria-describedby="access-@item.Handle">@Copy["WithdrawOffline"]</button>
       </form>
     }
   }
-  <nav aria-label="Account security actions">
+  <nav aria-label="@Copy["SecurityActions"]">
     <p class="passkey-link"><a href="/account/administrator/security/passkeys">@PasskeyText["Title"]</a></p>
-    <p><a href="/account/administrator/security/replacement">Replace your authenticator</a></p>
-    <p><a href="/account/administrator/security/recovery-codes">Create new recovery codes</a></p>
-    <p><a href="/account/administrator/logout">Sign out</a></p>
+    <p><a href="/account/administrator/security/replacement">@Copy["ReplaceAuthenticator"]</a></p>
+    <p><a href="/account/administrator/security/recovery-codes">@Copy["CreateCodes"]</a></p>
+    <p><a href="/account/administrator/logout">@Copy["SignOut"]</a></p>
   </nav>
 </section>

@@ -1,16 +1,17 @@
 @page "/account/administrator/recovery"
 @model IdentityPlatform.AuthServer.Features.Accounts.Recovery.IndexModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.Passkeys.PasskeyLoginModel> PasskeyText
-@{ ViewData["Title"] = "Recover your authenticator"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["RecoverTitle"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Account security</p>
-  <h1 id="heading">Recover your authenticator</h1>
-  <p>Use your password and one unused recovery code. Recovery signs out your existing sessions and requires a new authenticator before you can sign in.</p>
+  <p class="eyebrow">@Copy["AccountSecurity"]</p>
+  <h1 id="heading">@Copy["RecoverTitle"]</h1>
+  <p>@Copy["RecoverHelp"]</p>
   <p>@PasskeyText["Retired"]</p>
   @if (Model.Error is not null)
   {
-    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
+    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
   }
   <form asp-antiforgery="true" method="post" action="/account/administrator/recovery"><partial name="/Features/Accounts/Shared/_AdministratorPassword.cshtml" /></form>
-  <p class="footnote"><a href="/account/administrator/login">Return to sign in</a></p>
+  <p class="footnote"><a href="/account/administrator/login">@Copy["ReturnToSignIn"]</a></p>
 </section>
