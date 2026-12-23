@@ -1,3 +1,4 @@
+import { confirmation } from "./english";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
 import type { Item } from "./client";
@@ -22,19 +23,19 @@ export function Confirmation({ item, deadline, finish }: {
     finish(message);
   }
   return <>
-    <Button secondary onClick={() => modal.current?.showModal()} aria-label={"Check now for " + item.applicationId}>Check now</Button>
+    <Button secondary onClick={() => modal.current?.showModal()} aria-label={confirmation.forApplication + item.applicationId}>{confirmation.check}</Button>
     <dialog ref={modal} aria-labelledby={label} aria-describedby={label + "-description"} aria-busy={busy}
       onCancel={event => { if (request.current) event.preventDefault(); }}>
-      <h2 id={label}>Check this application?</h2>
+      <h2 id={label}>{confirmation.heading}</h2>
       <div id={label + "-description"}>
         <p>{item.applicationId}</p>
-        <p>Run all five rules and update finding history. This records an audit event and leaves application settings unchanged.</p>
+        <p>{confirmation.description}</p>
       </div>
       <div className="actions">
-        <Button secondary disabled={busy} onClick={() => modal.current?.close()}>Cancel</Button>
-        <Button disabled={busy} onClick={() => void submit()}>Confirm check</Button>
+        <Button secondary disabled={busy} onClick={() => modal.current?.close()}>{confirmation.cancel}</Button>
+        <Button aria-describedby={label + "-description"} disabled={busy} onClick={() => void submit()}>{confirmation.confirm}</Button>
       </div>
-      {busy && <p role="status">Checking configuration…</p>}
+      {busy && <p role="status">{confirmation.busy}</p>}
     </dialog>
   </>;
 }
