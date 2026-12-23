@@ -175,7 +175,9 @@ internal static class ApplicationScopeConsentEvidence
                 Name = name
             }).Locator(Table).First).ToBeVisibleAsync();
         }
+        await CancelAuthorizationAsync(page, revoke);
         await revoke.PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Choice)).ToHaveValueAsync(string.Empty);
         await page.Locator(Choice).SelectOptionAsync(Review);
         await WorkspacePresentation.RequireStateAsync(page);
         await page.GetByRole(AriaRole.Button, new()
@@ -189,6 +191,42 @@ internal static class ApplicationScopeConsentEvidence
         })).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(Table).First).ToBeVisibleAsync();
         await Assertions.Expect(revoke).ToHaveCountAsync(0);
+    }
+
+    private const string Cancel = "Cancel", Target = "#authorization-target", Authorization = "td:nth-child(3)";
+    private const string From = "#from", Until = "#until", Date = "2026-01-01", Apply = "Apply filters", Pending = "#access-pending";
+    private const string RangeError = "#access-error", PendingText = "Apply filters to update";
+
+    /// <summary>Checks date feedback against the applied rows and returns focus to the exact cancelled authorization.</summary>
+    private static async Task CancelAuthorizationAsync(IPage page, ILocator revoke)
+    {
+        await page.Locator(From).FillAsync(Date);
+        await Assertions.Expect(page.Locator(Pending)).ToContainTextAsync(PendingText);
+        await page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Apply,
+            Exact = true
+        }).PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Until)).ToBeFocusedAsync();
+        await Assertions.Expect(page.Locator(RangeError)).ToBeVisibleAsync();
+        await page.Locator(From).FillAsync(string.Empty);
+        await Assertions.Expect(page.Locator(RangeError)).ToBeHiddenAsync();
+        await Assertions.Expect(page.Locator(Pending)).ToBeEmptyAsync();
+        var row = page.Locator(Table).Filter(new()
+        {
+            Has = revoke
+        });
+        var id = await row.Locator(Authorization).InnerTextAsync();
+        Assert.True(Guid.TryParse(id, out _));
+        await revoke.PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Target)).ToContainTextAsync(id);
+        await page.Locator(Choice).SelectOptionAsync(Review);
+        await page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Cancel,
+            Exact = true
+        }).PressAsync(Enter);
+        await Assertions.Expect(revoke).ToBeFocusedAsync();
     }
 
     /// <summary>Uses the current UI registration and shared real account ceremony without replacing issuer forms or relying-party checks.</summary>

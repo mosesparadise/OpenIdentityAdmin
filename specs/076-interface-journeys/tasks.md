@@ -13,7 +13,7 @@
 - [x] T008 Review scopes and audiences.
 - [x] T009 Manage users.
 - [x] T010 Manage roles and permissions.
-- [ ] T011 Review grants and revocation.
+- [x] T011 Review grants and revocation.
 - [ ] T012 Search audit records and reports.
 - [ ] T013 Review configuration health.
 - [ ] T014 Inspect issuer keys.

@@ -15,6 +15,7 @@ internal static class SubjectBrowserEvidence
     private const string Directory = "/grants", User = "#subject", Review = "Review all grants", Reason = "#subject-reason";
     private const string Security = "security-review", Confirm = "Confirm revoke all grants", Enter = "Enter";
     private const string Queued = "Queued ·", Complete = "Completed ·", Back = "Back to authorizations";
+    private const string JobId = "#subject-job-id", Padded = " padded", Feedback = "aria-describedby", Error = "subject-error";
     private const string Suspend = "Confirm suspend preapproval";
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(45), Interval = TimeSpan.FromMilliseconds(100);
 
@@ -23,12 +24,16 @@ internal static class SubjectBrowserEvidence
     {
         var account = environment.Issuer.Account;
         await page.GotoAsync(new Uri(environment.Profile.ClientUri, Directory).AbsoluteUri);
+        await ReviewAsync(page, Padded);
+        await Assertions.Expect(page.Locator(User)).ToBeFocusedAsync();
+        await Assertions.Expect(page.Locator(User)).ToHaveAttributeAsync(Feedback, Error);
         await ReviewAsync(page, account.ActorId);
         await page.Locator(Reason).SelectOptionAsync(Security);
         await WorkspacePresentation.RequireStateAsync(page);
         await Button(page, Confirm).PressAsync(Enter);
         await Assertions.Expect(page.GetByText(Queued)).ToBeVisibleAsync();
         await Assertions.Expect(Button(page, Confirm)).ToHaveCountAsync(0);
+        Assert.True(Guid.TryParse(await page.Locator(JobId).InnerTextAsync(), out var submitted));
         await Button(page, Back).PressAsync(Enter);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         deadline.CancelAfter(Limit);
@@ -43,10 +48,12 @@ internal static class SubjectBrowserEvidence
         }
         await worker.StopAsync(deadline.Token);
         var done = await jobs.SingleAsync(deadline.Token);
+        Assert.Equal(submitted, done.Id);
         Assert.True(done.Processed > 0);
         Assert.Equal(done.Total, done.Processed);
         await ReviewAsync(page, account.ActorId);
         await Assertions.Expect(page.GetByText(Complete)).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(JobId)).ToHaveTextAsync(done.Id.ToString());
         await Assertions.Expect(Button(page, Suspend)).ToBeVisibleAsync();
         await WorkspacePresentation.RequireStorageAsync(page);
     }

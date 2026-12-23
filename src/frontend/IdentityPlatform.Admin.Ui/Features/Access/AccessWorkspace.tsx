@@ -1,18 +1,20 @@
+import { access } from "./english";
 import { useEffect, useRef, useState } from "react";
+import { AccessFilters, SubjectSearch } from "./AccessFilters";
 import { SubjectPanel } from "./SubjectPanel";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
 import { read, revoke, routes, type Page, type Query, type Reason, type View } from "./client";
 
 function kind(value: string) {
-  return value === "permanent" ? "Remembered consent" : value === "ad-hoc" ? "Individual grant" : value;
+  return value === "permanent" ? access.permanent : value === "ad-hoc" ? access.individual : value;
 }
 
 export function AccessWorkspace({ session, check }: { session: SessionState; check: () => void }) {
   const [view, setView] = useState<View>("Authorizations");
   if (session.kind !== "authenticated") return <section className="applications-card">
-    {session.kind === "loading" ? <p role="status">Checking session…</p> : session.kind === "unavailable" ?
-      <Button onClick={check}>Retry session check</Button> : <Button asChild><a href="/bff/login">Sign in to view access</a></Button>}
+    {session.kind === "loading" ? <p role="status">{access.checking}</p> : session.kind === "unavailable" ?
+      <Button onClick={check}>{access.retry}</Button> : <Button asChild><a href="/bff/login">{access.signIn}</a></Button>}
   </section>;
   return <Directory key={session.subject + "/" + view} view={view} change={setView} expires={session.expires} />;
 }
@@ -25,6 +27,7 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
   const [busy, setBusy] = useState(false);
   const [subject, review] = useState<string>();
   const [selected, select] = useState<string>();
+  const restore = useRef<string | null>(null);
   const focus = useRef<HTMLHeadingElement>(null);
   const pending = useRef<AbortController | null>(null);
   const local = view === "Local sessions", grants = view === "Authorizations";
@@ -38,16 +41,20 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
     void read(view, query, abort.signal).then(value => {
       if (abort.signal.aborted) return;
       if (typeof value === "string") setError(value); else setPage(value);
-    }).catch(() => { if (!abort.signal.aborted) setError("Access records are unavailable."); });
+    }).catch(() => { if (!abort.signal.aborted) setError(access.unavailable); });
     return () => { abort.abort(); pending.current?.abort(); };
   }, [view, query]);
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      pending.current?.abort(); setPage(undefined); select(undefined); setError("These records expired. Refresh to check access again.");
+      pending.current?.abort(); setPage(undefined); select(undefined); setError(pending.current ? access.unknown : access.expired);
     }, Math.max(0, deadline - Date.now()));
     return () => window.clearTimeout(timer);
   }, [deadline]);
-  useEffect(() => { focus.current?.focus(); }, [selected, query]);
+  useEffect(() => {
+    const trigger = restore.current && document.getElementById(restore.current);
+    (trigger || focus.current)?.focus();
+    restore.current = null;
+  }, [selected, query]);
 
   async function submit(reason: Reason) {
     if (pending.current || !selected || Date.now() >= deadline) return;
@@ -63,18 +70,19 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
   }} />;
 
   if (chosen) return <section className="applications-card" aria-busy={busy}>
-    <h2 tabIndex={-1} ref={focus}>Revoke authorization</h2>
-    <p className="access-detail">{chosen.client} · {chosen.subject} · {kind(chosen.kind)} · {chosen.createdAt}<br />Authorization ID · {selected}</p>
-    <p>This ends linked tokens. Revoking remembered consent also ends grants issued under it. Applications may keep their own sessions.</p>
+    <h2 tabIndex={-1} ref={focus}>{access.revokeHeading}</h2>
+    <p className="access-detail" id="authorization-target">{chosen.client} · {chosen.subject} · {kind(chosen.kind)} · {chosen.createdAt}<br />{access.identifier} {selected}</p>
+    <p id="authorization-effect">{access.effect}</p>
+    {busy && <p role="status">{access.sending}</p>}
     <form className="application-filters" onSubmit={event => {
       event.preventDefault(); void submit(new FormData(event.currentTarget).get("reason") as Reason);
     }}>
-      <div><label htmlFor="reason">Reason</label><select id="reason" name="reason" required defaultValue="">
-        <option value="" disabled>Select a reason</option><option value="account-request">Account holder request</option>
-        <option value="security-review">Security review</option>
+      <div><label htmlFor="reason">{access.reason}</label><select id="reason" name="reason" disabled={busy} required defaultValue="">
+        <option value="" disabled>{access.choose}</option><option value="account-request">{access.request}</option>
+        <option value="security-review">{access.security}</option>
       </select></div>
-      <Button type="submit" disabled={busy}>Confirm revocation</Button>
-      <Button type="button" secondary disabled={busy} onClick={() => select(undefined)}>Cancel</Button>
+      <Button type="submit" aria-describedby="authorization-target authorization-effect" disabled={busy}>{access.confirm}</Button>
+      <Button type="button" secondary disabled={busy} onClick={() => { restore.current = "revoke-" + selected; select(undefined); }}>{access.cancel}</Button>
     </form>
   </section>;
 
@@ -82,51 +90,28 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
     <div className="actions">{(Object.keys(routes) as View[]).map(label =>
       <Button key={label} secondary={label !== view} aria-pressed={label === view} onClick={() => change(label)}>{label}</Button>)}</div>
     <h2 className="access-detail" id="access-heading" tabIndex={-1} ref={focus}>{view}</h2>
-    <p>{local ? "Issuer sessions have no application binding. Open records may still be ineligible for sign-in." :
-      "Managed applications only. Recorded status does not guarantee current access."}</p>
-    <form key={JSON.stringify(query)} className="application-filters access-search" autoComplete="off" onSubmit={event => {
-      event.preventDefault();
-      const data = new FormData(event.currentTarget);
-      const field = (key: string) => data.get(key)?.toString().trim() || undefined;
-      const utc = (key: string) => field(key) ? field(key) + "T00:00:00Z" : undefined;
-      reload({ user: field("user"), application: field("application"), status: field("status"), from: utc("from"), until: utc("until") });
-    }}>
-      <div><label htmlFor="user">User ID</label><input id="user" name="user" defaultValue={query.user} maxLength={450} /></div>
-      {!local && <div><label htmlFor="application">Client ID</label><input id="application" name="application" defaultValue={query.application} maxLength={256} /></div>}
-      <div><label htmlFor="status">Status</label><input id="status" name="status" defaultValue={query.status} placeholder={local ? "open" : "valid"} maxLength={256} /></div>
-      <div><label htmlFor="from">From (UTC)</label><input id="from" type="date" name="from" defaultValue={query.from?.slice(0, 10)} /></div>
-      <div><label htmlFor="until">Before (UTC)</label><input id="until" type="date" name="until" defaultValue={query.until?.slice(0, 10)} /></div>
-      <Button type="submit">Apply filters</Button>
-      <Button type="reset" secondary onClick={() => reload({})}>Reset</Button>
-    </form>
-    <p>Use exact values. For a date range, choose both dates up to 31 days apart.</p>
-    {grants && <form className="application-filters" autoComplete="off" onSubmit={event => {
-      event.preventDefault();
-      const id = String(new FormData(event.currentTarget).get("subject"));
-      if (id !== id.trim()) setNotice("Enter the exact user ID without leading or trailing spaces.");
-      else review(id);
-    }}>
-      <div><label htmlFor="subject">User ID for grant review</label><input id="subject" name="subject" required maxLength={450} /></div>
-      <Button secondary type="submit">Review all grants</Button>
-    </form>}
+    <p>{local ? access.sessions :
+      access.managed}</p>
+    <AccessFilters local={local} query={query} reload={reload} />
+    {grants && <SubjectSearch review={review} />}
     <div role="status" aria-atomic="true">{notice && <p>{notice}</p>}
-      <p>{error || (!page ? "Loading…" : page.items.length ? "Newest first · " + page.items.length + " shown" : "No matching records")}</p>
+      <p>{error || (!page ? access.loading : page.items.length ? access.newest + page.items.length + access.shown : access.empty)}</p>
     </div>
-    {!!page?.items.length && <div className="application-table-scroll" role="region" aria-label={view + " results"} tabIndex={0}>
-      <table className="application-table" aria-label={view}><thead><tr><th>User ID</th>{!local && <th>Client ID</th>}
-        {grants && <th>Authorization ID</th>}<th>Type</th><th>Status</th><th>Created (UTC)</th>{grants ? <th>Action</th> : <th>Ends (UTC)</th>}</tr></thead>
+    {!!page?.items.length && <div className="application-table-scroll" role="region" aria-label={view + access.results} tabIndex={0}>
+      <table className="application-table" aria-label={view}><thead><tr><th>{access.user}</th>{!local && <th>{access.client}</th>}
+        {grants && <th>{access.authorization}</th>}<th>{access.type}</th><th>{access.status}</th><th>{access.created}</th>{grants ? <th>{access.action}</th> : <th>{access.ends}</th>}</tr></thead>
         <tbody>{page.items.map((row, index) => <tr key={row.authorizationId ?? index} id={"item-" + index}>
           <td>{row.subject ?? "—"}</td>{!local && <td>{row.client}</td>}{grants && <td>{row.authorizationId}</td>}<td>{kind(row.kind)}</td><td>{row.status}</td>
           <td>{row.createdAt.slice(0, 19).replace("T", " ")}</td>
           <td>{grants ? <div className="actions">{row.subject &&
-            <Button secondary aria-describedby={"item-" + index} onClick={() => review(row.subject!)}>Review user</Button>}
+            <Button secondary aria-describedby={"item-" + index} onClick={() => review(row.subject!)}>{access.reviewUser}</Button>}
             {row.authorizationId && row.status !== "revoked" &&
-            <Button secondary aria-describedby={"item-" + index} onClick={() => { setNotice(""); select(row.authorizationId!); }}>Revoke</Button>}</div> :
+            <Button secondary id={"revoke-" + row.authorizationId} aria-describedby={"item-" + index} onClick={() => { setNotice(""); select(row.authorizationId!); }}>{access.revoke}</Button>}</div> :
             row.endsAt?.slice(0, 19).replace("T", " ") ?? "—"}</td>
         </tr>)}</tbody></table></div>}
     <div className="actions">
-      <Button secondary onClick={() => reload({ ...query, cursor: undefined })}>Refresh</Button>
-      {page?.nextCursor && <Button onClick={() => reload({ ...query, cursor: page.nextCursor! })}>Next page</Button>}
+      <Button secondary onClick={() => reload({ ...query, cursor: undefined })}>{access.refresh}</Button>
+      {page?.nextCursor && <Button onClick={() => reload({ ...query, cursor: page.nextCursor! })}>{access.next}</Button>}
     </div>
   </section>;
 }
