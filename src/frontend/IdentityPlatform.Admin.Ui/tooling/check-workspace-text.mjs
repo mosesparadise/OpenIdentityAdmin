@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import ts from 'typescript';
 
-const labels = new Set(['aria-label', 'title', 'placeholder', 'alt', 'aria-description', 'aria-valuetext']);
+const labels = new Set(['aria-label', 'label', 'title', 'placeholder', 'alt', 'aria-description', 'aria-valuetext']);
 
 /** Inspect JSX text and rendered expressions, excluding non-display operands such as route comparisons. */
 function checkText(path, source) {
@@ -35,13 +35,13 @@ function checkText(path, source) {
   walk(tree);
 }
 
-for (const fixture of ['<input placeholder="Example"/>', '<span>{"Required " + copy.name}</span>',
+for (const fixture of ['<optgroup label="Granted"/>', '<input placeholder="Example"/>', '<span>{"Required " + copy.name}</span>',
   '<p>Continue</p>', '<a title="Open"/>', '<p aria-label={"Label"}/>',
   '<p>{busy ? "Waiting" : labels.done}</p>', '<p>{ok && `Load ${n}`}</p>']) {
   assert.throws(() => checkText('fixture.tsx', fixture), /needs an English resource/);
 }
 checkText('fixture.tsx', '<a href="/session" aria-current={here ? "page" : undefined}>{copy.session}</a>');
-for (const folder of ['Features/Shell', 'Features/Session', 'Features/Catalogue', 'Features/Applications/Editor/Scopes']) {
+for (const folder of ['Features/Roles', 'Features/Users', 'Features/Collection', 'Features/Shell', 'Features/Session', 'Features/Catalogue', 'Features/Applications/Editor/Scopes']) {
   for (const file of await readdir(folder, { recursive: true })) {
     if (!file.endsWith('.tsx')) continue;
     const path = folder + '/' + file;
@@ -80,8 +80,3 @@ for (const fixture of ['errors.clientId = "Invalid"', 'errors[field] = "Invalid"
   assert.throws(() => checkValidation(fixture), /Use a validation resource/);
 }
 checkValidation(await readFile(editor + 'input.ts', 'utf8'));
-
-for (const file of ['Collection/DirectorySearch', 'Users/UsersPanel', 'Users/UserTable', 'Users/ProfileEditor', 'Users/AccountAction', 'Users/DeletionEditor']) {
-  const path = 'Features/' + file + '.tsx';
-  checkText(path, await readFile(path, 'utf8'));
-}

@@ -1,3 +1,4 @@
+import { permissions } from "./english";
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "../../Components/Button";
@@ -26,10 +27,10 @@ export function PermissionEditor({ id, expires, finish }: { id: string; expires:
     deadline.current = expires; sent.current = false; writing.current = false;
     show(null); reject(""); busy(false);
     const checkDeadline = () => {
-      if (Date.now() >= deadline.current) clear(sent.current ? unknownPreparation : "The permission review has expired. Reload to continue.");
+      if (Date.now() >= deadline.current) clear(sent.current ? unknownPreparation : permissions.expired);
     };
     const arm = () => { clearTimeout(timer.current); timer.current = setTimeout(checkDeadline, Math.max(0, deadline.current - Date.now())); };
-    const unbind = bindLifecycle({ suspend: () => clear(sent.current ? unknownPreparation : "The permission review was cleared. Reload to continue."), checkDeadline },
+    const unbind = bindLifecycle({ suspend: () => clear(sent.current ? unknownPreparation : permissions.cleared), checkDeadline },
       window, document, flushSync);
     arm();
     void readPermissions(id, expires, current.signal).then(result => {
@@ -54,17 +55,17 @@ export function PermissionEditor({ id, expires, finish }: { id: string; expires:
   }
 
   return <section className="applications-card application-editor" aria-labelledby="permissions-heading" aria-busy={!problem && (!view || preparing)}>
-    <h2 id="permissions-heading" ref={heading} tabIndex={-1}>Role permissions</h2>
-    {problem ? <p role="alert">{problem}</p> : view ? <>
-      <dl className="application-detail-grid">
-        <div><dt>Role</dt><dd>{view.name}</dd></div>
-        <div><dt>Role ID</dt><dd className="application-client-id">{view.id}</dd></div>
+    <h2 id="permissions-heading" aria-describedby={problem ? "permission-error" : undefined} ref={heading} tabIndex={-1}>{permissions.heading}</h2>
+    {problem ? <p id="permission-error" role="alert">{problem}</p> : view ? <>
+      <dl id="permission-target" className="application-detail-grid">
+        <div><dt>{permissions.role}</dt><dd>{view.name}</dd></div>
+        <div><dt>{permissions.id}</dt><dd className="application-client-id">{view.id}</dd></div>
       </dl>
       <PermissionSelection view={view} preparing={preparing} proceed={proceed} />
-    </> : <p role="status">Loading role permissions…</p>}
+    </> : <p role="status">{permissions.loading}</p>}
     <div className="actions">
-      {problem && <Button onClick={() => reload(n => n + 1)}>Reload permissions</Button>}
-      <Button secondary disabled={preparing} onClick={finish}>Back to roles</Button>
+      {problem && <Button onClick={() => reload(n => n + 1)}>{permissions.reload}</Button>}
+      <Button secondary disabled={preparing} onClick={finish}>{permissions.back}</Button>
     </div>
   </section>;
 }
@@ -82,25 +83,25 @@ function PermissionSelection({ view, preparing, proceed }: { view: PermissionVie
     else if (restore.current) { restore.current = false; trigger.current?.focus(); }
   }, [reviewing]);
   if (reviewing) return <div role="group" aria-labelledby="review-permission">
-    <h3 id="review-permission">{granted ? "Remove" : "Restore"} {permission} {granted ? "from" : "to"} {view.name}?</h3>
-    <p>{granted ? "Members will lose this grant from the role. Another role may still grant them the same permission." :
-      "Members of this role will receive this permission."} Confirm the change with your password and authenticator code on the sign-in service.</p>
+    <h3 id="review-permission">{granted ? permissions.remove : permissions.restore} {permission} {granted ? permissions.from : permissions.to} {view.name}?</h3>
+    <p id="permission-effect">{granted ? permissions.loss : permissions.gain} {permissions.confirm}</p>
     <div className="actions">
-      <Button ref={cancel} secondary disabled={preparing} onClick={() => { restore.current = true; review(false); }}>Cancel review</Button>
-      <Button disabled={preparing} onClick={() => void proceed(permission)}>{preparing ? "Preparing…" : "Continue to issuer"}</Button>
+      <Button ref={cancel} secondary disabled={preparing} onClick={() => { restore.current = true; review(false); }}>{permissions.cancel}</Button>
+      <Button aria-describedby="review-permission permission-target permission-effect" disabled={preparing} onClick={() => void proceed(permission)}>{preparing ? permissions.preparing : permissions.proceed}</Button>
     </div>
   </div>;
   return <form className="application-editor-form" onSubmit={event => {
     event.preventDefault(); if (view.allowed.includes(permission)) review(true);
   }}>
-    {view.granted.length ? <><h3>Current grants</h3><ul aria-label="Current grants">{view.granted.map(value => <li key={value}>{value}</li>)}</ul></> :
-      <p>This role currently has no granted permissions.</p>}
-    <label htmlFor="role-permission">Permission</label>
-    <select id="role-permission" required value={permission} onChange={event => select(event.target.value)}>
-      <option value="">Select a permission</option>
-      {view.granted.length > 0 && <optgroup label="Granted — remove">{view.granted.map(value => <option key={value}>{value}</option>)}</optgroup>}
-      {available.length > 0 && <optgroup label="Available to restore">{available.map(value => <option key={value}>{value}</option>)}</optgroup>}
+    {view.granted.length ? <><h3>{permissions.current}</h3><ul aria-label={permissions.current}>{view.granted.map(value => <li key={value}>{value}</li>)}</ul></> :
+      <p>{permissions.none}</p>}
+    <label htmlFor="role-permission">{permissions.label}</label>
+    <p id="permission-help">{permissions.hint}</p>
+    <select aria-describedby="permission-help" id="role-permission" required value={permission} onChange={event => select(event.target.value)}>
+      <option value="">{permissions.choose}</option>
+      {view.granted.length > 0 && <optgroup label={permissions.removeGroup}>{view.granted.map(value => <option key={value}>{value}</option>)}</optgroup>}
+      {available.length > 0 && <optgroup label={permissions.restoreGroup}>{available.map(value => <option key={value}>{value}</option>)}</optgroup>}
     </select>
-    <div className="actions"><Button ref={trigger} type="submit" disabled={!permission}>Review change</Button></div>
+    <div className="actions"><Button ref={trigger} type="submit" disabled={!permission}>{permissions.review}</Button></div>
   </form>;
 }

@@ -13,6 +13,9 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 /// <summary>Exercises the hosted Roles editor, actual issuer form and cross-origin credential boundary on a genuinely authenticated browser.</summary>
 internal static class GovernedRoleBrowserJourney
 {
+    private const string Description = "aria-describedby", ReviewContext = "review-permission permission-target permission-effect";
+    private const string Effect = "#permission-effect", Pending = "Grants stay unchanged until you confirm at the issuer.";
+    private const string RoleTarget = "#permission-target", Editor = "#permissions-heading", Error = "permission-error", Choice = "#role-permission";
     private const string Roles = "Roles", Manage = "Manage permissions for Auditor", Permission = "Permission", Grant = "audit.read";
     private const string Back = "Back to roles", Href = "href";
     private const string Review = "Review change", CancelReview = "Cancel review", Continue = "Continue to issuer", Enter = "Enter";
@@ -60,6 +63,7 @@ internal static class GovernedRoleBrowserJourney
         await using var scope = environment.Issuer.Account.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var role = await db.Roles.SingleAsync(row => row.Name == GrantCases.Auditor, TestContext.Current.CancellationToken);
+        await Assertions.Expect(page.Locator(RoleTarget)).ToContainTextAsync(role.Id);
         role.ConcurrencyStamp = Guid.NewGuid().ToString();
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         var response = await page.RunAndWaitForResponseAsync(() => Button(page, Continue).PressAsync(Enter),
@@ -69,7 +73,12 @@ internal static class GovernedRoleBrowserJourney
         {
             Exact = true
         }).WaitForAsync();
+        await Assertions.Expect(Button(page, Continue)).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(Editor)).ToBeFocusedAsync();
+        await Assertions.Expect(page.Locator(Editor)).ToHaveAttributeAsync(Description, Error);
         await Button(page, Reload).PressAsync(Enter);
+        await Assertions.Expect(page.Locator(Choice)).ToHaveValueAsync(string.Empty);
+        await Assertions.Expect(Button(page, Review)).ToBeDisabledAsync();
     }
 
     /// <summary>Checks the immutable action summary before leaving the management origin.</summary>
@@ -81,6 +90,8 @@ internal static class GovernedRoleBrowserJourney
         }).SelectOptionAsync(Grant);
         await Button(page, Review).PressAsync(Enter);
         await Heading(page, heading).WaitForAsync();
+        await Assertions.Expect(Button(page, Continue)).ToHaveAttributeAsync(Description, ReviewContext);
+        await Assertions.Expect(page.Locator(Effect)).ToContainTextAsync(Pending);
     }
 
     /// <summary>Requires the issuer's configured origin and fixed confirmation path before interacting with credentials.</summary>
