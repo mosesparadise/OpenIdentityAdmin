@@ -80,3 +80,8 @@ for (const fixture of ['errors.clientId = "Invalid"', 'errors[field] = "Invalid"
   assert.throws(() => checkValidation(fixture), /Use a validation resource/);
 }
 checkValidation(await readFile(editor + 'input.ts', 'utf8'));
+
+for (const file of ['Collection/DirectorySearch', 'Users/UsersPanel', 'Users/UserTable', 'Users/ProfileEditor', 'Users/AccountAction', 'Users/DeletionEditor']) {
+  const path = 'Features/' + file + '.tsx';
+  checkText(path, await readFile(path, 'utf8'));
+}

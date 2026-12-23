@@ -13,6 +13,13 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 /// <summary>Exercises the actual shipped deletion and job views with a native disabled target and a separate production worker host.</summary>
 internal static class DeletionBrowserJourney
 {
+    private const string Description = "aria-describedby";
+    private const string ExpectedDescription = "deletion-confirm deletion-target deletion-effect";
+    private const string Target = "#deletion-target";
+    private const string KnownError = "#known-error";
+    private const string InvalidId = "bad/path";
+    private const string Invalid = "aria-invalid";
+    private const string TrueValue = "true";
     private const string UserId = "User ID", Review = "Review deletion", Continue = "Continue to confirmation", Cancel = "Cancel deletion";
     private const string Confirm = "Permanently delete account", Reload = "Reload deletion review", Status = "Check deletion job";
     private const string Back = "Back to users", Refresh = "Refresh job status", Enter = "Enter", Pending = "Pending", Completed = "Completed";
@@ -27,14 +34,9 @@ internal static class DeletionBrowserJourney
     {
         var target = DeletionWire.Path(id, direct: false);
         var job = target + DeletionWire.Job;
-        await Field(page).FillAsync(id);
+        await CorrectTargetAsync(page, id);
         await ObserveAsync(page, Review, HttpMethod.Get, target + DeletionWire.Review, HttpStatusCode.OK);
-        await Button(page, Continue).PressAsync(Enter);
-        await Assertions.Expect(Button(page, Cancel)).ToBeFocusedAsync();
-        await presentation(page);
-        await Button(page, Cancel).PressAsync(Enter);
-        await Assertions.Expect(Button(page, Continue)).ToBeFocusedAsync();
-        await Button(page, Continue).PressAsync(Enter);
+        await CheckConfirmationAsync(page, id, presentation);
         await UserDirectoryData.LockAsync(environment.Issuer.Account, id);
         await ObserveAsync(page, Confirm, HttpMethod.Delete, target, HttpStatusCode.PreconditionFailed);
         await Assertions.Expect(page.GetByRole(AriaRole.Alert)).ToHaveTextAsync(Stale);
@@ -67,6 +69,31 @@ internal static class DeletionBrowserJourney
         {
             Exact = true
         }).CountAsync());
+    }
+
+    /// <summary>Checks the linked target, safe initial focus and keyboard cancellation before confirming again.</summary>
+    private static async Task CheckConfirmationAsync(IPage page, string id, Func<IPage, Task> presentation)
+    {
+        await Button(page, Continue).PressAsync(Enter);
+        await Assertions.Expect(Button(page, Cancel)).ToBeFocusedAsync();
+        await Assertions.Expect(Button(page, Confirm)).ToHaveAttributeAsync(Description, ExpectedDescription);
+        await Assertions.Expect(page.Locator(Target)).ToContainTextAsync(id);
+        await presentation(page);
+        await Button(page, Cancel).PressAsync(Enter);
+        await Assertions.Expect(Button(page, Continue)).ToBeFocusedAsync();
+        await Button(page, Continue).PressAsync(Enter);
+    }
+
+    /// <summary>Requires actionable feedback for an invalid path segment before allowing a known-ID review.</summary>
+    private static async Task CorrectTargetAsync(IPage page, string id)
+    {
+        var error = page.Locator(KnownError);
+        await Field(page).FillAsync(InvalidId);
+        await Assertions.Expect(Field(page)).ToHaveAttributeAsync(Invalid, TrueValue);
+        await Assertions.Expect(error).ToBeVisibleAsync();
+        await Assertions.Expect(Button(page, Review)).ToBeDisabledAsync();
+        await Field(page).FillAsync(id);
+        await Assertions.Expect(error).ToBeHiddenAsync();
     }
 
     /// <summary>Starts real Worker composition and observes durable completion on a separate native context before a fresh browser read.</summary>

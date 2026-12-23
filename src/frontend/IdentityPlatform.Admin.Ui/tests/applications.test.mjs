@@ -214,6 +214,8 @@ test('Given_directory_views_When_rendered_Then_status_labels_and_rows_are_access
   for (const column of ['Username', 'User ID', 'Status', 'Delete']) assert.ok(rows.includes(`<th scope="col">${column}</th>`));
   assert.ok(rows.includes('<td>&lt;b&gt;literal&lt;/b&gt;</td>'));
   assert.ok(rows.includes('aria-label="Delete &lt;b&gt;literal&lt;/b&gt;"') && rows.includes('aria-label="Delete Mi.X_eD%"'));
+  assert.ok(rows.includes('id="directory-user-enabled-id">enabled-id</td>'));
+  assert.ok(rows.includes('aria-describedby="directory-user-enabled-id"'));
   assert.ok(!rows.includes('aria-label="Delete No route"'));
   assert.ok(rows.includes('<td>Disabled</td>') && rows.includes('<td>Enabled</td>'));
   for (const [kind, heading] of [['anonymous', 'Sign in to view users'], ['elapsed', 'Sign in to view users'],

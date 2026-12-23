@@ -1,3 +1,4 @@
+import { messages, directory } from "./english";
 import { DirectorySearch } from "../Collection/DirectorySearch";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
@@ -23,15 +24,11 @@ export function UsersWorkspace({ session, check }: { session: SessionState; chec
   const unavailable = session.kind === "unavailable";
   return <section className="applications-card" aria-busy={loading}>
     <div role="status"><h2>{loading ? messages.loading : unavailable ? messages.unavailable : messages.expired}</h2></div>
-    {unavailable && <Button secondary onClick={check}>Try again</Button>}
-    {!unavailable && !loading && <Button asChild><a href="/bff/login">Sign in</a></Button>}
+    {unavailable && <Button secondary onClick={check}>{directory.retry}</Button>}
+    {!unavailable && !loading && <Button asChild><a href="/bff/login">{directory.signIn}</a></Button>}
   </section>;
 }
 
-const messages = {
-  loading: "Loading users…", expired: "Sign in to view users",
-  forbidden: "User access is restricted", unavailable: "Users are unavailable"
-};
 
 type OpenDeletion = (id: string, mode: DeletionMode, origin: string) => void;
 
@@ -78,7 +75,7 @@ function UsersPanel({ expires, initialFocus, onDeletion }: { expires: number; in
   }, [state]);
   const ready = state.kind === "ready";
   const restricted = state.kind === "expired" || state.kind === "forbidden";
-  const title = !ready ? messages[state.kind] : state.items.length ? "User directory" : "No matching users";
+  const title = !ready ? messages[state.kind] : state.items.length ? directory.title : directory.empty;
 
   const review = (id: string, kind: AccountActionKind) => {
     returnFocus.current = ready ? (kind + "-user-") + encodeURIComponent(id) : "membership-user-id";
@@ -94,23 +91,24 @@ function UsersPanel({ expires, initialFocus, onDeletion }: { expires: number; in
   if (editor) return <ProfileEditor id={editor.id} expires={expires} finish={finish} />;
   return <section className="applications-card" aria-labelledby="user-state" aria-busy={state.kind === "loading"}>
     <div role="status" aria-atomic="true">{notice && <p>{notice}</p>}<h2 id="user-state" ref={heading} tabIndex={-1}>{title}</h2>
-      {ready && <p>Page {state.page} · {state.items.length} {state.items.length === 1 ? "user" : "users"}</p>}
+      {ready && <p>{directory.page} {state.page} · {state.items.length} {state.items.length === 1 ? directory.user : directory.users}</p>}
     </div>
-    {ready && <div className="actions"><Button id="create-user" onClick={() => open(null)}>Create user</Button></div>}
-    {!restricted && <DirectorySearch id="user" label="Username starts with" query={query} onSearch={reload} />}
+    {ready && !state.items.length && <p>{query.search ? directory.noMatches : directory.noUsers}</p>}
+    {ready && <div className="actions"><Button id="create-user" onClick={() => open(null)}>{directory.create}</Button></div>}
+    {!restricted && <DirectorySearch id="user" label={directory.prefix} query={query} onSearch={reload} />}
     {ready && state.items.length > 0 && <UserTable onDelete={id => onDeletion(id, "review", "delete-user-" + encodeURIComponent(id))} onClaims={openClaims} items={state.items} page={state.page} onEdit={open} onDisable={id => review(id, "disable")} onUnlock={id => review(id, "unlock")} onRecover={id => review(id, "recover")} onRoles={id => {
       returnFocus.current = "user-roles-" + encodeURIComponent(id); setNotice(""); setMembership(id);
     }} />}
     {ready && <div className="application-pagination"><div className="actions">
-      <Button secondary disabled={state.page === 1} onClick={() => reload({ ...query, page: state.page - 1 })}>Previous</Button>
-      <Button secondary disabled={!state.hasNextPage || state.page >= 10000} onClick={() => reload({ ...query, page: state.page + 1 })}>Next</Button>
+      <Button secondary disabled={state.page === 1} onClick={() => reload({ ...query, page: state.page - 1 })}>{directory.previous}</Button>
+      <Button secondary disabled={!state.hasNextPage || state.page >= 10000} onClick={() => reload({ ...query, page: state.page + 1 })}>{directory.next}</Button>
     </div></div>}
     {(ready || state.kind === "forbidden" || state.kind === "unavailable") && <KnownUser restricted={state.kind === "forbidden"} onDeletion={onDeletion} onClaims={openClaims} onDisable={id => review(id, "disable")} onUnlock={id => review(id, "unlock")} onRecover={id => review(id, "recover")} onOpen={id => {
       returnFocus.current = "membership-user-id"; setMembership(id);
     }} />}
     {state.kind !== "loading" && <div className="actions">
-      {state.kind === "expired" && <Button asChild><a href="/bff/login">Sign in</a></Button>}
-      <Button secondary onClick={() => reload(restricted ? { search: "", page: 1, pageSize: 25 } : query)}>{state.kind === "unavailable" ? "Try again" : "Reload users"}</Button>
+      {state.kind === "expired" && <Button asChild><a href="/bff/login">{directory.signIn}</a></Button>}
+      <Button secondary onClick={() => reload(restricted ? { search: "", page: 1, pageSize: 25 } : query)}>{state.kind === "unavailable" ? directory.retry : directory.reload}</Button>
     </div>}
   </section>;
 }
@@ -118,17 +116,22 @@ function UsersPanel({ expires, initialFocus, onDeletion }: { expires: number; in
 /** Opens a known account without requiring access to the user directory. */
 function KnownUser({ restricted, onDeletion, onClaims, onOpen, onDisable, onUnlock, onRecover }: { restricted: boolean; onDeletion: OpenDeletion; onClaims: (id: string) => void; onRecover: (id: string) => void; onUnlock: (id: string) => void; onOpen: (id: string) => void; onDisable: (id: string) => void }) {
   const [id, setId] = useState("");
-  return <form className="application-filters" aria-label="Known user ID" autoComplete="off" onSubmit={event => {
-    event.preventDefault(); if (addressableUser(id)) { if (restricted) onOpen(id); else onDeletion(id, "review", "membership-user-id"); }
+  const valid = addressableUser(id);
+  const invalid = id.length > 0 && !valid;
+  return <form className="application-filters" aria-label={directory.known} autoComplete="off" onSubmit={event => {
+    event.preventDefault(); if (valid) { if (restricted) onOpen(id); else onDeletion(id, "review", "membership-user-id"); }
   }}>
-    <div><label htmlFor="membership-user-id">User ID</label>
-      <input id="membership-user-id" value={id} maxLength={450} onChange={event => setId(event.target.value)} /></div>
-    {restricted && <><Button type="submit" disabled={!addressableUser(id)}>Manage roles</Button>
-    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onClaims(id)}>Manage claims</Button>
-    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onDisable(id)}>Disable account</Button>
-    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onUnlock(id)}>Unlock account</Button>
-    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onRecover(id)}>Request account recovery</Button></>}
-    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onDeletion(id, "review", "membership-user-id")}>Review deletion</Button>
-    <Button secondary type="button" disabled={!addressableUser(id)} onClick={() => onDeletion(id, "job", "membership-user-id")}>Check deletion job</Button>
+    <div><label htmlFor="membership-user-id">{directory.id}</label>
+      <input id="membership-user-id" value={id} maxLength={450} autoCapitalize="none" spellCheck={false}
+        aria-invalid={invalid} aria-describedby={invalid ? "known-help known-error" : "known-help"} onChange={event => setId(event.target.value)} />
+      <p id="known-help">{restricted ? directory.manageHint : directory.reviewHint}</p>
+      {invalid && <p id="known-error" className="field-error" role="alert">{directory.invalid}</p>}</div>
+    {restricted && <><Button type="submit" disabled={!valid}>{directory.roles}</Button>
+    <Button secondary type="button" disabled={!valid} onClick={() => onClaims(id)}>{directory.claims}</Button>
+    <Button secondary type="button" disabled={!valid} onClick={() => onDisable(id)}>{directory.disable}</Button>
+    <Button secondary type="button" disabled={!valid} onClick={() => onUnlock(id)}>{directory.unlock}</Button>
+    <Button secondary type="button" disabled={!valid} onClick={() => onRecover(id)}>{directory.recover}</Button></>}
+    <Button secondary type={restricted ? "button" : "submit"} disabled={!valid} onClick={restricted ? () => onDeletion(id, "review", "membership-user-id") : undefined}>{directory.review}</Button>
+    <Button secondary type="button" disabled={!valid} onClick={() => onDeletion(id, "job", "membership-user-id")}>{directory.check}</Button>
   </form>;
 }

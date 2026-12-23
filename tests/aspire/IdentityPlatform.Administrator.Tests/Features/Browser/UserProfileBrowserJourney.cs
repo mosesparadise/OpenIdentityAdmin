@@ -6,6 +6,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 /// <summary>Exercises the shipped ordinary-account forms using only the authenticated browser and same-origin BFF.</summary>
 internal static class UserProfileBrowserJourney
 {
+    private const string UsernameLink = "a[href='#user-profile-userName']";
     private const string Collection = "/bff/api/v1/users";
     private const string Username = "Username";
     private const string Email = "Email address";
@@ -39,7 +40,7 @@ internal static class UserProfileBrowserJourney
         {
             await presentation(page);
         }
-        await Field(page, Username).FillAsync(InitialName);
+        await CorrectUsernameAsync(page);
         Assert.Equal(string.Empty, await Field(page, Email).InputValueAsync());
         var created = await SubmitAsync(page, Create, HttpMethod.Post, collection, HttpStatusCode.Created);
         var initialVersion = await created.HeaderValueAsync(Version);
@@ -74,6 +75,20 @@ internal static class UserProfileBrowserJourney
         await DisableAsync(page, details.Url, presentation);
         await OpenAsync(page, collection, SavedName);
         return reloaded.Url;
+    }
+
+    /// <summary>Follows the keyboard error link and corrects the required name without a second focus jump.</summary>
+    private static async Task CorrectUsernameAsync(IPage page)
+    {
+        var field = Field(page, Username);
+        var summary = page.GetByRole(AriaRole.Alert);
+        await field.PressAsync(Enter);
+        await Assertions.Expect(summary).ToBeFocusedAsync();
+        await summary.Locator(UsernameLink).PressAsync(Enter);
+        await Assertions.Expect(field).ToBeFocusedAsync();
+        await field.FillAsync(InitialName);
+        await Assertions.Expect(summary).ToBeHiddenAsync();
+        await Assertions.Expect(field).ToBeFocusedAsync();
     }
 
     private const string Unlock = "Unlock ", ConfirmUnlock = "Confirm unlock", CancelUnlock = "Cancel unlock";

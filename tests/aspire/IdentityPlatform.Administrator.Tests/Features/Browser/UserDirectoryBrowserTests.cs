@@ -14,6 +14,12 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 [Trait("BrowserStory", "Accounts")]
 public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
 {
+    private const string Pending = "#user-pending";
+    private const string Filter = "#user-search";
+    private const string DraftMessage = "Search to apply";
+    private const string Clear = "Clear search";
+    private const string Enter = "Enter";
+    private const string DirectoryHeading = "#user-state";
     private const string Users = "Users";
     private const string UsersPath = "/users";
     private const string SignedIn = "You’re signed in";
@@ -58,7 +64,7 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
             await UserProfileBrowserJourney.RequireDeniedAsync(page, item);
             await SearchAsync(page, LiteralPrefix, HttpStatusCode.OK);
-            await RequireRowsAsync(page, ids[UserDirectoryData.Second]);
+            await CheckDraftAsync(page, ids[UserDirectoryData.Second]);
             await WorkspacePresentation.RequireStorageAsync(page);
             await GrantState.RemoveClaimAsync(account, GrantCases.Auditor, UserDirectoryData.ReadGrant);
             await SearchAsync(page, BroaderPrefix, HttpStatusCode.Forbidden);
@@ -103,6 +109,27 @@ public sealed class UserDirectoryBrowserTests(BootstrapFixture fixture)
             await WorkspacePresentation.RequireStateAsync(page);
         }
         await WorkspacePresentation.RequireStorageAsync(page);
+    }
+
+    /// <summary>Verifies pending input leaves the applied rows intact until a keyboard reset loads the unfiltered directory.</summary>
+    private static async Task CheckDraftAsync(IPage page, string disabledId)
+    {
+        const string draft = "draft-unsubmitted";
+        var pending = page.Locator(Pending);
+        var field = page.Locator(Filter);
+        await field.FillAsync(draft);
+        await Assertions.Expect(pending).ToContainTextAsync(DraftMessage);
+        await Assertions.Expect(pending).Not.ToContainTextAsync(draft);
+        await RequireRowsAsync(page, disabledId);
+        var clear = page.GetByRole(AriaRole.Button, new()
+        {
+            Name = Clear,
+            Exact = true
+        });
+        await RequireResponseAsync(page, () => clear.PressAsync(Enter), HttpStatusCode.OK);
+        await Assertions.Expect(page.Locator(DirectoryHeading)).ToBeFocusedAsync();
+        await Assertions.Expect(field).ToHaveValueAsync(string.Empty);
+        await Assertions.Expect(pending).ToBeEmptyAsync();
     }
 
     /// <summary>Checks visible status and native identity for the disabled account, including literal exclusion of its unrelated neighbour.</summary>
