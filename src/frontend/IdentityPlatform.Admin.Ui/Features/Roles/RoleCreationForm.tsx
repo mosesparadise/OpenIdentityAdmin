@@ -1,3 +1,4 @@
+import { creation } from "./english";
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "../../Components/Button";
@@ -18,7 +19,7 @@ export function RoleCreationForm({ expires, finish }: { expires: number; finish:
     const clear = () => {
       request.current?.abort();
       setName(""); setBusy(false);
-      setProblem(sent.current ? unknownOutcome : "The form was cleared. Open it again to create a role.");
+      setProblem(sent.current ? unknownOutcome : creation.cleared);
     };
     const checkDeadline = () => { if (Date.now() >= expires) clear(); };
     const unbind = bindLifecycle({ suspend: clear, checkDeadline }, window, document, flushSync);
@@ -34,22 +35,23 @@ export function RoleCreationForm({ expires, finish }: { expires: number; finish:
     setBusy(true);
     const error = await createRole(name, expires, owner.signal, () => { sent.current = true; });
     if (owner.signal.aborted) return;
-    if (!error) { finish("Role created."); return; }
+    if (!error) { finish(creation.created); return; }
     setName(""); setBusy(false); setProblem(error);
   }
   return <section className="applications-card application-editor" aria-labelledby="role-create-heading" aria-busy={busy}>
-    <h2 id="role-create-heading" tabIndex={-1} ref={heading}>{problem ? "Role creation" : "Create role"}</h2>
-    {problem ? <><p role="alert">{problem}</p><Button secondary onClick={() => finish()}>Back to roles</Button></> :
+    <h2 id="role-create-heading" tabIndex={-1} ref={heading}>{problem ? creation.title : creation.create}</h2>
+    {problem ? <><p role="alert">{problem}</p><Button secondary onClick={() => finish()}>{creation.back}</Button></> :
       <form className="application-editor-form" noValidate autoComplete="off" onSubmit={event => { event.preventDefault(); void submit(); }}>
-        <p>A new custom role starts with no members or permissions.</p>
-        <div><label htmlFor="new-role-name">Role name</label>
+        <p>{creation.description}</p>
+        <div><label htmlFor="new-role-name">{creation.name}</label>
           <input id="new-role-name" ref={field} required maxLength={256} value={name} disabled={busy}
-            aria-invalid={invalid} aria-describedby={invalid ? "role-name-error" : undefined}
-            onChange={event => { setInvalid(false); setName(event.target.value); }} />
-          {invalid && <p className="field-error" id="role-name-error" role="alert">Enter a role name without leading or trailing whitespace or control characters.</p>}
+            aria-invalid={invalid} aria-describedby={invalid ? "role-name-help role-name-error" : "role-name-help"}
+            onChange={event => { setName(event.target.value); if (invalid) setInvalid(!validText(event.target.value, 256)); }} />
+          <p id="role-name-help">{creation.hint}</p>
+          {invalid && <p className="field-error" id="role-name-error" role="alert">{creation.invalid}</p>}
         </div>
-        <div className="actions"><Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create role"}</Button>
-          <Button secondary type="button" disabled={busy} onClick={() => finish()}>Cancel</Button></div>
+        <div className="actions"><Button type="submit" disabled={busy}>{busy ? creation.busy : creation.create}</Button>
+          <Button secondary type="button" disabled={busy} onClick={() => finish()}>{creation.cancel}</Button></div>
       </form>}
   </section>;
 }

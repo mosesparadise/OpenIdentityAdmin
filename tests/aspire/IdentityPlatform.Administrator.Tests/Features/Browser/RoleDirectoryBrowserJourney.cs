@@ -34,15 +34,7 @@ internal static class RoleDirectoryBrowserJourney
             Name = Create,
             Exact = true
         });
-        await submit.ClickAsync();
-        await page.GetByRole(AriaRole.Alert).Filter(new()
-        {
-            HasText = Invalid
-        }).WaitForAsync();
-        await page.GetByLabel(RoleName, new()
-        {
-            Exact = true
-        }).FillAsync(Sample);
+        await CorrectNameAsync(page, submit);
         var response = await page.RunAndWaitForResponseAsync(() => submit.ClickAsync(),
             item => new Uri(item.Url).AbsolutePath == Collection && item.Request.Method == HttpMethod.Post.Method);
         Assert.Equal(allowed ? (int)HttpStatusCode.Created : (int)HttpStatusCode.Forbidden, response.Status);
@@ -58,6 +50,29 @@ internal static class RoleDirectoryBrowserJourney
             return null;
         }
         return await FindCreatedAsync(page);
+    }
+
+    private const string Padded = " Reporting team", Description = "aria-describedby", Feedback = "role-name-help role-name-error";
+
+    /// <summary>Checks the linked error remains while the name is invalid and focus stays in the corrected field.</summary>
+    private static async Task CorrectNameAsync(IPage page, ILocator submit)
+    {
+        var field = page.GetByLabel(RoleName, new()
+        {
+            Exact = true
+        });
+        var error = page.GetByRole(AriaRole.Alert).Filter(new()
+        {
+            HasText = Invalid
+        });
+        await submit.PressAsync(Enter);
+        await Assertions.Expect(field).ToBeFocusedAsync();
+        await Assertions.Expect(field).ToHaveAttributeAsync(Description, Feedback);
+        await field.FillAsync(Padded);
+        await Assertions.Expect(error).ToBeVisibleAsync();
+        await field.FillAsync(Sample);
+        await Assertions.Expect(error).ToBeHiddenAsync();
+        await Assertions.Expect(field).ToBeFocusedAsync();
     }
 
     /// <summary>Distinguish the directory action from the identically named submit control.</summary>

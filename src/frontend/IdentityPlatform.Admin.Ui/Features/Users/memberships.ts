@@ -10,12 +10,13 @@ type Role = components["schemas"]["AssignedRole"];
 export type Membership = { roles: Role[]; tag: string; expires: number };
 const removalRoute = "/bff/api/v1/users/{id}/roles/removals";
 const route = "/bff/api/v1/users/{id}/roles";
+export const membershipLimit = 64;
 export const unknownOutcome = "The membership change could not be confirmed. Reload memberships before trying again.";
 
 /** Accepts only the selected user's full ordered role set, a strong validator and a live bounded deadline. */
 export function observeMembership(id: string, data: unknown, tag: string | null, now: number): Membership | null {
   if (!object(data, ["userId", "roles", "expiresAt"]) || data.userId !== id || !addressableUser(id) ||
-      !tag || !/^"[a-f0-9]{64}"$/u.test(tag) || !Array.isArray(data.roles) || data.roles.length > 64) return null;
+      !tag || !/^"[a-f0-9]{64}"$/u.test(tag) || !Array.isArray(data.roles) || data.roles.length > membershipLimit) return null;
   const expires = utc(data.expiresAt);
   if (!(expires > now && expires <= now + 300_000)) return null;
   const roles: Role[] = [];

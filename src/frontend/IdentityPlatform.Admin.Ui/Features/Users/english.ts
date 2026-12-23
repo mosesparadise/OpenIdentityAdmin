@@ -162,3 +162,53 @@ export const problems = {
 } as const;
 
 export const labels = { pending: "Pending", completed: "Completed", "intervention-required": "Intervention required" };
+
+export const membership = {
+  expired: "The membership view has expired. Reload to continue.",
+  cleared: "The membership view was cleared.",
+  limit: "This account has reached its role limit. Remove a role before assigning another.",
+  removed: "Role removed.",
+  added: "Role assigned.",
+  heading: "Role memberships",
+  id: "User ID",
+  assigned: "Assigned roles",
+  remove: "Remove",
+  empty: "No roles assigned.",
+  fromUser: ") from this user?",
+  removing: "Removing…",
+  confirm: "Confirm removal",
+  cancel: "Cancel removal",
+  custom: "Custom role ID",
+  help: "Use the ID of a custom role from the Roles directory.",
+  invalid: "Enter an existing role ID that is not already assigned.",
+  assigning: "Assigning…",
+  assign: "Assign role",
+  loading: "Loading memberships…",
+  reload: "Reload memberships",
+  back: "Back to users"
+} as const;
+
+export const claims = {
+  expired: "The claims view has expired. Reload to continue.",
+  cleared: "The claims view was cleared. Reload to continue.",
+  added: "Claim assigned.",
+  exhausted: "All values for this type are assigned. Choose another claim type.",
+  heading: "User claims",
+  assigned: "Assigned claims",
+  empty: "No claims assigned from this catalogue.",
+  unconfigured: "No claim types are configured.",
+  limit: "The account has reached its claim assignment limit.",
+  loading: "Loading claims…",
+  reload: "Reload claims",
+  back: "Back to users",
+  assign: "Assign",
+  to: "to",
+  cancel: "Cancel assignment",
+  saving: "Assigning…",
+  confirm: "Confirm assignment",
+  type: "Claim type",
+  chooseType: "Select a claim type",
+  value: "Claim value",
+  chooseValue: "Select a claim value",
+  review: "Review assignment"
+} as const;

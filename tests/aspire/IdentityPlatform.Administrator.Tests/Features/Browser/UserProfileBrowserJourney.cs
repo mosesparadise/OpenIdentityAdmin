@@ -181,6 +181,28 @@ internal static class UserProfileBrowserJourney
 
     private const string Confirm = "Confirm removal", CancelRemoval = "Cancel removal", NoRoles = "No roles assigned.", Removal = "/removals";
 
+    private const string MembershipError = "#membership-error", Description = "aria-describedby", MembershipFeedback = "membership-help membership-error";
+
+    /// <summary>Rejects a duplicate role locally without retaining the success notice or submitting another assignment.</summary>
+    private static async Task DuplicateRoleAsync(IPage page, string roleId, string target)
+    {
+        var posted = false;
+        EventHandler<IRequest> observe = (_, request) => posted |= request.Method == HttpMethod.Post.Method && request.Url == target;
+        page.Request += observe;
+        try
+        {
+            var field = Field(page, RoleLabel);
+            await field.FillAsync(roleId);
+            await Button(page, AddRole).PressAsync(Enter);
+            await Assertions.Expect(field).ToBeFocusedAsync();
+            await Assertions.Expect(field).ToHaveAttributeAsync(Description, MembershipFeedback);
+            await Assertions.Expect(page.Locator(MembershipError)).ToBeVisibleAsync();
+            await Assertions.Expect(page.GetByText(Assigned)).ToBeHiddenAsync();
+            Assert.False(posted);
+        }
+        finally { page.Request -= observe; }
+    }
+
     /// <summary>Adds a role from the user's membership editor and rereads the persisted membership after navigating away.</summary>
     private static async Task MembershipAsync(IPage page, string roleId, string userUrl)
     {
@@ -193,6 +215,7 @@ internal static class UserProfileBrowserJourney
         {
             Exact = true
         }).WaitForAsync();
+        await DuplicateRoleAsync(page, roleId, userUrl + Memberships);
         await Button(page, Back).ClickAsync();
         await Button(page, Manage + SavedName).ClickAsync();
         var row = page.GetByRole(AriaRole.List, new()
