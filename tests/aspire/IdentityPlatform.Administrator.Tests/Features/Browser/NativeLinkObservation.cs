@@ -4,8 +4,8 @@ using Microsoft.Playwright;
 
 namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 
-/// <summary>Retains only finite navigation facts around the unchanged native acknowledgement, never URLs, cookie values or error text.</summary>
-internal sealed class EnrollmentNavigationObservation : IDisposable
+/// <summary>Retains only finite navigation facts around one native link activation, never URLs, cookie values or error text.</summary>
+internal sealed class NativeLinkObservation : IDisposable
 {
     private const string SecurityHeading = "Account security";
     private const int SuccessfulResponse = 200;
@@ -14,10 +14,11 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
     private const string SessionCookie = "__Host-identity-administrator";
     private const string Href = "href";
     private const string Root = "/";
-    private static readonly CompositeFormat Report = CompositeFormat.Parse("enrollment-ack requests={0} responses={1} status={2} failures={3} committed={4} dom={5} loaded={6} final-target={7}");
+    private static readonly CompositeFormat Report = CompositeFormat.Parse("native-link requests={0} responses={1} status={2} failures={3} committed={4} dom={5} loaded={6} final-target={7}");
     private readonly IPage page;
     private readonly Uri target;
     private int requests;
+    private bool requestedByGet;
     private int responses;
     private int status;
     private int failures;
@@ -26,7 +27,7 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
     private bool loaded;
 
     /// <summary>Attaches synchronous scalar observers before the original single browser action.</summary>
-    private EnrollmentNavigationObservation(IPage page, Uri target)
+    private NativeLinkObservation(IPage page, Uri target)
     {
         this.page = page;
         this.target = target;
@@ -38,8 +39,18 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
         page.Load += Loaded;
     }
 
-    /// <summary>Checks the actual link and applicable cookie scope privately, then arms observers without issuing another request.</summary>
-    internal static async Task<EnrollmentNavigationObservation> StartAsync(IPage page, Uri target, string linkName)
+    /// <summary>Preserves the authenticated recovery-code acknowledgement's protected cookie check.</summary>
+    internal static async Task FollowSecurityAsync(IPage page, Uri target, string linkName, Func<ILocator, Task> activate)
+    {
+        var cookies = (await page.Context.CookiesAsync([target.AbsoluteUri])).Where(cookie => cookie.Name == SessionCookie).ToArray();
+        var cookiesCount = cookies.Length;
+        Assert.Equal(1, cookiesCount);
+        Assert.True(cookies[0].Domain == target.Host && cookies[0].Path == Root && cookies[0].HttpOnly && cookies[0].Secure);
+        await FollowAsync(page, target, linkName, SecurityHeading, activate);
+    }
+
+    /// <summary>Arms the exact destination observer before a single keyboard or pointer action.</summary>
+    internal static async Task FollowAsync(IPage page, Uri target, string linkName, string heading, Func<ILocator, Task> activate)
     {
         var link = page.GetByRole(AriaRole.Link, new()
         {
@@ -49,11 +60,9 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
         Assert.Equal(1, await link.CountAsync());
         Assert.True(Uri.TryCreate(new Uri(page.Url), await link.GetAttributeAsync(Href), out var destination) &&
             string.Equals(destination.AbsoluteUri, target.AbsoluteUri, StringComparison.Ordinal));
-        var cookies = (await page.Context.CookiesAsync([target.AbsoluteUri])).Where(cookie => cookie.Name == SessionCookie).ToArray();
-        var cookiesCount = cookies.Length;
-        Assert.Equal(1, cookiesCount);
-        Assert.True(cookies[0].Domain == target.Host && cookies[0].Path == Root && cookies[0].HttpOnly && cookies[0].Secure);
-        return new(page, target);
+        using var navigation = new NativeLinkObservation(page, target);
+        await activate(link);
+        await navigation.RequirePageAsync(heading, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Matches only the exact expected main-document navigation while retaining no request objects.</summary>
@@ -68,6 +77,7 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
         if (Matches(request))
         {
             requests++;
+            requestedByGet = request.Method == HttpMethod.Get.Method;
         }
     }
 
@@ -118,18 +128,19 @@ internal sealed class EnrollmentNavigationObservation : IDisposable
         }
     }
 
-    /// <summary>Joins the load observation armed before the click, then verifies the actual document, response and exact location.</summary>
-    internal async Task RequireSecurityPageAsync(CancellationToken token)
+    /// <summary>Joins the load observation armed before activation, then verifies the actual document, response and exact location.</summary>
+    private async Task RequirePageAsync(string heading, CancellationToken token)
     {
         await targetLoaded.Task.WaitAsync(NavigationTimeout, token);
         Assert.Equal(1, requests);
+        Assert.True(requestedByGet);
         Assert.Equal(1, responses);
         Assert.Equal(SuccessfulResponse, status);
         Assert.Equal(0, failures);
         Assert.True(committed && dom && loaded && Matches(page.Url));
         await page.GetByRole(AriaRole.Heading, new()
         {
-            Name = SecurityHeading,
+            Name = heading,
             Exact = true
         }).WaitForAsync();
     }

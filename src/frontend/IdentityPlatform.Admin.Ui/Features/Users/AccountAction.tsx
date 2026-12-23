@@ -1,3 +1,4 @@
+import { actionText } from "./english";
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "../../Components/Button";
@@ -25,7 +26,7 @@ export function AccountAction({ id, expires, finish, kind }: { id: string; kind:
     show(null); choose(""); reject(""); busy(false);
     function clear() {
       request.abort(); clearTimeout(timer); show(null); choose(""); busy(false);
-      reject(sent.current ? (recover ? unknownRecovery : unlock ? unknownUnlock : unknownOutcome) : "The account view was cleared. Reload its current status.");
+      reject(sent.current ? (recover ? unknownRecovery : unlock ? unknownUnlock : unknownOutcome) : actionText.cleared);
     }
     const checkDeadline = () => { if (Date.now() >= deadline.current) clear(); };
     const unbind = bindLifecycle({ suspend: clear, checkDeadline }, window, document, flushSync);
@@ -50,24 +51,23 @@ export function AccountAction({ id, expires, finish, kind }: { id: string; kind:
     const result = await accountStatus(id, deadline.current, request.signal, { reason: reason || undefined, original: view, onSend: () => { sent.current = true; } }, kind);
     if (request.signal.aborted) return;
     if (typeof result === "string") { show(null); choose(""); busy(false); reject(result); }
-    else finish(recover ? "Recovery request received." : unlock ? "Sign-in lock cleared." : "Account disabled.");
+    else finish(recover ? actionText.sent : unlock ? actionText.unlocked : actionText.done);
   }
   return <section className="applications-card application-editor" aria-labelledby="account-action-title" aria-busy={!problem && (!view || saving)}>
-    <h2 ref={heading} tabIndex={-1} id="account-action-title">{recover ? "Request account recovery" : unlock ? "Unlock account" : "Disable account"}</h2>
+    <h2 ref={heading} tabIndex={-1} id="account-action-title">{recover ? actionText.recover : unlock ? actionText.unlock : actionText.disable}</h2>
     {problem ? <p role="alert">{problem}</p> : view ? <>
-      <p>{view.userName} · <span className="application-client-id">{id}</span></p>
+      <p id="account-target"><bdi>{view.userName}</bdi> · <span className="application-client-id">{id}</span></p>
       {eligible ? <form className="application-editor-form" onSubmit={event => { event.preventDefault(); void confirm(); }}>
-        {recover ? <p>The issuer can send recovery instructions to the account holder’s verified email. Sending this request keeps existing access active. Completing the reset ends issuer sessions and revokes existing grants and revocable tokens.</p> : unlock ? <p>This account is locked after failed sign-in attempts. Clearing the lock allows sign-in again. Existing sessions that are still valid can resume.</p> : <><p>Sign-in and token renewal will stop. Local sessions and active grants will be revoked.
-          APIs that validate tokens offline may accept an existing access token until it expires, plus their allowed clock skew.</p>
-        <label htmlFor="disable-reason">Reason for disablement</label>
+        {recover ? <p id="account-effect">{actionText.recoveryEffect}</p> : unlock ? <p id="account-effect">{actionText.unlockEffect}</p> : <><p id="account-effect">{actionText.disableEffect}</p>
+        <label htmlFor="disable-reason">{actionText.reason}</label>
         <select id="disable-reason" required disabled={saving} value={reason} onChange={event => {
           const next = event.target.value; choose(next === "offboarding" || next === "security" ? next : "");
-        }}><option value="">Select a reason</option><option value="offboarding">Offboarding</option><option value="security">Security</option></select></>}
-        <div className="actions"><Button type="submit" disabled={(disable && !reason) || saving}>{recover ? (saving ? "Requesting…" : "Confirm recovery request") : unlock ? (saving ? "Unlocking…" : "Confirm unlock") : (saving ? "Disabling…" : "Confirm disablement")}</Button>
-          <Button secondary type="button" disabled={saving} onClick={() => finish()}>{recover ? "Cancel recovery request" : unlock ? "Cancel unlock" : "Cancel disablement"}</Button></div>
-      </form> : <p role="status">{!view.enabled ? "This account is already disabled." : "This account has no active sign-in lock."}</p>}
-    </> : <p role="status">Loading account status…</p>}
-    {problem && <Button onClick={() => reload(value => value + 1)}>Reload account status</Button>}
-    {(!eligible || problem) && <Button secondary onClick={() => finish()}>Back to users</Button>}
+        }}><option value="">{actionText.choose}</option><option value="offboarding">{actionText.offboarding}</option><option value="security">{actionText.security}</option></select></>}
+        <div className="actions"><Button type="submit" aria-describedby="account-target account-effect" disabled={(disable && !reason) || saving}>{recover ? (saving ? actionText.requesting : actionText.confirmRequest) : unlock ? (saving ? actionText.unlocking : actionText.confirmUnlock) : (saving ? actionText.disabling : actionText.confirmDisable)}</Button>
+          <Button secondary type="button" disabled={saving} onClick={() => finish()}>{recover ? actionText.cancelRequest : unlock ? actionText.cancelUnlock : actionText.cancelDisable}</Button></div>
+      </form> : <p role="status">{!view.enabled ? actionText.disabled : actionText.noLock}</p>}
+    </> : <p role="status">{actionText.loading}</p>}
+    {problem && <Button onClick={() => reload(value => value + 1)}>{actionText.reload}</Button>}
+    {(!eligible || problem) && <Button secondary onClick={() => finish()}>{actionText.back}</Button>}
   </section>;
 }
