@@ -59,6 +59,9 @@ test('Given expiry alerts When reviewing Then distinguish active risk from histo
   assert.equal(summary.expiring, 1);
   const staged = make("Signing", 6, { role: "Staged", notBefore: at + 1, notAfter: at + day }, "NotYetValid");
   assert.equal(alerts([staged], at).expiring, 1);
+  assert.deepEqual(matching([staged], { ...all, validity: 'Expiring' }), []);
+  assert.deepEqual(matching([staged], { ...all, validity: 'NotYetValid' }), [staged]);
+  assert.equal(alerts([staged], at + day).expiring, 0);
   assert.match(summary.guidance, /active certificates/);
   assert.match(alerts([items[4]], at).guidance, /retention/);
   assert.match(alerts([items[0]], at).guidance, /No expiry alerts/);
