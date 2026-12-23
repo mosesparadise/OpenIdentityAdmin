@@ -14,6 +14,8 @@ internal static class AuditReportJourney
     private const string Selection = "Selected events (26)", Single = "Selected events (1)", Complete = "All matches (26)";
     private const string Action = "Action", Search = "Search", Choose = "Events by action", Updated = "UserProfileUpdated";
     private const string More = "Show more events", ReportRows = "ol[aria-label='Audit events'] > li";
+    private const string Pressed = "aria-pressed", Yes = "true", No = "false", Heading = "#audit-results";
+    private const string Revealed = "#audit-event-10", DownloadScope = "#download-scope", Excluded = "Older matches outside the latest 100 events are excluded.";
     private const int Expanded = 20;
     private const string Limit = "Latest 100 matches. More events exist.", Subset = "Selected events (75)";
     private const string Json = "Download JSON", Csv = "Download CSV", JsonFile = "audit-events.json", CsvFile = "audit-events.csv";
@@ -47,20 +49,24 @@ internal static class AuditReportJourney
             Name = Open
         }).PressAsync(Enter);
         await Assertions.Expect(page.GetByText(Complete)).ToBeVisibleAsync();
-        await page.Locator(Days).First.ClickAsync();
-        await Assertions.Expect(page.GetByText(Single)).ToBeVisibleAsync();
+        var day = page.Locator(Days).First;
+        await day.PressAsync(Enter);
+        await Assertions.Expect(day).ToHaveAttributeAsync(Pressed, Yes);
+        await Assertions.Expect(page.GetByText(Single)).ToBeFocusedAsync();
         await presentation(page);
         await page.GetByRole(AriaRole.Button, new()
         {
             Name = TraceRelated
         }).PressAsync(Enter);
-        await Assertions.Expect(page.GetByText(Selection)).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText(Selection)).ToBeFocusedAsync();
+        await Assertions.Expect(day).ToHaveAttributeAsync(Pressed, No);
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new()
         {
             Name = Trace
         }).First).ToBeVisibleAsync();
         await ClickAsync(page, Reset);
         await ClickAsync(page, Close);
+        await Assertions.Expect(page.Locator(Heading)).ToBeFocusedAsync();
     }
 
     /// <summary>Confirm the ceiling and compare the selected rows, including null redacted identifiers, in both file formats.</summary>
@@ -78,7 +84,9 @@ internal static class AuditReportJourney
         await choice.SelectOptionAsync(Updated);
         await Assertions.Expect(choice).ToBeFocusedAsync();
         await Assertions.Expect(page.GetByText(Subset)).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(DownloadScope)).ToContainTextAsync(Excluded);
         await ClickAsync(page, More);
+        await Assertions.Expect(page.Locator(Revealed)).ToBeFocusedAsync();
         await Assertions.Expect(page.Locator(ReportRows)).ToHaveCountAsync(Expanded);
         using var document = JsonDocument.Parse(await DownloadAsync(page, Json, JsonFile));
         var root = document.RootElement;
@@ -131,6 +139,16 @@ internal static class AuditReportJourney
             await ClickAsync(page, Json);
             await Assertions.Expect(page.GetByText(Denied)).ToBeVisibleAsync();
             await Assertions.Expect(page.GetByText(Subset)).ToHaveCountAsync(0);
+            await Assertions.Expect(page.Locator(Heading)).ToBeFocusedAsync();
+            await Assertions.Expect(page.Locator(DownloadScope)).ToHaveCountAsync(0);
+            await Assertions.Expect(page.GetByRole(AriaRole.Button, new()
+            {
+                Name = Json
+            })).ToHaveCountAsync(0);
+            await Assertions.Expect(page.GetByRole(AriaRole.Button, new()
+            {
+                Name = Csv
+            })).ToHaveCountAsync(0);
             Assert.False(saved);
         }
         finally

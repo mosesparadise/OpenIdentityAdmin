@@ -41,7 +41,7 @@ for (const fixture of ['<optgroup label="Granted"/>', '<input placeholder="Examp
   assert.throws(() => checkText('fixture.tsx', fixture), /needs an English resource/);
 }
 checkText('fixture.tsx', '<a href="/session" aria-current={here ? "page" : undefined}>{copy.session}</a>');
-for (const folder of ['Features/Access', 'Features/Applications/Editor/Grants', 'Features/Roles', 'Features/Users', 'Features/Collection', 'Features/Shell', 'Features/Session', 'Features/Catalogue', 'Features/Applications/Editor/Scopes']) {
+for (const folder of ['Features/Audit', 'Features/Access', 'Features/Applications/Editor/Grants', 'Features/Roles', 'Features/Users', 'Features/Collection', 'Features/Shell', 'Features/Session', 'Features/Catalogue', 'Features/Applications/Editor/Scopes']) {
   for (const file of await readdir(folder, { recursive: true })) {
     if (!file.endsWith('.tsx')) continue;
     const path = folder + '/' + file;
