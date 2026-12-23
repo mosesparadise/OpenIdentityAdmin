@@ -1,58 +1,63 @@
+import { useRef, useState } from "react";
+import { identifier } from "../Audit/client";
+import { inspection, states, guidance, reasons } from "./english";
 import { Button } from "../../Components/Button";
-import { type Issue, type Query, reasons } from "./client";
+import type { Item, Query } from "./client";
 
-const states: [NonNullable<Query["state"]>, string][] = [
-  ["open", "Open findings"], ["resolved", "Resolved history"], ["unevaluated", "Not checked"],
-  ["interrupted", "Interrupted"], ["running", "In progress"], ["clean", "No open findings"], ["retired", "Retired"]
-];
 const rules: NonNullable<Query["rule"]>[] = ["UnsafeRedirect", "MissingPkce", "InvalidScopeReference", "ExpiredCredential", "ExcessiveTokenLifetime"];
 export const stamp = (time: number) => new Date(time * 1000).toISOString().replace("T", " ").replace(".000Z", " UTC");
 
-export function Filters({ apply, edit }: { apply: (query: Query) => void; edit: () => void }) {
-  return <form className="application-filters audit-filters" autoComplete="off" onChange={edit} onSubmit={event => {
+export function Filters({ apply, edit }: { apply: (query: Query) => void; edit: (invalid: boolean) => void }) {
+  const field = useRef<HTMLInputElement>(null);
+  const [invalid, flag] = useState(false);
+  const application = () => field.current?.value.trim().toLowerCase() || undefined;
+  function malformed() {
+    const value = application();
+    return value !== undefined && !identifier(value);
+  }
+  return <form className="application-filters audit-filters" autoComplete="off" onChange={() => {
+    const error = invalid && malformed();
+    flag(error); edit(error);
+  }} onReset={() => { flag(false); apply({}); }} onSubmit={event => {
     event.preventDefault();
+    if (malformed()) { flag(true); edit(true); field.current?.focus(); return; }
     const fields = new FormData(event.currentTarget);
-    apply({ application: String(fields.get("application")).trim().toLowerCase() || undefined,
+    apply({ application: application(),
       state: states.find(([value]) => value === fields.get("state"))?.[0],
       rule: rules.find(value => value === fields.get("rule")) });
   }}>
-    <div><label htmlFor="application">Application ID</label>
-      <input id="application" name="application" placeholder="All applications" spellCheck={false} /></div>
-    <div><label htmlFor="state">Health status</label><select id="state" name="state">
-      <option value="">All statuses</option>{states.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+    <div><label htmlFor="application">{inspection.id}</label>
+      <input ref={field} id="application" name="application" placeholder={inspection.all} spellCheck={false}
+        aria-invalid={invalid} aria-describedby={invalid ? "application-help application-error" : "application-help"} />
+      <p id="application-help">{inspection.hint}</p>
+      {invalid && <p id="application-error" role="alert">{inspection.invalid}</p>}</div>
+    <div><label htmlFor="state">{inspection.status}</label><select id="state" name="state">
+      <option value="">{inspection.statuses}</option>{states.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></div>
-    <div><label htmlFor="rule">Rule history</label><select id="rule" name="rule">
-      <option value="">All rules</option>{rules.map(value => <option key={value} value={value}>
-        {value === "ExcessiveTokenLifetime" ? "Token lifetime" : reasons[value]}</option>)}
+    <div><label htmlFor="rule">{inspection.rule}</label><select id="rule" name="rule">
+      <option value="">{inspection.rules}</option>{rules.map(value => <option key={value} value={value}>
+        {value === "ExcessiveTokenLifetime" ? inspection.lifetime : reasons[value]}</option>)}
     </select></div>
-    <div className="actions"><Button type="submit">Apply filters</Button>
-      <Button type="reset" secondary onClick={() => apply({})}>Clear filters</Button></div>
+    <div className="actions"><Button type="submit">{inspection.apply}</Button>
+      <Button type="reset" secondary>{inspection.clear}</Button></div>
   </form>;
 }
 
-const guidance: Record<Issue["reason"], string> = {
-  UnsafeRedirect: "Review the sign-in and sign-out redirect addresses.",
-  MissingPkce: "Require proof key for code exchange for this client.",
-  InvalidScopeReference: "Review assigned scopes and their availability.",
-  ExpiredCredential: "Replace the expired credential through the approved application workflow.",
-  ExcessiveTokenLifetime: "Review token lifetimes against the issuer limits.",
-  InvalidTokenLifetime: "Check the format and duration of the configured token lifetimes."
-};
-
-export function History({ issues }: { issues: Issue[] }) {
+export function History({ item }: { item: Item }) {
+  const { issues, retired } = item;
   if (!issues.length) return null;
   return <details className="health-history">
-    <summary>Finding history ({issues.length})</summary>
+    <summary aria-describedby={"health-id-" + item.applicationId}>{inspection.history}{issues.length})</summary>
     {issues.map(issue => <section key={issue.reason}>
-      <h4>{reasons[issue.reason]} · {issue.resolvedAt === null ? "Open" : "Resolved"}</h4>
-      {issue.resolvedAt === null && <p>{guidance[issue.reason]}</p>}
+      <h4>{reasons[issue.reason]} · {issue.resolvedAt !== null ? inspection.resolved : retired ? inspection.archived : inspection.open}</h4>
+      {!retired && issue.resolvedAt === null && <p>{guidance[issue.reason]}</p>}
       <dl>
-        <dt>Rule version</dt><dd>{issue.version}</dd>
-        <dt>Occurrences</dt><dd>{issue.occurrences}</dd>
-        <dt>First seen</dt><dd>{stamp(issue.firstSeenAt)}</dd>
-        <dt>Last opened</dt><dd>{stamp(issue.openedAt)}</dd>
-        <dt>Last seen</dt><dd>{stamp(issue.lastSeenAt)}</dd>
-        {issue.resolvedAt !== null && <><dt>Resolved</dt><dd>{stamp(issue.resolvedAt)}</dd></>}
+        <dt>{inspection.version}</dt><dd>{issue.version}</dd>
+        <dt>{inspection.occurrences}</dt><dd>{issue.occurrences}</dd>
+        <dt>{inspection.first}</dt><dd>{stamp(issue.firstSeenAt)}</dd>
+        <dt>{inspection.opened}</dt><dd>{stamp(issue.openedAt)}</dd>
+        <dt>{inspection.last}</dt><dd>{stamp(issue.lastSeenAt)}</dd>
+        {issue.resolvedAt !== null && <><dt>{inspection.resolved}</dt><dd>{stamp(issue.resolvedAt)}</dd></>}
       </dl>
     </section>)}
   </details>;

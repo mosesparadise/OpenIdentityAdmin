@@ -11,6 +11,10 @@ namespace IdentityPlatform.Administrator.Tests.Features.Browser;
 /// <summary>Verify the shipped configuration dashboard against a new device application under changing persisted authority.</summary>
 internal static class DashboardBrowserJourney
 {
+    private const string Invalid = "private-canary", Description = "aria-describedby", Feedback = "application-help application-error";
+    private const string Error = "#application-error", Clean = "No open findings", Results = "#health-results";
+    private const string Cancel = "Cancel", Label = "check-", Context = "-description", Impact = "Run all five rules";
+    private const string ReadOnly = "Your current access allows viewing results only.";
     private const string Dashboard = "/configuration-health", Check = "Check now for ", Confirm = "Confirm check";
     private const string Enter = "Enter", Escape = "Escape", Post = "POST", Evaluation = "/evaluations", Csrf = "X-CSRF-TOKEN";
     private const string Rows = ".health li", Application = "Application ID", Filter = "Apply filters", History = ".health-history summary";
@@ -51,6 +55,7 @@ internal static class DashboardBrowserJourney
         })).ToBeVisibleAsync();
         await GrantState.SetMembershipsAsync(account, GrantCases.Auditor);
         await OpenAsync(page, url, id, id);
+        await Assertions.Expect(page.GetByText(ReadOnly)).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new()
         {
             Name = Check + id
@@ -75,13 +80,49 @@ internal static class DashboardBrowserJourney
         {
             Exact = true
         });
-        await input.FillAsync(id);
+        await CorrectAsync(page, input, id);
         await Assertions.Expect(page.Locator(Rows)).ToHaveCountAsync(0);
         await page.GetByRole(AriaRole.Button, new()
         {
             Name = Filter
         }).PressAsync(Enter);
         await Assertions.Expect(page.Locator(Rows)).ToContainTextAsync(evidence);
+    }
+
+    /// <summary>Rejects malformed IDs locally and keeps rows hidden until the corrected filter is applied.</summary>
+    private static async Task CorrectAsync(IPage page, ILocator input, string id)
+    {
+        var sent = false;
+        EventHandler<IRequest> observe = (_, request) => sent |= request.Url.Contains(Invalid, StringComparison.Ordinal);
+        page.Request += observe;
+        try
+        {
+            await input.FillAsync(Invalid);
+            await input.PressAsync(Enter);
+            await Assertions.Expect(input).ToBeFocusedAsync();
+            await Assertions.Expect(input).ToHaveAttributeAsync(Description, Feedback);
+            await Assertions.Expect(page.Locator(Error)).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(Rows)).ToHaveCountAsync(0);
+            await input.FillAsync(id);
+            await Assertions.Expect(page.Locator(Error)).ToHaveCountAsync(0);
+            await Assertions.Expect(input).ToBeFocusedAsync();
+            Assert.False(sent);
+        }
+        finally { page.Request -= observe; }
+    }
+
+    /// <summary>Checks safe default focus and associates the command with the actual application and evaluation effects.</summary>
+    private static async Task RequireDialogAsync(IPage page, string id, ILocator confirm)
+    {
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await Assertions.Expect(dialog.GetByRole(AriaRole.Button, new()
+        {
+            Name = Cancel,
+            Exact = true
+        })).ToBeFocusedAsync();
+        await Assertions.Expect(confirm).ToHaveAttributeAsync(Description, Label + id + Context);
+        await Assertions.Expect(dialog).ToContainTextAsync(id);
+        await Assertions.Expect(dialog).ToContainTextAsync(Impact);
     }
 
     /// <summary>Require an explicit second action, a single conditional POST and a refreshed observation.</summary>
@@ -112,6 +153,7 @@ internal static class DashboardBrowserJourney
             {
                 Name = Confirm
             });
+            await RequireDialogAsync(page, id, confirm);
             var response = await page.RunAndWaitForResponseAsync(() => confirm.PressAsync(Enter),
                 result => result.Request.Method == Post && result.Url.EndsWith(id + Evaluation, StringComparison.Ordinal));
             Assert.Equal((int)HttpStatusCode.OK, response.Status);
@@ -121,6 +163,8 @@ internal static class DashboardBrowserJourney
             {
                 Exact = true
             })).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator(Results)).ToBeFocusedAsync();
+            await Assertions.Expect(page.Locator(Rows)).ToContainTextAsync(Clean);
             Assert.Equal(1, sends);
         }
         finally { page.Request -= Count; }

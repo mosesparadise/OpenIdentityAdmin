@@ -15,7 +15,7 @@
 - [x] T010 Manage roles and permissions.
 - [x] T011 Review grants and revocation.
 - [x] T012 Search audit records and reports.
-- [ ] T013 Review configuration health.
+- [x] T013 Review configuration health.
 - [ ] T014 Inspect issuer keys.
 
 ## Shared acceptance · FR-19, NFR-09, NFR-12

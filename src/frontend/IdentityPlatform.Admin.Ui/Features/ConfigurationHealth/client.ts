@@ -1,3 +1,4 @@
+import { clientText, reasons } from "./english";
 import createClient from "openapi-fetch";
 import type { paths, components, operations } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
@@ -9,12 +10,8 @@ export type Page = components["schemas"]["DashboardPage"];
 export type Item = components["schemas"]["DashboardItem"];
 export type Issue = components["schemas"]["DashboardIssue"];
 export type Query = NonNullable<operations["ListBrowserConfigurationHealth"]["parameters"]["query"]>;
-export const reasons: Record<Issue["reason"], string> = {
-  UnsafeRedirect: "Unsafe redirect", MissingPkce: "Missing PKCE", InvalidScopeReference: "Invalid scope reference",
-  ExpiredCredential: "Expired credential", ExcessiveTokenLifetime: "Excessive token lifetime", InvalidTokenLifetime: "Invalid token lifetime"
-};
 export const empty = "00000000-0000-0000-0000-000000000000";
-export const unavailable = "Configuration health is unavailable. Refresh to try again.";
+export const unavailable = clientText.unavailable;
 const instant = (value: number) => Number.isSafeInteger(value) && value >= 0 && value <= 253402300799;
 const optional = (value: number | null) => value === null || instant(value);
 
@@ -56,7 +53,7 @@ export async function read(query: Query, signal: AbortSignal): Promise<Page | st
     credentials: "same-origin", cache: "no-store", redirect: "error", params: { query },
     signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])
   });
-  if (response.status === 401) return "Sign in again to check configuration health.";
-  if (response.status === 403) return "You do not have permission to view configuration health.";
+  if (response.status === 401) return clientText.signIn;
+  if (response.status === 403) return clientText.forbidden;
   return response.status === 200 && data && observed(data, query, Date.now()) ? data : unavailable;
 }
