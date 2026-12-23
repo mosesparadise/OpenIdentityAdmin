@@ -17,6 +17,7 @@ public sealed class AdministratorPasskeyBrowserTests(BootstrapFixture fixture)
     private const string Fallback = "Use your password instead", Password = "Current password", Current = "Current app code";
     private const string Manage = "Manage passkey", Add = "Add passkey", Verified = "Passkey verified";
     private const string Light = "light", Dark = "dark", Unsupported = "[data-unsupported]";
+    private const string SignIn = "Sign in", Activate = "Enter";
     private const int Width = 320;
 
     /// <summary>Checks both sign-in choices through the protected application and the no-script standalone fallback.</summary>
@@ -52,8 +53,7 @@ public sealed class AdministratorPasskeyBrowserTests(BootstrapFixture fixture)
             await fallback.GotoAsync(login);
             await PressAsync(fallback, AriaRole.Link, Passkey);
             await fallback.Locator(Unsupported).WaitForAsync();
-            await PressAsync(fallback, AriaRole.Link, Fallback);
-            await fallback.WaitForURLAsync(login);
+            await NativeLinkObservation.FollowAsync(fallback, new Uri(login), Fallback, SignIn, link => link.PressAsync(Activate));
             await AdministratorBrowserEvidence.RequireRedirectAsync(fallback, login, () => BrowserHttpsJourney.PasswordAsync(host, fallback));
             await FactorAsync(host, fallback, AdministratorJourney.Mfa);
             await fallback.GetByText(Manage).WaitForAsync();

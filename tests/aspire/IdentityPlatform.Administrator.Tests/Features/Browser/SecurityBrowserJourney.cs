@@ -177,18 +177,16 @@ internal static class SecurityBrowserJourney
         var storage = await page.EvaluateAsync<string>(Storage);
         Assert.False(storage.Contains(seed, StringComparison.Ordinal) || codes.Any(code => storage.Contains(code, StringComparison.Ordinal)),
             StoredSecrets);
+        var security = new Uri(environment.Issuer, AdministratorJourney.Security);
         if (scripted)
         {
             await AdministratorKeyboard.AcknowledgeAsync(page);
+            await page.WaitForURLAsync(security.AbsoluteUri);
         }
         else
         {
-            await page.GetByRole(AriaRole.Link, new()
-            {
-                Name = Saved
-            }).PressAsync(Enter);
+            await NativeLinkObservation.FollowSecurityAsync(page, security, Saved, link => link.PressAsync(Enter));
         }
-        await page.WaitForURLAsync(new Uri(environment.Issuer, AdministratorJourney.Security).AbsoluteUri);
         return codes;
     }
 
