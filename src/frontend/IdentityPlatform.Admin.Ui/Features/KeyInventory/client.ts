@@ -1,3 +1,5 @@
+import { inventory, purposes, unavailable } from "./english";
+export { unavailable };
 import createClient from "openapi-fetch";
 import type { paths, components } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
@@ -7,9 +9,6 @@ import { object } from "../Collection/observation";
 export type Report = components["schemas"]["InventoryReport"];
 export type Entry = components["schemas"]["InventoryEntry"];
 export type Certificate = Entry["certificate"];
-export const purposes = { Signing: "Token signing", Encryption: "Token encryption", Wrapping: "Data Protection wrapping" };
-export const states = { NotYetValid: "Not yet valid", Valid: "Valid", Expiring: "Expires within 30 days", Expired: "Expired" };
-export const unavailable = "Issuer inventory is unavailable. Check the reporting instance and refresh.";
 const digest = (value: string) => typeof value === "string" && /^[0-9A-F]{64}$/.test(value);
 const instant = (value: number) => Number.isSafeInteger(value) && value >= -62135596800 && value <= 253402300799;
 
@@ -45,7 +44,7 @@ export async function read(signal: AbortSignal): Promise<Report | string> {
     credentials: "same-origin", cache: "no-store", redirect: "error",
     signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])
   });
-  if (response.status === 401) return "Sign in again to inspect issuer certificates.";
-  if (response.status === 403) return "You do not have permission to inspect issuer certificates.";
+  if (response.status === 401) return inventory.unauthenticated;
+  if (response.status === 403) return inventory.denied;
   return response.status === 200 && data && observed(data, Date.now()) ? data : unavailable;
 }

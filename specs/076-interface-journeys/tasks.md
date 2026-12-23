@@ -16,7 +16,7 @@
 - [x] T011 Review grants and revocation.
 - [x] T012 Search audit records and reports.
 - [x] T013 Review configuration health.
-- [ ] T014 Inspect issuer keys.
+- [x] T014 Inspect issuer keys.
 
 ## Shared acceptance · FR-19, NFR-09, NFR-12
 - [ ] T015 Cover the remaining 32 issuer Razor pages.
