@@ -4,7 +4,7 @@ import { details, page, job, expiry, type Result } from "./observation";
 import { object, reason, type Reason } from "../Applications/Editor/observation";
 import type { SessionState } from "../Session/observation";
 export type CatalogueState = { kind: "idle" | "loading" | "working" } | { kind: "list"; page: Page; search: string } |
-  { kind: "details"; details: Details } | { kind: "form"; base?: Details; audiences?: Page; choicesError?: Reason } |
+  { kind: "details"; details: Details; saved?: true } | { kind: "form"; base?: Details; choicesSearch?: string; audiences?: Page; choicesError?: Reason } |
   { kind: "confirm"; details: Details } | { kind: "job"; job: Job } | { kind: "problem"; reason: Reason; uncertain: boolean; recoverable: boolean; job?: Job };
 const pollInterval = 1500;
 class ProofFailure extends Error { constructor(readonly status: number) { super("Catalogue proof unavailable"); } }
@@ -58,12 +58,13 @@ export class CatalogueController {
   async choices(search = ""): Promise<void> {
     if (this.state.kind !== "form" || !this.current() || search.length > 100) return;
     const base = this.state.base, operation = this.begin();
+    this.emit({ kind: "form", base, choicesSearch: search });
     try {
       const result = await this.client.list("audience", search, 1, operation.signal, 100);
       if (!this.live(operation.generation)) return;
       const value = page(result, "audience", search, 1, this.now(), 100);
-      this.emit(value ? this.bound(value, { kind: "form", base, audiences: value }) : { kind: "form", base, choicesError: reason(result.status) });
-    } catch { if (this.live(operation.generation)) this.emit({ kind: "form", base, choicesError: "unavailable" }); }
+      this.emit(value ? this.bound(value, { kind: "form", base, choicesSearch: search, audiences: value }) : { kind: "form", base, choicesSearch: search, choicesError: reason(result.status) });
+    } catch { if (this.live(operation.generation)) this.emit({ kind: "form", base, choicesSearch: search, choicesError: "unavailable" }); }
   }
   /** Sends a validated create/edit once after native proof acquisition, preserving original preconditions across both awaits. */
   async save(value: Draft): Promise<Errors> {
@@ -78,7 +79,7 @@ export class CatalogueController {
       const result = await this.client.save(this.kind, input, proof, operation.signal, base?.id, base?.version);
       if (!this.live(operation.generation)) return {};
       const value = result.status === (base ? 200 : 201) ? details(result, this.kind, base?.id, this.now(), input) : null;
-      this.emit(value && (!base || value.version !== base.version) ? this.bound(value, { kind: "details", details: value }) : this.failure(result, result.status >= 500 || result.status < 300));
+      this.emit(value && (!base || value.version !== base.version) ? this.bound(value, { kind: "details", details: value, saved: true }) : this.failure(result, result.status >= 500 || result.status < 300));
     } catch (error) { if (this.live(operation.generation)) this.emit(this.failure({ status: error instanceof ProofFailure ? error.status : 503 }, dispatched)); }
     return {};
   }

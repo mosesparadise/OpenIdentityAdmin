@@ -1,7 +1,7 @@
 import { changeProfile } from "./profileChange";
 import { cloning, entry, fields, labels, profiles, registration, replacement } from "./english";
 import { useState } from "react";
-import { useFieldErrors } from "./useFieldErrors";
+import { useFieldErrors } from "../../../Components/useFieldErrors";
 import { Button } from "../../../Components/Button";
 import { checkRegistration, emptyDraft, type RegistrationType, type Draft, type Errors } from "./input";
 /** Presents explicit, bounded registration choices with linked errors and no default credential lifetime. */
@@ -9,7 +9,7 @@ export function CreateForm({ submit, cancel }: { submit: (draft: Draft, profile:
   const [profile, setProfile] = useState<RegistrationType>("web");
   const [draft, setDraft] = useState<Draft>({ ...emptyDraft });
   const [notice, setNotice] = useState("");
-  const { errors, setErrors, summary, report } = useFieldErrors();
+  const { errors, setErrors, summary, report } = useFieldErrors<keyof Errors>();
   function correct(next: Draft) {
     if (Object.keys(errors).length) setErrors(checkRegistration(next, profile, Date.now()).errors);
   }

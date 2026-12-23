@@ -180,6 +180,7 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await Assertions.Expect(page.Locator(Heading)).ToBeFocusedAsync();
         await PresentationAsync(page);
         await page.Locator(Confirmation).CheckAsync();
+        await Assertions.Expect(page.GetByText(ConfirmationError)).ToHaveCountAsync(0);
         await Button(page, Save).PressAsync(Enter);
         await Assertions.Expect(page.GetByText(Blocked, new()
         {

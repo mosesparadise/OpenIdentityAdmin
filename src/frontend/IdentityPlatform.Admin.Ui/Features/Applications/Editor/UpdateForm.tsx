@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFieldErrors } from "./useFieldErrors";
+import { useFieldErrors } from "../../../Components/useFieldErrors";
 import { detail } from "./detailsText";
 import { editing, registration, replacement } from "./english";
 import { Button } from "../../../Components/Button";
@@ -12,7 +12,7 @@ export function UpdateForm({ details, action, edit, replace, cancel }: { details
   const keyed = isKeyedProfile(details.profile);
   const [draft, setDraft] = useState<Draft>({ ...emptyDraft, displayName: details.displayName!, redirectUris: details.redirectUris.join("\n") });
   const [confirmed, setConfirmed] = useState(false);
-  const { errors, setErrors, summary, report } = useFieldErrors();
+  const { errors, setErrors, summary, report } = useFieldErrors<keyof Errors>();
   function replacementDraft(next: Draft, accepted: boolean): ReplacementDraft {
     return { confirmed: accepted, credentialExpiresAt: next.credentialExpiresAt,
       ...(keyed ? { kid: next.kid, modulus: next.modulus, exponent: next.exponent } : {}) };

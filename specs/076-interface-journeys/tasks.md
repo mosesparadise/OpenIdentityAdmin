@@ -10,7 +10,7 @@
 - [x] T007 Permanently retire applications with retained history.
 
 ## Other administrator workspaces · FR-19, NFR-09
-- [ ] T008 Review scopes and audiences.
+- [x] T008 Review scopes and audiences.
 - [ ] T009 Manage users.
 - [ ] T010 Manage roles and permissions.
 - [ ] T011 Review grants and revocation.

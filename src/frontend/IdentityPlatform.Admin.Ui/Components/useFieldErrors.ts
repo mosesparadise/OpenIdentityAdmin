@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Errors } from "./input";
 
 /** Move to the error summary on submission and leave the cursor in place on correction. */
-export function useFieldErrors() {
+export function useFieldErrors<Field extends string>() {
+  type Errors = Partial<Record<Field, string>>;
   const [errors, setErrors] = useState<Errors>({});
   const summary = useRef<HTMLDivElement>(null);
   const focusSummary = useRef(false);

@@ -83,7 +83,7 @@ test('Given read failures When no trustworthy response exists Then a finite prob
 });
 test('Given new and existing entries When submitted Then create and edit use one proof and one exact mutation', async t => {
   const f = fixture(t); f.owner.form(); assert.ok((await f.owner.save(draft())).name); assert.equal(f.calls.length, 0);
-  await f.owner.save(draft(audience)); assert.equal(f.owner.state.kind, 'details'); assert.equal(f.calls.filter(x => x[0] === 'save').length, 1);
+  await f.owner.save(draft(audience)); assert.equal(f.owner.state.kind, 'details'); assert.equal(f.owner.state.saved, true); assert.equal(f.calls.filter(x => x[0] === 'save').length, 1);
   f.owner.form(true); await f.owner.save(draft(audience)); assert.equal(f.owner.state.details.version, next);
   const edit = f.calls.filter(x => x[0] === 'save')[1]; assert.equal(edit[5], audience.id); assert.equal(edit[6], tag);
 });
@@ -108,7 +108,7 @@ test('Given uncertain deletion When explicitly recovered Then only the original 
 });
 test('Given referenced details When deletion is requested Then no confirmation or mutation occurs', async t => {
   const f = fixture(t); f.client.details = async () => response({ ...audience, referenced: true }); await f.owner.details(audience.id); f.owner.confirm(); await f.owner.remove(true);
-  assert.equal(f.owner.state.kind, 'details'); assert.equal(f.calls.filter(x => x[0] === 'remove').length, 0);
+  assert.equal(f.owner.state.kind, 'details'); assert.equal(f.owner.state.saved, undefined); assert.equal(f.calls.filter(x => x[0] === 'remove').length, 0);
 });
 test('Given status failure When explicitly read again Then the known job survives without a mutation retry', async t => {
   const f = fixture(t); await f.owner.details(audience.id); f.owner.confirm(); await f.owner.remove(true);
@@ -131,6 +131,11 @@ test('Given session loss or changed account When state is owned Then old operati
 });
 test('Given scope editor When choices load fail or overlap Then form identity remains current', async t => {
   const f = fixture(t, 'scope'); await f.owner.details(scope.id); f.owner.form(true); await Promise.resolve(); await Promise.resolve(); assert.equal(f.owner.state.base.name, 'orders.read');
+  const slow = deferred(); f.client.list = () => slow.promise;
+  const pending = f.owner.choices('old'); assert.equal(f.owner.state.choicesSearch, 'old'); assert.equal(f.owner.state.audiences, undefined);
+  f.client.list = async () => list([], 100); await f.owner.choices('absent');
+  slow.resolve(list(undefined, 100)); await pending;
+  assert.equal(f.owner.state.choicesSearch, 'absent'); assert.deepEqual(f.owner.state.audiences.items, []);
   f.client.list = async () => ({ status: 403 }); await f.owner.choices('orders'); assert.equal(f.owner.state.choicesError, 'forbidden');
   f.client.list = async () => { throw Error('private'); }; await f.owner.choices(); assert.equal(f.owner.state.choicesError, 'unavailable');
 });
@@ -138,6 +143,14 @@ test('Given catalogue form When rendered Then required labels immutable identity
   const props = { searchAudiences() {}, submit: async () => ({}), cancel() {} };
   const html = renderToStaticMarkup(React.createElement(CatalogueForm, { ...props, kind: 'scope', base: scope, audiences: list().value }));
   assert.match(html, /readOnly=""/); assert.match(html, /for="catalogue-consentText"/); assert.match(html, /orders.read/); assert.match(html, /maxLength="500"/);
+  assert.match(html, /form="catalogue-lookup" id="catalogue-audienceSearch"/);
+  assert.match(html, /form="catalogue-lookup" type="submit"/);
+  assert.match(html, /aria-describedby="catalogue-consentText-help"/);
+  const render = options => renderToStaticMarkup(React.createElement(CatalogueForm, { ...props, kind: 'scope', base: scope, ...options }));
+  assert.match(render({}), /Finding audiences/);
+  assert.match(render({choicesError:'forbidden'}), /Audience choices are unavailable/);
+  assert.match(render({audiences:list([]).value}), /No matching audiences/);
+  assert.match(render({audiences:list([]).value}), /orders-api.*selected outside/);
   const audienceHtml = renderToStaticMarkup(React.createElement(CatalogueForm, { ...props, kind: 'audience' })); assert.match(audienceHtml, /Owner or team/); assert.doesNotMatch(audienceHtml, /Consent text/);
 });
 test('Given generated client When all operations are sent Then fixed BFF routes credentials and original headers remain exact', async t => {

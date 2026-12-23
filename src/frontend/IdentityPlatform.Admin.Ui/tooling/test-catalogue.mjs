@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 const scratch = await mkdtemp(path.join(os.tmpdir(), 'admin-catalogue-tests-'));
-const modules = ['input', 'observation', 'controller', 'client'];
+const modules = ['validationText', 'input', 'observation', 'controller', 'client'];
 try {
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');
   for (const file of [...modules.map(name => `Catalogue/${name}`), 'Applications/Editor/input', 'Applications/Editor/validationText', 'Applications/Editor/observation', 'Applications/Editor/client']) {

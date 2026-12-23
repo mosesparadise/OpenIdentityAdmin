@@ -41,7 +41,7 @@ for (const fixture of ['<input placeholder="Example"/>', '<span>{"Required " + c
   assert.throws(() => checkText('fixture.tsx', fixture), /needs an English resource/);
 }
 checkText('fixture.tsx', '<a href="/session" aria-current={here ? "page" : undefined}>{copy.session}</a>');
-for (const folder of ['Features/Shell', 'Features/Session']) {
+for (const folder of ['Features/Shell', 'Features/Session', 'Features/Catalogue', 'Features/Applications/Editor/Scopes']) {
   for (const file of await readdir(folder, { recursive: true })) {
     if (!file.endsWith('.tsx')) continue;
     const path = folder + '/' + file;
