@@ -19,7 +19,7 @@
 - [x] T014 Inspect issuer keys.
 
 ## Shared acceptance · FR-19, NFR-09, NFR-12
-- [ ] T015 Cover the remaining 32 issuer Razor pages.
+- [x] T015 Cover the remaining 32 issuer Razor pages.
 - [ ] T016 Reconcile English resource coverage.
 - [ ] T017 Check responsive layouts and obtain light and dark visual approval.
 - [ ] T018 Assess keyboard and screen reader journeys.

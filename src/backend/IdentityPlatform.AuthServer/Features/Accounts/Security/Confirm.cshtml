@@ -1,19 +1,20 @@
 @page "/account/administrator/security/replacement/confirm"
 @model IdentityPlatform.AuthServer.Features.Accounts.Security.ConfirmModel
-@{ ViewData["Title"] = "Confirm your new authenticator"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["ConfirmAuthenticator"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Account security</p>
+  <p class="eyebrow">@Copy["AccountSecurity"]</p>
   @if (Model.RecoveryCodes is not null)
   {
     <partial name="/Features/Accounts/Shared/_RecoveryCodes.cshtml" model="Model.RecoveryCodes" />
   }
   else
   {
-    <h1 id="heading">Confirm your new authenticator</h1>
+    <h1 id="heading">@Copy["ConfirmAuthenticator"]</h1>
     @if (Model.Seed is not null)
     {
-      <p>Add a time-based account in your new authenticator using this private setup key, then enter its code. Completing this step replaces your old authenticator and recovery codes and signs out other sessions.</p>
-      <div class="field"><label for="setup-key">Setup key</label><input id="setup-key" data-account-secret type="text" value="@Model.Seed" readonly autocomplete="off" spellcheck="false" /></div>
+      <p>@Copy["ConfirmHelp"]</p>
+      <div class="field"><label for="setup-key">@Copy["SetupKey"]</label><input id="setup-key" data-account-secret type="text" value="@Model.Seed" readonly autocomplete="off" spellcheck="false" /></div>
       <form asp-antiforgery="true" method="post" action="/account/administrator/security/replacement/confirm">
         <input type="hidden" name="Interaction" value="@Model.Interaction" />
         <partial name="/Features/Accounts/Shared/_AdministratorCode.cshtml" />
@@ -21,8 +22,8 @@
     }
     else
     {
-      <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
-      <p><a href="/account/administrator/login">Start again</a></p>
+      <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
+      <p><a href="/account/administrator/login">@Copy["StartAgain"]</a></p>
     }
   }
 </section>

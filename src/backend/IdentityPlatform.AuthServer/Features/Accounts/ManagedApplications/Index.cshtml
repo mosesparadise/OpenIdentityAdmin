@@ -1,29 +1,30 @@
 @page "/account/application/sign-in"
 @model IdentityPlatform.AuthServer.Features.Accounts.ManagedApplications.IndexModel
-@{ ViewData["Title"] = "Application sign in"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["ManagedTitle"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Application sign in</p>
-  <h1 id="heading">@(Model.Phase == 1 ? "Sign in" : Model.Phase == 2 ? "Verify your authenticator" : Model.Phase == 3 ? "Review access" : Model.Phase == 8 ? "Device approved" : Model.Phase == 6 ? "Sign-in cancelled" : Model.Administrative ? "Sign-in approved" : "Consent saved")</h1>
+  <p class="eyebrow">@Copy["ManagedTitle"]</p>
+  <h1 id="heading">@(Model.Phase == 1 ? Copy["SignIn"] : Model.Phase == 2 ? Copy["VerifyHeading"] : Model.Phase == 3 ? Copy["ReviewAccess"] : Model.Phase == 8 ? Copy["DeviceApproved"] : Model.Phase == 6 ? Copy["Cancelled"] : Model.Administrative ? Copy["Approved"] : Copy["ConsentSaved"])</h1>
   @if (Model.DeviceDisplayName is { } name)
   {
-    <p>Application: <strong>@name</strong> (<code>@Model.ClientId</code>)</p>
+    <p>@Copy["ClientLabel"] <strong>@name</strong> (<code>@Model.ClientId</code>)</p>
   }
   else
   {
-    <p>Application: <strong>@Model.ClientId</strong></p>
+    <p>@Copy["ClientLabel"] <strong>@Model.ClientId</strong></p>
   }
   @if (Model.DeviceCode is not null && Model.Phase is >= 1 and <= 3)
   {
-    <p>Check that your device displays <strong>@Model.DeviceCode</strong>.</p>
+    <p>@Copy["DeviceCompare"] <strong>@Model.DeviceCode</strong>.</p>
   }
   @if (Model.Error is not null)
   {
-    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
+    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
   }
   @if (Model.ContinueUri is not null)
   {
-    <p>@(Model.Administrative ? "Your organization approved sign-in for this application. Only your sign-in identifier will be shared." : "You previously approved this access. Continuing to the application.")</p>
-    <a class="primary" id="continue-link" href="@Model.ContinueUri">Continue to application</a>
+    <p>@(Model.Administrative ? Copy["ApprovedHelp"] : Copy["PreviousHelp"])</p>
+    <a class="primary" id="continue-link" href="@Model.ContinueUri">@Copy["ToApplication"]</a>
   }
   else if (Model.Flow is not null && Model.Phase is >= 1 and <= 3)
   {
@@ -31,7 +32,7 @@
       <input type="hidden" name="Flow" value="@Model.Flow" />
       @if (Model.Phase == 1)
       {
-        <p>Enter your password and a new authenticator code for this sign-in.</p>
+        <p>@Copy["ManagedHelp"]</p>
         <partial name="/Features/Accounts/Shared/_AdministratorPassword.cshtml" />
       }
       else if (Model.Phase == 2)
@@ -40,7 +41,7 @@
       }
       else
       {
-        <p>Allow this application to receive your stable sign-in identifier (<code>openid</code>)? Administrator permissions are not shared.</p>
+        <p>@Copy["IdentifierQuestion"]<code>openid</code>@Copy["IdentifierBoundary"]</p>
         @if (Model.Disclosure is { Scopes.IsEmpty: false } disclosure)
         {
           <ul id="requested-scopes">
@@ -51,43 +52,43 @@
                 <p>@scope.Description</p>
                 @if (scope.Resource is not null)
                 {
-                  <p>API access: <code>@scope.Resource</code></p>
+                  <p>@Copy["ApiAccess"] <code>@scope.Resource</code></p>
                 }
                 @if (scope.Email)
                 {
-                  <p>Shares your current email address and whether it has been verified. If no email is set, neither value is shared.</p>
+                  <p>@Copy["EmailDisclosure"]</p>
                 }
               </li>
             }
           </ul>
-          <p>Allowing sign-in also approves every scope listed above. Cancel to share none.</p>
+          <p>@Copy["AllScopes"]</p>
         }
         @if (Model.OfflineDeadline is { } end)
         {
           var deadline = DateTimeOffset.FromUnixTimeSeconds(end);
-          <h2>Access after sign-in</h2>
-          <p id="offline-details">This application wants to keep the access listed above after you close your browser, until
-            <time datetime="@deadline.ToString("O")">@deadline.ToString("u") UTC</time>.
-            To stop access, sign in to Account security and choose Withdraw offline access.</p>
-          <button id="consent-offline" class="primary" type="submit" name="Decision" value="offline" aria-describedby="offline-details">Allow sign-in and offline access</button>
-          <button id="consent-approve" class="secondary" type="submit" name="Decision" value="approve">Sign in without offline access</button>
+          <h2>@Copy["OfflineTitle"]</h2>
+          <p id="offline-details">@Copy["OfflineUntil"]
+            <time datetime="@deadline.ToString("O")">@deadline.ToString("u") @Copy["Utc"]</time>.
+            @Copy["StopOffline"]</p>
+          <button id="consent-offline" class="primary" type="submit" name="Decision" value="offline" aria-describedby="offline-details">@Copy["AllowOffline"]</button>
+          <button id="consent-approve" class="secondary" type="submit" name="Decision" value="approve">@Copy["WithoutOffline"]</button>
         }
         else
         {
-        <button id="consent-approve" class="primary" type="submit" name="Decision" value="approve">@(Model.Administrative ? "Allow sign-in once" : "Allow sign-in")</button>
+        <button id="consent-approve" class="primary" type="submit" name="Decision" value="approve">@(Model.Administrative ? Copy["AllowOnce"] : Copy["AllowSignIn"])</button>
         @if (Model.DeviceCode is null && !Model.Administrative)
         {
-          <p id="remember-details">Allow sign-in approves this request only. If you remember this approval, the application can request the same access again on any device without asking for approval. You will still need to sign in.</p>
-          <button id="consent-remember" class="secondary" type="submit" name="Decision" value="remember" aria-describedby="remember-details">Allow and remember</button>
+          <p id="remember-details">@Copy["RememberHelp"]</p>
+          <button id="consent-remember" class="secondary" type="submit" name="Decision" value="remember" aria-describedby="remember-details">@Copy["Remember"]</button>
         }
         }
-        <button id="consent-deny" class="secondary" type="submit" name="Decision" value="deny">Cancel</button>
+        <button id="consent-deny" class="secondary" type="submit" name="Decision" value="deny">@Copy["Cancel"]</button>
       }
     </form>
   }
   else
   {
-    <p>@(Model.DeviceCode is not null ? "Return to your device." : "Return to your application. No sign-in credentials have been issued.")</p>
+    <p>@(Model.DeviceCode is not null ? Copy["ReturnToDevice"] : Copy["ReturnToApplication"])</p>
   }
-  <p class="footnote">If this request has expired, start a new sign-in from your application.</p>
+  <p class="footnote">@Copy["ManagedExpired"]</p>
 </section>

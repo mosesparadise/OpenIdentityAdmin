@@ -1,21 +1,22 @@
 @page "/account/recovery/reset"
 @model IdentityPlatform.AuthServer.Features.Accounts.OrdinaryRecovery.ResetModel
-@{ ViewData["Title"] = "Reset your password"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["ResetTitle"]; }
 <section class="card" aria-labelledby="heading">
-  <h1 id="heading">Reset your password</h1>
+  <h1 id="heading">@Copy["ResetTitle"]</h1>
   @if (Model.Completed)
   {
-    <p role="status">Your password was changed. Sign in again with your new password.</p>
-    <a href="/account/recovery/account">Sign in to recovery settings</a>
+    <p role="status">@Copy["ResetCompleted"]</p>
+    <a href="/account/recovery/account">@Copy["SettingsSignIn"]</a>
   }
   else
   {
-    @if (Model.Attempted) { <p role="alert">The reset could not be completed. Check the code and password or request a new email.</p> }
-    <p>Use the code from your recovery email. Changing your password ends issuer sessions and revokes access previously granted to applications.</p>
+    @if (Model.Attempted) { <p id="error-summary" class="error-summary" role="alert" tabindex="-1">@Copy["ResetError"]</p> }
+    <p>@Copy["ResetHelp"]</p>
     <form asp-antiforgery="true" method="post" action="/account/recovery/reset">
-      <label for="code">Recovery code</label><input id="code" name="code" required maxlength="76" autocomplete="one-time-code" />
-      <label for="password">New password</label><input id="password" name="password" type="password" required minlength="16" maxlength="256" autocomplete="new-password" />
-      <button type="submit">Set new password</button>
+      <label for="code">@Copy["RecoveryCode"]</label><input id="code" name="code" required maxlength="76" autocomplete="one-time-code" aria-describedby="@(Model.Attempted ? "error-summary" : null)" />
+      <label for="password">@Copy["NewPassword"]</label><input id="password" name="password" type="password" required minlength="16" maxlength="256" autocomplete="new-password" aria-describedby="@(Model.Attempted ? "error-summary" : null)" />
+      <button type="submit">@Copy["SetPassword"]</button>
     </form>
   }
 </section>

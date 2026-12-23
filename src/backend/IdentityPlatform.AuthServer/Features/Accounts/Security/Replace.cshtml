@@ -1,14 +1,15 @@
 @page "/account/administrator/security/replacement/verify"
 @model IdentityPlatform.AuthServer.Features.Accounts.Security.ReplaceModel
-@{ ViewData["Title"] = "Verify your current authenticator"; }
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IdentityPlatform.AuthServer.Features.Accounts.AccountText> Copy
+@{ ViewData["Title"] = Copy["VerifyCurrent"]; }
 <section class="card" aria-labelledby="heading">
-  <p class="eyebrow">Account security</p>
-  <h1 id="heading">Verify your current authenticator</h1>
-  <p>Enter an unused code from your current authenticator to authorize replacement. This approval applies only to this action.</p>
+  <p class="eyebrow">@Copy["AccountSecurity"]</p>
+  <h1 id="heading">@Copy["VerifyCurrent"]</h1>
+  <p>@Copy["ReplaceHelp"]</p>
   @if (Model.Error is not null)
   {
-    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Model.Error</p></div>
-    <p><a href="/account/administrator/login">Start again</a></p>
+    <div id="error-summary" class="error-summary" tabindex="-1"><p>@Copy["Denied"]</p></div>
+    <p><a href="/account/administrator/login">@Copy["StartAgain"]</a></p>
   }
   else
   {
