@@ -44,20 +44,13 @@ internal static class ApplicationGrantJourney
             Exact = true
         }).ClickAsync();
         var panel = page.Locator(Panel);
-        await Button(panel, Revoke).ClickAsync();
-        await Assertions.Expect(page.Locator(Heading)).ToBeFocusedAsync();
-        await Button(panel, Submit).ClickAsync();
-        await page.Locator(Error).WaitForAsync();
-        await Button(panel, Cancel).ClickAsync();
-        await Assertions.Expect(Button(panel, Revoke)).ToBeFocusedAsync();
-        Assert.Equal(0, await page.Locator(Error).CountAsync());
-        await Button(panel, Revoke).ClickAsync();
-        await PresentationAsync(page, presentation);
-        await page.Locator(Reason).SelectOptionAsync(Maintenance);
-        await page.Locator(Confirmation).CheckAsync();
         var path = Collection + Uri.EscapeDataString(registration.Id) + Suffix;
         var target = new Uri(origin, path).AbsoluteUri;
         using var submissions = new ApplicationSubmission(page, Post, target);
+        await CorrectAsync(page, panel, registration.ClientId);
+        await PresentationAsync(page, presentation);
+        await page.Locator(Reason).SelectOptionAsync(Maintenance);
+        await page.Locator(Confirmation).CheckAsync();
         var response = await page.RunAndWaitForResponseAsync(() => Button(panel, Submit).PressAsync(Enter), value => value.Url == target && value.Request.Method == Post);
         var id = await AcceptanceAsync(response, path, registration.Id);
         await Assertions.Expect(panel.Locator(Reference)).ToHaveTextAsync(id);
@@ -77,6 +70,29 @@ internal static class ApplicationGrantJourney
         await BrowserSecretOracle.StorageAsync(page, registration.Secrets);
         submissions.RequireOnce();
         return id;
+    }
+
+    private const string Space = "Space", Target = "#grant-target", Description = "aria-describedby", Scope = "grant-target grant-effect";
+
+    /// <summary>Corrects a missing confirmation, cancels and reopens with the same target and no retained approval.</summary>
+    private static async Task CorrectAsync(IPage page, ILocator panel, string clientId)
+    {
+        await Button(panel, Revoke).ClickAsync();
+        await Assertions.Expect(page.Locator(Heading)).ToBeFocusedAsync();
+        await Button(panel, Submit).ClickAsync();
+        await page.Locator(Error).WaitForAsync();
+        var checkbox = page.Locator(Confirmation);
+        await Assertions.Expect(checkbox).ToBeFocusedAsync();
+        await checkbox.PressAsync(Space);
+        await Assertions.Expect(page.Locator(Error)).ToHaveCountAsync(0);
+        await Assertions.Expect(checkbox).ToBeFocusedAsync();
+        await Button(panel, Cancel).PressAsync(Enter);
+        await Assertions.Expect(Button(panel, Revoke)).ToBeFocusedAsync();
+        Assert.Equal(0, await page.Locator(Error).CountAsync());
+        await Button(panel, Revoke).ClickAsync();
+        await Assertions.Expect(checkbox).Not.ToBeCheckedAsync();
+        await Assertions.Expect(page.Locator(Target)).ToContainTextAsync(clientId);
+        await Assertions.Expect(Button(panel, Submit)).ToHaveAttributeAsync(Description, Scope);
     }
 
     /// <summary>Binds the accepted opaque resource to canonical key, original disabled version and no-store security headers.</summary>
