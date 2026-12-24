@@ -8,6 +8,31 @@ The signed-out overview in [run 51473458226](https://github.com/mosesparadise/Op
 
 The heading now scales within the mobile breakpoint and can wrap long words. The real browser test waits for the signed-out heading after changing appearance, measures each line against its container and checks control height, page overflow, navigation and accessibility. A separate [shell check](check-reflow.cjs) uses the generated UI with local anonymous responses, a wide fallback font and no external traffic. It covers all 12 routes at widths 320, 640, 641, 768 and 1280 by 900 in both themes. Testing both sides of the 640 breakpoint exercises the switch between the menu button and sidebar.
 
+## Overview candidates for review
+
+[Run 51487648660](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/51487648660) passed all 155 checks for [the implementation](https://github.com/mosesparadise/OpenIdentityAdmin/commit/4a7954889c5ac4441cb6d679a708ec82ee1af67d). The screenshots below are the unmodified, anonymous Chromium captures from PostgreSQL at a 900 CSS pixel viewport height. Open each image to inspect the full page. The narrow view scrolls vertically. These are candidates for a human decision. No images are automatically accepted.
+
+| Width | Light | Dark |
+| --- | --- | --- |
+| 320 | ![Signed-out overview in light at 320 pixels](candidates/light-320.png) | ![Signed-out overview in dark at 320 pixels](candidates/dark-320.png) |
+| 768 | ![Signed-out overview in light at 768 pixels](candidates/light-768.png) | ![Signed-out overview in dark at 768 pixels](candidates/dark-768.png) |
+| 1280 | ![Signed-out overview in light at 1280 pixels](candidates/light-1280.png) | ![Signed-out overview in dark at 1280 pixels](candidates/dark-1280.png) |
+
+The review covered 24 captures. PostgreSQL and SQL Server produced identical bytes for each corresponding image in both Chromium and WebKit. Only the 320-pixel views changed from the prior run. The product name now fits inside the margin in both engines. Navigation, sign-in, cards and footer remain visible. Native appearance selectors vary between engines.
+
+The artifact archives matched GitHub's SHA-256 digests. The Chromium archive IDs were 17728564501 and 17729084875, and the WebKit IDs were 17729792085 and 17731097463. Check the six retained candidates from this directory with the following command.
+
+```bash
+sha256sum --check <<'EOF'
+fa3fcfb92009a2ba1ac1a5169e0d52cd31fc00509dee94bc88cfc1dd4f5cf02d  candidates/light-320.png
+cea0169a63b71012161d96bf50d77a290b81b3806cb123b753a5c0f8fc22bc7f  candidates/dark-320.png
+8173610a589401aa1e0ccb198758c605df4ced91bbc87014605bf7effba005eb  candidates/light-768.png
+a51d9543c23a9bb9e9c4f64f0877cd3af436b695e083c9a23b057bb307ac7852  candidates/dark-768.png
+4063d6cd8170b2b360cddb223711e9fda366add98561983b1f047fa9664e583b  candidates/light-1280.png
+82ef4454e57174eeede003b3c0de4812104a4185e6c5b3d11cd4d007fea1cc90  candidates/dark-1280.png
+EOF
+```
+
 ## Reproduce
 
 Use the pinned tools and trusted disposable browser setup in the [workspace instructions](../073-interface-readiness/quickstart.md). Restore and build first. Run from the repository root for each installed Playwright engine, using the corresponding browser directory. Install DejaVu Sans on the layout runner to reproduce the wide font.
