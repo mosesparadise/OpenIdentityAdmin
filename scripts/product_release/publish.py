@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import tarfile
 from tempfile import TemporaryDirectory, TemporaryFile
+from .contents import validate
 
 ROOT = Path(__file__).resolve().parents[2]
 HOSTS = {
@@ -51,8 +52,6 @@ def build(source, output):
             path = target / (assembly + suffix)
             if target.is_symlink() or path.is_symlink() or not path.is_file() or not path.stat().st_size:
                 raise ValueError(f"Incomplete {role} publication")
-    if (output / "bff/third-party-notices/viewers.txt").read_bytes() != (source / NOTICE).read_bytes():
-        raise ValueError("Viewer attribution mismatch")
 
 
 def promote(staged, destination):
@@ -74,6 +73,9 @@ def publish(destination):
         output = Path(staging) / "hosts"
         output.mkdir(mode=0o700)
         build(Path(source), output)
+        validate(Path(source), output, HOSTS)
+        if (output / "bff/third-party-notices/viewers.txt").read_bytes() != (Path(source) / NOTICE).read_bytes():
+            raise ValueError("Viewer attribution mismatch")
         promote(output, destination)
 
 
