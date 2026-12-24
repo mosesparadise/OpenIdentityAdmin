@@ -42,3 +42,17 @@ The publisher also compares both viewer assemblies and all seven encoded resourc
 ```bash
 python3 scripts/test_release_assets.py "$work/hosts"
 ```
+
+## Verify a copy
+
+Successful promotion prints a source commit and a SHA-256 digest. Retain those two values in a trusted build record separate from the candidate. The digest is an integrity reference. It cannot authenticate an untrusted publisher or replace signed provenance. In pull request builds the revision can be GitHub's test merge. Rebuild the selected main revision before release.
+
+Copy the whole directory including release.json to a private new location. Verify with the two retained values and a trusted checkout of the tooling. Never take either value from the copied directory.
+
+```bash
+cp -a "$work/hosts" "$work/copy"
+python3 -m scripts.product_release.manifest "$work/copy" --revision "$revision" --digest "$digest"
+python3 scripts/test_release_manifest.py
+```
+
+The command regenerates canonical bytes from observed paths, including nested and empty directories, file sizes and SHA-256 values. It refuses links, shared file inodes, special files, extra top-level entries and mismatched bytes. The manifest excludes itself. A successful comparison covers names and file contents at that instant. Check permissions independently. Keep the directory private and quiescent between verification and use.

@@ -3,6 +3,14 @@ import json
 from pathlib import Path
 from xml.etree import ElementTree
 
+REPORT = "release.json"
+HOSTS = {
+    "issuer": "IdentityPlatform.AuthServer",
+    "api": "IdentityPlatform.Admin.Api",
+    "bff": "IdentityPlatform.Admin.Bff",
+    "worker": "IdentityPlatform.Worker",
+    "migrator": "IdentityPlatform.Migrator",
+}
 PROVIDERS = {
     "IdentityPlatform.Database.PostgreSql": ("Npgsql.EntityFrameworkCore.PostgreSQL", "Npgsql"),
     "IdentityPlatform.Database.SqlServer": ("Microsoft.EntityFrameworkCore.SqlServer", "Microsoft.Data.SqlClient"),
@@ -109,10 +117,11 @@ def check_files(target, assembly, role):
     require(not extras and all((target / (name + ".dll")).is_file() for name in product))
 
 
-def validate(source, output, hosts):
+def validate(source, output, hosts, *, published=False):
     """Require all five packaged roles before atomic publication."""
     try:
-        require(not output.is_symlink() and {p.name for p in output.iterdir()} == set(hosts))
+        expected = set(hosts) | ({REPORT} if published else set())
+        require(not output.is_symlink() and {p.name for p in output.iterdir()} == expected)
         for role, name in hosts.items():
             target = output / role
             family = "migrations" if role == "migrator" else "backend"

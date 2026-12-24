@@ -17,6 +17,8 @@ class ProductContentsTests(unittest.TestCase):
         self.hosts = self.root / "hosts"
         self.issuer = self.hosts / "issuer"
         for original in HOSTS.rglob("*"):
+            if original == HOSTS / "release.json":
+                continue
             copy = self.hosts / original.relative_to(HOSTS)
             if original.is_dir():
                 copy.mkdir(parents=True, exist_ok=True)
@@ -32,7 +34,7 @@ class ProductContentsTests(unittest.TestCase):
             self.verify()
 
     def test_Given_current_output_When_validated_Then_all_five_hosts_pass(self):
-        contents.validate(publish.ROOT, HOSTS, publish.HOSTS)
+        contents.validate(publish.ROOT, HOSTS, publish.HOSTS, published=True)
 
     def test_Given_mixed_runtime_When_validated_Then_malformed_and_override_inputs_fail(self):
         file = next(self.issuer.glob("*.runtimeconfig.json"))

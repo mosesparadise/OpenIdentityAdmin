@@ -6,17 +6,10 @@ from pathlib import Path
 import subprocess
 import tarfile
 from tempfile import TemporaryDirectory, TemporaryFile
-from .contents import validate
-from . import assets
+from .contents import HOSTS, validate
+from . import assets, manifest
 
 ROOT = Path(__file__).resolve().parents[2]
-HOSTS = {
-    "issuer": "IdentityPlatform.AuthServer",
-    "api": "IdentityPlatform.Admin.Api",
-    "bff": "IdentityPlatform.Admin.Bff",
-    "worker": "IdentityPlatform.Worker",
-    "migrator": "IdentityPlatform.Migrator",
-}
 VENDOR = "eng/contracts/vendor/"
 NOTICE = VENDOR + "selected-viewer-notices-2026-12-22.txt"
 INPUTS = (assets.POLICY, assets.ASSESSMENT, "src", ".editorconfig", "Directory.Build.props", "Directory.Packages.props",
@@ -24,10 +17,16 @@ INPUTS = (assets.POLICY, assets.ASSESSMENT, "src", ".editorconfig", "Directory.B
 BUILD_LIMIT = 900
 
 
-def snapshot(source):
+def revision():
+    """Pin the source once before archiving so a moving HEAD cannot relabel the build."""
+    return subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "--verify", "HEAD^{commit}"],
+                                   cwd=ROOT, timeout=30, text=True).strip()
+
+
+def snapshot(source, commit):
     """Exclude ignored content even in directories embedded by SDK wildcards."""
     with TemporaryFile() as archive:
-        subprocess.run(["git", "archive", "--format=tar", "HEAD", "--", *INPUTS],
+        subprocess.run(["git", "--no-replace-objects", "archive", "--format=tar", commit, "--", *INPUTS],
                        cwd=ROOT, check=True, stdout=archive, timeout=120)
         archive.seek(0)
         with tarfile.open(fileobj=archive, mode="r:") as tree:
@@ -70,7 +69,8 @@ def publish(destination):
         raise FileExistsError("Choose a new output directory")
     destination = destination.absolute()
     with TemporaryDirectory() as source, TemporaryDirectory(dir=destination.parent) as staging:
-        snapshot(Path(source))
+        commit = revision()
+        snapshot(Path(source), commit)
         output = Path(staging) / "hosts"
         output.mkdir(mode=0o700)
         build(Path(source), output)
@@ -78,10 +78,14 @@ def publish(destination):
         assets.verify(Path(source), output)
         if (output / "bff/third-party-notices/viewers.txt").read_bytes() != (Path(source) / NOTICE).read_bytes():
             raise ValueError("Viewer attribution mismatch")
+        digest = manifest.create(output, commit)
+        manifest.verify(output, commit, digest)
         promote(output, destination)
+        return commit, digest
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    publish(parser.parse_args().destination)
+    source_revision, checksum = publish(parser.parse_args().destination)
+    print(f"Release revision {source_revision} SHA-256 {checksum}")
