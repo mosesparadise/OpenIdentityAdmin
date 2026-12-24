@@ -4,7 +4,7 @@
 
 - [x] T001 Publish the five Release hosts together from a clean locked source snapshot.
 - [x] T002 Validate runtime, database provider, migration and production configuration contents.
-- [ ] T003 Check the actual embedded React, Razor support and documentation assets against source.
+- [x] T003 Check the actual embedded React, Razor support and documentation assets against source.
 - [ ] T004 Bind the complete file inventory to the source revision and verify copies against a trusted digest.
 - [ ] T005 Build separate non-root runtime images from verified outputs and a pinned base.
 - [ ] T006 Inspect built images for entry point, user, provenance and payload drift.

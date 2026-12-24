@@ -43,6 +43,7 @@ class PublicationTests(unittest.TestCase):
 
     def setUp(self):
         self.validation = self.enterContext(patch.object(publish, "validate"))
+        self.assets = self.enterContext(patch.object(publish.assets, "verify"))
         owned = TemporaryDirectory()
         self.addCleanup(owned.cleanup)
         self.parent = Path(owned.name)
@@ -54,6 +55,7 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(set(EXPECTED), {p.name for p in self.destination.iterdir()})
         self.assertEqual(10, command.call_count)
         self.validation.assert_called_once()
+        self.assets.assert_called_once()
         for index, (role, name) in enumerate(EXPECTED.items()):
             family = "migrations" if role == "migrator" else "backend"
             project = f"src/{family}/{name}/{name}.csproj"

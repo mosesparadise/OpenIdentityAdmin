@@ -7,6 +7,7 @@ import subprocess
 import tarfile
 from tempfile import TemporaryDirectory, TemporaryFile
 from .contents import validate
+from . import assets
 
 ROOT = Path(__file__).resolve().parents[2]
 HOSTS = {
@@ -18,7 +19,7 @@ HOSTS = {
 }
 VENDOR = "eng/contracts/vendor/"
 NOTICE = VENDOR + "selected-viewer-notices-2026-12-22.txt"
-INPUTS = ("src", ".editorconfig", "Directory.Build.props", "Directory.Packages.props",
+INPUTS = (assets.POLICY, assets.ASSESSMENT, "src", ".editorconfig", "Directory.Build.props", "Directory.Packages.props",
           "global.json", "NuGet.Config", NOTICE, VENDOR + "swagger-wrapper/feed", VENDOR + "scalar-wrapper/feed")
 BUILD_LIMIT = 900
 
@@ -74,6 +75,7 @@ def publish(destination):
         output.mkdir(mode=0o700)
         build(Path(source), output)
         validate(Path(source), output, HOSTS)
+        assets.verify(Path(source), output)
         if (output / "bff/third-party-notices/viewers.txt").read_bytes() != (Path(source) / NOTICE).read_bytes():
             raise ValueError("Viewer attribution mismatch")
         promote(output, destination)
