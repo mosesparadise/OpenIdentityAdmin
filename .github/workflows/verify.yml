@@ -99,6 +99,7 @@ jobs:
       - name: Publish product hosts in isolation
         run: python3 -m scripts.product_release.publish "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"
+      - run: python3 scripts/test_release_assets.py "$RUNNER_TEMP/product-hosts"
       - name: Check current NuGet advisories
         run: |
           mkdir -p artifacts/security

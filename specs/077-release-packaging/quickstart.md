@@ -32,3 +32,13 @@ Run the following from the same source revision. The negative tests mutate tempo
 ```bash
 python3 scripts/test_release_contents.py "$work/hosts"
 ```
+
+## Verify embedded assets
+
+The publisher runs an SDK-only [metadata reader](../../scripts/product_release/ReadAssets.cs) against the output assemblies before promotion. It reads the CLI resource directory without loading the candidates. It rejects external, duplicate and out-of-bounds entries. The reported names and hashes must match all 14 BFF resources and 12 issuer resources. These include the seven generated React files, documentation shell, account styles and scripts and this build's seven compiled localization resources.
+
+The publisher also compares both viewer assemblies and all seven encoded resources with the [reviewed renderer inventory](../../eng/contracts/vendor/activation-review-2026-12-22.json). Activation and authenticated HTTP responses have separate contract and browser tests. The [source verification](../../scripts/verify_admin_ui.py) independently checks the generated assets against the UI source.
+
+```bash
+python3 scripts/test_release_assets.py "$work/hosts"
+```
