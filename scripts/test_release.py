@@ -42,6 +42,7 @@ class PublicationTests(unittest.TestCase):
     """Reject stale inputs and prevent partially visible releases."""
 
     def setUp(self):
+        self.validation = self.enterContext(patch.object(publish, "validate"))
         owned = TemporaryDirectory()
         self.addCleanup(owned.cleanup)
         self.parent = Path(owned.name)
@@ -52,6 +53,7 @@ class PublicationTests(unittest.TestCase):
             publish.publish(self.destination)
         self.assertEqual(set(EXPECTED), {p.name for p in self.destination.iterdir()})
         self.assertEqual(10, command.call_count)
+        self.validation.assert_called_once()
         for index, (role, name) in enumerate(EXPECTED.items()):
             family = "migrations" if role == "migrator" else "backend"
             project = f"src/{family}/{name}/{name}.csproj"
@@ -133,7 +135,7 @@ class PublicationTests(unittest.TestCase):
         text = (publish.ROOT / ".github/workflows/verify.yml").read_text()
         job = text.split("\n  supply-chain:")[1].split("\n  source-secrets:")[0]
         self.assertIn("run: python3 scripts/test_release.py", job)
-        self.assertIn('run: python3 scripts/product_release/publish.py "$RUNNER_TEMP/product-hosts"', job)
+        self.assertIn('run: python3 -m scripts.product_release.publish "$RUNNER_TEMP/product-hosts"', job)
 
 
 if __name__ == "__main__":
