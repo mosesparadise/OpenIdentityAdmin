@@ -11,7 +11,7 @@ main { display: grid; place-items: center; padding: clamp(2rem, 8vh, 6rem) 1rem 
 .card { width: 100%; max-width: 28rem; padding: 2.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .card-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; border: 1px solid var(--border); color: var(--accent); font-size: 1.7rem; margin-bottom: 1.75rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .7rem; font-weight: 700; color: var(--muted); margin: 0 0 .5rem; }
-h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.15rem); letter-spacing: -.045em; font-weight: 650; line-height: 1.2; }
+h1 { overflow-wrap: anywhere; margin: 0; font-size: clamp(1.8rem, 5vw, 2.15rem); letter-spacing: -.045em; font-weight: 650; line-height: 1.2; }
 p { color: var(--muted); overflow-wrap: anywhere; }
 .subtitle { margin: .8rem 0 2rem; font-size: .9rem; }
 strong { font-weight: 600; color: var(--text); }

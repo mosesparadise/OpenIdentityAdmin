@@ -72,7 +72,7 @@ internal static class CatalogueBrowserJourney
     }
 
     /// <summary>A search excluding the chosen audience must retain an explicit selected option and submit that exact visible selection.</summary>
-    internal static async Task CreateScopeAsync(IPage page, Uri origin, string audience, string name = Name)
+    internal static async Task CreateScopeAsync(IPage page, Uri origin, string audience, string name = Name, string resource = Resource)
     {
         await page.GotoAsync(new Uri(origin, Scopes).AbsoluteUri);
         await Button(page, CreateScope).ClickAsync();
@@ -80,6 +80,8 @@ internal static class CatalogueBrowserJourney
         await page.Locator(DisplayField).FillAsync(ScopeName);
         await page.Locator(ConsentField).FillAsync(Consent);
         await page.Locator(AudienceField).SelectOptionAsync(audience);
+        const string SelectedResource = ".selected-resource bdi";
+        await Assertions.Expect(page.Locator(SelectedResource)).ToHaveTextAsync(resource);
         await RequireEmailErrorAsync(page, name);
         await page.Locator(SearchField).FillAsync(NoMatch);
         const string Feedback = "#catalogue-audienceId-help";
@@ -89,6 +91,8 @@ internal static class CatalogueBrowserJourney
         await Assertions.Expect(page.Locator(SearchField)).ToBeFocusedAsync();
         await Assertions.Expect(Button(page, Search)).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator(AudienceField)).ToHaveValueAsync(audience);
+        await Assertions.Expect(page.Locator(SelectedResource)).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(SelectedResource)).ToHaveTextAsync(resource);
         await Assertions.Expect(page.Locator(AudienceField).Locator(SelectedOption)).ToContainTextAsync(RetainedSelection);
         await PresentationAsync(page);
         await Button(page, CreateScope).PressAsync(Enter);

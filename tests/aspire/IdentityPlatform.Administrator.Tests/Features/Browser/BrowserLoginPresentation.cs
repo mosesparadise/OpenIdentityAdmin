@@ -25,7 +25,32 @@ internal static class BrowserLoginPresentation
     private const string VisibleFocus = "selector => { const element=document.querySelector(selector); const style=getComputedStyle(element); return document.activeElement===element && parseFloat(style.outlineWidth)>0 && style.outlineStyle!=='none' && style.outlineColor!=='transparent'; }";
     private const string Layout = "document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('input:not([type=hidden]),button,select')].filter(e=>!e.hidden && e.getClientRects().length).every(e=>e.getBoundingClientRect().height >= 24)";
     private const string Colors = "dark => { const body=getComputedStyle(document.body); return body.backgroundColor === (dark ? 'rgb(2, 6, 23)' : 'rgb(248, 250, 252)') && body.color === (dark ? 'rgb(248, 250, 252)' : 'rgb(15, 23, 42)'); }";
-    private static readonly int[] Widths = [320, 768, 1280];
+    private const int Narrow = 320;
+    private static readonly int[] Widths = [Narrow, 768, 1280];
+
+    // A temporary user spacing preference must not change CSP, submit data or persist between checks.
+    private const string Spacing = """
+        () => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(`
+            * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }
+            p { margin-bottom: 2em !important; }
+            h1 { font-family: "DejaVu Sans", sans-serif !important; }
+          `);
+          const original = document.adoptedStyleSheets.slice();
+          try {
+            document.adoptedStyleSheets = [...original, sheet];
+            const heading = document.querySelector('h1');
+            const style = getComputedStyle(heading);
+            const card = document.querySelector('.card').getBoundingClientRect();
+            return Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - .12) < .01 &&
+              document.documentElement.scrollWidth <= innerWidth && card.left >= 0 && card.right <= innerWidth &&
+              heading.clientWidth > 0 && heading.scrollWidth <= heading.clientWidth + 1;
+          } finally {
+            document.adoptedStyleSheets = original;
+          }
+        }
+        """;
     private const int Height = 900;
     private const string Light = "light";
     private const string Dark = "dark";
@@ -41,6 +66,10 @@ internal static class BrowserLoginPresentation
             await page.SetViewportSizeAsync(width, Height);
             Assert.True(await page.EvaluateAsync<bool>(Colors, dark));
             Assert.True(await page.EvaluateAsync<bool>(Layout));
+            if (width == Narrow)
+            {
+                Assert.True(await page.EvaluateAsync<bool>(Spacing));
+            }
             await BrowserAccessibility.RequireNoViolationsAsync(page);
         }
     }

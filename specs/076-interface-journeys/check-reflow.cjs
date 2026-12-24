@@ -116,7 +116,7 @@ async function run(engine) {
   } finally { await browser.close(); }
 }
 
-module.exports = { openPage, origin };
+module.exports = { openPage, origin, routes };
 
 if (require.main === module) run({ chromium, webkit, firefox }[process.argv[2]]).catch(error => {
   console.error(error);
