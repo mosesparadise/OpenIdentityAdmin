@@ -1,6 +1,10 @@
 # Delivery roadmap and task register
 
-## Next — M09-A interface and accessibility readiness
+## Next — M09-B release packaging and production readiness
+
+[Engineering tasks](../specs/077-release-packaging/tasks.md) · [Verification](../specs/077-release-packaging/verification.md) · 1 of 20 engineering items complete.
+
+## M09-A interface and accessibility readiness
 
 [Administrator and issuer journeys](../specs/076-interface-journeys/tasks.md) · [Verification](../specs/076-interface-journeys/verification.md) · [Interface inventory](engineering/interface-inventory.md) · 16 of 20 items complete.
 
