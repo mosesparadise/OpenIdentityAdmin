@@ -29,6 +29,24 @@ internal static class WorkspacePresentation
     private const string Session = "Your session";
     private const string Appearance = "Appearance";
     private const string Palette = "dark => getComputedStyle(document.body).backgroundColor === (dark ? 'rgb(2, 6, 23)' : 'rgb(248, 250, 252)')";
+    private const string SignedOut = "Not signed in";
+    private const string PageTitle = ".page-heading > h1";
+    private const string TitleFits = """
+        title => {
+            const content = title.parentElement.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(title);
+            const lines = [...range.getClientRects()];
+            const above = title.previousElementSibling.getBoundingClientRect();
+            const below = title.nextElementSibling.getBoundingClientRect();
+            const rounding = 1;
+            return title.clientWidth > 0 && title.clientHeight > 0 &&
+                title.scrollWidth <= title.clientWidth && getComputedStyle(title).overflowY === 'visible' &&
+                lines.length > 0 && lines.every(line => line.width > 0 &&
+                    line.top >= above.bottom - rounding && line.bottom <= below.top + rounding &&
+                    line.left >= content.left - rounding && line.right <= content.right + rounding);
+        }
+        """;
     private const string Layout = "() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('button,select,a.button')].filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)";
     private const string LayoutEvidence = "() => JSON.stringify({viewport:innerWidth,scrollX,scrollWidth:document.documentElement.scrollWidth,smallControls:[...document.querySelectorAll('button,select,a.button')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height<44).map(e=>({tag:e.tagName,height:e.getBoundingClientRect().height,width:e.getBoundingClientRect().width})),overflow:[...document.querySelectorAll('body,body *')].filter(e=>e.getClientRects().length&&(e.getBoundingClientRect().right+scrollX>innerWidth||e.scrollWidth>e.clientWidth)).slice(0,20).map(e=>({tag:e.tagName,right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}))})";
     private const string Storage = "() => Object.keys(localStorage).every(key=>key==='identity-theme') && sessionStorage.length===0 && document.cookie===''";
@@ -59,12 +77,18 @@ internal static class WorkspacePresentation
         {
             await theme.SelectOptionAsync(dark ? DarkTheme : LightTheme);
             await page.ReloadAsync();
+            await page.GetByRole(AriaRole.Heading, new()
+            {
+                Name = SignedOut,
+                Exact = true
+            }).WaitForAsync();
             Assert.True(await theme.InputValueAsync() == (dark ? DarkTheme : LightTheme));
             foreach (var width in Widths)
             {
                 await page.SetViewportSizeAsync(width, Height);
                 Assert.True(await page.EvaluateAsync<bool>(Palette, dark));
                 Assert.True(await page.EvaluateAsync<bool>(Layout));
+                Assert.True(await page.Locator(PageTitle).EvaluateAsync<bool>(TitleFits), await page.EvaluateAsync<string>(LayoutEvidence));
                 await BrowserAccessibility.RequireNoViolationsAsync(page);
                 await CaptureAsync(page, provider, dark, width);
                 if (width == Widths[0])

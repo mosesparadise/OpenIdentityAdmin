@@ -4,6 +4,8 @@
 
 [Administrator and issuer journeys](../specs/076-interface-journeys/tasks.md) · [Verification](../specs/076-interface-journeys/verification.md) · [Interface inventory](engineering/interface-inventory.md) · 16 of 20 items complete.
 
+T017 · [Responsive layouts and pending visual review](../specs/076-interface-journeys/visual-review.md)
+
 Keep the [trained administrator timing exercise](../specs/074-application-readiness/timing.md), qualified WCAG 2.2 AA review, visual baseline approval, intermittent CI failures and nightly browser evidence open. See the [review record](../specs/074-application-readiness/review.md).
 
 ## Scalar security remediation, 22 December 2026
