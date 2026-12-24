@@ -62,10 +62,13 @@ export function CatalogueForm({ kind, base, audiences, choicesSearch = "", choic
               <option value={value.audienceId}>{selectedName ?? value.audienceId} {fields.outside}</option>}
             {audiences?.items.map(item => <option key={item.id} value={item.id} disabled={!item.enabled}>{item.displayName} · {item.name} {!item.enabled && fields.disabled}</option>)}
           </NativeSelect>
-          <div id="catalogue-audienceId-help" role="status">
-            {choicesError ? fields.unavailable : !audiences ? fields.loading : !audiences.items.length ? fields.empty :
-              audiences.hasMore ? fields.more : <>{fields.matches} ({audiences.items.length})</>}
-            {search !== choicesSearch && <p>{fields.pending}</p>}
+          <div id="catalogue-audienceId-help">
+            {value.audienceId && selectedName && <p className="selected-resource">{fields.selected} <bdi>{selectedName}</bdi></p>}
+            <div role="status">
+              {choicesError ? fields.unavailable : !audiences ? fields.loading : !audiences.items.length ? fields.empty :
+                audiences.hasMore ? fields.more : <>{fields.matches} ({audiences.items.length})</>}
+              {search !== choicesSearch && <p>{fields.pending}</p>}
+            </div>
           </div>{error("audienceId")}</div>
           : <div><label htmlFor="catalogue-disclosure">{labels.disclosure}</label><NativeSelect {...field("disclosure", true)}>
             <option value="none">{fields.none}</option><option value="email">{fields.email}</option></NativeSelect>

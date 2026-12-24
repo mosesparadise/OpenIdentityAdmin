@@ -147,6 +147,11 @@ test('Given catalogue form When rendered Then required labels immutable identity
   assert.match(html, /form="catalogue-lookup" type="submit"/);
   assert.match(html, /aria-describedby="catalogue-consentText-help"/);
   const render = options => renderToStaticMarkup(React.createElement(CatalogueForm, { ...props, kind: 'scope', base: scope, ...options }));
+  const resource = 'a'.repeat(199) + 'z';
+  const outside = render({ base: { ...scope, resource }, audiences: list([]).value });
+  assert.ok(outside.includes('Selected resource <bdi>' + resource + '</bdi>'));
+  assert.match(outside, /aria-describedby="catalogue-audienceId-help"/);
+  assert.doesNotMatch(render({ base: undefined }), /Selected resource/);
   assert.match(render({}), /Finding audiences/);
   assert.match(render({choicesError:'forbidden'}), /Audience choices are unavailable/);
   assert.match(render({audiences:list([]).value}), /No matching audiences/);

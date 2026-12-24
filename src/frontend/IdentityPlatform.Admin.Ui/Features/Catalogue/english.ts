@@ -34,6 +34,7 @@ export const fields = {
   loading: "Finding audiences…",
   unavailable: "Audience choices are unavailable. Check your access or try the search again.",
   empty: "No matching audiences. Try a different identifier prefix.",
+  selected: "Selected resource",
   matches: "Matching audiences",
   more: "More audiences match. Narrow the search to find the one you need.",
   pending: "Search to apply the new prefix. Your selection stays unchanged.",

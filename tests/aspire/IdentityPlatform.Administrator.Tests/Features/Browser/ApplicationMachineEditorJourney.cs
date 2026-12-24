@@ -81,7 +81,7 @@ internal static class ApplicationMachineEditorJourney
         var database = observer.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var id = await database.Set<ApiAudience>().Where(row => row.Resource == ManagedConsentTest.Resource)
             .Select(row => row.Id).SingleAsync(TestContext.Current.CancellationToken);
-        await CatalogueBrowserJourney.CreateScopeAsync(page, origin, id, ManagedConsentTest.ApiScope);
+        await CatalogueBrowserJourney.CreateScopeAsync(page, origin, id, ManagedConsentTest.ApiScope, ManagedConsentTest.Resource);
     }
 
     /// <summary>Registers the chosen service credential and captures the strong creation version before reopening the application.</summary>
