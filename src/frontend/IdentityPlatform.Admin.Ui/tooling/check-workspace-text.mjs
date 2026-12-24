@@ -6,7 +6,7 @@ const labels = new Set(['aria-label', 'label', 'title', 'placeholder', 'alt', 'a
 
 /** Inspect JSX text and rendered expressions, excluding non-display operands such as route comparisons. */
 function checkText(path, source) {
-  const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   function requireResource(node) {
     if (!node) return;
     if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node)) requireResource(node.expression);
@@ -27,7 +27,18 @@ function checkText(path, source) {
       }
     }
   }
+  // Include feedback passed through a variable, callback or API adapter.
+  function checkProse(node) {
+    if (!ts.isStringLiteralLike(node) && !ts.isTemplateExpression(node)) return;
+    const parent = node.parent;
+    if (ts.isNewExpression(parent) && parent.expression.getText(tree) === 'Error') return;
+    if (ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.SuperKeyword) return;
+    const value = ts.isTemplateExpression(node) ? [node.head, ...node.templateSpans.map(span => span.literal)]
+      .map(part => part.text).join('…') : node.text;
+    if (/^[A-Z][A-Za-z-]+(?:\s|[.!?…]$)/.test(value)) requireResource(node);
+  }
   function walk(node) {
+    checkProse(node);
     if (ts.isJsxText(node) || (ts.isJsxExpression(node) && !ts.isJsxAttribute(node.parent))) requireResource(node);
     if (ts.isJsxAttribute(node) && labels.has(node.name.text)) requireResource(node.initializer);
     ts.forEachChild(node, walk);
@@ -36,25 +47,22 @@ function checkText(path, source) {
 }
 
 for (const fixture of ['<optgroup label="Granted"/>', '<input placeholder="Example"/>', '<span>{"Required " + copy.name}</span>',
-  '<p>Continue</p>', '<a title="Open"/>', '<p aria-label={"Label"}/>',
+  'const message = "Request unavailable.";', 'saved("User created.")', 'const reason = `Confirm ${name}`',
+  'function help() { return "Try again"; }', '<p>Continue</p>', '<a title="Open"/>', '<p aria-label={"Label"}/>',
   '<p>{busy ? "Waiting" : labels.done}</p>', '<p>{ok && `Load ${n}`}</p>']) {
   assert.throws(() => checkText('fixture.tsx', fixture), /needs an English resource/);
 }
 checkText('fixture.tsx', '<a href="/session" aria-current={here ? "page" : undefined}>{copy.session}</a>');
-for (const folder of ['Features/KeyInventory', 'Features/ConfigurationHealth', 'Features/Audit', 'Features/Access', 'Features/Applications/Editor/Grants', 'Features/Roles', 'Features/Users', 'Features/Collection', 'Features/Shell', 'Features/Session', 'Features/Catalogue', 'Features/Applications/Editor/Scopes']) {
+const editor = 'Features/Applications/Editor/';
+const resources = new Set(['Features/Applications/listText.ts', editor + 'detailsText.ts',
+  editor + 'validationText.ts', 'Features/Catalogue/validationText.ts']);
+checkText('main.tsx', await readFile('main.tsx', 'utf8'));
+for (const folder of ['Features', 'Components']) {
   for (const file of await readdir(folder, { recursive: true })) {
-    if (!file.endsWith('.tsx')) continue;
     const path = folder + '/' + file;
+    if (!/\.tsx?$/.test(file) || file.endsWith('/english.ts') || resources.has(path)) continue;
     checkText(path, await readFile(path, 'utf8'));
   }
-}
-
-const applications = 'Features/Applications/ApplicationsPanel.tsx';
-checkText(applications, await readFile(applications, 'utf8'));
-
-const editor = 'Features/Applications/Editor/';
-for (const file of ['CreateForm.tsx', 'CloneForm.tsx', 'LifecycleForm.tsx', 'WorkingView.tsx', 'EditorHeading.tsx', 'DetailsView.tsx', 'IntegrationSettings.tsx', 'UpdateForm.tsx']) {
-  checkText(editor + file, await readFile(editor + file, 'utf8'));
 }
 
 /** Keep registration validation explanations in the message catalogue, including nested returns. */

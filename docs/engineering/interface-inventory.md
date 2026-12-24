@@ -6,6 +6,14 @@ These are expected states to review for FR-19. A row records scope and does not 
 
 React source lives under `src/frontend/IdentityPlatform.Admin.Ui/Features`. All protected screens need loading, signed-out, expired, unavailable, denied and successful observations. Collection review includes no matches, empty results and navigation. Mutations require validation, pending, success, conflict and lost-response states where applicable. The shell, overview and session use typed English resources with rendered and source checks. Application registration adds typed text for entry, profile selection, shared fields, local validation, pending states, confirmation and disclosure. The [creation register](../../specs/074-application-readiness/research.md) maps these states to implementation and tests. The [application list review](../../specs/076-interface-journeys/verification.md) covers pending filters, literal search, empty collections, paging, failure recovery and result focus. Application details keep credential disclosure separate from the keyboard-accessible integration example. The example distinguishes all eight profiles, including the push and browser steps for required PAR. Maintenance has separate checks.
 
+### English resources
+
+The 12 React routes share the shell and use feature-local `english.ts` files. The application list, editor details and editor and catalogue validation also use `listText.ts`, `detailsText.ts` and `validationText.ts`. The shell build escapes its no-script text into both administrator documents. Access view identifiers select fixed endpoints independently of translated labels.
+
+Run `python3 scripts/verify_admin_ui.py` after rebuilding the UI. The [text check](../../src/frontend/IdentityPlatform.Admin.Ui/tooling/check-workspace-text.mjs) walks the entry point, components and feature code for visible JSX literals and common sentence forms in adapters and callbacks. Review dynamic expressions and shorter strings manually. Internal exceptions, protocol values, identifiers and record data are separate from interface copy.
+
+The Razor inventory below includes shared views and checks each referenced resource family. Login renders a localized model error. Other denial markers select resource text in the views. The inventory excludes standalone HTTP responses such as issuer and BFF login and logout boundary documents, request guard errors and the shared browser document. Those need separate review before claiming product-wide language coverage.
+
 | Surface | Route | Feature | Additional states to inspect |
 | --- | --- | --- | --- |
 | React | `/` | Shell and Session | Overview, anonymous, checking, elapsed, failure, retry |

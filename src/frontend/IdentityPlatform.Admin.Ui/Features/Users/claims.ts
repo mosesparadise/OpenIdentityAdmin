@@ -1,3 +1,4 @@
+import { claimFeedback } from "./english";
 import createClient from "openapi-fetch";
 import type { paths } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
@@ -12,7 +13,7 @@ export type Claim = paths[typeof route]["post"]["requestBody"]["content"]["appli
 type Details = paths[typeof route]["get"]["responses"][200]["content"]["application/json"];
 export type ClaimView = Pick<Details, "id" | "userName" | "options" | "assignments"> & { tag: string; expires: number };
 export const assignmentLimit = 128;
-export const unknownAssignment = "The assignment could not be confirmed. Reload claims to check the account.";
+export const unknownAssignment = claimFeedback.unknown;
 const catalogueLimit = 16;
 const valueLimit = 64;
 const tokenLifetimeMs = 300_000;
@@ -52,13 +53,13 @@ export function observeClaims(id: string, data: unknown, tag: string | null, now
 
 function failure(status: number, dispatched: boolean): string {
   switch (status) {
-    case 400: return "The assignment was rejected. Reload claims and select a current option.";
-    case 401: return "Sign in again and reload the account’s claims.";
-    case 403: return "Viewing claims requires user-management permission. Assignment also requires recent MFA.";
-    case 404: return "The account could not be found.";
-    case 409: return "Claim assignment is unavailable for this account or selection. Reload its claims.";
-    case 412: case 428: return "The account or claim catalogue has changed. Reload claims and review the assignment again.";
-    default: return dispatched ? unknownAssignment : "Claims are unavailable. Reload to try again.";
+    case 400: return claimFeedback.rejected;
+    case 401: return claimFeedback.signIn;
+    case 403: return claimFeedback.denied;
+    case 404: return claimFeedback.missing;
+    case 409: return claimFeedback.conflict;
+    case 412: case 428: return claimFeedback.stale;
+    default: return dispatched ? unknownAssignment : claimFeedback.unavailable;
   }
 }
 

@@ -14,10 +14,12 @@ internal static class ApplicationScopeConsentEvidence
     internal static async Task PreapprovedAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
         ApplicationEditorRegistration registration, Func<Task> withdraw)
     {
-        var completed = await JourneyAsync(environment, page, relyingParty, registration, null, true, BrowserConsent.Reuse);
-        Assert.Equal(1, completed.Exchanges);
+        // Force and cancel review first. The subsequent silent consent decision must still
+        // succeed, and its short-lived token must be current when withdrawal begins.
         var cancelled = await JourneyAsync(environment, page, relyingParty, registration, null, false, BrowserConsent.Forced);
         relyingParty.EndDenied(cancelled);
+        var completed = await JourneyAsync(environment, page, relyingParty, registration, null, true, BrowserConsent.Reuse);
+        Assert.Equal(1, completed.Exchanges);
         using var transport = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
         {
             Timeout = TimeSpan.FromSeconds(BackchannelSeconds)
@@ -86,18 +88,23 @@ internal static class ApplicationScopeConsentEvidence
         request.Headers.Authorization = new AuthenticationHeaderValue(Bearer, flow.Body.GetProperty(AccessField).GetString());
         using var response = await transport.SendAsync(request, TestContext.Current.CancellationToken);
         await ManagedConsentTest.RequireAsync(response, row.UserId!, null, false);
-        var cancelled = await JourneyAsync(environment, page, relyingParty, registration, projection, approve: false);
-        var after = await evidence.SnapshotAsync(applicationOnly: true);
-        Assert.Equal(snapshot.Tokens.Length + 1, after.Tokens.Length);
-        Assert.Equal(snapshot.Authorizations, after.Authorizations);
-        Assert.Single(after.Interactions, value => value.State == ManagedLoginState.Denied);
-        relyingParty.EndDenied(cancelled);
         var remembered = await JourneyAsync(environment, page, relyingParty, registration, projection, true, BrowserConsent.Remember);
         var reused = await JourneyAsync(environment, page, relyingParty, registration, projection, true, BrowserConsent.Reuse);
         var decisions = (await evidence.SnapshotAsync(applicationOnly: true)).Interactions.Where(value => value.ConsentAuthorizationId is not null).ToArray();
         Assert.Equal(RememberedInteractions, decisions.Length);
         Assert.Single(decisions.Select(value => value.ConsentAuthorizationId).Distinct());
         await PersonalAsync(environment, page, transport, flow, remembered, reused);
+        // Check withdrawal while the independent access token is live. A separate cancellation
+        // includes another MFA ceremony and both theme scans, which can outlast that token.
+        var beforeCancellation = await evidence.SnapshotAsync(applicationOnly: true);
+        var cancelled = await JourneyAsync(environment, page, relyingParty, registration, projection, approve: false);
+        var after = await evidence.SnapshotAsync(applicationOnly: true);
+        Assert.Equal(beforeCancellation.Tokens.Length + 1, after.Tokens.Length);
+        Assert.Equal(beforeCancellation.Authorizations, after.Authorizations);
+        Assert.Single(after.Interactions, value => value.State == ManagedLoginState.Denied);
+        relyingParty.EndDenied(cancelled);
+        // Begin the operator phase with a new password and MFA ceremony after the account-holder journeys.
+        await SignInAsync(environment, page);
         await OperatorAsync(environment, page);
         await BrowserSecretOracle.StorageAsync(page, [.. flow.Secrets, .. cancelled.Secrets, .. remembered.Secrets, .. reused.Secrets]);
     }
@@ -229,16 +236,27 @@ internal static class ApplicationScopeConsentEvidence
         await Assertions.Expect(revoke).ToBeFocusedAsync();
     }
 
+    /// <summary>Begin a separate administrator phase through the real password and MFA forms.</summary>
+    internal static async Task SignInAsync(BrowserHttpsFixture environment, IPage page)
+    {
+        await PrepareFactorAsync(environment);
+        await BrowserHttpsJourney.SignInAsync(environment, page, workspace: true);
+    }
+
+    /// <summary>Wait for an unused synthetic factor before starting the bounded browser request.</summary>
+    private static async Task PrepareFactorAsync(BrowserHttpsFixture environment)
+    {
+        var journey = environment.Issuer.Account.Journey;
+        var accepted = await IssuerContinuationProviderFixture.AcceptedCodesAsync(journey);
+        await FactorOracle.PrepareUnusedCodeAsync(journey.Seed, accepted.ToHashSet(StringComparer.Ordinal), TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Uses the current UI registration and shared real account ceremony without replacing issuer forms or relying-party checks.</summary>
     private static async Task<ManagedBrowserFlow> JourneyAsync(BrowserHttpsFixture environment, IPage page, ManagedBrowserRelyingParty relyingParty,
         ApplicationEditorRegistration registration, ManagedTokenProjection? projection, bool approve, BrowserConsent choice = BrowserConsent.Once)
     {
         var journey = environment.Issuer.Account.Journey;
-        if (choice != BrowserConsent.Once)
-        {
-            var accepted = await IssuerContinuationProviderFixture.AcceptedCodesAsync(journey);
-            await FactorOracle.PrepareUnusedCodeAsync(journey.Seed, accepted.ToHashSet(StringComparer.Ordinal), TestContext.Current.CancellationToken);
-        }
+        await PrepareFactorAsync(environment);
         return await ManagedBrowserJourney.RunAsync(page, relyingParty, registration, journey.Lease.Username, journey.Lease.Password,
             () => IssuerContinuationProviderFixture.UnusedCodeAsync(journey), environment.Issuer.Account.ActorId, approve,
             choice == BrowserConsent.Once ? PresentationAsync : choice == BrowserConsent.Forced ? ForcedAsync :

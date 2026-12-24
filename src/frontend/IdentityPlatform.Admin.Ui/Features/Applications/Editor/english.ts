@@ -3,6 +3,7 @@ import type { Draft, Errors, RegistrationType } from "./input";
 import type { SessionState } from "../../Session/observation";
 
 export const entry = {
+  backToApplications: "Back to applications",
   actions: "Application actions",
   create: "Create application",
   help: {
@@ -250,4 +251,36 @@ export const retirement = {
   navigation: "Retired applications",
   recover: "Find the retained details and original revocation job in",
   action: "Permanently retire application"
+} as const;
+
+export const editorFeedback = {
+  expired: "Your session observation has ended. Sign in again to continue.",
+  displayExpired: "This display has expired. Return to applications to read current details.",
+  secretExpired: "This display has expired. Return to applications to read current details; a secret’s expiry does not end your session.",
+  replaceKeyDenied: "Replacing a public key requires credential permission and recent MFA.",
+  registerKeyDenied: "Registering a key requires application-write and credential permissions and recent MFA.",
+  replaceDenied: "Secret replacement requires current credential permission and a recent MFA sign-in. Sign in again to refresh your authentication; contact your administrator if access remains restricted.",
+  cloneDenied: "Cloning requires current application-write permission and a recent MFA sign-in. Sign in again or contact your administrator.",
+  denied: "Your current permissions do not allow this operation.",
+  missing: "This registration could not be found.",
+  invalid: "The server could not accept this request.",
+  cleared: "The editor was cleared when you left or hid this view.",
+  unknown: "We couldn’t confirm the requested operation.",
+  possibleCreation: "The application may have been created.",
+  checkDetails: "Reload current details before explicitly making another change.",
+  checkList: "Check the applications list and details before attempting another create.",
+  unavailableSecret: "An undisplayed secret cannot be recovered. You can explicitly replace it from current details.",
+  created: "The application was created, but its one-time secret has been removed from this view. Details cannot retrieve it; you can explicitly replace it from current details.",
+  replaced: "The secret was replaced, but its one-time secret has been removed from this view. Details cannot retrieve it; you can explicitly replace it from current details.",
+  editUnsent: "No edit request was sent by this operation.",
+  keyUnsent: "No key replacement request was sent by this operation.",
+  secretUnsent: "No secret replacement request was sent by this operation.",
+  createUnsent: "No creation request was sent by this operation."
+} as const;
+
+export const editorOutcome = {
+  device: "The device application was created. Reload its details for integration settings.",
+  browser: "The browser application was created. Reload details to read its callbacks and allowed origins.",
+  native: "The native application was created. Reload details to read its registered callbacks.",
+  signIn: "Sign in"
 } as const;

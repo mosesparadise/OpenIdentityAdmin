@@ -77,3 +77,24 @@ export const roles = {
   next: "Next",
   reload: "Reload roles"
 } as const;
+
+export const creationFeedback = {
+  unknown: "Creation could not be confirmed. Check the role directory before submitting again.",
+  unavailable: "The role service is unavailable. Open the form again to retry.",
+  expired: "Your session has expired. Sign in again to create a role.",
+  rejected: "The request was rejected. Check the role name and open the form again.",
+  interrupted: "Your session has expired. Check the role directory after signing in before submitting again.",
+  denied: "Creating roles requires role-management permission and recent MFA.",
+  conflict: "The name is already in use or the role catalogue is full."
+} as const;
+
+export const permissionFeedback = {
+  unknown: "Preparation could not be confirmed. Reload the role permissions before continuing.",
+  unavailable: "Role permissions are unavailable. Reload to try again.",
+  rejected: "The permission request was rejected. Reload and review the role.",
+  signIn: "Sign in again to review role permissions.",
+  denied: "Managing role permissions requires both role-permission and administrator-assignment access.",
+  missing: "This specialist role is unavailable.",
+  conflict: "This change cannot be prepared. Reload the current role permissions.",
+  stale: "The role permissions changed. Reload and review the current grants."
+} as const;

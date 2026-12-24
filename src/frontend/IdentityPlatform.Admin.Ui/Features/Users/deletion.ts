@@ -1,3 +1,4 @@
+import { deletionFeedback } from "./english";
 import createClient from "openapi-fetch";
 import type { paths } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
@@ -19,7 +20,7 @@ export type DeletionMode = "review" | "job";
 export type Review = Pick<ReviewData, "id" | "userName" | "enabled"> & { kind: "review"; expires: number; tag: string };
 export type Job = Pick<JobData, "userId" | "jobId" | "state"> & { kind: "job"; expires: number; tag: string };
 export type Problem = { kind: "problem"; mode: DeletionMode; message: string; status?: number };
-export const unknownDeletion: Problem = { kind: "problem", mode: "job", message: "The request outcome is unknown. Check the deletion job before continuing." };
+export const unknownDeletion: Problem = { kind: "problem", mode: "job", message: deletionFeedback.unknown };
 const client = () => createClient<paths>({ baseUrl: window.location.origin, fetch: bounded });
 const options = (signal: AbortSignal) => ({ credentials: "same-origin", cache: "no-store", redirect: "error",
   signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) } as const);
@@ -27,24 +28,24 @@ const validJobId = (id: unknown): id is string => typeof id === "string" && /^[a
 const validTag = (tag: string | null): tag is string => !!tag && /^"[a-f0-9]{64}"$/u.test(tag);
 
 function fail(mode: DeletionMode, status: number, sent = false): Problem {
-  if (sent && status === 401) return { kind: "problem", mode: "job", status, message: "Sign in again, then check the deletion job for this user ID." };
+  if (sent && status === 401) return { kind: "problem", mode: "job", status, message: deletionFeedback.interrupted };
   if (sent && ![400, 403, 404, 409, 412, 428].includes(status)) return unknownDeletion;
   const job = mode === "job";
   let message;
   switch (status) {
-    case 400: message = "The request was rejected. Reload and review the details."; break;
-    case 401: message = "Sign in again to continue."; break;
-    case 403: message = "Account deletion requires deletion permission. Deleting or resuming cleanup also requires recent MFA."; break;
-    case 404: message = job ? "No deletion job was found for this user ID." : "The account is unavailable. Check whether it has a deletion job."; break;
-    case 409: message = job ? "Cleanup cannot be resumed in its current state. Check the deletion job." : "Deletion is unavailable for this account."; break;
-    case 412: case 428: message = job ? "The deletion job changed. Check its status before resuming." : "The account changed. Reload and review it before deleting."; break;
-    default: message = job ? "Deletion job status is unavailable." : "The deletion review is unavailable.";
+    case 400: message = deletionFeedback.rejected; break;
+    case 401: message = deletionFeedback.signIn; break;
+    case 403: message = deletionFeedback.denied; break;
+    case 404: message = job ? deletionFeedback.missingJob : deletionFeedback.missing; break;
+    case 409: message = job ? deletionFeedback.stopped : deletionFeedback.conflict; break;
+    case 412: case 428: message = job ? deletionFeedback.staleJob : deletionFeedback.stale; break;
+    default: message = job ? deletionFeedback.jobUnavailable : deletionFeedback.unavailable;
   }
   return { kind: "problem", mode, status, message };
 }
 
 function elapsed(mode: DeletionMode): Problem {
-  return { kind: "problem", mode, message: "The deletion view has expired. Reload to continue." };
+  return { kind: "problem", mode, message: deletionFeedback.expired };
 }
 
 function checkedExpiry(value: unknown, now: number) {

@@ -1,3 +1,4 @@
+import { permissionFeedback } from "./english";
 import createClient from "openapi-fetch";
 import type { paths } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
@@ -17,8 +18,8 @@ type Details = paths[typeof route]["get"]["responses"][200]["content"]["applicat
 type Change = paths[typeof route]["put"]["requestBody"]["content"]["application/json"];
 type Pending = paths[typeof route]["put"]["responses"][202]["content"]["application/json"];
 export type PermissionView = { id: Details["roleId"]; name: Details["roleName"]; allowed: Details["allowed"]; granted: Details["granted"]; expires: number; tag: string };
-export const unknownPreparation = "Preparation could not be confirmed. Reload the role permissions before continuing.";
-const unavailable = "Role permissions are unavailable. Reload to try again.";
+export const unknownPreparation = permissionFeedback.unknown;
+const unavailable = permissionFeedback.unavailable;
 
 export function specialist(name: string): boolean {
   return ["ApplicationAdministrator", "IdentityAdministrator", "Auditor"].includes(name);
@@ -52,12 +53,12 @@ function pendingDestination(data: Pending | undefined, deadline: number, now: nu
 
 function failure(status: number, sent: boolean) {
   switch (status) {
-    case 400: return "The permission request was rejected. Reload and review the role.";
-    case 401: return "Sign in again to review role permissions.";
-    case 403: return "Managing role permissions requires both role-permission and administrator-assignment access.";
-    case 404: return "This specialist role is unavailable.";
-    case 409: return "This change cannot be prepared. Reload the current role permissions.";
-    case 412: case 428: return "The role permissions changed. Reload and review the current grants.";
+    case 400: return permissionFeedback.rejected;
+    case 401: return permissionFeedback.signIn;
+    case 403: return permissionFeedback.denied;
+    case 404: return permissionFeedback.missing;
+    case 409: return permissionFeedback.conflict;
+    case 412: case 428: return permissionFeedback.stale;
     default: return sent ? unknownPreparation : unavailable;
   }
 }

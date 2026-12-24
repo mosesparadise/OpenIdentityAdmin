@@ -1,4 +1,4 @@
-import { access } from "./english";
+import { access, viewNames } from "./english";
 import { useEffect, useRef, useState } from "react";
 import { AccessFilters, SubjectSearch } from "./AccessFilters";
 import { SubjectPanel } from "./SubjectPanel";
@@ -11,7 +11,7 @@ function kind(value: string) {
 }
 
 export function AccessWorkspace({ session, check }: { session: SessionState; check: () => void }) {
-  const [view, setView] = useState<View>("Authorizations");
+  const [view, setView] = useState<View>("authorizations");
   if (session.kind !== "authenticated") return <section className="applications-card">
     {session.kind === "loading" ? <p role="status">{access.checking}</p> : session.kind === "unavailable" ?
       <Button onClick={check}>{access.retry}</Button> : <Button asChild><a href="/bff/login">{access.signIn}</a></Button>}
@@ -30,7 +30,7 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
   const restore = useRef<string | null>(null);
   const focus = useRef<HTMLHeadingElement>(null);
   const pending = useRef<AbortController | null>(null);
-  const local = view === "Local sessions", grants = view === "Authorizations";
+  const local = view === "sessions", grants = view === "authorizations";
   const chosen = page?.items.find(row => row.authorizationId === selected);
   const deadline = Math.min(expires, page ? Date.parse(page.expiresAt) : expires);
   function reload(next: Query, message = "") {
@@ -88,8 +88,8 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
 
   return <section className="applications-card" aria-labelledby="access-heading">
     <div className="actions">{(Object.keys(routes) as View[]).map(label =>
-      <Button key={label} secondary={label !== view} aria-pressed={label === view} onClick={() => change(label)}>{label}</Button>)}</div>
-    <h2 className="access-detail" id="access-heading" tabIndex={-1} ref={focus}>{view}</h2>
+      <Button key={label} secondary={label !== view} aria-pressed={label === view} onClick={() => change(label)}>{viewNames[label]}</Button>)}</div>
+    <h2 className="access-detail" id="access-heading" tabIndex={-1} ref={focus}>{viewNames[view]}</h2>
     <p>{local ? access.sessions :
       access.managed}</p>
     <AccessFilters local={local} query={query} reload={reload} />
@@ -97,8 +97,8 @@ function Directory({ view, change, expires }: { view: View; change: (view: View)
     <div role="status" aria-atomic="true">{notice && <p>{notice}</p>}
       <p>{error || (!page ? access.loading : page.items.length ? access.newest + page.items.length + access.shown : access.empty)}</p>
     </div>
-    {!!page?.items.length && <div className="application-table-scroll" role="region" aria-label={view + access.results} tabIndex={0}>
-      <table className="application-table" aria-label={view}><thead><tr><th>{access.user}</th>{!local && <th>{access.client}</th>}
+    {!!page?.items.length && <div className="application-table-scroll" role="region" aria-label={viewNames[view] + access.results} tabIndex={0}>
+      <table className="application-table" aria-label={viewNames[view]}><thead><tr><th>{access.user}</th>{!local && <th>{access.client}</th>}
         {grants && <th>{access.authorization}</th>}<th>{access.type}</th><th>{access.status}</th><th>{access.created}</th>{grants ? <th>{access.action}</th> : <th>{access.ends}</th>}</tr></thead>
         <tbody>{page.items.map((row, index) => <tr key={row.authorizationId ?? index} id={"item-" + index}>
           <td>{row.subject ?? "—"}</td>{!local && <td>{row.client}</td>}{grants && <td>{row.authorizationId}</td>}<td>{kind(row.kind)}</td><td>{row.status}</td>

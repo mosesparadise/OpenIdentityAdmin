@@ -1,3 +1,4 @@
+import { historyText, auditFeedback } from "./english";
 import createClient from "openapi-fetch";
 import type { paths, components, operations } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
@@ -67,7 +68,7 @@ function valid(page: Page, query: Query, now: number) {
     });
 }
 
-export const signIn = "Sign in again to view audit history.";
+export const signIn = auditFeedback.signIn;
 /** Read one authorized page without browser persistence or upstream error text. */
 export async function read(query: Query, signal: AbortSignal): Promise<Page | string> {
   const client = createClient<paths>({ baseUrl: window.location.origin, fetch: bounded });
@@ -75,9 +76,9 @@ export async function read(query: Query, signal: AbortSignal): Promise<Page | st
     credentials: "same-origin", cache: "no-store", redirect: "error", params: { query },
     signal: AbortSignal.any([signal, AbortSignal.timeout(10000)])
   });
-  if (response.status === 403) return "You do not have permission to view audit history.";
+  if (response.status === 403) return auditFeedback.denied;
   if (response.status === 401) return signIn;
-  if (response.status === 400) return query.journal ? "Enter both UTC dates in order, up to 31 days apart." :
-    "Use full object IDs and enter both UTC dates in order, up to 31 days apart.";
-  return response.status === 200 && data && valid(data, query, Date.now()) ? data : "Audit history is unavailable.";
+  if (response.status === 400) return query.journal ? historyText.range :
+    auditFeedback.filters;
+  return response.status === 200 && data && valid(data, query, Date.now()) ? data : historyText.unavailable;
 }

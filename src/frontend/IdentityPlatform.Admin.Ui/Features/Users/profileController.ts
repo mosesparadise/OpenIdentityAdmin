@@ -1,3 +1,4 @@
+import { profileFeedback } from "./english";
 import { object } from "../Collection/observation";
 import { observeProfile, type Profile, type ProfileInput } from "./profile";
 import type { ProfileClient } from "./profileClient";
@@ -80,7 +81,7 @@ export class ProfileController {
         this.fail("unknown"); return;
       }
       this.dispose();
-      this.saved(base ? "User updated." : "User created.");
+      this.saved(base ? profileFeedback.updated : profileFeedback.created);
     } catch { if (this.current(request)) this.fail(this.sent ? "unknown" : "unavailable"); }
   }
 

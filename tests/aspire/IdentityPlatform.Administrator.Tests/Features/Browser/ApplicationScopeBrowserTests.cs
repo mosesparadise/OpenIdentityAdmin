@@ -86,7 +86,12 @@ public sealed class ApplicationScopeBrowserTests(BootstrapFixture fixture)
         await SaveAsync(page, environment.Profile.ClientUri, registration.Id, Empty);
         await RequireAsync(database, registration.Id, before.Policy.Revision + ClearedRevisionIncrement, false);
         await PresentationAsync(page);
+        // Consent administration needs its own fresh MFA after catalogue and assignment checks.
+        await ApplicationScopeConsentEvidence.SignInAsync(environment, page);
+        await page.GotoAsync(new Uri(environment.Profile.ClientUri, Applications).AbsoluteUri);
+        await Button(page, DetailsPrefix + registration.ClientId).ClickAsync();
         await DecisionsAsync(environment, page, relyingParty, registration);
+        await ApplicationScopeConsentEvidence.SignInAsync(environment, page);
         await SubjectBrowserEvidence.RequireAsync(environment, page, provider);
     }
 
