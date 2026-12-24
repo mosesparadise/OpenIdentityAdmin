@@ -38,7 +38,7 @@
   main { max-width: 1180px; margin: 0 auto; padding: 52px 44px 24px; }
   .page-heading { margin-bottom: 34px; }
   .eyebrow { text-transform: uppercase; font-size: 11px; font-weight: 650; color: var(--accent); letter-spacing: .14em; margin-bottom: 12px; }
-  h1 { font-size: clamp(26px, 2.7vw, 36px); font-weight: 650; line-height: 1.2; }
+  h1 { overflow-wrap: anywhere; font-size: clamp(26px, 2.7vw, 36px); font-weight: 650; line-height: 1.2; }
   .page-heading > p:last-child { margin-top: 12px; color: var(--muted); max-width: 650px; }
   .session-card { display: flex; gap: 22px; padding: 32px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 2px 4px #00000003; }
   .session-icon { display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border)); color: var(--accent); width: 48px; height: 48px; border-radius: 13px; flex-shrink: 0; }
@@ -82,7 +82,7 @@
     .navigation { display: none; width: 100%; margin: 0; } .navigation-open, .navigation:focus-within { display: block; } .nav-label { display: none; } .sidebar-footer { display: flex; margin: 0; padding: 0; width: 100%; font-size: 11px; }
     .topbar { padding: 12px 20px; min-height: 64px; } .breadcrumb { gap: 8px; font-size: 12px; }
     .breadcrumb > span:first-child { display: none; } .breadcrumb > span:nth-child(2) { display: none; }
-    main { padding: 30px 20px 20px; } .page-heading { margin-bottom: 24px; } h1 { font-size: 28px; }
+    main { padding: 30px 20px 20px; } .page-heading { margin-bottom: 24px; } h1 { font-size: clamp(1.5rem, 8vw, 1.75rem); }
     .session-card { padding: 22px; gap: 14px; flex-direction: column; } .overview-grid { grid-template-columns: 1fr; }
     .info-card { padding: 24px; } .page-footer { margin-top: 36px; }
   }

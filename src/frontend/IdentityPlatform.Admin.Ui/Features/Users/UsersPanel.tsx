@@ -1,6 +1,6 @@
 import { messages, directory } from "./english";
 import { DirectorySearch } from "../Collection/DirectorySearch";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
 import { readUsers } from "./client";
 import { useCollection } from "../Collection/useCollection";
@@ -66,7 +66,8 @@ function UsersPanel({ expires, initialFocus, onDeletion }: { expires: number; in
     refresh.current();
   }, []);
   const reload = (next: Query) => { setNotice(""); requested.current = true; check(next); };
-  useEffect(() => {
+  // Consume the pending search focus before a newly rendered row can set the next return target.
+  useLayoutEffect(() => {
     if (requested.current && state.kind !== "loading") {
       requested.current = false;
       (document.getElementById(returnFocus.current) ?? heading.current)?.focus();
