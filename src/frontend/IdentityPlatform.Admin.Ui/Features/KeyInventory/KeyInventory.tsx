@@ -1,3 +1,4 @@
+import { SessionNotice } from "../Session/SessionNotice";
 import { inventory, purposes, roles, states } from "./english";
 import { alerts, all, matching } from "./investigation";
 import { useEffect, useRef, useState } from "react";
@@ -6,10 +7,7 @@ import type { SessionState } from "../Session/observation";
 import { type Entry, type Report, read, unavailable } from "./client";
 
 export function KeyInventory({ session, check }: { session: SessionState; check: () => void }) {
-  if (session.kind !== "authenticated") return <section className="applications-card">
-    {session.kind === "loading" ? <p role="status">{inventory.checking}</p> : session.kind === "unavailable" ?
-      <Button onClick={check}>{inventory.retry}</Button> : <Button asChild><a href="/bff/login">{inventory.signIn}</a></Button>}
-  </section>;
+  if (session.kind !== "authenticated") return <SessionNotice session={session} check={check} labels={inventory} />;
   return <Observation key={session.subject} expires={session.expires} />;
 }
 

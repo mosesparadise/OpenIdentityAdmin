@@ -1,3 +1,4 @@
+import { SessionNotice } from "../Session/SessionNotice";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
 import type { SessionState } from "../Session/observation";
@@ -7,7 +8,7 @@ import { CatalogueForm } from "./CatalogueForm";
 import { CatalogueList } from "./CatalogueList";
 import { entries, labels, fields, failures, problems, workspace as text } from "./english";
 /** Presents actual catalogue operations and durable deletion status without treating admission as completed deletion. */
-export function CatalogueWorkspace({ kind, session }: { kind: Kind; session: SessionState }) {
+export function CatalogueWorkspace({ kind, session, check }: { kind: Kind; session: SessionState; check: () => void }) {
   const { state, owner, reload } = useCatalogue(kind, session), heading = useRef<HTMLHeadingElement>(null);
   const [confirmed, setConfirmed] = useState(false);
   const entry = entries[kind];
@@ -16,8 +17,7 @@ export function CatalogueWorkspace({ kind, session }: { kind: Kind; session: Ses
     if (applied && current === owner.current && (document.activeElement === control || !control.isConnected && document.activeElement === document.body)) heading.current?.focus();
   };
   useLayoutEffect(() => { heading.current?.focus(); setConfirmed(false); }, [state.kind]);
-  if (session.kind !== "authenticated") return <section className="applications-card"><h2>{entry.signIn}</h2>
-    <p>{text.access}</p><a className="button" href="/bff/login">{text.signIn}</a></section>;
+  if (session.kind !== "authenticated") return <SessionNotice session={session} check={check} labels={text} prompt={entry.signIn} guidance={text.access} />;
   const title = state.kind === "form" ? (state.base ? entry.edit : entry.create) : state.kind === "details" ? entry.details :
     state.kind === "confirm" ? entry.confirm : state.kind === "job" ? state.job.state === "succeeded" ? text.complete : state.job.state === "queued" ? text.queued : text.stopped :
       state.kind === "working" ? text.working : state.kind === "loading" ? text.loading : state.kind === "problem" ? text.review : entry.title;

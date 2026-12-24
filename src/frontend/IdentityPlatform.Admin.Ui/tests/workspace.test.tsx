@@ -12,7 +12,7 @@ const access = render("/grants");
 assert.ok(!access.includes('class="overview-grid"'), "Overview content leaked onto the Access screen");
 assert.match(access, /href="\/grants" aria-current="page"/);
 assert.equal(access.match(/aria-current="page"/g)?.length, 1);
-assert.match(render("/retired-applications"), /<h1>Retired applications<\/h1>/);
+assert.match(render("/retired-applications"), /<h1 tabindex="-1">Retired applications<\/h1>/);
 
 function home(signedIn: boolean, documentation = false) {
   const state = signedIn ? { kind: "authenticated" as const, subject: "fixture", expires: Date.now() + 60000 } :
@@ -278,4 +278,18 @@ for (const [outcome, statement] of [
   const markup = renderToStaticMarkup(<ProblemView state={{ kind: "problem", reason: "display-expired", outcome }} />);
   assert.ok(markup.includes(statement));
   assert.doesNotMatch(markup, /may have been created|<textarea/);
+}
+
+for (const pathname of ["/grants", "/audit", "/configuration-health", "/key-inventory", "/scopes", "/audiences", "/users", "/roles"]) {
+  for (const kind of ["anonymous", "loading", "elapsed", "unavailable"] as const) {
+    Object.assign(globalThis, { window: { location: { pathname } }, document: {} });
+    const html = renderToStaticMarkup(<Workspace state={{ kind }} check={() => {}} documentation={false} />);
+    const main = html.split('<main')[1].split('</main>')[0];
+    assert.match(main, /aria-labelledby="session-state"/);
+    assert.match(main, /role="status" aria-live="polite" aria-atomic="true"><h2 id="session-state">[^<]+<\/h2><p>[^<]+<\/p>/);
+    assert.ok(main.includes('aria-busy="' + (kind === "loading") + '"'));
+    assert.equal(main.includes('href="/bff/login"'), kind === "anonymous" || kind === "elapsed");
+    assert.equal(main.includes("<button"), kind === "unavailable");
+    assert.doesNotMatch(main, /account-id|<table|<time|<input/);
+  }
 }

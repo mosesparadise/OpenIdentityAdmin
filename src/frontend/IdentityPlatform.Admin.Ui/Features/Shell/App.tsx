@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { introductions, overview, pages, shell } from "./english";
 import { KeyInventory } from "../KeyInventory/KeyInventory";
 import { Dashboard } from "../ConfigurationHealth/Dashboard";
@@ -45,6 +46,12 @@ export function Workspace({ documentation, state, check }: ReturnType<typeof use
   const detail = route === "/session";
   const { menu, toggle, links, dismiss, change } = useNavigation();
   const page = pages[route];
+  const title = useRef<HTMLHeadingElement>(null);
+  // A retry removes its button. Keep focus on the persistent route heading even if access returns.
+  function retrySession() {
+    title.current?.focus();
+    check();
+  }
   const intro = route !== "/" ? introductions[route] : state.kind === "authenticated" ? overview.signedIn :
     state.kind === "anonymous" ? overview.anonymous : undefined;
   document.title = shell.title(page);
@@ -69,8 +76,8 @@ export function Workspace({ documentation, state, check }: ReturnType<typeof use
       <header className="topbar"><div className="breadcrumb"><span>{shell.workspace}</span><span aria-hidden="true">/</span><strong>{page}</strong></div><ThemeControl /></header>
       <main id="main" tabIndex={-1}>
         <div className="page-heading"><p className="eyebrow">{overview.eyebrow}</p>
-          <h1>{route === "/" ? overview.welcome : page}</h1>{intro && <p>{intro}</p>}</div>
-        {inventory ? <KeyInventory session={state} check={check} /> : dashboard ? <Dashboard session={state} check={check} /> : audit ? <AuditWorkspace session={state} check={check} /> : access ? <AccessWorkspace session={state} check={check} /> : roles ? <RolesWorkspace session={state} check={check} /> : users ? <UsersWorkspace session={state} check={check} /> : catalogue ? <CatalogueWorkspace kind={catalogue} session={state} /> : applications ? <ApplicationsWorkspace session={state} retired={retired} /> : <SessionPanel state={state} check={check} detail={detail} />}
+          <h1 tabIndex={-1} ref={title}>{route === "/" ? overview.welcome : page}</h1>{intro && <p>{intro}</p>}</div>
+        {inventory ? <KeyInventory session={state} check={retrySession} /> : dashboard ? <Dashboard session={state} check={retrySession} /> : audit ? <AuditWorkspace session={state} check={retrySession} /> : access ? <AccessWorkspace session={state} check={retrySession} /> : roles ? <RolesWorkspace session={state} check={retrySession} /> : users ? <UsersWorkspace session={state} check={retrySession} /> : catalogue ? <CatalogueWorkspace kind={catalogue} session={state} check={retrySession} /> : applications ? <ApplicationsWorkspace session={state} retired={retired} /> : <SessionPanel state={state} check={check} detail={detail} />}
         {route === "/" && <div className="overview-grid">
           <section className="info-card"><span className="card-icon"><Icon name="shield" /></span>
             <h2>{overview.methods}</h2><p>{overview.options}</p>
