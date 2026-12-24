@@ -1,3 +1,4 @@
+import { SessionNotice } from "../Session/SessionNotice";
 import { messages, directory } from "./english";
 import { DirectorySearch } from "../Collection/DirectorySearch";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -20,13 +21,7 @@ import type { DeletionMode } from "./deletion";
 /** Mounts the directory only for the observed live session. History suspension discards rows and search input. */
 export function UsersWorkspace({ session, check }: { session: SessionState; check: () => void }) {
   if (session.kind === "authenticated") return <UsersAdministration key={session.subject} expires={session.expires} />;
-  const loading = session.kind === "loading";
-  const unavailable = session.kind === "unavailable";
-  return <section className="applications-card" aria-busy={loading}>
-    <div role="status"><h2>{loading ? messages.loading : unavailable ? messages.unavailable : messages.expired}</h2></div>
-    {unavailable && <Button secondary onClick={check}>{directory.retry}</Button>}
-    {!unavailable && !loading && <Button asChild><a href="/bff/login">{directory.signIn}</a></Button>}
-  </section>;
+  return <SessionNotice session={session} check={check} labels={directory} titles={messages} />;
 }
 
 

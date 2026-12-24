@@ -1,3 +1,4 @@
+import { SessionNotice } from "../Session/SessionNotice";
 import { access, viewNames } from "./english";
 import { useEffect, useRef, useState } from "react";
 import { AccessFilters, SubjectSearch } from "./AccessFilters";
@@ -12,10 +13,7 @@ function kind(value: string) {
 
 export function AccessWorkspace({ session, check }: { session: SessionState; check: () => void }) {
   const [view, setView] = useState<View>("authorizations");
-  if (session.kind !== "authenticated") return <section className="applications-card">
-    {session.kind === "loading" ? <p role="status">{access.checking}</p> : session.kind === "unavailable" ?
-      <Button onClick={check}>{access.retry}</Button> : <Button asChild><a href="/bff/login">{access.signIn}</a></Button>}
-  </section>;
+  if (session.kind !== "authenticated") return <SessionNotice session={session} check={check} labels={access} />;
   return <Directory key={session.subject + "/" + view} view={view} change={setView} expires={session.expires} />;
 }
 

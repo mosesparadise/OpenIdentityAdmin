@@ -69,12 +69,28 @@ public sealed class OrdinaryAuthenticatorBrowserTests(BootstrapFixture fixture)
         Assert.True(recovery != replacement);
         await PressAsync(page, AriaRole.Link, SignIn);
         await SignInAsync(page);
-        await page.GetByLabel(Current).WaitForAsync();
+        await VerifyFeedbackAsync(page, seed);
         await InspectAsync(page, Dark);
         await page.GetByLabel(Current).FillAsync(AuthenticatorEvidence.Fresh(seed, code));
         await PressAsync(page, AriaRole.Button, Continue);
         await page.GetByText(Enabled).WaitForAsync();
         await InspectAsync(page, Light);
+    }
+
+    /// <summary>Check the empty code field before and after rejection without retaining any submitted value.</summary>
+    private static async Task VerifyFeedbackAsync(IPage page, string seed)
+    {
+        const string Instructions = "Enter the six-digit code from your authenticator app. If you just used a code, wait for the next one.";
+        const string Failure = "We couldn’t verify this code. Use a fresh code or start sign-in again.";
+        const string Rejection = Instructions + " " + Failure;
+        var field = page.GetByLabel(Current);
+        await Assertions.Expect(field).ToHaveAccessibleDescriptionAsync(Instructions);
+        await field.FillAsync(FactorOracle.InvalidCode(seed));
+        await PressAsync(page, AriaRole.Button, Continue);
+        await page.GetByRole(AriaRole.Alert).WaitForAsync();
+        Assert.Equal(Alert, await page.EvaluateAsync<string>(Focused));
+        Assert.True(string.IsNullOrEmpty(await field.InputValueAsync()));
+        await Assertions.Expect(field).ToHaveAccessibleDescriptionAsync(Rejection);
     }
 
     /// <summary>Requires the account password again on each return to sign-in.</summary>

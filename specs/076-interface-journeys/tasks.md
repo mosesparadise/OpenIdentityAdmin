@@ -22,6 +22,6 @@
 - [x] T015 Cover the remaining 32 issuer Razor pages.
 - [x] T016 Reconcile English resource coverage.
 - [ ] T017 Check responsive layouts and obtain light and dark visual approval. [Responsive layouts and pending visual review](visual-review.md)
-- [ ] T018 Assess keyboard and screen reader journeys.
+- [ ] T018 Assess keyboard and screen reader journeys. [Keyboard evidence and pending screen reader review](keyboard.md)
 - [ ] T019 Record a qualified manual WCAG 2.2 AA assessment.
 - [ ] T020 Measure the five-minute application creation target with trained administrators.

@@ -1,3 +1,4 @@
+import { SessionNotice } from "../Session/SessionNotice";
 import { messages, roles } from "./english";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../Components/Button";
@@ -15,12 +16,7 @@ import { addressableRole, specialist } from "./permissions";
 /** Mounts the role list only during the authenticated browser session. */
 export function RolesWorkspace({ session, check }: { session: SessionState; check: () => void }) {
   if (session.kind === "authenticated") return <RolesPanel key={session.subject} expires={session.expires} />;
-  const loading = session.kind === "loading";
-  return <section className="applications-card" aria-busy={loading}>
-    <div role="status"><h2>{loading ? messages.loading : session.kind === "unavailable" ? messages.unavailable : messages.expired}</h2></div>
-    {session.kind === "unavailable" ? <Button secondary onClick={check}>{roles.retry}</Button> :
-      !loading && <Button asChild><a href="/bff/login">{roles.signIn}</a></Button>}
-  </section>;
+  return <SessionNotice session={session} check={check} labels={roles} titles={messages} />;
 }
 
 function RolesPanel({ expires }: { expires: number }) {

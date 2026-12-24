@@ -9,11 +9,11 @@
   {
     <div class="error-summary" id="error-summary" role="alert" tabindex="-1"><p>@Text["VerifyFailed"]</p></div>
   }
-  <p>@Text["Instructions"]</p>
+  <p id="code-instructions">@Text["Instructions"]</p>
   <form asp-antiforgery="true" method="post" action="@FactorTickets.Verify">
     <div class="field">
       <label for="code">@Text["CurrentCode"]</label>
-      <input id="code" name="Code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required />
+      <input id="code" aria-invalid="@(Model.Failed ? "true" : null)" aria-describedby="@(Model.Failed ? "code-instructions error-summary" : "code-instructions")" name="Code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" required />
     </div>
     <button type="submit" class="primary">@Text["Continue"]</button>
   </form>

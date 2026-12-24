@@ -30,6 +30,7 @@ internal static class OrdinarySessionJourney
         await SubmitAsync(page, username, Invalid);
         await page.GetByRole(AriaRole.Alert).WaitForAsync();
         Assert.Equal(Alert, await page.EvaluateAsync<string>(Focused));
+        await RequireCredentialFeedbackAsync(page);
         await BrowserAccessibility.RequireNoViolationsAsync(page);
         await SubmitAsync(page, username, password);
         await page.GetByText(username, new()
@@ -49,6 +50,22 @@ internal static class OrdinarySessionJourney
         {
             Exact = true
         }).WaitForAsync();
+    }
+
+    /// <summary>Both empty fields must expose the same generic failure without identifying which credential failed.</summary>
+    private static async Task RequireCredentialFeedbackAsync(IPage page)
+    {
+        const string Failure = "We couldn’t verify your account details.";
+        foreach (var label in new[] { Username, Password })
+        {
+            var field = page.GetByLabel(label, new()
+            {
+                Exact = true
+            });
+            Assert.True(string.IsNullOrEmpty(await field.InputValueAsync()));
+            await Assertions.Expect(field).ToHaveAccessibleNameAsync(label);
+            await Assertions.Expect(field).ToHaveAccessibleDescriptionAsync(Failure);
+        }
     }
 
     /// <summary>Submits using the labelled controls and keyboard while leaving the real antiforgery form intact.</summary>

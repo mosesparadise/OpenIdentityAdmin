@@ -73,6 +73,7 @@ public sealed class WorkspaceBrowserTests(BootstrapFixture fixture)
             }).ClickAsync();
             await HeadingAsync(page, SignedOut);
             Assert.True(page.Url == new Uri(environment.Profile.ClientUri, Detail).AbsoluteUri);
+            await SkipAsync(page);
             await page.GetByRole(AriaRole.Combobox, new()
             {
                 Name = Appearance
@@ -83,9 +84,67 @@ public sealed class WorkspaceBrowserTests(BootstrapFixture fixture)
             await HeadingAsync(page, LoginHeading);
             await page.Locator(ReturnLink).ClickAsync();
             await HeadingAsync(page, SignedOut);
+            await RetryAccessAsync(page, environment.Profile.ClientUri);
             Assert.Equal(0, environment.ParRequests);
             Assert.Equal(0, environment.TokenRequests);
         });
+
+    /// <summary>Check the first tab stop and native skip target before any focus is set by the test.</summary>
+    private static async Task SkipAsync(IPage page)
+    {
+        const string Skip = "Skip to content";
+        await page.Keyboard.PressAsync(Tab);
+        var link = page.GetByRole(AriaRole.Link, new()
+        {
+            Name = Skip,
+            Exact = true
+        });
+        await Assertions.Expect(link).ToBeFocusedAsync();
+        await Assertions.Expect(link).ToBeInViewportAsync();
+        await page.Keyboard.PressAsync(Enter);
+        await Assertions.Expect(page.GetByRole(AriaRole.Main)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync(Tab);
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new()
+        {
+            Name = SignIn,
+            Exact = true
+        })).ToBeFocusedAsync();
+        Assert.True(await page.EvaluateAsync<bool>(KeyboardFocus));
+    }
+
+    /// <summary>Recover from an unavailable session read by keyboard with the live region and route focus intact.</summary>
+    private static async Task RetryAccessAsync(IPage page, Uri origin)
+    {
+        const string Access = "/grants", Retry = "Retry session check", Title = "Access", SignInToView = "Sign in to view access";
+        const string Announcements = "main [role=status][aria-live=polite][aria-atomic=true]";
+        const int ReadFailure = 503;
+        await page.RouteAsync(Status, route => route.FulfillAsync(new()
+        {
+            Status = ReadFailure
+        }));
+        await page.GotoAsync(new Uri(origin, Access).AbsoluteUri);
+        await HeadingAsync(page, Unavailable);
+        const string SameRegion = "(node, original) => node === original";
+        var status = page.Locator(Announcements);
+        await Assertions.Expect(status).ToHaveCountAsync(1);
+        var original = await status.ElementHandleAsync();
+        await page.UnrouteAsync(Status);
+        await Button(page, Retry).PressAsync(Enter);
+        await page.GetByRole(AriaRole.Link, new()
+        {
+            Name = SignInToView,
+            Exact = true
+        }).WaitForAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new()
+        {
+            Name = Title,
+            Exact = true
+        })).ToBeFocusedAsync();
+        await Assertions.Expect(status).ToContainTextAsync(SignedOut);
+        Assert.True(await status.EvaluateAsync<bool>(SameRegion, original));
+        await page.Keyboard.PressAsync(Tab);
+        Assert.True(await page.EvaluateAsync<bool>(KeyboardFocus));
+    }
 
     /// <summary>Real login returns to the shell; read failures erase identity, recovery preserves rows/deadline, and original expiry does not renew.</summary>
     [Theory]

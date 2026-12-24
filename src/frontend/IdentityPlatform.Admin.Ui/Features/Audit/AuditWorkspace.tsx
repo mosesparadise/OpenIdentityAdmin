@@ -1,3 +1,4 @@
+import { SessionNotice } from "../Session/SessionNotice";
 import { historyText } from "./english";
 import { target, clearTarget } from "../ConfigurationHealth/investigation";
 import { utc } from "../Applications/Editor/input";
@@ -36,10 +37,7 @@ function firstInvalid(query: Query): Invalid | undefined {
 }
 
 export function AuditWorkspace({ session, check }: { session: SessionState; check: () => void }) {
-  if (session.kind !== "authenticated") return <section className="applications-card">
-    {session.kind === "loading" ? <p role="status">{historyText.checking}</p> : session.kind === "unavailable" ?
-      <Button onClick={check}>{historyText.retry}</Button> : <Button asChild><a href="/bff/login">{historyText.signIn}</a></Button>}
-  </section>;
+  if (session.kind !== "authenticated") return <SessionNotice session={session} check={check} labels={historyText} />;
   return <Journals key={session.subject} expires={session.expires} />;
 }
 

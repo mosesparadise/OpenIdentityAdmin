@@ -20,11 +20,11 @@
   <form asp-antiforgery="true" method="post" action="@SessionBrowser.Login">
     <div class="field">
       <label for="username">@Text["Username"]</label>
-      <input id="username" name="@SignInModel.Username" autocomplete="username" required maxlength="@UserDirectoryRules.UserNameLength" />
+      <input id="username" aria-invalid="@(Model.Attempted ? "true" : null)" aria-describedby="@(Model.Attempted ? "error-summary" : null)" name="@SignInModel.Username" autocomplete="username" required maxlength="@UserDirectoryRules.UserNameLength" />
     </div>
     <div class="field">
       <label for="password">@Text["Password"]</label>
-      <input id="password" name="@SignInModel.Password" type="password" autocomplete="current-password" required maxlength="@SignInModel.MaximumPassword" />
+      <input id="password" aria-invalid="@(Model.Attempted ? "true" : null)" aria-describedby="@(Model.Attempted ? "error-summary" : null)" name="@SignInModel.Password" type="password" autocomplete="current-password" required maxlength="@SignInModel.MaximumPassword" />
     </div>
     <button class="primary" type="submit">@Text["SignIn"]</button>
   </form>

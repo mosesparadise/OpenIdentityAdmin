@@ -1,3 +1,4 @@
+import { SessionNotice } from "../Session/SessionNotice";
 import { dashboard, evaluationText, clientText } from "./english";
 import { eligible, uncertain } from "./evaluation";
 import { Confirmation } from "./Confirmation";
@@ -9,10 +10,7 @@ import type { SessionState } from "../Session/observation";
 import { type Item, type Page, type Query, read, unavailable } from "./client";
 
 export function Dashboard({ session, check }: { session: SessionState; check: () => void }) {
-  if (session.kind !== "authenticated") return <section className="applications-card">
-    {session.kind === "loading" ? <p role="status">{dashboard.checking}</p> : session.kind === "unavailable" ?
-      <Button onClick={check}>{dashboard.retry}</Button> : <Button asChild><a href="/bff/login">{dashboard.signIn}</a></Button>}
-  </section>;
+  if (session.kind !== "authenticated") return <SessionNotice session={session} check={check} labels={dashboard} />;
   return <Results key={session.subject} expires={session.expires} />;
 }
 
