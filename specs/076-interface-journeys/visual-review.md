@@ -53,3 +53,9 @@ Compare the six anonymous views in each provider’s `workspace-presentation` fo
 ## Human review
 
 At each width check readable title wrapping, navigation, appearance controls, card boundaries, sign-in action and footer. Inspect the [issuer references](../../tests/aspire/IdentityPlatform.Issuer.Tests/Features/Browser/Baselines/) and the [registration scenarios](../074-application-readiness/presentation.md) alongside the corresponding live states. Include actual zoom, focus visibility and recovery from errors. Record only the build or image reference, reviewer and date, browser and OS, theme and viewport, state, decision and any defect reference. Distinguish approval of a specific screenshot set from coverage of all product journeys. No review is implied by a passing test run.
+
+## Recovery cancellation regression
+
+[Run 51498653759](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/51498653759/attempts/1) failed the WebKit SQL Server recovery cancellation focus check. Opening a row immediately after search could leave the search effect pending. That effect consumed the new return target, so cancelling recovery focused the directory heading. The directory now completes search focus during layout, before interaction with the new row.
+
+The shell check also exercises a synthetic directory with local read-only responses. A mutation observer activates recovery as soon as the replacement row appears, then the test cancels with Enter and checks the original button regains focus. The previous bundle returned to the heading in eight Chromium reproductions. The corrected one returned to the button in all eight repetitions in each engine. The real user directory test still requires the filtered GET, a visible returned row and keyboard focus without moving it programmatically. All four directory cases and all four anonymous workspace cases passed locally on both engines and both databases.
