@@ -95,6 +95,9 @@ jobs:
       - run: python3 scripts/test_supply_chain.py
       - run: python3 scripts/test_prepare_native_image.py
       - run: python3 scripts/test_prepare_browser_archive.py
+      - run: python3 scripts/test_release.py
+      - name: Publish product hosts in isolation
+        run: python3 scripts/product_release/publish.py "$RUNNER_TEMP/product-hosts"
       - name: Check current NuGet advisories
         run: |
           mkdir -p artifacts/security

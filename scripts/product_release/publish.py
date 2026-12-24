@@ -1,0 +1,83 @@
+"""Publish the committed product hosts as one fresh, framework-dependent Linux release."""
+import argparse
+import ctypes
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+from tempfile import TemporaryDirectory, TemporaryFile
+
+ROOT = Path(__file__).resolve().parents[2]
+HOSTS = {
+    "issuer": "IdentityPlatform.AuthServer",
+    "api": "IdentityPlatform.Admin.Api",
+    "bff": "IdentityPlatform.Admin.Bff",
+    "worker": "IdentityPlatform.Worker",
+    "migrator": "IdentityPlatform.Migrator",
+}
+VENDOR = "eng/contracts/vendor/"
+NOTICE = VENDOR + "selected-viewer-notices-2026-12-22.txt"
+INPUTS = ("src", ".editorconfig", "Directory.Build.props", "Directory.Packages.props",
+          "global.json", "NuGet.Config", NOTICE, VENDOR + "swagger-wrapper/feed", VENDOR + "scalar-wrapper/feed")
+BUILD_LIMIT = 900
+
+
+def snapshot(source):
+    """Exclude ignored content even in directories embedded by SDK wildcards."""
+    with TemporaryFile() as archive:
+        subprocess.run(["git", "archive", "--format=tar", "HEAD", "--", *INPUTS],
+                       cwd=ROOT, check=True, stdout=archive, timeout=120)
+        archive.seek(0)
+        with tarfile.open(fileobj=archive, mode="r:") as tree:
+            for member in tree:
+                if not (member.isfile() or member.isdir()):
+                    raise ValueError("Unsupported build input")
+                tree.extract(member, source, filter="data")
+
+
+def build(source, output):
+    """Use locked packages and a distinct output directory per executable."""
+    for role, assembly in HOSTS.items():
+        folder = "migrations" if role == "migrator" else "backend"
+        project = f"src/{folder}/{assembly}/{assembly}.csproj"
+        target = output / role
+        for command in (
+            ["restore", project, "--locked-mode", "--configfile", "NuGet.Config"],
+            ["publish", project, "--no-restore", "-c", "Release", "--self-contained", "false",
+             "-p:UseAppHost=false", "-p:UseSharedCompilation=false", "-nr:false", "-o", str(target)],
+        ):
+            subprocess.run(["dotnet", *command], cwd=source, check=True, timeout=BUILD_LIMIT)
+        for suffix in (".dll", ".deps.json", ".runtimeconfig.json"):
+            path = target / (assembly + suffix)
+            if target.is_symlink() or path.is_symlink() or not path.is_file() or not path.stat().st_size:
+                raise ValueError(f"Incomplete {role} publication")
+    if (output / "bff/third-party-notices/viewers.txt").read_bytes() != (source / NOTICE).read_bytes():
+        raise ValueError("Viewer attribution mismatch")
+
+
+def promote(staged, destination):
+    """Linux renameat2 with RENAME_NOREPLACE also protects a concurrently created empty directory."""
+    at_fdcwd, no_replace = -100, 1
+    rename = ctypes.CDLL(None, use_errno=True).renameat2
+    if rename(at_fdcwd, os.fsencode(staged), at_fdcwd, os.fsencode(destination), no_replace):
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error))
+
+
+def publish(destination):
+    """Stage on the destination filesystem. On failure remove only our private scratch directories."""
+    if os.path.lexists(destination):
+        raise FileExistsError("Choose a new output directory")
+    destination = destination.absolute()
+    with TemporaryDirectory() as source, TemporaryDirectory(dir=destination.parent) as staging:
+        snapshot(Path(source))
+        output = Path(staging) / "hosts"
+        output.mkdir(mode=0o700)
+        build(Path(source), output)
+        promote(output, destination)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("destination", type=Path)
+    publish(parser.parse_args().destination)
