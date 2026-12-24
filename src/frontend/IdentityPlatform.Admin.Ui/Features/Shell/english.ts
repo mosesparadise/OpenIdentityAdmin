@@ -54,3 +54,9 @@ export const shell = {
   appearance: "Appearance",
   themes: { system: "System", light: "Light", dark: "Dark" }
 };
+
+export const fallback = {
+  instruction: "Enable JavaScript to view your session in the workspace.",
+  login: "Sign in",
+  logout: "Sign out"
+} as const;

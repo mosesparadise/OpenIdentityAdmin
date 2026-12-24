@@ -74,3 +74,13 @@ export const reportText = {
   csv: "Download CSV",
   more: "Show more events"
 } as const;
+
+export const auditFeedback = {
+  signIn: "Sign in again to view audit history.",
+  denied: "You do not have permission to view audit history.",
+  filters: "Use full object IDs and enter both UTC dates in order, up to 31 days apart."
+} as const;
+
+export const reportFeedback = {
+  changed: "The matching events changed. Search again and review the new report before downloading."
+} as const;

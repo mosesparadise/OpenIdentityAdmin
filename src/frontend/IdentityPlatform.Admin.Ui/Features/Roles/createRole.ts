@@ -1,19 +1,20 @@
+import { creationFeedback } from "./english";
 import createClient from "openapi-fetch";
 import type { paths } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
 import { utc } from "../Applications/Editor/input";
 import { object, validText } from "../Collection/observation";
 
-export const unknownOutcome = "Creation could not be confirmed. Check the role directory before submitting again.";
-const unavailable = "The role service is unavailable. Open the form again to retry.";
-const expired = "Your session has expired. Sign in again to create a role.";
+export const unknownOutcome = creationFeedback.unknown;
+const unavailable = creationFeedback.unavailable;
+const expired = creationFeedback.expired;
 
 function failure(status: number, sent: boolean) {
   switch (status) {
-    case 400: return "The request was rejected. Check the role name and open the form again.";
-    case 401: return sent ? "Your session has expired. Check the role directory after signing in before submitting again." : expired;
-    case 403: return "Creating roles requires role-management permission and recent MFA.";
-    case 409: return "The name is already in use or the role catalogue is full.";
+    case 400: return creationFeedback.rejected;
+    case 401: return sent ? creationFeedback.interrupted : expired;
+    case 403: return creationFeedback.denied;
+    case 409: return creationFeedback.conflict;
     default: return sent ? unknownOutcome : unavailable;
   }
 }

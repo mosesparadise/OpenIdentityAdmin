@@ -6,7 +6,7 @@ import { auditChoices } from './audit-choices.mjs';
 import { runModuleTests } from './test-modules.mjs';
 
 const scratch = await mkdtemp(path.join(os.tmpdir(), 'admin-audit-tests-'));
-const modules = ['client', 'report'];
+const modules = ['client', 'report', 'english'];
 try {
   await symlink(path.resolve('node_modules'), path.join(scratch, 'node_modules'), 'dir');
   for (const file of [...modules.map(name => 'Audit/' + name), 'Applications/Editor/input', 'Applications/Editor/validationText', 'Applications/Editor/client', 'Collection/observation']) {

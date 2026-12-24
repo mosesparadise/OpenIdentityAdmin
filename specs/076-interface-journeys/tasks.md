@@ -20,7 +20,7 @@
 
 ## Shared acceptance · FR-19, NFR-09, NFR-12
 - [x] T015 Cover the remaining 32 issuer Razor pages.
-- [ ] T016 Reconcile English resource coverage.
+- [x] T016 Reconcile English resource coverage.
 - [ ] T017 Check responsive layouts and obtain light and dark visual approval.
 - [ ] T018 Assess keyboard and screen reader journeys.
 - [ ] T019 Record a qualified manual WCAG 2.2 AA assessment.

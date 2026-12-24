@@ -1,3 +1,4 @@
+import { fallback } from "../Features/Shell/english.ts";
 import { auditChoices } from "./audit-choices.mjs";
 import { build } from "esbuild";
 import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
@@ -39,7 +40,12 @@ try {
     "-i", "Features/Shell/app.css", "-o", path.join(scratch, "app.css"), "--minify"], { cwd: root, stdio: "pipe" });
   const files = new Map(result.outputFiles.map(file => [path.basename(file.path), file.contents]));
   files.set("app.css", await readFile(path.join(scratch, "app.css")));
-  const workspace = await readFile(path.join(root, "index.html"), "utf8");
+  const template = await readFile(path.join(root, "index.html"), "utf8");
+  // Substitute text nodes only. The no-script links remain native and their destinations stay in the template.
+  const workspace = template.replace(/{{(\w+)}}/g, (_, key) => {
+    if (!Object.hasOwn(fallback, key) || !fallback[key].trim()) throw new Error("Unknown no-script resource");
+    return fallback[key].replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  });
   files.set("index.html", Buffer.from(workspace));
   files.set("index-documentation.html", Buffer.from(workspace.replace('data-documentation="disabled"', 'data-documentation="enabled"')));
   files.set("appearance.js", await readFile(path.join(root, "../IdentityPlatform.DesignTokens/theme.js")));

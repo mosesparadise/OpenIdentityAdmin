@@ -81,6 +81,6 @@ export function ApplicationsWorkspace({ session, retired = false }: { session: S
     {(state.kind === "details" || state.kind === "updated") && state.details.editable && <ScopePanel key={`scopes:${state.details.id}:${state.etag}:${state.expires}`} base={state} reload={() => { void owner.current?.details(state.details.id); }} />}
     {(state.kind === "details" || state.kind === "updated") && state.details.editable && (state.details.profile === "managed-web-v1" || state.details.profile === keyedWebProfile) && <ConsentPanel key={`consent:${state.details.id}:${state.etag}:${state.expires}`} base={state} reload={() => { void owner.current?.details(state.details.id); }} />}
     {(state.kind === "details" || state.kind === "updated") && (state.details.editable || state.details.retired) && <GrantPanel key={`${state.details.id}:${state.etag}:${state.expires}`} base={state} />}
-    {state.kind !== "form" && state.kind !== "edit-form" && state.kind !== "replacement-form" && state.kind !== "disable-form" && state.kind !== "enable-form" && state.kind !== "clone-form" && state.kind !== "retire-form" && <div className="actions"><Button secondary onClick={back}>Back to applications</Button></div>}
+    {state.kind !== "form" && state.kind !== "edit-form" && state.kind !== "replacement-form" && state.kind !== "disable-form" && state.kind !== "enable-form" && state.kind !== "clone-form" && state.kind !== "retire-form" && <div className="actions"><Button secondary onClick={back}>{entry.backToApplications}</Button></div>}
   </section>;
 }

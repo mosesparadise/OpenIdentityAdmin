@@ -1,3 +1,4 @@
+import { profileValidation } from "./english";
 import type { components } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { object, validText, type Result } from "../Collection/observation";
 import { utc } from "../Applications/Editor/input";
@@ -17,9 +18,9 @@ export function addressableUser(id: unknown): id is string {
 export function validateProfile(draft: Draft): FieldErrors {
   const errors: FieldErrors = {};
   if (!validText(draft.userName, 256) || /[^A-Za-z0-9._@+\-]/u.test(draft.userName))
-    errors.userName = "Use 1–256 letters (A–Z), numbers, dots, underscores, hyphens, plus signs or @ signs.";
+    errors.userName = profileValidation.name;
   if (draft.email !== "" && (!validText(draft.email, 256) || /[\s<>]/u.test(draft.email) || !/^.+@[^@]+$/u.test(draft.email)))
-    errors.email = "Enter one email address of up to 256 characters, or leave it blank.";
+    errors.email = profileValidation.email;
   return errors;
 }
 

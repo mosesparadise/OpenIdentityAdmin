@@ -267,3 +267,15 @@ assert.equal(resultMessage(emptyApplications, true, false).title, "No matching a
 assert.match(resultMessage({ ...emptyApplications, page: 2 }, true, false).description, /Previous/);
 assert.equal(pageSummary(2, 1), "Page 2 · 1 application");
 assert.equal(pageSummary(1, 25), "Page 1 · 25 applications");
+
+for (const [outcome, statement] of [
+  ["created", "The application was created, but its one-time secret has been removed"],
+  ["replaced", "The secret was replaced, but its one-time secret has been removed"],
+  ["device-created", "The device application was created."],
+  ["native-created", "The native application was created."],
+  ["browser-created", "The browser application was created."]
+] as const) {
+  const markup = renderToStaticMarkup(<ProblemView state={{ kind: "problem", reason: "display-expired", outcome }} />);
+  assert.ok(markup.includes(statement));
+  assert.doesNotMatch(markup, /may have been created|<textarea/);
+}

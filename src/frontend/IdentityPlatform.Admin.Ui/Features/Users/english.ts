@@ -212,3 +212,71 @@ export const claims = {
   chooseValue: "Select a claim value",
   review: "Review assignment"
 } as const;
+
+export const claimFeedback = {
+  unknown: "The assignment could not be confirmed. Reload claims to check the account.",
+  rejected: "The assignment was rejected. Reload claims and select a current option.",
+  signIn: "Sign in again and reload the account’s claims.",
+  denied: "Viewing claims requires user-management permission. Assignment also requires recent MFA.",
+  missing: "The account could not be found.",
+  conflict: "Claim assignment is unavailable for this account or selection. Reload its claims.",
+  stale: "The account or claim catalogue has changed. Reload claims and review the assignment again.",
+  unavailable: "Claims are unavailable. Reload to try again."
+} as const;
+
+export const deletionFeedback = {
+  unknown: "The request outcome is unknown. Check the deletion job before continuing.",
+  interrupted: "Sign in again, then check the deletion job for this user ID.",
+  rejected: "The request was rejected. Reload and review the details.",
+  signIn: "Sign in again to continue.",
+  denied: "Account deletion requires deletion permission. Deleting or resuming cleanup also requires recent MFA.",
+  missingJob: "No deletion job was found for this user ID.",
+  missing: "The account is unavailable. Check whether it has a deletion job.",
+  stopped: "Cleanup cannot be resumed in its current state. Check the deletion job.",
+  conflict: "Deletion is unavailable for this account.",
+  staleJob: "The deletion job changed. Check its status before resuming.",
+  stale: "The account changed. Reload and review it before deleting.",
+  jobUnavailable: "Deletion job status is unavailable.",
+  unavailable: "The deletion review is unavailable.",
+  expired: "The deletion view has expired. Reload to continue."
+} as const;
+
+export const actionFeedback = {
+  unknownRecovery: "Recovery could not be confirmed. Reload the account before trying again.",
+  unknownUnlock: "Unlock could not be confirmed. Reload the account status before trying again.",
+  unknownDisable: "Disablement could not be confirmed. Reload the account status before trying again.",
+  recoveryDenied: "Requesting recovery requires the recovery permission and recent MFA.",
+  recoveryConflict: "Recovery is unavailable for this account.",
+  recoveryUnavailable: "Recovery is unavailable. Reload the account to try again.",
+  unlockRejected: "The unlock request was rejected. Review the account again.",
+  disableRejected: "The disablement request was rejected. Reload and review the account.",
+  signIn: "Sign in again and review the current account status.",
+  unlockDenied: "Unlock requires permission to unlock users and recent MFA.",
+  disableDenied: "Account disablement requires permission to disable users and recent MFA.",
+  unlockConflict: "This account has no eligible sign-in lock to clear.",
+  disableConflict: "This account is unavailable for disablement.",
+  stale: "The account changed. Reload and review its current status.",
+  unavailable: "Account status is unavailable. Reload to try again."
+} as const;
+
+export const membershipFeedback = {
+  unknown: "The membership change could not be confirmed. Reload memberships before trying again.",
+  rejected: "The request was rejected. Check the role ID and reload memberships.",
+  interrupted: "Sign in again and check the user’s memberships before resubmitting.",
+  signIn: "Sign in again to manage memberships.",
+  denied: "Managing memberships requires user-management permission. Changing roles also requires recent MFA.",
+  missing: "The requested user or role could not be found.",
+  conflict: "The membership change is unavailable for this account or role. Review its current memberships. Check that the username is valid in the profile editor.",
+  stale: "Memberships have changed. Reload and review them before changing a role.",
+  unavailable: "Memberships are unavailable. Reload to check again."
+} as const;
+
+export const profileValidation = {
+  name: "Use 1–256 letters (A–Z), numbers, dots, underscores, hyphens, plus signs or @ signs.",
+  email: "Enter one email address of up to 256 characters, or leave it blank."
+} as const;
+
+export const profileFeedback = {
+  updated: "User updated.",
+  created: "User created."
+} as const;

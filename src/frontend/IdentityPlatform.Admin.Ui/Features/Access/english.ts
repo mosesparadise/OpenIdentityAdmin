@@ -80,3 +80,25 @@ export const subjectText = {
   refresh: "Refresh review",
   back: "Back to authorizations"
 } as const;
+
+export const accessFeedback = {
+  denied: "You do not have permission to view these records.",
+  signIn: "Sign in again to view access.",
+  invalid: "Check your filters. Use both UTC dates, up to 31 days apart.",
+  unknown: "Revocation could not be confirmed. Refresh and check the status before trying again.",
+  signInToRevoke: "Sign in again before revoking access.",
+  revokeDenied: "Revocation requires permission and recent MFA. Sign in again or contact an administrator.",
+  missing: "This authorization is no longer available.",
+  revoked: "Authorization revoked.",
+  reviewUnavailable: "Review unavailable. Try refreshing.",
+  signInToReview: "Sign in again before revoking grants.",
+  missingUser: "No matching account or job. Check the user ID.",
+  stale: "The grants or job changed. Refresh the review before confirming.",
+  reviewDenied: "Check your permissions and sign in again with MFA."
+} as const;
+
+export const viewNames = {
+  authorizations: "Authorizations",
+  sessions: "Local sessions",
+  tokens: "Token metadata"
+} as const;

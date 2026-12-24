@@ -1,3 +1,4 @@
+import { membershipFeedback } from "./english";
 import createClient from "openapi-fetch";
 import type { paths, components } from "../../../IdentityPlatform.Admin.Contracts/generated/bff-v1.browser";
 import { bounded } from "../Applications/Editor/client";
@@ -11,7 +12,7 @@ export type Membership = { roles: Role[]; tag: string; expires: number };
 const removalRoute = "/bff/api/v1/users/{id}/roles/removals";
 const route = "/bff/api/v1/users/{id}/roles";
 export const membershipLimit = 64;
-export const unknownOutcome = "The membership change could not be confirmed. Reload memberships before trying again.";
+export const unknownOutcome = membershipFeedback.unknown;
 
 /** Accepts only the selected user's full ordered role set, a strong validator and a live bounded deadline. */
 export function observeMembership(id: string, data: unknown, tag: string | null, now: number): Membership | null {
@@ -30,13 +31,13 @@ export function observeMembership(id: string, data: unknown, tag: string | null,
 
 function failure(status: number, sent: boolean) {
   switch (status) {
-    case 400: return "The request was rejected. Check the role ID and reload memberships.";
-    case 401: return sent ? "Sign in again and check the user’s memberships before resubmitting." : "Sign in again to manage memberships.";
-    case 403: return "Managing memberships requires user-management permission. Changing roles also requires recent MFA.";
-    case 404: return "The requested user or role could not be found.";
-    case 409: return "The membership change is unavailable for this account or role. Review its current memberships. Check that the username is valid in the profile editor.";
-    case 412: case 428: return "Memberships have changed. Reload and review them before changing a role.";
-    default: return sent ? unknownOutcome : "Memberships are unavailable. Reload to check again.";
+    case 400: return membershipFeedback.rejected;
+    case 401: return sent ? membershipFeedback.interrupted : membershipFeedback.signIn;
+    case 403: return membershipFeedback.denied;
+    case 404: return membershipFeedback.missing;
+    case 409: return membershipFeedback.conflict;
+    case 412: case 428: return membershipFeedback.stale;
+    default: return sent ? unknownOutcome : membershipFeedback.unavailable;
   }
 }
 

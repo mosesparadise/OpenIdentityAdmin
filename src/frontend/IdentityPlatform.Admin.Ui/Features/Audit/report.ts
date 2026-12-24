@@ -1,3 +1,4 @@
+import { historyText, reportFeedback } from "./english";
 import { read, reportSize, type Page, type Query } from "./client";
 
 export type Entry = Page["items"][number];
@@ -74,13 +75,13 @@ function save(contents: string, format: Format, journal: Query["journal"]) {
 /** Reauthorize against the fixed window. A newer deadline cannot extend the reviewed result. */
 export async function download(page: Page, query: Query, selection: Selection | undefined, format: Format,
   deadline: number, signal: AbortSignal): Promise<string | undefined> {
-  const expired = "Audit results expired. Search again to check access.";
+  const expired = historyText.expired;
   if (signal.aborted || Date.now() >= deadline) return expired;
   const current = await read(reportQuery(query, page), signal);
   if (typeof current === "string") return current;
   if (page.nextCursor !== current.nextCursor ||
       JSON.stringify(page.items.map(project)) !== JSON.stringify(current.items.map(project))) {
-    return "The matching events changed. Search again and review the new report before downloading.";
+    return reportFeedback.changed;
   }
   const contents = serialize(current, format, selection, query.journal);
   if (signal.aborted || Date.now() >= Math.min(deadline, Date.parse(current.expiresAt))) return expired;
