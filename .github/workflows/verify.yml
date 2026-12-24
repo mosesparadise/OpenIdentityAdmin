@@ -96,6 +96,7 @@ jobs:
       - run: python3 scripts/test_prepare_native_image.py
       - run: python3 scripts/test_prepare_browser_archive.py
       - run: python3 scripts/test_release.py
+      - run: python3 scripts/test_release_manifest.py
       - name: Publish product hosts in isolation
         run: python3 -m scripts.product_release.publish "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"

@@ -18,7 +18,7 @@ EXPECTED = {
 }
 
 
-def fixture(source):
+def fixture(source, commit):
     """Stand in for the tracked vendor notice without contacting NuGet."""
     notice = source / publish.NOTICE
     notice.parent.mkdir(parents=True)
@@ -42,6 +42,7 @@ class PublicationTests(unittest.TestCase):
     """Reject stale inputs and prevent partially visible releases."""
 
     def setUp(self):
+        self.enterContext(patch.object(publish, "revision", return_value="a" * 40))
         self.validation = self.enterContext(patch.object(publish, "validate"))
         self.assets = self.enterContext(patch.object(publish.assets, "verify"))
         owned = TemporaryDirectory()
@@ -52,7 +53,7 @@ class PublicationTests(unittest.TestCase):
     def test_Given_reviewed_input_When_published_Then_only_five_locked_release_hosts_appear(self):
         with patch.object(publish, "snapshot", fixture), patch("subprocess.run", side_effect=compile_fixture) as command:
             publish.publish(self.destination)
-        self.assertEqual(set(EXPECTED), {p.name for p in self.destination.iterdir()})
+        self.assertEqual(set(EXPECTED) | {"release.json"}, {p.name for p in self.destination.iterdir()})
         self.assertEqual(10, command.call_count)
         self.validation.assert_called_once()
         self.assets.assert_called_once()
@@ -132,6 +133,7 @@ class PublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 publish.publish(self.destination)
             self.assertEqual(1, tool.call_count)
+            self.assertEqual("a" * 40, tool.call_args.args[0][4])
 
     def test_Given_workflow_When_full_checks_run_Then_real_publication_is_required(self):
         text = (publish.ROOT / ".github/workflows/verify.yml").read_text()
