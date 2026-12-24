@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-1CduRQocut2wisCy5MydY2oOpI5nPuRfMNLtvIv7GT8='; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Application creation · Observer stopwatch</title>
+  <style>
+    :root { color-scheme: light dark; --ink: #0f172a; --paper: #f8fafc; --accent: #4338ca; --line: #64748b; --label: white; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #f8fafc; --paper: #020617; --accent: #a5b4fc; --line: #94a3b8; --label: #020617; }
+    }
+    body { margin: auto; max-width: 38rem; padding: 1.25rem; font: 1rem/1.55 system-ui, sans-serif; color: var(--ink); background: var(--paper); overflow-wrap: anywhere; }
+    h1, h2 { line-height: 1.2; margin: 1rem 0; }
+    h1 { font-size: 1.85rem; }
+    h2 { font-size: 1.35rem; }
+    small { color: var(--accent); font-weight: 700; }
+    section { border-top: 1px solid var(--line); margin-top: 1.5rem; }
+    button, select { display: block; box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; margin: .35rem 0 1rem; padding: .6rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--paper); color: var(--ink); }
+    button { cursor: pointer; font-weight: 650; }
+    button:first-of-type { background: var(--accent); color: var(--label); border-color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    #elapsed { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+    #result { border-inline-start: .25rem solid var(--accent); padding-inline-start: 1rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <small>OpenIdentity Admin · Observer only</small>
+  <h1>Application creation</h1>
+  <noscript>Use an independent stopwatch. This page needs JavaScript.</noscript>
+  <section id="ready">
+    <h2>One timed attempt</h2>
+    <p>Use a separate device. Keep this page visible and the device awake. Record each attempt on the anonymous worksheet. Nothing is saved here.</p>
+    <p>Confirm the participant is signed in on Applications with the form closed, Create application enabled and the task card ready. Start at the signal, before they activate the button.</p>
+    <button id="start" disabled>Start timing</button>
+  </section>
+  <section id="active" hidden>
+    <h2 tabindex="-1">Timing in progress</h2>
+    <p>Include corrections and waits. Stop on the focused <strong>Application created</strong> heading, before secret handling.</p>
+    <button id="confirmed">Stop at focused confirmation</button>
+    <button id="uncertain">End with uncertain submission</button>
+    <button id="incomplete">End without confirmation</button>
+    <button id="interrupted">End interrupted attempt</button>
+  </section>
+  <section id="finished" hidden>
+    <h2 tabindex="-1"></h2>
+    <p id="elapsed"></p>
+    <p id="guidance"></p>
+    <div id="observations"></div>
+    <div id="result" role="status" aria-atomic="true"></div>
+    <p>Record time, stop reason, all observations and any barriers before closing. Keep every attempt. Use a fresh page for another run. Never record field values.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const targetMs = 300_000;
+const clockToleranceMs = 1_000;
+const questions = [
+  ["trained", "Was training confirmed?"],
+  ["correct", "Was the intended registration verified?"],
+  ["unaided", "Did the participant work without assistance?"],
+  ["stored", "Was the secret stored securely?"],
+  ["hidden", "Did the secret disappear after hiding?"],
+  ["focus", "Did focus return to Application details?"],
+  ["unsafe", "Was there an unsafe disclosure?"]
+];
+const reasons = {
+  confirmed: "Focused confirmation",
+  uncertain: "Submission uncertain",
+  incomplete: "No confirmation",
+  interrupted: "Attempt interrupted"
+};
+let start;
+let stop;
+function moveTo(id) {
+  const section = byId(id);
+  section.hidden = false;
+  section.querySelector("h2").focus();
+}
+function report() {
+  const answer = id => byId(id).value;
+  const timing = ["trained", "correct", "unaided"].map(answer);
+  const handling = ["stored", "hidden", "focus"].map(answer);
+  const outcome = stop.reason !== "confirmed" || !stop.reliable ? "No qualifying completion." :
+    timing.includes("no") ? "Training, accuracy or independence requirement unmet." :
+    !timing.every(value => value === "yes") ? "Timing decision pending." :
+    stop.elapsed <= targetMs ? "This attempt met the five-minute time target." : "This attempt exceeded five minutes.";
+  const safety = answer("unsafe") === "yes" ? "Unsafe disclosure. Follow the incident process immediately." :
+    handling.includes("no") ? "Handling needs review." :
+    answer("unsafe") === "no" && handling.every(value => value === "yes") ?
+      "Storage, hiding and focus return confirmed." : "Handling unconfirmed.";
+  byId("result").textContent = outcome + " " + safety;
+}
+function finish(reason) {
+  if (!start || stop) return;
+  const elapsed = performance.now() - start.tick;
+  const drift = Math.abs(Date.now() - start.wall - elapsed);
+  const reliable = Number.isFinite(elapsed) && elapsed >= 0 && drift <= clockToleranceMs;
+  stop = { reason, elapsed, reliable };
+  byId("active").hidden = true;
+  byId("finished").querySelector("h2").textContent = reasons[reason];
+  byId("elapsed").textContent = !reliable ? "No reliable time" : (Math.ceil(elapsed) / 1000).toFixed(3) + " seconds";
+  byId("guidance").textContent = reason === "confirmed" ?
+    "Observe storage and hiding without reading the value. Verify the registration. Record secret handling separately." :
+    "Check for an outstanding submission before another attempt. Reconcile any uncertainty before resubmitting. Protect any secret.";
+  for (const [id, question] of questions) {
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = question;
+    const select = document.createElement("select");
+    select.id = id;
+    select.autocomplete = "off";
+    select.add(new Option("Unconfirmed", ""));
+    select.add(new Option("Yes", "yes"));
+    select.add(new Option("No", "no"));
+    select.addEventListener("change", report);
+    byId("observations").append(label, select);
+  }
+  report();
+  moveTo("finished");
+}
+byId("start").addEventListener("click", () => {
+  if (start || document.hidden) return;
+  start = { tick: performance.now(), wall: Date.now() };
+  byId("ready").hidden = true;
+  moveTo("active");
+});
+for (const button of document.querySelectorAll("#active button")) {
+  button.addEventListener("click", () => finish(button.id));
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) finish("interrupted");
+});
+byId("start").disabled = false;
+</script>
+</body>
+</html>

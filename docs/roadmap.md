@@ -10,7 +10,9 @@ T018 · [Keyboard evidence and pending screen reader review](../specs/076-interf
 
 T019 · [Spacing regressions and qualified WCAG review worksheet](../specs/076-interface-journeys/assessment.md)
 
-Keep the [trained administrator timing exercise](../specs/074-application-readiness/timing.md), qualified WCAG 2.2 AA review, visual baseline approval, intermittent CI failures and nightly browser evidence open. See the [review record](../specs/074-application-readiness/review.md).
+T020 · [Trained administrator exercise and offline stopwatch](../specs/076-interface-journeys/timing.md)
+
+Keep the [trained administrator timing exercise](../specs/074-application-readiness/timing.md), qualified WCAG 2.2 AA review, visual baseline approval, intermittent CI failures and nightly browser evidence open. See the [current review record](../specs/076-interface-journeys/review.md).
 
 ## Scalar security remediation, 22 December 2026
 
