@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from . import histories, installation, manifest, publish
 from .contents import require
+from .revoked import seed, verify_rows
 from .stores import PLATFORM, PORTS, SESSIONS, STORES, isolated
 
 PRIOR = "dddc8abbbd481b775a443b63cfb799e89c5be328"
@@ -30,23 +31,6 @@ def check_path(prior, current):
     for store in STORES:
         require(0 < len(prior[store]) < len(current[store]))
         require(current[store][:len(prior[store])] == prior[store])
-
-
-def seed(database):
-    """Place only nonredeemable synthetic records in the disposable pre-upgrade schema."""
-    for store, schema in installation.SCHEMAS.items():
-        database.query(f'INSERT INTO {schema}."OpenIddictTokens" ("Id","Subject","Status","Type") '
-                       f"VALUES ('prior-{store}','synthetic-{store}','revoked','refresh_token');", store)
-
-
-def verify_rows(database):
-    """Check every row, its original subject and revocation, without reading any token material."""
-    for store, schema in installation.SCHEMAS.items():
-        rows = database.query(
-            'SELECT "Id", "Subject", "Status", "Type", '
-            'CASE WHEN "Payload" IS NULL AND "ReferenceId" IS NULL THEN 1 ELSE 0 END '
-            f'FROM {schema}."OpenIddictTokens";', store)
-        require(rows == [f"prior-{store}|synthetic-{store}|revoked|refresh_token|1"])
 
 
 def inventory(database):

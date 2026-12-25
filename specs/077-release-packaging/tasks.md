@@ -25,6 +25,6 @@
 - [x] T015 Exercise protected bootstrap and reject repeat or unprotected use.
 - [x] T016 Exercise rolling process replacement and readiness during interruption.
 - [x] T017 Check key rollover overlap, retirement and protected recovery dependencies.
-- [ ] T018 Rehearse native PostgreSQL backup and isolated restore.
+- [x] T018 Rehearse native PostgreSQL backup and isolated restore.
 - [ ] T019 Rehearse native SQL Server backup and isolated restore.
 - [ ] T020 Evaluate both restore drills for recovery timing, consistency and revocation safety.
