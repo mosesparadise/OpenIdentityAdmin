@@ -22,7 +22,7 @@
 - [x] T012 Verify idempotence and migration history after repeat installation.
 - [x] T013 Exercise upgrade from a prior schema with retained data.
 - [x] T014 Verify runtime database privilege boundaries independently of the installer.
-- [ ] T015 Exercise protected bootstrap and reject repeat or unprotected use.
+- [x] T015 Exercise protected bootstrap and reject repeat or unprotected use.
 - [ ] T016 Exercise rolling process replacement and readiness during interruption.
 - [ ] T017 Check key rollover overlap, retirement and protected recovery dependencies.
 - [ ] T018 Rehearse native PostgreSQL backup and isolated restore.

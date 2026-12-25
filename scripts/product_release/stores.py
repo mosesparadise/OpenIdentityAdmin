@@ -66,7 +66,7 @@ class Database:
 
     def login(self, user, password):
         """Bind fresh commands to a separate fixed test principal, without any administrator fallback."""
-        require(re.fullmatch("release_(issuer|api|worker|bff)", user) and password and password != self.password)
+        require(re.fullmatch("release_(issuer|api|worker|bff|bootstrap|registration)", user) and password and password != self.password)
         return Database(self.provider, self.container, self.port, password, user=user)
 
     def query(self, sql, database=None):

@@ -13,10 +13,10 @@ WRITES = {"issuer": 'platform."OpenIddictTokens"', "api": APPLICATIONS,
 CROSS_READ = {PLATFORM: 'platform."AspNetUsers"', SESSIONS: 'bff."AdminSessionTicket"'}
 
 
-def provision(owner, role):
-    """Grant only the capabilities exercised here, using the operator connection in the disposable engine."""
-    store = STORE[role]
-    name = "release_" + role
+def restricted(owner, name, store, grants):
+    """Create one fixed test principal scoped to a single installed database."""
+    require(name in {"release_" + role for role in (*STORE, "bootstrap", "registration")})
+    require(store in (PLATFORM, SESSIONS))
     password = "Run7" + secrets.token_hex(25)
     if owner.provider == POSTGRES:
         schema = "bff" if store == SESSIONS else "platform"
@@ -25,16 +25,22 @@ def provision(owner, role):
     else:
         owner.query(f"CREATE LOGIN {name} WITH PASSWORD='{password}';")
         setup = f"CREATE USER {name} FOR LOGIN {name};"
-    grants = [f"GRANT SELECT ON {histories.HISTORY[store]} TO {name};",
-              f"GRANT SELECT, INSERT, UPDATE, DELETE ON {WRITES[role]} TO {name};"]
+    owner.query("\n".join([setup, f"GRANT SELECT ON {histories.HISTORY[store]} TO {name};", *grants]), store)
+    return owner.login(name, password)
+
+
+def provision(owner, role):
+    """Grant only the capabilities exercised here, using the operator connection in the disposable engine."""
+    store = STORE[role]
+    name = "release_" + role
+    grants = [f"GRANT SELECT, INSERT, UPDATE, DELETE ON {WRITES[role]} TO {name};"]
     if store == PLATFORM:
         grants.append(f"GRANT SELECT ON {RESERVATIONS} TO {name};")
         if role == "api":
             grants.append(f"GRANT INSERT ON {RESERVATIONS} TO {name};")
         else:
             grants.append(f"GRANT SELECT ON {APPLICATIONS} TO {name};")
-    owner.query("\n".join([setup, *grants]), store)
-    return owner.login(name, password)
+    return restricted(owner, name, store, grants)
 
 
 def identify(login, role, expected):
@@ -99,8 +105,7 @@ def denied(login, store, statement, numbers):
     require(login.query(sql, store) == ["denied"])
 
 
-def boundaries(login, role):
-    store = STORE[role]
+def store_boundaries(login, store):
     history = histories.HISTORY[store]
     schema = "bff" if store == SESSIONS else "platform"
     denied(login, store, f"CREATE TABLE {schema}.DeniedProbe (id int)", "262,2760")
@@ -110,9 +115,6 @@ def boundaries(login, role):
     if store == PLATFORM:
         denied(login, store, f'UPDATE {RESERVATIONS} SET "SubjectId"="SubjectId" WHERE 1=0', "229")
         denied(login, store, f"DELETE FROM {RESERVATIONS} WHERE 1=0", "229")
-        if role != "api":
-            require(login.query(f"SELECT COUNT(*) FROM {APPLICATIONS};", store) == ["0"])
-            denied(login, store, f"DELETE FROM {APPLICATIONS} WHERE 1=0", "229")
     other = PLATFORM if store == SESSIONS else SESSIONS
     if login.provider == POSTGRES:
         denied(login, other, f"PERFORM COUNT(*) FROM {CROSS_READ[other]}", "")
@@ -128,7 +130,10 @@ def check(owner, expected):
         login = provision(owner, role)
         identify(login, role, expected)
         exercise_write(login, role)
-        boundaries(login, role)
+        store_boundaries(login, STORE[role])
+        if role in ("issuer", "worker"):
+            require(login.query(f"SELECT COUNT(*) FROM {APPLICATIONS};", PLATFORM) == ["0"])
+            denied(login, PLATFORM, f"DELETE FROM {APPLICATIONS} WHERE 1=0", "229")
         identify(login, role, expected)
         require(owner.query(f"SELECT COUNT(*) FROM {WRITES[role]};", STORE[role]) == ["0"])
     require(owner.query(f"SELECT COUNT(*) FROM {RESERVATIONS};", PLATFORM) == ["0"])
