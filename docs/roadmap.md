@@ -2,7 +2,7 @@
 
 ## Next — M09-B release packaging and production readiness
 
-[Engineering tasks](../specs/077-release-packaging/tasks.md) · [Verification](../specs/077-release-packaging/verification.md) · 13 of 20 engineering items complete.
+[Engineering tasks](../specs/077-release-packaging/tasks.md) · [Verification](../specs/077-release-packaging/verification.md) · 14 of 20 engineering items complete.
 
 ## M09-A interface and accessibility readiness
 

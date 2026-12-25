@@ -57,21 +57,27 @@ def local_port(bindings, port):
 class Database:
     """Use container-local SQL tools for independent observations, separate from the published application."""
 
-    def __init__(self, provider, container, port, password):
+    def __init__(self, provider, container, port, password, *, user=None):
         self.provider = provider
         self.container = container
         self.port = port
         self.password = password
+        self.user = user or ("postgres" if provider == POSTGRES else "sa")
+
+    def login(self, user, password):
+        """Bind fresh commands to a separate fixed test principal, without any administrator fallback."""
+        require(re.fullmatch("release_(issuer|api|worker|bff)", user) and password and password != self.password)
+        return Database(self.provider, self.container, self.port, password, user=user)
 
     def query(self, sql, database=None):
         """Only fixed exercise SQL enters stdin. Never include query input or output in an error."""
         if self.provider == POSTGRES:
-            tool = ["psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
-                    "-U", "postgres", "-d", database or "postgres"]
+            tool = ["psql", "-XAtq", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
+                    "-U", self.user, "-d", database or "postgres"]
             key = "PGPASSWORD"
         else:
             tool = ["/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-C", "-b", "-x", "-s", "|", "-h", "-1",
-                    "-W", "-U", "sa", "-d", database or "master"]
+                    "-W", "-U", self.user, "-d", database or "master"]
             sql = "SET NOCOUNT ON; SET QUOTED_IDENTIFIER ON;\n" + sql
             key = "SQLCMDPASSWORD"
         result = docker("exec", "-i", "--env", key, self.container, *tool,
@@ -82,9 +88,9 @@ class Database:
         """Target only a generated local installation, without using any caller-supplied connection settings."""
         require(database in STORES)
         if self.provider == POSTGRES:
-            server = f"Host=127.0.0.1;Port={self.port};Username=postgres;SSL Mode=Disable"
+            server = f"Host=127.0.0.1;Port={self.port};Username={self.user};SSL Mode=Disable"
         else:
-            server = f"Server=127.0.0.1,{self.port};User Id=sa;Encrypt=True;TrustServerCertificate=True"
+            server = f"Server=127.0.0.1,{self.port};User Id={self.user};Encrypt=True;TrustServerCertificate=True"
         return f"{server};Database={database};Password={self.password};Pooling=False"
 
     def wait_ready(self):
@@ -106,7 +112,7 @@ def isolated(provider):
     ref = pinned(provider)
     port = PORTS[provider]
     password = "Db7!" + secrets.token_hex(24)
-    values = ({"POSTGRES_PASSWORD": password} if provider == POSTGRES else
+    values = ({"POSTGRES_PASSWORD": password, "POSTGRES_INITDB_ARGS": "--auth-host=scram-sha-256"} if provider == POSTGRES else
               {"MSSQL_SA_PASSWORD": password, "ACCEPT_EULA": "Y", "MSSQL_PID": "Developer"})
     container = docker("create", "--pull=never", "--log-driver=none", "--ulimit=core=0:0",
                        "--publish", f"127.0.0.1::{port}", *["--env=" + key for key in values], ref, values=values)

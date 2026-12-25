@@ -152,7 +152,7 @@ python3 -m scripts.product_release.installation "$work/hosts" --revision "$revis
 
 The command verifies the package against the retained build values before executing the published Migrator directly on the worker. It uses a fresh container, a random password and a loopback-only port for each engine. The local Docker administrator can inspect transient credentials. Never share the daemon with other tenants. The disposable PostgreSQL connection disables TLS and the SQL Server connection trusts the container certificate. Do not use these settings on a deployment network.
 
-For each engine it creates two empty databases and runs the production-mode upgrade with development role provisioning disabled. Native clients verify independent schema placement, populated migration histories and empty identity, registration, bootstrap, audit and session tables. A partial installation, unexpected data or a failed query stops the rehearsal. Cleanup removes the created container and its anonymous volumes on exit. Discard the worker after any interrupted run. No customer database, runtime grant or release approval is involved.
+For each engine it creates two empty databases and runs the production-mode upgrade with development role provisioning disabled. Native clients verify independent schema placement, populated migration histories and empty identity, registration, bootstrap, audit and session tables. A partial installation, unexpected data or a failed query stops the rehearsal. Cleanup removes the created container and its anonymous volumes on exit. Discard the worker after any interrupted run. These exercises use only disposable databases and synthetic grants.
 
 ## Verify repeat installation
 
@@ -172,3 +172,18 @@ python3 -m scripts.product_release.predecessor "$work/hosts" --revision "$revisi
 The earlier Migrator creates the two historical schemas in a new disposable engine for each provider. The rehearsal requires 40 platform and six session migrations in the earlier revision and a strict matching prefix in the current revision. It inserts one synthetic revoked row per store with no usable credential, payload or reference. Only then does the current published Migrator run against those same stores. The original subjects, IDs, classifications and revocations must survive unchanged. The only expected new tables are audit dispatch in both stores and configuration issue and job records in the platform store.
 
 This is a recorded prior schema exercise. Keep the independent frozen producer and supported-manager compatibility tests. Add the previous shipped version to upgrade evidence when a release exists. Do not downgrade a live schema or edit migration history to reproduce the exercise.
+
+## Check runtime database privileges
+
+The installation exercise creates four distinct, disposable database logins after the second successful upgrade. The owner issues explicit grants, keeping development provisioning disabled on the published installer. Use the [native probes](../../scripts/product_release/privileges.py) and run the controls with `python3 scripts/test_release_privileges.py`.
+
+| Login | Store | Write probe | Additional reads |
+| --- | --- | --- | --- |
+| release_issuer | platform | Nonredeemable token | Applications, subject reservations |
+| release_api | platform | Synthetic application and insert-only subject reservation | Subject reservations |
+| release_worker | platform | Configuration issue | Applications, subject reservations |
+| release_bff | adminsessions | Nonredeemable client state | None |
+
+Each login reads its own exact migration history. Write probes read back their changes and roll back. Independent owner checks confirm cleanup. The exercise rejects schema creation, history inserts, updates and deletes, reservation updates and deletes, deletion of application registrations by the issuer or worker, and reads of protected records across stores. PostgreSQL checks object access in the other database, where connection alone can be permitted. SQL Server checks a qualified read from the authenticated connection. Only specific permission errors qualify. Incorrect credentials, syntax errors and outages fail the exercise.
+
+These grants cover the listed probes on the packaged schema. Keep them separate from the deployment access policy. Additional operations on enabled services require a reviewed permissions inventory and real functional evidence under the deployed accounts. Never pass the installer credential to a web host.
