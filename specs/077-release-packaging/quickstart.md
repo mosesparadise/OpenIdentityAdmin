@@ -159,3 +159,16 @@ For each engine it creates two empty databases and runs the production-mode upgr
 Keep the verified source commit available in local Git. The [history verifier](../../scripts/product_release/histories.py) obtains provider-specific migration IDs from its paired source and designer files, and the EF version from the verified Migrator dependency manifest. Both complete, ordered histories must match those values after each invocation.
 
 After the first successful installation the exercise writes a distinct synthetic marker to a separate table in each disposable database. It then repeats the same command on the same stores. Both individual markers and the inventories of user tables must survive unchanged. All original empty-state and schema isolation checks run again. Failure of either command ends the exercise. Production migrations remain a single controlled release job.
+
+## Upgrade an earlier schema
+
+Use a checkout containing the [pre-delivery revision](https://github.com/mosesparadise/OpenIdentityAdmin/commit/dddc8abbbd481b775a443b63cfb799e89c5be328). The [upgrade rehearsal](../../scripts/product_release/predecessor.py) builds only the earlier Migrator from that fixed Git snapshot using locked restore. Its output lives in private temporary storage outside the candidate. Both product stores predate audit delivery and the platform store also predates configuration findings.
+
+```bash
+python3 scripts/test_release_upgrade.py
+python3 -m scripts.product_release.predecessor "$work/hosts" --revision "$revision" --digest "$digest"
+```
+
+The earlier Migrator creates the two historical schemas in a new disposable engine for each provider. The rehearsal requires 40 platform and six session migrations in the earlier revision and a strict matching prefix in the current revision. It inserts one synthetic revoked row per store with no usable credential, payload or reference. Only then does the current published Migrator run against those same stores. The original subjects, IDs, classifications and revocations must survive unchanged. The only expected new tables are audit dispatch in both stores and configuration issue and job records in the platform store.
+
+This is a recorded prior schema exercise. Keep the independent frozen producer and supported-manager compatibility tests. Add the previous shipped version to upgrade evidence when a release exists. Do not downgrade a live schema or edit migration history to reproduce the exercise.
