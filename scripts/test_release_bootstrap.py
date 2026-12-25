@@ -29,7 +29,7 @@ class BootstrapTests(unittest.TestCase):
     def test_Given_UnexpectedOutput_When_CheckingOutcome_Then_NoSecretOrFalseSuccess(self):
         for status, out, error in ((0, b"success\nextra", b""), (0, b"success\n", b"sentinel"), (1, b"success\n", b"")):
             with patch.object(subprocess, "run", return_value=Mock(returncode=status, stdout=out, stderr=error)), \
-                    self.assertRaisesRegex(RuntimeError, "^Unexpected bootstrap command outcome$"):
+                    self.assertRaisesRegex(RuntimeError, "^Unexpected bootstrap (command output|exit code 1, expected 0)$"):
                 bootstrap.invoke(self.root, self.login, bootstrap.ACCOUNT, {}, (0, "success"))
 
     def test_Given_Terminal_When_TimedOut_Then_CloseWithoutSendingInput(self):

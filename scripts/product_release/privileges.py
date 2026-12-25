@@ -40,6 +40,11 @@ def provision(owner, role):
             grants.append(f"GRANT INSERT ON {RESERVATIONS} TO {name};")
         else:
             grants.append(f"GRANT SELECT ON {APPLICATIONS} TO {name};")
+    if role == "worker":
+        for table in ("ApplicationGrantJob", "SubjectGrantJob", "CatalogueDeletion", "AccountDeletionJob"):
+            grants.append(f'GRANT SELECT ON platform."{table}" TO {name};')
+        for table in ("ResetCooldown", "RegistrationRequest", "LocalIdentitySession"):
+            grants.append(f'GRANT SELECT, DELETE ON platform."{table}" TO {name};')
     return restricted(owner, name, store, grants)
 
 
@@ -126,8 +131,9 @@ def check(owner, expected):
     """Confirm targets exist as owner and require real successful logins on both sides of every denial series."""
     for store, table in CROSS_READ.items():
         require(owner.query(f"SELECT COUNT(*) FROM {table};", store) == ["0"])
+    logins = {}
     for role in STORE:
-        login = provision(owner, role)
+        login = logins[role] = provision(owner, role)
         identify(login, role, expected)
         exercise_write(login, role)
         store_boundaries(login, STORE[role])
@@ -138,3 +144,4 @@ def check(owner, expected):
         require(owner.query(f"SELECT COUNT(*) FROM {WRITES[role]};", STORE[role]) == ["0"])
     require(owner.query(f"SELECT COUNT(*) FROM {RESERVATIONS};", PLATFORM) == ["0"])
     histories.verify(owner, expected)
+    return logins

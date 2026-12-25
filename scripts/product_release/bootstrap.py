@@ -65,7 +65,9 @@ def invoke(root, login, operation, document, outcome):
     status, message = outcome
     line = (message + "\n").encode()
     if (result.returncode, result.stdout, result.stderr) != (status, b"" if status else line, line if status else b""):
-        raise RuntimeError("Unexpected bootstrap command outcome")
+        if result.returncode != status:
+            raise RuntimeError(f"Unexpected bootstrap exit code {result.returncode}, expected {status}")
+        raise RuntimeError("Unexpected bootstrap command output")
 
 
 def public_key():
