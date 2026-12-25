@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from product_release import images, inspect_images, production, publish, runtime
+from product_release import images, inspect_images, production, publish, runtime, services
 
 
 def prepare(destination):
@@ -13,6 +13,7 @@ def prepare(destination):
     inspect_images.verify(destination, revision, digest, receipt)
     runtime.rehearse(receipt)
     production.rehearse(receipt)
+    services.rehearse(receipt)
     with (destination.parent / "product-images.json").open("x") as report:
         json.dump(receipt, report, sort_keys=True)
         report.write("\n")

@@ -108,3 +108,16 @@ python3 -m scripts.product_release.production "$work/hosts" "$work/images.json" 
 Use the trusted local builder. Image inspection and runtime rehearsals create containers with an empty private Docker client configuration so proxy settings from the build worker cannot become container environment variables. The approved rehearsal environment sets both .NET host models to Production, restricts the host name to a role-specific reserved name and binds the listener to loopback in an isolated network namespace. BFF receives only the synthetic administrator session connection. Other web hosts receive only the synthetic platform connection. These checks use an unreachable database address with no deployment credential. They do not exercise database availability.
 
 Before start, require exact role arguments, environment and working directory. Refuse any added or changed entry, including duplicate keys, hosting hooks and automatic forwarding switches. A separate negative test adds exactly one development switch to the issuer, API or BFF and requires the specific startup denial, exit code 2 and no extra output. The pilot switch is tested on the issuer alone. The Worker does not implement either development profile. These rules apply to the candidate launcher. A deployment running the images directly needs its own enforced configuration and activation policy.
+
+## Verify service startup and dormant routes
+
+```bash
+python3 scripts/test_release_services.py
+python3 -m scripts.product_release.services "$work/hosts" "$work/images.json" --revision "$revision" --digest "$digest"
+```
+
+The issuer, API, BFF and Worker run their own packaged entry points for each provider configuration. The Migrator is a one-shot command and has no service listener. The probes stay inside each isolated network namespace. They use the configured Host header and no authentication or credentials. Only connection refusal during startup permits another liveness read. An unexpected HTTP response fails immediately.
+
+Expect /alive to return 200 Healthy, /health to return 503 Unhealthy for the unavailable store and /alive to remain healthy afterward. Both health responses must be non-cacheable plain text. The [role-specific route samples](../../scripts/product_release/services.py) check that issuer protocol and account surfaces, management APIs, documents, viewers and browser pages remain absent with no redirect, cookie or challenge. The same process must stay alive throughout. The repository's production endpoint inventory tests complement these samples.
+
+This is an intentional outage exercise. A production traffic router must never send requests to an instance with failed readiness. Testing positive readiness, authenticated features and public TLS requires separate configuration and evidence.
