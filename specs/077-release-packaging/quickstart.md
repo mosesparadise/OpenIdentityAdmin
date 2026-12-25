@@ -71,3 +71,16 @@ Require a successful exit before using the receipt. Each context contains only o
 The JSON receipt lists all five local image IDs and binds the set to the package digest and revision. Retain it separately with the trusted publication record. Failed builds can leave cached layers or untagged images. Dispose of the private worker after verification. Do not prune shared images.
 
 The CI command `python3 scripts/prepare_release.py "$work/hosts"` combines publication and image preparation on a new path and writes product-images.json alongside the hosts directory. The images remain local to that worker.
+
+## Inspect the loaded set
+
+Protect the image receipt alongside the build record. Never use self-asserted image labels as the trust anchor. From the same trusted Docker engine and checkout run the following commands.
+
+```bash
+python3 scripts/test_inspect_images.py
+python3 -m scripts.product_release.inspect_images "$work/hosts" "$work/images.json" --revision "$revision" --digest "$digest"
+```
+
+The [reviewed base](../../scripts/product_release/aspnet-base.json) records the Linux AMD64 filesystem layer hashes, environment and inherited labels from `docker image inspect` on the digest-pinned base. Review these together when servicing the runtime. Require its layer prefix followed by the working-directory and application layers, the exact numeric user and role command, an unchanged environment and the expected labels.
+
+For each immutable local ID the inspector creates a network-disabled container without starting it. It reads the application archive, checks root ownership, file and directory modes, names and contents, and removes the container. The command requires enough private scratch space for one archive at a time. It verifies the complete application directory and selected image metadata. It cannot establish signed provenance or rule out unrelated changes elsewhere in the filesystem. The CI preparation command now performs these checks before writing the receipt.

@@ -3,13 +3,14 @@ import argparse
 import json
 from pathlib import Path
 
-from product_release import images, publish
+from product_release import images, inspect_images, publish
 
 
 def prepare(destination):
     """Pass the independent publication result directly to the image builder."""
     revision, digest = publish.publish(destination)
     receipt = images.build(destination, revision, digest)
+    inspect_images.verify(destination, revision, digest, receipt)
     with (destination.parent / "product-images.json").open("x") as report:
         json.dump(receipt, report, sort_keys=True)
         report.write("\n")

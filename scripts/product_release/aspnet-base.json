@@ -1,0 +1,23 @@
+{
+  "base": "mcr.microsoft.com/dotnet/aspnet@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7",
+  "platform": "linux/amd64",
+  "layers": [
+    "sha256:b12e2d4e7ee18919e8d34285a3f0d0862f2771bca3d9eb9a5a7cb5aa44544964",
+    "sha256:4277bfae6f8d42ca8ca3653edaaa0ff388d12dc94cd8cad0e9f123e3b93dba17",
+    "sha256:f957f2c84cc0bd7a4d43e3be0b621117ace03b55099d70c1c27c4dd4df3cd011",
+    "sha256:6b1576eedde805f377e805d487fe4b5ca6c176f6f7895430bddc0211ba3ed5b0",
+    "sha256:5e8240958b60ec106447bd92ee95f4b98757ee17b9a0b024c02f63672885e1d7",
+    "sha256:69fea691f06bd0644fd56ed20b90d0280f2fe8e16beaf3d78041735efc67d2b5"
+  ],
+  "environment": [
+    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "APP_UID=1654",
+    "ASPNETCORE_HTTP_PORTS=8080",
+    "DOTNET_RUNNING_IN_CONTAINER=true",
+    "DOTNET_VERSION=10.0.16",
+    "ASPNET_VERSION=10.0.16"
+  ],
+  "labels": {
+    "org.opencontainers.image.version": "24.04"
+  }
+}
