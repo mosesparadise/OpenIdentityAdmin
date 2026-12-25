@@ -84,3 +84,16 @@ python3 -m scripts.product_release.inspect_images "$work/hosts" "$work/images.js
 The [reviewed base](../../scripts/product_release/aspnet-base.json) records the Linux AMD64 filesystem layer hashes, environment and inherited labels from `docker image inspect` on the digest-pinned base. Review these together when servicing the runtime. Require its layer prefix followed by the working-directory and application layers, the exact numeric user and role command, an unchanged environment and the expected labels.
 
 For each immutable local ID the inspector creates a network-disabled container without starting it. It reads the application archive, checks root ownership, file and directory modes, names and contents, and removes the container. The command requires enough private scratch space for one archive at a time. It verifies the complete application directory and selected image metadata. It cannot establish signed provenance or rule out unrelated changes elsewhere in the filesystem. The CI preparation command now performs these checks before writing the receipt.
+
+## Rehearse restricted execution
+
+Use the protected values from the preceding checks and only images from a trusted build. The command verifies the package and images again before starting the fixed probe.
+
+```bash
+python3 scripts/test_release_runtime.py
+python3 -m scripts.product_release.runtime "$work/hosts" "$work/images.json" --revision "$revision" --digest "$digest"
+```
+
+The private rehearsal uses no network, host port, bind mount or shared IPC. It requires UID and GID 1654, a read-only root filesystem, a process limit, disabled core dumps, no added privileges, dropped capabilities and active seccomp filtering. The 64 MiB private temporary filesystem has mode 0700 with no execution, device or set-user-ID support. The probe checks the actual process and mounts, reads settings, lists runtimes and writes a marker under /tmp. A second start of the same container must find no marker. Docker-managed system mounts have their own permissions.
+
+Logging to the Docker daemon is disabled for this disposable check. This is an isolation probe, with a fixed shell command in place of each service. Do not store durable keys, backups or databases on temporary storage. Review the deployment's network, persistent storage and redacted telemetry separately.

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from product_release import images, inspect_images, publish
+from product_release import images, inspect_images, publish, runtime
 
 
 def prepare(destination):
@@ -11,6 +11,7 @@ def prepare(destination):
     revision, digest = publish.publish(destination)
     receipt = images.build(destination, revision, digest)
     inspect_images.verify(destination, revision, digest, receipt)
+    runtime.rehearse(receipt)
     with (destination.parent / "product-images.json").open("x") as report:
         json.dump(receipt, report, sort_keys=True)
         report.write("\n")
