@@ -1,11 +1,17 @@
 using IdentityPlatform.Admin.Api.Composition;
 using IdentityPlatform.Core.Features.Configuration;
+using IdentityPlatform.ServiceDefaults.Features.TrustedProxy;
 
 try
 {
     using var host = HostSetup.Create(args).Build();
     await host.RunAsync();
     return 0;
+}
+catch (TrustedProxyConfigurationException exception)
+{
+    Console.Error.WriteLine(exception.Message);
+    return TrustedProxyConfigurationException.ExitCode;
 }
 catch (ArgumentException)
 {
