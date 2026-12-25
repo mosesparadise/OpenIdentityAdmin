@@ -97,3 +97,14 @@ python3 -m scripts.product_release.runtime "$work/hosts" "$work/images.json" --r
 The private rehearsal uses no network, host port, bind mount or shared IPC. It requires UID and GID 1654, a read-only root filesystem, a process limit, disabled core dumps, no added privileges, dropped capabilities and active seccomp filtering. The 64 MiB private temporary filesystem has mode 0700 with no execution, device or set-user-ID support. The probe checks the actual process and mounts, reads settings, lists runtimes and writes a marker under /tmp. A second start of the same container must find no marker. Docker-managed system mounts have their own permissions.
 
 Logging to the Docker daemon is disabled for this disposable check. This is an isolation probe, with a fixed shell command in place of each service. Do not store durable keys, backups or databases on temporary storage. Review the deployment's network, persistent storage and redacted telemetry separately.
+
+## Check production-mode startup settings
+
+```bash
+python3 scripts/test_production_hosts.py
+python3 -m scripts.product_release.production "$work/hosts" "$work/images.json" --revision "$revision" --digest "$digest"
+```
+
+Use the trusted local builder. Image inspection and runtime rehearsals create containers with an empty private Docker client configuration so proxy settings from the build worker cannot become container environment variables. The approved rehearsal environment sets both .NET host models to Production, restricts the host name to a role-specific reserved name and binds the listener to loopback in an isolated network namespace. BFF receives only the synthetic administrator session connection. Other web hosts receive only the synthetic platform connection. These checks use an unreachable database address with no deployment credential. They do not exercise database availability.
+
+Before start, require exact role arguments, environment and working directory. Refuse any added or changed entry, including duplicate keys, hosting hooks and automatic forwarding switches. A separate negative test adds exactly one development switch to the issuer, API or BFF and requires the specific startup denial, exit code 2 and no extra output. The pilot switch is tested on the issuer alone. The Worker does not implement either development profile. These rules apply to the candidate launcher. A deployment running the images directly needs its own enforced configuration and activation policy.

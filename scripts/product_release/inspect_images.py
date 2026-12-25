@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import tarfile
-from tempfile import TemporaryFile
+from tempfile import TemporaryDirectory, TemporaryFile
 
 from . import images, manifest
 from .contents import HOSTS, read, require
@@ -58,6 +58,11 @@ def check_archive(stream, folder):
 
 
 def command(*args, **options):
+    """Do not inject the build worker's Docker client proxy settings into any candidate."""
+    if args[0] == "create":
+        with TemporaryDirectory() as clean:
+            return subprocess.run([*images.DOCKER, *args], check=True, timeout=LIMIT, stderr=subprocess.DEVNULL,
+                                  env={**os.environ, "DOCKER_CONFIG": clean}, **options)
     return subprocess.run([*images.DOCKER, *args], check=True, timeout=LIMIT, stderr=subprocess.DEVNULL, **options)
 
 

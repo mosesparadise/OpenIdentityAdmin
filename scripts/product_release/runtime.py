@@ -52,16 +52,20 @@ def check_policy(info, image):
 
 
 @contextmanager
-def isolated(image):
-    """Create a probe by immutable ID and remove only the owned container even on timeout."""
+def isolated(image, *, environment=None):
+    """Create a probe or role by immutable ID and remove only the owned container even on timeout."""
     require(re.fullmatch("sha256:[0-9a-f]{64}", image))
-    created = command("create", *ISOLATION, "--entrypoint=/bin/sh", image, "-c", PROBE, stdout=subprocess.PIPE)
+    if environment is None:
+        args = ["--entrypoint=/bin/sh", image, "-c", PROBE]
+    else:
+        args = [*["--env=" + value for value in environment], image]
+    created = command("create", *ISOLATION, *args, stdout=subprocess.PIPE)
     container = created.stdout.decode("ascii").strip()
     require(re.fullmatch("[0-9a-f]{64}", container))
     try:
         info, = json.loads(command("container", "inspect", container, stdout=subprocess.PIPE).stdout)
         check_policy(info, image)
-        yield container
+        yield container, info
     finally:
         command("rm", "-fv", container, stdout=subprocess.DEVNULL)
 
@@ -69,7 +73,7 @@ def isolated(image):
 def rehearse(receipt):
     """Start twice to prove writable scratch data does not survive a stop."""
     for image in receipt["images"].values():
-        with isolated(image) as container:
+        with isolated(image) as (container, _):
             for _ in range(2):
                 command("start", container, stdout=subprocess.DEVNULL)
                 status = command("wait", container, stdout=subprocess.PIPE)
