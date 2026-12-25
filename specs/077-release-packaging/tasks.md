@@ -21,7 +21,7 @@
 - [x] T011 Run isolated fresh installation with the published Migrator on each provider.
 - [x] T012 Verify idempotence and migration history after repeat installation.
 - [x] T013 Exercise upgrade from a prior schema with retained data.
-- [ ] T014 Verify runtime database privilege boundaries independently of the installer.
+- [x] T014 Verify runtime database privilege boundaries independently of the installer.
 - [ ] T015 Exercise protected bootstrap and reject repeat or unprotected use.
 - [ ] T016 Exercise rolling process replacement and readiness during interruption.
 - [ ] T017 Check key rollover overlap, retirement and protected recovery dependencies.
