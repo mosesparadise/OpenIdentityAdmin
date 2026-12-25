@@ -139,3 +139,16 @@ Use the exact canonical unicast peer IP seen on the socket. Restrict access to t
 At the edge, validate TLS and the external authority. Discard client forwarding metadata. Set Host to the exact configured authority and send just one X-Forwarded-Proto value of https and one X-Forwarded-For value containing the actual client's canonical IP without port. Preserve the path. Never append to existing values or pass through Forwarded, X-Real-IP, X-Original-* or other X-Forwarded-* headers. Multiple proxies, alternate authorities and prefix rewrites are unsupported. Apply the same rules to health probes. Keep management and worker listeners private.
 
 The [startup filter](../../src/aspire/IdentityPlatform.ServiceDefaults/Features/TrustedProxy/ProxyFilter.cs) denies mismatches with a non-cacheable 400 before application middleware. It consumes both headers, restores HTTPS and the client IP and clears the unknown client port. It never derives the authority from forwarding headers. The [host tests](../../tests/backend/IdentityPlatform.Host.Tests/Features/TrustedProxy/) exercise both hosting models. The restricted package rehearsal remains a direct, isolated smoke test. A deployed edge still needs independent transport, network and origin verification.
+
+## Rehearse fresh installation
+
+Run on a private Linux worker with the default local Docker engine and .NET runtime. Use a disposable worker authorized for SQL Server Developer test use. The [installation exercise](../../scripts/product_release/installation.py) uses the repository's pinned PostgreSQL 18 and SQL Server 2022 images sequentially and accepts the SQL Server test image license. It needs no installed database clients or external connection strings.
+
+```bash
+python3 scripts/test_release_installation.py
+python3 -m scripts.product_release.installation "$work/hosts" --revision "$revision" --digest "$digest"
+```
+
+The command verifies the package against the retained build values before executing the published Migrator directly on the worker. It uses a fresh container, a random password and a loopback-only port for each engine. The local Docker administrator can inspect transient credentials. Never share the daemon with other tenants. The disposable PostgreSQL connection disables TLS and the SQL Server connection trusts the container certificate. Do not use these settings on a deployment network.
+
+For each engine it creates two empty databases and runs the production-mode upgrade once with development role provisioning disabled. Native clients verify independent schema placement, populated migration histories and empty identity, registration, bootstrap, audit and session tables. A partial installation, unexpected data or a failed query stops the rehearsal. Cleanup removes the created container and its anonymous volumes on exit. Discard the worker after any interrupted run. No customer database, runtime grant or release approval is involved.
