@@ -97,8 +97,9 @@ jobs:
       - run: python3 scripts/test_prepare_browser_archive.py
       - run: python3 scripts/test_release.py
       - run: python3 scripts/test_release_manifest.py
-      - name: Publish product hosts in isolation
-        run: python3 -m scripts.product_release.publish "$RUNNER_TEMP/product-hosts"
+      - run: python3 scripts/test_release_images.py
+      - name: Publish product hosts and build local runtime images
+        run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_assets.py "$RUNNER_TEMP/product-hosts"
       - name: Check current NuGet advisories

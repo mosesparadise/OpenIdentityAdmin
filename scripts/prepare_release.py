@@ -1,0 +1,22 @@
+"""Publish and build a candidate locally in an isolated CI workspace."""
+import argparse
+import json
+from pathlib import Path
+
+from product_release import images, publish
+
+
+def prepare(destination):
+    """Pass the independent publication result directly to the image builder."""
+    revision, digest = publish.publish(destination)
+    receipt = images.build(destination, revision, digest)
+    with (destination.parent / "product-images.json").open("x") as report:
+        json.dump(receipt, report, sort_keys=True)
+        report.write("\n")
+    print(f"Built five local images for {revision} with package digest {digest}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("destination", type=Path)
+    prepare(parser.parse_args().destination)

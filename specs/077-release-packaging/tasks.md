@@ -6,7 +6,7 @@
 - [x] T002 Validate runtime, database provider, migration and production configuration contents.
 - [x] T003 Check the actual embedded React, Razor support and documentation assets against source.
 - [x] T004 Bind the complete file inventory to the source revision and verify copies against a trusted digest.
-- [ ] T005 Build separate non-root runtime images from verified outputs and a pinned base.
+- [x] T005 Build separate non-root runtime images from verified outputs and a pinned base.
 - [ ] T006 Inspect built images for entry point, user, provenance and payload drift.
 
 ## Runtime boundaries · FR-11/16/18, NFR-01/08

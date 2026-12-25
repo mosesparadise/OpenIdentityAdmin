@@ -56,3 +56,18 @@ python3 scripts/test_release_manifest.py
 ```
 
 The command regenerates canonical bytes from observed paths, including nested and empty directories, file sizes and SHA-256 values. It refuses links, shared file inodes, special files, extra top-level entries and mismatched bytes. The manifest excludes itself. A successful comparison covers names and file contents at that instant. Check permissions independently. Keep the directory private and quiescent between verification and use.
+
+## Build local container images
+
+Use a trusted private Linux AMD64 Docker engine and its default builder. Keep package inputs, the daemon and its cache isolated from untrusted workloads. Use the previous command's trusted revision and digest. This builds the five images sequentially with the platform's reviewed ASP.NET 10.0.16 digest. Registry read access is needed for a cold base image cache.
+
+```bash
+python3 scripts/test_release_images.py
+python3 -m scripts.product_release.images "$work/hosts" --revision "$revision" --digest "$digest" > "$work/images.json"
+```
+
+Require a successful exit before using the receipt. Each context contains only one verified role. The builder copies without inherited file attributes, rechecks the private copy and normalizes permissions for root-owned files and a numeric non-root runtime user. The images contain the runtime and host payload only. Each uses the fixed dotnet entry point for its assembly. No tag, registry push, secrets or runtime configuration are supplied by this command.
+
+The JSON receipt lists all five local image IDs and binds the set to the package digest and revision. Retain it separately with the trusted publication record. Failed builds can leave cached layers or untagged images. Dispose of the private worker after verification. Do not prune shared images.
+
+The CI command `python3 scripts/prepare_release.py "$work/hosts"` combines publication and image preparation on a new path and writes product-images.json alongside the hosts directory. The images remain local to that worker.
