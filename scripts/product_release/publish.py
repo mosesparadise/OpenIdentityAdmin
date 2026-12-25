@@ -23,10 +23,10 @@ def revision():
                                    cwd=ROOT, timeout=30, text=True).strip()
 
 
-def snapshot(source, commit):
+def snapshot(source, commit, inputs=INPUTS):
     """Exclude ignored content even in directories embedded by SDK wildcards."""
     with TemporaryFile() as archive:
-        subprocess.run(["git", "--no-replace-objects", "archive", "--format=tar", commit, "--", *INPUTS],
+        subprocess.run(["git", "--no-replace-objects", "archive", "--format=tar", commit, "--", *inputs],
                        cwd=ROOT, check=True, stdout=archive, timeout=120)
         archive.seek(0)
         with tarfile.open(fileobj=archive, mode="r:") as tree:
@@ -36,9 +36,10 @@ def snapshot(source, commit):
                 tree.extract(member, source, filter="data")
 
 
-def build(source, output):
+def build(source, output, roles=HOSTS):
     """Use locked packages and a distinct output directory per executable."""
-    for role, assembly in HOSTS.items():
+    for role in roles:
+        assembly = HOSTS[role]
         folder = "migrations" if role == "migrator" else "backend"
         project = f"src/{folder}/{assembly}/{assembly}.csproj"
         target = output / role
