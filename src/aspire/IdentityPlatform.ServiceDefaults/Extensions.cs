@@ -1,4 +1,5 @@
 using IdentityPlatform.ServiceDefaults.Features.Telemetry;
+using IdentityPlatform.ServiceDefaults.Features.TrustedProxy;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -54,6 +55,7 @@ public static class Extensions
     /// <summary>Shares existing health and reviewed telemetry without adding retries to native security mutations.</summary>
     private static void Register(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddTrustedProxy(configuration);
         services.AddHealthChecks().AddCheck(SelfCheck, () => HealthCheckResult.Healthy(), tags: [LivenessTag]);
         services.AddServiceDiscovery();
         services.AddOpenTelemetry()

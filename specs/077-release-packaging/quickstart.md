@@ -25,7 +25,7 @@ These outputs are build candidates only. Never use a development material direct
 
 Before promotion the publisher checks the .NET runtime versions against Directory.Build.props, each active dependency graph and the corresponding nonempty assemblies. This includes the Unix SQL client, both provider adapters and both migration assemblies in the installer alone. The package check compares settings to the source snapshot, checks the top-level configuration sections and log levels and rejects unexpected file types, links and additional settings files. It does not authenticate arbitrary package bytes.
 
-The checked-in wildcard AllowedHosts is a template value. Supply host restrictions at runtime. The service defaults do not establish trusted proxy configuration.
+The checked-in wildcard AllowedHosts is a template value. Supply host restrictions at runtime. Direct hosting trusts no forwarding metadata. Configure a single trusted hop explicitly when required.
 
 Run the following from the same source revision. The negative tests mutate temporary copies of the metadata with placeholder binaries. They also check the original files directly.
 
@@ -121,3 +121,21 @@ The issuer, API, BFF and Worker run their own packaged entry points for each pro
 Expect /alive to return 200 Healthy, /health to return 503 Unhealthy for the unavailable store and /alive to remain healthy afterward. Both health responses must be non-cacheable plain text. The [role-specific route samples](../../scripts/product_release/services.py) check that issuer protocol and account surfaces, management APIs, documents, viewers and browser pages remain absent with no redirect, cookie or challenge. The same process must stay alive throughout. The repository's production endpoint inventory tests complement these samples.
 
 This is an intentional outage exercise. A production traffic router must never send requests to an instance with failed readiness. Testing positive readiness, authenticated features and public TLS requires separate configuration and evidence.
+
+## Configure a single trusted HTTPS proxy
+
+Leave the entire TrustedProxy section absent on a direct TLS listener. Keep framework automatic forwarding disabled in both hosting modes. The service defaults reject an enabled FORWARDEDHEADERS_ENABLED or ASPNETCORE_FORWARDEDHEADERS_ENABLED setting and incomplete, empty or unknown proxy settings at startup. The four services exit with code 2 and a fixed diagnostic.
+
+For a separately configured private listener behind one proxy, set these values per service before startup. The example uses documentation addresses and a non-default external port.
+
+```text
+AllowedHosts=issuer.example.test
+TrustedProxy__Address=192.0.2.9
+TrustedProxy__Authority=issuer.example.test:8443
+```
+
+Use the exact canonical unicast peer IP seen on the socket. Restrict access to that peer at the network layer and protect the upstream transport with authenticated TLS. Keep each public HTTPS authority aligned with issuer, origin, redirect and passkey configuration. Use lower-case ASCII DNS names and omit port 443. Set AllowedHosts to that one hostname without the port. Restart after changing the policy.
+
+At the edge, validate TLS and the external authority. Discard client forwarding metadata. Set Host to the exact configured authority and send just one X-Forwarded-Proto value of https and one X-Forwarded-For value containing the actual client's canonical IP without port. Preserve the path. Never append to existing values or pass through Forwarded, X-Real-IP, X-Original-* or other X-Forwarded-* headers. Multiple proxies, alternate authorities and prefix rewrites are unsupported. Apply the same rules to health probes. Keep management and worker listeners private.
+
+The [startup filter](../../src/aspire/IdentityPlatform.ServiceDefaults/Features/TrustedProxy/ProxyFilter.cs) denies mismatches with a non-cacheable 400 before application middleware. It consumes both headers, restores HTTPS and the client IP and clears the unknown client port. It never derives the authority from forwarding headers. The [host tests](../../tests/backend/IdentityPlatform.Host.Tests/Features/TrustedProxy/) exercise both hosting models. The restricted package rehearsal remains a direct, isolated smoke test. A deployed edge still needs independent transport, network and origin verification.

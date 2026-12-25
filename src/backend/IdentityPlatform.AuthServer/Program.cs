@@ -4,6 +4,7 @@ using IdentityPlatform.AuthServer.Features.Issuer.Credentials;
 using IdentityPlatform.AuthServer.Features.Pilot;
 using IdentityPlatform.AuthServer.Features.Protocol.Administrator;
 using IdentityPlatform.Core.Features.Configuration;
+using IdentityPlatform.ServiceDefaults.Features.TrustedProxy;
 
 try
 {
@@ -15,6 +16,11 @@ try
 
     app.ConfigureApplication(startup);
     return await app.RunApplicationAsync(startup);
+}
+catch (TrustedProxyConfigurationException exception)
+{
+    Console.Error.WriteLine(exception.Message);
+    return TrustedProxyConfigurationException.ExitCode;
 }
 catch (DatabaseConfigurationException exception)
 {

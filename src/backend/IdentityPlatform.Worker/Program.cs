@@ -1,9 +1,15 @@
+using IdentityPlatform.ServiceDefaults.Features.TrustedProxy;
 using IdentityPlatform.Worker.Composition;
 
-var builder = WebApplication.CreateBuilder(args).AddConfigurations();
+var builder = WebApplication.CreateBuilder(args);
 try
 {
-    builder.ConfigureServices();
+    builder.AddConfigurations().ConfigureServices();
+}
+catch (TrustedProxyConfigurationException exception)
+{
+    Console.Error.WriteLine(exception.Message);
+    return TrustedProxyConfigurationException.ExitCode;
 }
 catch (ArgumentException)
 {

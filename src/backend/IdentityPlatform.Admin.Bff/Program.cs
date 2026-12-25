@@ -3,6 +3,7 @@ using IdentityPlatform.Admin.Bff.Features.Authentication.Credentials;
 using IdentityPlatform.Admin.Bff.Features.LocalDemo;
 using IdentityPlatform.Admin.Bff.Features.Sessions;
 using IdentityPlatform.Core.Features.Configuration;
+using IdentityPlatform.ServiceDefaults.Features.TrustedProxy;
 
 try
 {
@@ -10,6 +11,11 @@ try
     using var host = HostSetup.Create(args, startup).Build();
     await host.RunAsync();
     return 0;
+}
+catch (TrustedProxyConfigurationException exception)
+{
+    Console.Error.WriteLine(exception.Message);
+    return TrustedProxyConfigurationException.ExitCode;
 }
 catch (ArgumentException)
 {
