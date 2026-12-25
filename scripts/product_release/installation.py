@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from . import histories, manifest, privileges
+from . import bootstrap, histories, manifest, privileges
 from .contents import HOSTS, require
 from .stores import PLATFORM, PORTS, SESSIONS, STORES, isolated
 
@@ -62,7 +62,8 @@ def rehearse(root, revision, digest):
             privileges.check(database, expected)
             histories.verify_continuity(database, before)
             check_install(database)
-        print(f"{provider} installation, repeat and runtime permissions verified.", flush=True)
+            bootstrap.check(root, database)
+        print(f"{provider} installation, repeat, runtime permissions and bootstrap verified.", flush=True)
 
 
 if __name__ == "__main__":
