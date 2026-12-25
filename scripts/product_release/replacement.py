@@ -91,11 +91,16 @@ class Service:
 
 
 @contextmanager
-def running(root, role, login):
+def running(root, role, login, *, protection=None):
     """Start the verified entry point directly. Require graceful retirement and bound emergency cleanup."""
     with TemporaryDirectory() as home:
+        config = settings(role, login, home)
+        if protection is not None:
+            require(role == "issuer" and all(name in ("Identity__Issuer", "Identity__KeyInventory__Directory")
+                                           or name.startswith("Identity__Protection__") for name in protection))
+            config.update(protection)
         process = subprocess.Popen(["dotnet", HOSTS[role] + ".dll"], cwd=root / role,
-                                   env=settings(role, login, home), stdin=subprocess.DEVNULL,
+                                   env=config, umask=0o077, stdin=subprocess.DEVNULL,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             service = Service(process, role)
