@@ -109,6 +109,7 @@ jobs:
       - run: python3 scripts/test_release_privileges.py
       - run: python3 scripts/test_release_bootstrap.py
       - run: python3 scripts/test_release_replacement.py
+      - run: python3 scripts/test_release_rollover.py
       - name: Publish product hosts, build images and rehearse installation and upgrade
         run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"
