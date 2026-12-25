@@ -19,6 +19,7 @@ POSTGRES, SQL_SERVER = "PostgreSql", "SqlServer"
 PORTS = {POSTGRES: 5432, SQL_SERVER: 1433}
 PLATFORM, SESSIONS = "platform", "adminsessions"
 STORES = (PLATFORM, SESSIONS)
+SCHEMAS = {PLATFORM: "platform", SESSIONS: "bff"}
 
 
 def docker(*args, values=None, sql=None, timeout=120):
