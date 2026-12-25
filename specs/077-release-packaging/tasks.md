@@ -19,7 +19,7 @@
 ## Installation and recovery · FR-05/12/15/17/18, NFR-02/06/08/11
 
 - [x] T011 Run isolated fresh installation with the published Migrator on each provider.
-- [ ] T012 Verify idempotence and migration history after repeat installation.
+- [x] T012 Verify idempotence and migration history after repeat installation.
 - [ ] T013 Exercise upgrade from a prior schema with retained data.
 - [ ] T014 Verify runtime database privilege boundaries independently of the installer.
 - [ ] T015 Exercise protected bootstrap and reject repeat or unprotected use.

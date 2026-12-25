@@ -146,9 +146,16 @@ Run on a private Linux worker with the default local Docker engine and .NET runt
 
 ```bash
 python3 scripts/test_release_installation.py
+python3 scripts/test_release_histories.py
 python3 -m scripts.product_release.installation "$work/hosts" --revision "$revision" --digest "$digest"
 ```
 
 The command verifies the package against the retained build values before executing the published Migrator directly on the worker. It uses a fresh container, a random password and a loopback-only port for each engine. The local Docker administrator can inspect transient credentials. Never share the daemon with other tenants. The disposable PostgreSQL connection disables TLS and the SQL Server connection trusts the container certificate. Do not use these settings on a deployment network.
 
-For each engine it creates two empty databases and runs the production-mode upgrade once with development role provisioning disabled. Native clients verify independent schema placement, populated migration histories and empty identity, registration, bootstrap, audit and session tables. A partial installation, unexpected data or a failed query stops the rehearsal. Cleanup removes the created container and its anonymous volumes on exit. Discard the worker after any interrupted run. No customer database, runtime grant or release approval is involved.
+For each engine it creates two empty databases and runs the production-mode upgrade with development role provisioning disabled. Native clients verify independent schema placement, populated migration histories and empty identity, registration, bootstrap, audit and session tables. A partial installation, unexpected data or a failed query stops the rehearsal. Cleanup removes the created container and its anonymous volumes on exit. Discard the worker after any interrupted run. No customer database, runtime grant or release approval is involved.
+
+## Verify repeat installation
+
+Keep the verified source commit available in local Git. The [history verifier](../../scripts/product_release/histories.py) obtains provider-specific migration IDs from its paired source and designer files, and the EF version from the verified Migrator dependency manifest. Both complete, ordered histories must match those values after each invocation.
+
+After the first successful installation the exercise writes a distinct synthetic marker to a separate table in each disposable database. It then repeats the same command on the same stores. Both individual markers and the inventories of user tables must survive unchanged. All original empty-state and schema isolation checks run again. Failure of either command ends the exercise. Production migrations remain a single controlled release job.

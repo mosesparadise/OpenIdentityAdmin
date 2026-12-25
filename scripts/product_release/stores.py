@@ -70,7 +70,7 @@ class Database:
                     "-U", "postgres", "-d", database or "postgres"]
             key = "PGPASSWORD"
         else:
-            tool = ["/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-C", "-b", "-x", "-h", "-1",
+            tool = ["/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-C", "-b", "-x", "-s", "|", "-h", "-1",
                     "-W", "-U", "sa", "-d", database or "master"]
             sql = "SET NOCOUNT ON; SET QUOTED_IDENTIFIER ON;\n" + sql
             key = "SQLCMDPASSWORD"

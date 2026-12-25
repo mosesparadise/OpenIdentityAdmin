@@ -4,12 +4,11 @@ import os
 from pathlib import Path
 import subprocess
 
-from . import manifest
+from . import histories, manifest
 from .contents import HOSTS, require
 from .stores import PLATFORM, PORTS, SESSIONS, STORES, isolated
 
 SCHEMAS = {PLATFORM: "platform", SESSIONS: "bff"}
-HISTORY = {PLATFORM: "PlatformMigrations", SESSIONS: "SessionMigrations"}
 EMPTY_TABLES = {
     PLATFORM: ("AspNetUsers", "AdministratorBootstrapReceipt", "OpenIddictApplications", "SecurityAuditIntent"),
     SESSIONS: ("AdminSessionTicket", "BrowserSessionAudit", "AuditDispatch"),
@@ -42,7 +41,7 @@ def check_install(database):
         other = SCHEMAS[SESSIONS if store == PLATFORM else PLATFORM]
         rows = database.query(f"SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME='{other}';", store)
         require(rows == ["0"])
-        rows = database.query(f'SELECT COUNT(*) FROM {schema}."{HISTORY[store]}";', store)
+        rows = database.query(f'SELECT COUNT(*) FROM {histories.HISTORY[store]};', store)
         require(len(rows) == 1 and rows[0].isascii() and rows[0].isdecimal() and int(rows[0]) > 0)
         for table in EMPTY_TABLES[store]:
             require(database.query(f'SELECT COUNT(*) FROM {schema}."{table}";', store) == ["0"])
@@ -51,11 +50,18 @@ def check_install(database):
 def rehearse(root, revision, digest):
     manifest.verify(root, revision, digest)
     for provider in PORTS:
+        expected = histories.expected(root, revision, provider)
         with isolated(provider) as database:
             create_empty(database)
             upgrade(root, database)
             check_install(database)
-        print(f"{provider} fresh installation verified.", flush=True)
+            histories.verify(database, expected)
+            before = histories.mark(database)
+            upgrade(root, database)
+            histories.verify(database, expected)
+            histories.verify_continuity(database, before)
+            check_install(database)
+        print(f"{provider} fresh and repeat installation verified.", flush=True)
 
 
 if __name__ == "__main__":
