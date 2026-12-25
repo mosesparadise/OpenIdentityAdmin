@@ -13,7 +13,7 @@
 
 - [x] T007 Enforce a restricted container execution profile and private writable mounts.
 - [x] T008 Reject unsafe production host overrides and development-only activation.
-- [ ] T009 Exercise published service startup, health and dormant route isolation.
+- [x] T009 Exercise published service startup, health and dormant route isolation.
 - [ ] T010 Verify the trusted reverse proxy boundary and reject spoofed forwarding metadata.
 
 ## Installation and recovery · FR-05/12/15/17/18, NFR-02/06/08/11

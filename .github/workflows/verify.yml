@@ -101,6 +101,7 @@ jobs:
       - run: python3 scripts/test_inspect_images.py
       - run: python3 scripts/test_release_runtime.py
       - run: python3 scripts/test_production_hosts.py
+      - run: python3 scripts/test_release_services.py
       - name: Publish product hosts and build local runtime images
         run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"
