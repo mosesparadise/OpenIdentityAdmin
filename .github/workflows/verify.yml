@@ -103,6 +103,7 @@ jobs:
       - run: python3 scripts/test_production_hosts.py
       - run: python3 scripts/test_release_services.py
       - run: python3 scripts/test_release_installation.py
+      - run: python3 scripts/test_release_histories.py
       - name: Publish product hosts, build images and rehearse installation
         run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"
