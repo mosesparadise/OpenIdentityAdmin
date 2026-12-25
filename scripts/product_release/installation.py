@@ -4,9 +4,10 @@ import os
 from pathlib import Path
 import subprocess
 
-from . import bootstrap, bootstrap_state, histories, manifest, postgres_restore, privileges, recovery, replacement, rollover
+from . import bootstrap, bootstrap_state, histories, manifest, postgres_restore, privileges, recovery
+from . import replacement, rollover, sqlserver_restore
 from .contents import HOSTS, require
-from .stores import PLATFORM, PORTS, POSTGRES, SCHEMAS, SESSIONS, STORES, isolated
+from .stores import PLATFORM, PORTS, POSTGRES, SCHEMAS, SESSIONS, SQL_SERVER, STORES, isolated
 
 EMPTY_TABLES = {
     PLATFORM: ("AspNetUsers", "AdministratorBootstrapReceipt", "OpenIddictApplications", "SecurityAuditIntent"),
@@ -67,8 +68,8 @@ def rehearse(root, revision, digest):
             histories.verify_continuity(database, before)
             require(bootstrap_state.fingerprints(database) == initialized)
             bootstrap_state.inert(database)
-            if provider == POSTGRES:
-                recovery.check(database, expected, before, initialized, postgres_restore.archives)
+            archives = {POSTGRES: postgres_restore.archives, SQL_SERVER: sqlserver_restore.archives}
+            recovery.check(database, expected, before, initialized, archives[provider])
         print(f"{provider} installation, repeat, permissions, bootstrap, replacement and issuer protection verified.", flush=True)
 
 
