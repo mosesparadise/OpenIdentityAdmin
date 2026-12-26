@@ -12,6 +12,7 @@ internal static class CapacityUsers
 {
     internal const int Small = 257, Population = 100_000;
     private const string Prefix = "capacity-user-";
+    private const string Occupied = "Synthetic user range already occupied.";
     private const string Normalized = "CAPACITY-USER-";
     private const int Batch = 5_000;
 
@@ -35,7 +36,7 @@ internal static class CapacityUsers
         await using var transaction = await database.Database.BeginTransactionAsync(token);
         if (await database.Users.AnyAsync(user => user.Id.StartsWith(Prefix), token))
         {
-            throw new InvalidOperationException("Synthetic user range already occupied.");
+            throw new InvalidOperationException(Occupied);
         }
         for (var start = 1; start <= count; start += Batch)
         {

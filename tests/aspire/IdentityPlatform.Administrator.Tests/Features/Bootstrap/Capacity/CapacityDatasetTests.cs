@@ -11,6 +11,8 @@ namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 public sealed class CapacityDatasetTests(BootstrapFixture fixture)
 {
     private const string Scale = "IDENTITY_CAPACITY_DATASET";
+    private const string LargeProfile = "population";
+    private const string InvalidScale = "Unsupported capacity dataset.";
 
     /// <summary>Require deterministic cardinalities and no credentials or role bindings, including after a duplicate seed.</summary>
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
@@ -19,8 +21,8 @@ public sealed class CapacityDatasetTests(BootstrapFixture fixture)
         var count = Environment.GetEnvironmentVariable(Scale) switch
         {
             null => CapacityUsers.Small,
-            "population" => CapacityUsers.Population,
-            _ => throw new InvalidOperationException("Unsupported capacity dataset.")
+            LargeProfile => CapacityUsers.Population,
+            _ => throw new InvalidOperationException(InvalidScale)
         };
         var token = TestContext.Current.CancellationToken;
         await using var lease = await fixture.LeaseAsync(provider);
