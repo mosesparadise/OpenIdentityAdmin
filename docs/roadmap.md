@@ -2,7 +2,9 @@
 
 ## Next — M09-C performance and capacity evidence
 
-Define the full-system reference workload, dataset, hardware and measurement plan. Preserve the [existing audit workload measurements](../specs/068-audit-workloads/verification.md) as component evidence. The 30-minute runs, revocation under load and availability evidence remain open.
+[Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 1 of 20 engineering items complete.
+
+The two-node protected request budget falls short of the proposed exchange demand. Keep admission and revocation controls enabled. Reference capacity and monthly monitoring evidence remain open.
 
 ## M09-B release packaging and production readiness
 
