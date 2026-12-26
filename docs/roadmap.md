@@ -1,8 +1,14 @@
 # Delivery roadmap and task register
 
-## Next — M09-B release packaging and production readiness
+## Next — M09-C performance and capacity evidence
 
-[Engineering tasks](../specs/077-release-packaging/tasks.md) · [Verification](../specs/077-release-packaging/verification.md) · 19 of 20 engineering items complete.
+Define the full-system reference workload, dataset, hardware and measurement plan. Preserve the [existing audit workload measurements](../specs/068-audit-workloads/verification.md) as component evidence. The 30-minute runs, revocation under load and availability evidence remain open.
+
+## M09-B release packaging and production readiness
+
+[Engineering tasks](../specs/077-release-packaging/tasks.md) · [Verification](../specs/077-release-packaging/verification.md) · 20 of 20 engineering items complete.
+
+The [release rehearsal](../specs/077-release-packaging/quickstart.md) exercises the packaged hosts and both disposable database engines. Production rollout, proxy and key custody, recovery of external dependencies, reauthentication, fleet rotation and service restoration under real load require separate operator evidence. Intermittent bootstrap and browser failures remain under investigation.
 
 ## M09-A interface and accessibility readiness
 
@@ -1130,10 +1136,10 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-12 audit/logging | Every mutation, M08-A, M09-E | Partial: atomic audit accompanies implemented pilot/administrator/application/catalogue mutations; restricted Platform and administrator session investigation, sample diagnostics, export, private file delivery with retry and recovery, bounded queue diagnostics, alerts, retention planning and handoff verification delivered. Synthetic recovery, integrity and collector workloads measured. Retention enforcement, production forwarding and broader operational logging remain open |
 | FR-13 rules/dashboard | M08-B | Five rules and persistent lifecycle implemented. Dashboard and atomic manual evaluation implemented in feature 071. |
 | FR-14 federation | M05-D | [External login and linking for enrolled ordinary accounts](../specs/047-oidc-federation/verification.md). Dynamic providers remain outside R1. |
-| FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Issuer public inventory and expiry visibility implemented. Production rotation and recovery evidence pending. |
+| FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Public inventory and expiry visibility implemented. Packaged rollover and historical decryptor recovery exercised in isolation. Production rotation and recovery evidence pending. |
 | FR-16 API/docs/contracts | M01-F, M04-D | Partial. PR136 delivered the Aspire client/API example. PR147 delivered protected, permission-filtered documentation for the current management resources. T007 records its hosted acceptance. Further resources follow their respective milestones. |
 | FR-17 provider equivalence | M01-A, every affected feature, M09-B/F | Partial: implemented scope tested |
-| FR-18 installation/recovery | M01-A/B/E, M02-A, M09-B | Partial: local schemas/provisioning and DP; production operations unfinished |
+| FR-18 installation/recovery | M01-A/B/E, M02-A, M09-B | Packaged installation, upgrade, replacement, bootstrap and isolated restore exercised on both providers. Production operations remain open. |
 | FR-19 UI/theme | M01-D, M02-E, every UI, M09-A | Partial. The shared design covers workspace, application, catalogue, scope assignment, grant and Razor journeys and the PR136 sample. Registration adds typed English text and profile controls. Remaining screens and manual checks stay open. |
 | FR-20 later parity | M10-A | Outside R1 |
 | FR-21 comprehensive tests | Every task, M09-F | Partial: current bounded feature024 CI603 evidence covers 6,398 ordinary native executions, 132 UI cases, 46 Node cases and 143 mutations; full product/manual matrix remains open |
@@ -1146,7 +1152,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
 | NFR-04 latency/error targets | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
 | NFR-05 five-second enforcement | M02-D, M06-C, M09-C | Two-instance checks cover application reads and [subject withdrawal at UserInfo](../specs/052-subject-revocation/verification.md) on both providers. Other APIs and reference-load acceptance remain open. |
-| NFR-06 RPO/RTO | M01-B/E, M09-B | Building blocks only; timed recovery pending |
+| NFR-06 RPO/RTO | M01-B/E, M09-B | [Timed native restore and reconciliation drills](../specs/077-release-packaging/verification.md) cover isolated copies. Production objectives remain unverified. |
 | NFR-07 availability | M09-B/C/E | Deployment/operating evidence required |
 | NFR-08 no secret leakage | Every feature, M02, M04-C/E, M09-D/E/F | Scoped evidence exists |
 | NFR-09 usability/accessibility | Every UI, M09-A | Partial. Workspace, sign-in and application creation have keyboard and browser checks. The [timing exercise](../specs/074-application-readiness/timing.md) awaits trained participants and qualified accessibility review remains open. |

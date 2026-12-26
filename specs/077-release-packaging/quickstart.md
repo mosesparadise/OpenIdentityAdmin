@@ -233,3 +233,26 @@ Require absent targets and unused paths. Run `RESTORE VERIFYONLY` with checksums
 For a login with a user in the copied database, require error 923 for restricted access. Across stores require error 916 for the unmapped login. Both checks require successful access to the assigned original store, no elevated server roles and a negative access check on the copy.
 
 SQL Server carries database users into the copies. Keep them isolated for reconciliation even if the restore succeeds. Only synthetic archives from this process are used. They are removed inside the container before disposal. Off-host encrypted backups, server-level provisioning, certificate custody and recovery of an entire installation require separate operational evidence.
+
+## Time a recovery and challenge stale authority
+
+Run the full installation procedure above and `python3 scripts/test_release_recovery.py`. The [timing check](../../scripts/product_release/recovery.py) reports three UTC observations, elapsed nanoseconds, source revision and package digest for each successful provider drill. Keep the build logs private. Compare the unrounded monotonic intervals with the [proposed objectives](../../docs/approved-v0.2/05-verification-operations.md#observability-and-recovery).
+
+| Interval | Start | End | Maximum |
+| --- | --- | --- | --- |
+| Recovery point age | Before copying protected issuer files and taking either database backup | Simulated incident after both original stores record post-backup revocation | 900 seconds |
+| Isolated recovery time | Simulated incident | After both restores, reconciliation, package and key checks, final source and target observations, isolation checks and archive removal | 3,600 seconds |
+
+The [synthetic fixture](../../scripts/product_release/invalidation.py) keeps the administrator disabled. Each store has a previously revoked control and an additional authorization with a payload-free, unreferenced refresh token record. The issuer has session metadata for the disabled administrator. Its linked browser ticket contains a single invalid byte. There are no redeemable credentials. Use Unix seconds for issuer timestamps and UTC ticks for the ticket. Preserve the original absolute and idle deadlines.
+
+1. Take backups with the fixture marked valid and unrevoked. Advance the source markers, invalidate the synthetic grants and sessions and verify both sources. Keep the originals intact as independent controls throughout recovery.
+2. Restore both databases in isolation. Require the original markers and audit evidence and prove the post-backup revocations are missing. A copy taken after invalidation would miss this failure mode.
+3. Invalidate only the known fixture rows. Each store records its own synthetic invalidation witness in the same transaction. Require the ticket creation identifiers and a single correlated revocation event. A failure in either store stops the exercise. Transactions are local to each database.
+4. Recompute the package manifest against the original revision and trusted digest. Restore the encrypted credentials and complete issuer ring to new private locations. Rebuild the same issuer configuration using passwords retained separately in memory. Require unchanged file digests and a cold protection-only startup with the exact loaded key inventory. This dependency check uses the original restricted issuer login. No service receives a connection to either restored store.
+5. Recheck both copies and originals, platform bootstrap and audit digests, session audit state, histories, markers, exact revocation times, prior revoked records and access restrictions. Dispose all copies. The fixture SQL is specific to this disposable exercise.
+
+### Before an actual reopening
+
+Keep issuance and browser access disabled. Record the incident window and identify independently trusted restore points, software version, configuration, external key references, retained issuer and BFF rings and every required historical decryptor. Reconcile both stores with independent revocation, audit and outbox evidence through the incident. Treat missing evidence as unsafe. Follow the [browser isolation and invalidation procedure](../../docs/operations/administrator-browser-sessions.md) and the [issuer key runbook](../../docs/operations/issuer-protection.md). Invalidate affected sessions, grants, browser generations, tickets, pending interactions and replayable protocol state. Address credential rotation and spent proofs before accepting new logins. Require reauthentication and current MFA. Validate old artifacts are refused and fresh authorized flows work before an authorized operator restores traffic.
+
+These measurements cover small, stopped-writer fixtures in a surviving engine. Backup cadence, external custody, fleet deployment, BFF credential recovery, full service restoration, actual reauthentication, traffic recovery and production objectives still require operator evidence.

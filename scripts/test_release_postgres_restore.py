@@ -82,11 +82,17 @@ class PostgresRestoreTests(unittest.TestCase):
             yield lambda: events.append("restore")
             events.append("dispose")
 
-        with patch.object(recovery, "revoked"), patch.object(recovery, "advance", side_effect=lambda *_:
-                events.append("advance") or "new"), patch.object(recovery, "verify", side_effect=lambda db, _, marker, __:
-                events.append((isinstance(db, recovery.Restored), marker))), patch("builtins.print"):
-            recovery.check(self.owner, {}, "old", [], archives)
-        self.assertEqual(["backup", "advance", "restore", (True, "old"), (False, "new"), "dispose"], events)
+        def verify(database, expected, marker, initialized):
+            events.append((isinstance(database, recovery.Restored), marker))
+
+        with patch.object(recovery, "revoked"), patch.object(recovery, "invalidation") as invalidation, \
+                patch.object(recovery, "advance", side_effect=lambda *_: events.append("advance") or "new"), \
+                patch.object(recovery, "verify", side_effect=verify):
+            invalidation.invalidate.side_effect = [10, 20]
+            recovery.check(self.owner, {}, "old", [], archives, lambda: lambda: events.append("cold start"))
+        self.assertEqual(["backup", "advance", "restore", (True, "old"), "cold start", (True, "old"),
+                          (False, "new"), "dispose"], events)
+        self.assertEqual([None, 20, 10], [check.args[2] for check in invalidation.verify.call_args_list])
 
 
 if __name__ == "__main__":

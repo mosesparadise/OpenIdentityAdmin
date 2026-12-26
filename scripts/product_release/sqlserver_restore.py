@@ -68,6 +68,8 @@ def archives(owner):
         for store in STORES:
             backup(owner, store, f"{directory}/{store}.bak")
         yield lambda: restore_pair(owner, directory)
+        for target in TARGETS.values():
+            verify_isolation(owner, target)
     finally:
         execute(owner, "rm", "-f", *(f"{directory}/{store}.bak" for store in STORES))
         execute(owner, "rmdir", directory)

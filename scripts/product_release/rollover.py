@@ -1,5 +1,6 @@
 """Check loaded issuer keys across cold starts without activating issuance."""
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
 import hashlib
 import os
 from pathlib import Path
@@ -131,7 +132,22 @@ def snapshot(directory):
     return files
 
 
-def check(root, login):
+def restore_dependencies(root, login, backup, retired, original, credentials):
+    """Rebind only file locations. Retain the original issuer, slots and out-of-band passwords."""
+    with TemporaryDirectory() as temporary:
+        work = Path(temporary)
+        vault, ring = work / "vault", work / "ring"
+        require(snapshot(backup / "vault") == credentials and snapshot(backup / "ring") == original)
+        shutil.copytree(backup / "vault", vault)
+        shutil.copytree(backup / "ring", ring)
+        copied = {slot: replace(key, path=vault / key.path.name) for slot, key in retired.items()}
+        require(snapshot(vault) == credentials and snapshot(ring) == original)
+        observe(root, login, ring, copied)
+        require(snapshot(vault) == credentials and snapshot(ring) == original)
+
+
+@contextmanager
+def prepared(root, login):
     with TemporaryDirectory() as temporary:
         base = Path(temporary)
         vault, ring, restored = base / "vault", base / "ring", base / "restored"
@@ -153,3 +169,12 @@ def check(root, login):
         require(snapshot(restored) == original and snapshot(vault) == credentials)
         observe(root, login, restored, retired)
         require(snapshot(restored) == original and snapshot(vault) == credentials)
+
+        def capture():
+            backup = base / "backup"
+            backup.mkdir(mode=0o700)
+            shutil.copytree(vault, backup / "vault")
+            shutil.copytree(ring, backup / "ring")
+            return lambda: restore_dependencies(root, login, backup, retired, original, credentials)
+
+        yield capture
