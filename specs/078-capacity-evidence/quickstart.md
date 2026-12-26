@@ -99,3 +99,16 @@ done
 Keep `IDENTITY_CAPACITY_DATASET` unset for the small CI profile. Set it to `population` explicitly for the 100,000-user exercise. Provision storage for the full table, indexes and transaction log before using that profile. The small profile loads 257 accounts. Both use the same [user loader](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityUsers.cs). Each account is disabled and has a distinct identifier, username, normalized name and inert stamps. No account can authenticate. The test verifies the complete range after commit, samples Identity lookups at batch boundaries and rejects an occupied range. Loading historical rows directly measures fixture preparation and excludes the ordinary account creation journey.
 
 The same test loads 27 applications on the small profile or 5,000 on the population profile. The [application loader](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityApplications.cs) uses the native OpenIddict manager for public device registrations. Their fixed-width client IDs occupy the native unique index. Separate disabled product policies keep these unretired records visible in the catalogue. They have no assigned scopes, credentials, callback URLs or system bindings. The test first occupies the last small client ID, checks atomic rollback and removes that single test registration. After loading, it compares all native rows with their policies, traverses the catalogue in order and checks details at both ends. Use separate clients for live protocol traffic.
+
+## Prepare token and audit history
+
+The dataset test also runs the [token loader](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityHistory.cs) and [journal generator](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityJournal.cs). Keep delivery workers and receivers disconnected. Every event is a pending synthetic platform journal entry. No forwarding, receipt or external audit result is implied.
+
+| Profile | Revoked tokens | Audit events | Combined history |
+| --- | ---: | ---: | ---: |
+| Small | 54 | 5,346 | 5,400 |
+| Population | 10,000 | 990,000 | 1,000,000 |
+
+Each historical application owns two expired, revoked access-token rows and is the target of 198 application edit events. Tokens refer to distinct disabled users and carry no authorization, payload, reference ID or properties. Audit actors cycle through the user population. Events share timestamp buckets of 32. The fixture rolls back a two-table probe and rejects occupied stores. It commits the tokens and first audit batch together, then commits at most 25,000 events per statement to bound log growth. On any failure discard the entire lease. Do not resume a partial import.
+
+Count the 10,000 revoked rows against the shared 20,000-token budget. Recheck actual occupancy before and after traffic, including any additional grants and warm-up. The preflight for this fresh population uses `--managed-tokens 10000 --managed-authorizations 0`.
