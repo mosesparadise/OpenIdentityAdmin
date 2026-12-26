@@ -1600,7 +1600,7 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedInteroperabilityTests.Given_ManagedIssuer_When_Discovered_Then_OnlyEnabledCapabilitiesArePublished(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedInteroperabilityTests.Given_DisallowedTransportOrGrant_When_Requested_Then_NoAuthorityChanges(provider: \"PostgreSql\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedInteroperabilityTests.Given_AccountCapacityHeld_When_ForwardingIsSpoofed_Then_ProtocolAndDiscoveryAreLimited(provider: \"PostgreSql\")",
-    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist(provider: \"PostgreSql\")"
+    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingCapacityDataset_Then_ExactHistoricalRowsRemainInert(provider: \"PostgreSql\")"
   ],
   "SqlServer": [
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"SqlServer\")",
@@ -3307,7 +3307,7 @@
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedInteroperabilityTests.Given_ManagedIssuer_When_Discovered_Then_OnlyEnabledCapabilitiesArePublished(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedInteroperabilityTests.Given_DisallowedTransportOrGrant_When_Requested_Then_NoAuthorityChanges(provider: \"SqlServer\")",
     "IdentityPlatform.Administrator.Tests.Features.ManagedApplications.ManagedInteroperabilityTests.Given_AccountCapacityHeld_When_ForwardingIsSpoofed_Then_ProtocolAndDiscoveryAreLimited(provider: \"SqlServer\")",
-    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist(provider: \"SqlServer\")"
+    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingCapacityDataset_Then_ExactHistoricalRowsRemainInert(provider: \"SqlServer\")"
   ],
   "metadata": {
     "IdentityPlatform.Administrator.Tests.Features.Accounts.AccountDisablementHttpTests.Given_ALivePilotSession_When_DisablementFailsThenCommits_Then_OnlyTheCommittedChangeInvalidatesCredentials(provider: \"PostgreSql\")": {
@@ -71080,12 +71080,12 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist(provider: \"PostgreSql\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingCapacityDataset_Then_ExactHistoricalRowsRemainInert(provider: \"PostgreSql\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Bootstrap",
         "typeName": "CapacityDatasetTests",
-        "methodName": "Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist",
+        "methodName": "Given_FreshPlatform_When_LoadingCapacityDataset_Then_ExactHistoricalRowsRemainInert",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [
@@ -71099,12 +71099,12 @@
         }
       ]
     },
-    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist(provider: \"SqlServer\")": {
+    "IdentityPlatform.Administrator.Tests.Features.Bootstrap.CapacityDatasetTests.Given_FreshPlatform_When_LoadingCapacityDataset_Then_ExactHistoricalRowsRemainInert(provider: \"SqlServer\")": {
       "type": {
         "assemblyFullName": "IdentityPlatform.Administrator.Tests, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
         "namespace": "IdentityPlatform.Administrator.Tests.Features.Bootstrap",
         "typeName": "CapacityDatasetTests",
-        "methodName": "Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist",
+        "methodName": "Given_FreshPlatform_When_LoadingCapacityDataset_Then_ExactHistoricalRowsRemainInert",
         "methodArity": 0,
         "returnTypeFullName": "System.Threading.Tasks.Task",
         "parameterTypeFullNames": [

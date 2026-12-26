@@ -2,7 +2,7 @@
 
 ## Next — M09-C performance and capacity evidence
 
-[Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 4 of 20 engineering items complete.
+[Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 5 of 20 engineering items complete.
 
 The two-node protected request budget falls short of the proposed exchange demand. Keep admission and revocation controls enabled. Reference capacity and monthly monitoring evidence remain open.
 
