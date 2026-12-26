@@ -34,3 +34,16 @@ The [issuer policy](../../src/backend/IdentityPlatform.AuthServer/Features/Accou
 [Machine issuance](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/ManagedApplications/MachineIssuance.cs) checks a [shared native budget](../../src/persistence/IdentityPlatform.Infrastructure/Features/Identity/ManagedApplications/ManagedNativeBudget.cs) against the [20,000-token limit](../../src/persistence/IdentityPlatform.Infrastructure/Features/Identity/ManagedApplications/ManagedLoginRules.cs). At 50 successful exchanges/s, one new retained row per exchange would fill an empty budget in 400 seconds without cleanup. Count actual budget occupancy independently of the total historical row count. More clients cannot expand the shared budget.
 
 Keep these controls intact. Report constraints before authorizing a long run. Do not restart nodes, purge state, remove checks or exclude denials to obtain a passing number. Any proposed change to security limits or the target needs separate review.
+
+## Review admission and storage before running
+
+Run the [offline check](../../scripts/capacity/preflight.py) from the candidate checkout. Use observed managed token and authorization counts across all application policies, including expired and revoked entries and warm-up effects. An empty store gives the most optimistic example.
+
+```sh
+python3 scripts/test_capacity_preflight.py
+python3 -m scripts.capacity.preflight --managed-tokens 0 --managed-authorizations 0
+```
+
+A blocked model exits 1, invalid inputs or unreviewed source drift exit 2 and an inconclusive model requiring measurement exits 0. Review the full listed source set before updating its digest. A matching source digest cannot attest to deployed binaries or configuration.
+
+At most 31 fixed windows can intersect the half-open interval per uninterrupted issuer. Together they can admit at most 37,200 protected requests during the interval. The 50/s target requires 89,911 successes. With no reclamation, the empty shared store limits that further to 20,000. More than 2,000 managed authorizations also closes admission. Do not add the two shortfalls together. Track work admitted after the measurement interval separately during drain.
