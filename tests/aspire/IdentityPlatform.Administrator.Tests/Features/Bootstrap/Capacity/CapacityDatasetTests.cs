@@ -38,6 +38,11 @@ public sealed class CapacityDatasetTests(BootstrapFixture fixture)
         await CapacityApplications.CheckRollbackAsync(lease.Runtime, token);
         await CapacityApplications.SeedAsync(lease.Runtime, applications, token);
         await CapacityApplications.VerifyAsync(lease.Runtime, applications, token);
+        var history = new CapacityHistory(count);
+        await history.CheckRollbackAsync(lease.Runtime, token);
+        await history.SeedAsync(lease.Runtime, token);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => history.SeedAsync(lease.Runtime, token));
+        await history.VerifyAsync(lease.Runtime, token);
         Assert.Equal(count, await database.Users.CountAsync(token));
     }
 }
