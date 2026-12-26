@@ -223,3 +223,13 @@ The [PostgreSQL drill](../../scripts/product_release/postgres_restore.py) runs a
 The [continuity check](../../scripts/product_release/recovery.py) changes a synthetic marker in each original after both dumps. Recovered stores must retain the earlier markers while the originals keep the later ones. Compare the full schema table inventories, ordered migration histories, bootstrap and audit row digests and nonredeemable revoked token records. The two copies stay isolated until container disposal. Archives are removed even on failure. Run `python3 scripts/test_release_postgres_restore.py` for failure controls.
 
 Separate databases on the same private instance exercise native logical restoration. Production recovery also requires independent infrastructure, protected off-host backups, role provisioning and evidence for the actual workload. Sequential dumps require a quiescent system or a separately proven consistency strategy.
+
+## Back up and restore SQL Server
+
+The [SQL Server drill](../../scripts/product_release/sqlserver_restore.py) uses the same quiescent installation and continuity checks. It runs with the disposable SQL Server 2022 Developer instance and its local tools. Inside a private directory, create two full copy-only backups with checksums. Restrict backup files to the SQL Server identity and verify the source, type, copy-only status, integrity flags and device path in the server backup history. The rehearsal uses fixed database names and the image’s standard data and log layout.
+
+Require absent targets and unused paths. Run `RESTORE VERIFYONLY` with checksums on both archives before creating either target. Restore with checksums and explicit moves to independent files. Keep each database online in restricted-user mode through disposal. Check the physical layout, run `DBCC CHECKDB` and verify that no restored user has database owner role membership apart from the owner. The operator session tests all six login contexts against their assigned source and both isolated copies. Run `python3 scripts/test_release_sqlserver_restore.py` for the failure controls.
+
+For a login with a user in the copied database, require error 923 for restricted access. Across stores require error 916 for the unmapped login. Both checks require successful access to the assigned original store, no elevated server roles and a negative access check on the copy.
+
+SQL Server carries database users into the copies. Keep them isolated for reconciliation even if the restore succeeds. Only synthetic archives from this process are used. They are removed inside the container before disposal. Off-host encrypted backups, server-level provisioning, certificate custody and recovery of an entire installation require separate operational evidence.
