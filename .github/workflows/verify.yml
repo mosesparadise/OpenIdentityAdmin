@@ -114,6 +114,7 @@ jobs:
       - run: python3 scripts/test_release_sqlserver_restore.py
       - run: python3 scripts/test_release_recovery.py
       - run: python3 scripts/test_capacity_preflight.py
+      - run: python3 scripts/test_capacity_topology.py
       - name: Publish product hosts, build images and rehearse installation and upgrade
         run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"
       - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"

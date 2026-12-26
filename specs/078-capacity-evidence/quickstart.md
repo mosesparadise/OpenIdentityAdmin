@@ -47,3 +47,36 @@ python3 -m scripts.capacity.preflight --managed-tokens 0 --managed-authorization
 A blocked model exits 1, invalid inputs or unreviewed source drift exit 2 and an inconclusive model requiring measurement exits 0. Review the full listed source set before updating its digest. A matching source digest cannot attest to deployed binaries or configuration.
 
 At most 31 fixed windows can intersect the half-open interval per uninterrupted issuer. Together they can admit at most 37,200 protected requests during the interval. The 50/s target requires 89,911 successes. With no reclamation, the empty shared store limits that further to 20,000. More than 2,000 managed authorizations also closes admission. Do not add the two shortfalls together. Track work admitted after the measurement interval separately during drain.
+
+## Verify the declaration
+
+Run `python3 -m scripts.capacity.topology worker` to report local Linux cgroup ceilings and process affinity. Missing or unlimited values remain unknown. This observation is always diagnostic. Check [topology controls](../../scripts/test_capacity_topology.py) with `python3 scripts/test_capacity_topology.py`.
+
+Create a private UTF-8 declaration of at most 4,096 bytes using the following shape. Replace the revision and digest placeholders with full lowercase hexadecimal values. Supply the trusted values to the command independently using the [release verification procedure](../077-release-packaging/quickstart.md).
+
+```json
+{
+  "format": 1,
+  "revision": "<40 digits>",
+  "digest": "<64 digits>",
+  "provider": "PostgreSql",
+  "engine": "18.1",
+  "runtime": "10.0.16",
+  "build": "Release",
+  "layout": "dedicated",
+  "nodes": {
+    "app1":     {"placement": 1, "millicpu": 2000, "memory_bytes": 4294967296},
+    "app2":     {"placement": 2, "millicpu": 2000, "memory_bytes": 4294967296},
+    "database": {"placement": 3, "millicpu": 4000, "memory_bytes": 17179869184},
+    "driver":   {"placement": 4, "millicpu": 2000, "memory_bytes": 2147483648}
+  }
+}
+```
+
+```sh
+python3 -m scripts.capacity.topology verify "$declaration" "$package" --revision "$revision" --digest "$digest"
+```
+
+Record the actual build for PostgreSQL 18 or SQL Server 2022 (`SqlServer`, engine 16.0.x.y). Use the same positive integer placement for roles sharing a host. For this profile, 1 vCPU is 1,000 millicpu and allocations use binary GiB. Enter effective limits in bytes. The driver must be separate and its size is recorded. Use `shared` when resources are shared. A mismatched allocation or location gives `diagnostic`. Invalid evidence exits 2.
+
+A `declared-match` verifies consistency of the declaration with the supplied release package and reviewed policy sources. Independently substantiate placement, effective runtime and the deployed software before interpreting measurements. This check leaves the admission blocker unchanged.

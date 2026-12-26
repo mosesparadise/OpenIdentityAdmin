@@ -4,7 +4,7 @@
 
 - [x] T001 Publish the reference workload, measurement boundaries and known capacity constraints.
 - [x] T002 Check the reference demand against the actual issuer admission and stored-token limits.
-- [ ] T003 Validate hardware, isolation, provider and candidate metadata before comparing results.
+- [x] T003 Validate hardware, isolation, provider and candidate metadata before comparing results.
 
 ## Native datasets · FR-01/12/17, NFR-02/03/08
 
