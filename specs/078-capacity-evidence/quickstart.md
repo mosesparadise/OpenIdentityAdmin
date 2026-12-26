@@ -112,3 +112,13 @@ The dataset test also runs the [token loader](../../tests/aspire/IdentityPlatfor
 Each historical application owns two expired, revoked access-token rows and is the target of 198 application edit events. Tokens refer to distinct disabled users and carry no authorization, payload, reference ID or properties. Audit actors cycle through the user population. Events share timestamp buckets of 32. The fixture rolls back a two-table probe and rejects occupied stores. It commits the tokens and first audit batch together, then commits at most 25,000 events per statement to bound log growth. On any failure discard the entire lease. Do not resume a partial import.
 
 Count the 10,000 revoked rows against the shared 20,000-token budget. Recheck actual occupancy before and after traffic, including any additional grants and warm-up. The preflight for this fresh population uses `--managed-tokens 10000 --managed-authorizations 0`.
+
+## Inspect dataset evidence
+
+Run the dataset commands above with `--report-trx` and a separate private `--results-directory` per provider and profile. Require one passing test and one `CAPACITY_DATASET` line in that result. The [observer](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityEvidence.cs) reports server version, applied Platform migration count, measured row and byte counts, three single read durations in milliseconds and corresponding plan counts in this order.
+
+1. First catalogue page with lookahead.
+2. Final catalogue page without lookahead.
+3. Latest 26 journal rows from a one-day interval ending just after the fixture timestamp. This direct EF query tests the journal ordering within a timestamp tie and excludes the audit API projection.
+
+The runtime role executes each query once on an open connection, with interception and materialization included. The [interceptor](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityCommand.cs) copies only those three native selects and their typed parameters for separate execution on a dedicated fixture administrator connection. PostgreSQL uses EXPLAIN ANALYZE with buffers. SQL Server uses STATISTICS XML. The [plan summary](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityPlan.cs) requires actual root row counts and retains operator counts by native label only. No execution plan, SQL text, parameters or connection strings belong in the report. See the [diagnostic results](dataset.md) for interpretation.

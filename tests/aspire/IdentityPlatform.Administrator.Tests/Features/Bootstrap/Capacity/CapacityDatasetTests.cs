@@ -8,7 +8,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 
 /// <summary>Validate the historical population on a fresh provider lease with the ordinary platform runtime grants.</summary>
 [Collection("administrator-bootstrap")]
-public sealed class CapacityDatasetTests(BootstrapFixture fixture)
+public sealed class CapacityDatasetTests(BootstrapFixture fixture, ITestOutputHelper output)
 {
     private const string Scale = "IDENTITY_CAPACITY_DATASET";
     private const string LargeProfile = "population";
@@ -44,5 +44,6 @@ public sealed class CapacityDatasetTests(BootstrapFixture fixture)
         await Assert.ThrowsAsync<InvalidOperationException>(() => history.SeedAsync(lease.Runtime, token));
         await history.VerifyAsync(lease.Runtime, token);
         Assert.Equal(count, await database.Users.CountAsync(token));
+        await CapacityEvidence.RecordAsync(lease, applications, output, token);
     }
 }
