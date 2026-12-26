@@ -1,0 +1,37 @@
+using IdentityPlatform.Administrator.Tests.Features.Factors;
+using IdentityPlatform.Administrator.Tests.Fixtures;
+using IdentityPlatform.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
+
+/// <summary>Validate the historical population on a fresh provider lease with the ordinary platform runtime grants.</summary>
+[Collection("administrator-bootstrap")]
+public sealed class CapacityDatasetTests(BootstrapFixture fixture)
+{
+    private const string Scale = "IDENTITY_CAPACITY_DATASET";
+
+    /// <summary>Require deterministic cardinalities and no credentials or role bindings, including after a duplicate seed.</summary>
+    [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
+    public async Task Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist(string provider)
+    {
+        var count = Environment.GetEnvironmentVariable(Scale) switch
+        {
+            null => CapacityUsers.Small,
+            "population" => CapacityUsers.Population,
+            _ => throw new InvalidOperationException("Unsupported capacity dataset.")
+        };
+        var token = TestContext.Current.CancellationToken;
+        await using var lease = await fixture.LeaseAsync(provider);
+        await using var scope = lease.Runtime.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => CapacityUsers.SeedAsync(database, 0, token));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => CapacityUsers.SeedAsync(database, CapacityUsers.Population + 1, token));
+        Assert.False(await database.Users.AnyAsync(token));
+        await CapacityUsers.SeedAsync(database, count, token);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CapacityUsers.SeedAsync(database, count, token));
+        await CapacityUsers.VerifyAsync(lease.Runtime, count, token);
+        Assert.Equal(count, await database.Users.CountAsync(token));
+    }
+}

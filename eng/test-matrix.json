@@ -37,14 +37,14 @@
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 43,
-      "Administrator": 1506
+      "Administrator": 1507
     },
     "SqlServer": {
       "Persistence": 58,
       "AppHost": 25,
       "Issuer": 293,
       "Issuer.Lifecycle": 45,
-      "Administrator": 1611
+      "Administrator": 1612
     }
   },
   "browser": {
@@ -71,8 +71,8 @@
   },
   "administrator_stories": {
     "Bootstrap": {
-      "PostgreSql": 45,
-      "SqlServer": 45
+      "PostgreSql": 46,
+      "SqlServer": 46
     },
     "Factors": {
       "PostgreSql": 58,

@@ -8,7 +8,7 @@
 
 ## Native datasets · FR-01/12/17, NFR-02/03/08
 
-- [ ] T004 Populate and verify a bounded synthetic user population on both providers.
+- [x] T004 Populate and verify a bounded synthetic user population on both providers.
 - [ ] T005 Populate application registrations with consistent catalogue and reservation state.
 - [ ] T006 Seed and validate historical token and audit rows without usable credentials.
 - [ ] T007 Run the dataset checks and record cardinalities, storage and query evidence per engine.
