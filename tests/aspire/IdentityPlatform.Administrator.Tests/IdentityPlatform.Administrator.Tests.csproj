@@ -85,4 +85,5 @@
     <Compile Include="../../shared/ManagedTokenValidation.cs" Link="Fixtures/ManagedTokenValidation.cs" />
   </ItemGroup>
   <ItemGroup><Compile Include="../../shared/RecoveryMailbox.cs" Link="Fixtures/RecoveryMailbox.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../shared/Capacity/*.cs" Link="Features/Capacity/%(Filename)%(Extension)" /></ItemGroup>
 </Project>

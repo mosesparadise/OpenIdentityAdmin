@@ -122,3 +122,15 @@ Run the dataset commands above with `--report-trx` and a separate private `--res
 3. Latest 26 journal rows from a one-day interval ending just after the fixture timestamp. This direct EF query tests the journal ordering within a timestamp tie and excludes the audit API projection.
 
 The runtime role executes each query once on an open connection, with interception and materialization included. The [interceptor](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityCommand.cs) copies only those three native selects and their typed parameters for separate execution on a dedicated fixture administrator connection. PostgreSQL uses EXPLAIN ANALYZE with buffers. SQL Server uses STATISTICS XML. The [plan summary](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityPlan.cs) requires actual root row counts and retains operator counts by native label only. No execution plan, SQL text, parameters or connection strings belong in the report. See the [diagnostic results](dataset.md) for interpretation.
+
+## Generate the arrival schedule
+
+The [shared schedule](../../tests/shared/Capacity/CapacitySchedule.cs) uses a single monotonic origin and two adjacent half-open windows. Warm-up occupies the first 0 to 300 whole seconds. A reference schedule requires positive warm-up, 1,800 measurement seconds and the specified 20 and 50 offers per second. A shorter window, disabled stream or different rate is diagnostic. Each stream is bounded at 100 offers per second in the test harness.
+
+Compute each offset directly from the ordinal divided by the stream rate, rounded down to a 100 ns tick. Both streams start at zero in each phase. Alternate nodes by per-stream ordinal within that phase, regardless of the fate of earlier offers. Both offers survive simultaneous deadlines. Wait against absolute offsets and preserve original due times when a timer wakes late. Admission must be nonblocking. Preserve the phase label even for responses that cross the boundary.
+
+Run the [virtual-time controls](../../tests/backend/IdentityPlatform.Host.Tests/Features/Capacity/CapacityScheduleTests.cs) without real traffic.
+
+```sh
+dotnet test --project tests/backend/IdentityPlatform.Host.Tests --filter 'FullyQualifiedName~Features.Capacity.'
+```

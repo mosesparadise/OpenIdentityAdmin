@@ -15,7 +15,7 @@
 
 ## Measurement · NFR-03/04/08/11
 
-- [ ] T008 Implement fixed arrivals and independent warm-up and measurement windows.
+- [x] T008 Implement fixed arrivals and independent warm-up and measurement windows.
 - [ ] T009 Account for bounded concurrency, missed starts, cancellation and single-attempt outcomes.
 - [ ] T010 Compute per-stream latency, throughput and strict error thresholds.
 - [ ] T011 Collect bounded resource and runtime observations without private request data.
