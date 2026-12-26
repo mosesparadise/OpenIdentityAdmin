@@ -80,3 +80,20 @@ python3 -m scripts.capacity.topology verify "$declaration" "$package" --revision
 Record the actual build for PostgreSQL 18 or SQL Server 2022 (`SqlServer`, engine 16.0.x.y). Use the same positive integer placement for roles sharing a host. For this profile, 1 vCPU is 1,000 millicpu and allocations use binary GiB. Enter effective limits in bytes. The driver must be separate and its size is recorded. Use `shared` when resources are shared. A mismatched allocation or location gives `diagnostic`. Invalid evidence exits 2.
 
 A `declared-match` verifies consistency of the declaration with the supplied release package and reviewed policy sources. Independently substantiate placement, effective runtime and the deployed software before interpreting measurements. This check leaves the admission blocker unchanged.
+
+## Prepare synthetic users
+
+Use the repository SDK, Docker and pinned Aspire providers. The [dataset test](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityDatasetTests.cs) leases a fresh migrated platform database per provider. It uses the restricted runtime identity, takes no external connection input and disposes the lease. Protect the test results as internal evidence. Run the providers sequentially on a private test worker.
+
+```sh
+project=tests/aspire/IdentityPlatform.Administrator.Tests
+dotnet restore "$project" --locked-mode
+dotnet build "$project" --no-restore
+for provider in PostgreSql SqlServer
+do
+  dotnet test --project "$project" --no-build --no-restore --parallel none \
+    --filter "FullyQualifiedName~CapacityDatasetTests&Provider=$provider" || exit 1
+done
+```
+
+Keep `IDENTITY_CAPACITY_DATASET` unset for the small CI profile. Set it to `population` explicitly for the 100,000-user exercise. Provision storage for the full table, indexes and transaction log before using that profile. The small profile loads 257 accounts. Both use the same [user loader](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityUsers.cs). Each account is disabled and has a distinct identifier, username, normalized name and inert stamps. No account can authenticate. The test verifies the complete range after commit, samples Identity lookups at batch boundaries and rejects an occupied range. Loading historical rows directly measures fixture preparation and excludes the ordinary account creation journey.
