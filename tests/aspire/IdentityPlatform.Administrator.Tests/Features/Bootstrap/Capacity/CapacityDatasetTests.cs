@@ -16,7 +16,7 @@ public sealed class CapacityDatasetTests(BootstrapFixture fixture)
 
     /// <summary>Require deterministic cardinalities and no credentials or role bindings, including after a duplicate seed.</summary>
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
-    public async Task Given_FreshPlatform_When_LoadingHistoricalUsers_Then_OnlyDisabledCredentialFreeAccountsExist(string provider)
+    public async Task Given_FreshPlatform_When_LoadingCapacityDataset_Then_ExactHistoricalRowsRemainInert(string provider)
     {
         var count = Environment.GetEnvironmentVariable(Scale) switch
         {
@@ -34,6 +34,10 @@ public sealed class CapacityDatasetTests(BootstrapFixture fixture)
         await CapacityUsers.SeedAsync(database, count, token);
         await Assert.ThrowsAsync<InvalidOperationException>(() => CapacityUsers.SeedAsync(database, count, token));
         await CapacityUsers.VerifyAsync(lease.Runtime, count, token);
+        var applications = count == CapacityUsers.Small ? CapacityApplications.Small : CapacityApplications.Population;
+        await CapacityApplications.CheckRollbackAsync(lease.Runtime, token);
+        await CapacityApplications.SeedAsync(lease.Runtime, applications, token);
+        await CapacityApplications.VerifyAsync(lease.Runtime, applications, token);
         Assert.Equal(count, await database.Users.CountAsync(token));
     }
 }
