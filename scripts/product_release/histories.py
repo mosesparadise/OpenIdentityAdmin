@@ -53,6 +53,7 @@ def mark(database):
     for store in STORES:
         marker = secrets.token_hex(16)
         database.query("CREATE TABLE ReleaseWitness (MarkerValue varchar(32) NOT NULL);", store)
+        database.query("CREATE TABLE ReleaseInvalidation (TicketDigest varchar(64) PRIMARY KEY, RevokedAt bigint NOT NULL);", store)
         database.query(f"INSERT INTO ReleaseWitness (MarkerValue) VALUES ('{marker}');", store)
         tables = database.query(INVENTORY, store)
         require(tables and database.query("SELECT MarkerValue FROM ReleaseWitness;", store) == [marker])

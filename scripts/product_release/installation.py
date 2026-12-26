@@ -47,6 +47,25 @@ def check_install(database):
             require(database.query(f'SELECT COUNT(*) FROM {schema}."{table}";', store) == ["0"])
 
 
+def recovery_drill(root, revision, digest, database, issuer, expected, before, initialized):
+    archives = {POSTGRES: postgres_restore.archives, SQL_SERVER: sqlserver_restore.archives}
+    with rollover.prepared(root, issuer) as capture:
+        histories.verify_continuity(database, before)
+        require(bootstrap_state.fingerprints(database) == initialized)
+        bootstrap_state.inert(database)
+
+        def dependencies():
+            restore = capture()
+
+            def cold_start():
+                manifest.verify(root, revision, digest)
+                restore()
+
+            return cold_start
+
+        return recovery.check(database, expected, before, initialized, archives[database.provider], dependencies)
+
+
 def rehearse(root, revision, digest):
     manifest.verify(root, revision, digest)
     for provider in PORTS:
@@ -64,12 +83,8 @@ def rehearse(root, revision, digest):
             bootstrap.check(root, database)
             initialized = bootstrap_state.fingerprints(database)
             replacement.check(root, database, logins, expected)
-            rollover.check(root, logins["issuer"])
-            histories.verify_continuity(database, before)
-            require(bootstrap_state.fingerprints(database) == initialized)
-            bootstrap_state.inert(database)
-            archives = {POSTGRES: postgres_restore.archives, SQL_SERVER: sqlserver_restore.archives}
-            recovery.check(database, expected, before, initialized, archives[provider])
+            result = recovery_drill(root, revision, digest, database, logins["issuer"], expected, before, initialized)
+        print(f"{result} revision={revision} digest={digest}", flush=True)
         print(f"{provider} installation, repeat, permissions, bootstrap, replacement and issuer protection verified.", flush=True)
 
 

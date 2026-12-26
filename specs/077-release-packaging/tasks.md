@@ -27,4 +27,4 @@
 - [x] T017 Check key rollover overlap, retirement and protected recovery dependencies.
 - [x] T018 Rehearse native PostgreSQL backup and isolated restore.
 - [x] T019 Rehearse native SQL Server backup and isolated restore.
-- [ ] T020 Evaluate both restore drills for recovery timing, consistency and revocation safety.
+- [x] T020 Evaluate both restore drills for recovery timing, consistency and revocation safety.

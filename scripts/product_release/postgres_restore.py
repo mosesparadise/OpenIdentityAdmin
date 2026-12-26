@@ -54,6 +54,8 @@ def archives(owner):
             require(execute(owner, "stat", "-c", "%a", path) == "600")
             execute(owner, "test", "-s", path)
         yield lambda: restore_pair(owner, directory)
+        for target in TARGETS.values():
+            verify_isolation(owner, target)
     finally:
         execute(owner, "rm", "-f", *(f"{directory}/{store}.dump" for store in STORES))
         execute(owner, "rmdir", directory)
