@@ -1,16 +1,18 @@
+using System.Collections.Concurrent;
+
 namespace IdentityPlatform.Host.Tests.Features.ProtocolStorage;
 
 /// <summary>Keeps timer callbacks and monotonic time on one explicit timeline for precise boundary controls.</summary>
 internal sealed class ControlledProbeClock : StorageProbe.ProbeClock
 {
-    private readonly List<ControlledTimer> timers = [];
+    private readonly ConcurrentQueue<ControlledTimer> timers = new();
 
-    /// <summary>Registers one-shot timers whose due times advance only with the test's explicit clock.</summary>
+    /// <summary>Allows concurrent registration of one-shot timers whose due times advance only with the test's explicit clock.</summary>
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
         var timer = new ControlledTimer(this, callback, state);
         timer.Change(dueTime, period);
-        timers.Add(timer);
+        timers.Enqueue(timer);
         return timer;
     }
 
@@ -28,7 +30,7 @@ internal sealed class ControlledProbeClock : StorageProbe.ProbeClock
     private sealed class ControlledTimer(ControlledProbeClock clock, TimerCallback callback, object? state) : ITimer
     {
         private long due = long.MaxValue;
-        private bool disposed;
+        private volatile bool disposed;
 
         /// <summary>Reschedules against the same controlled timestamp and rejects unsupported periodic fixtures.</summary>
         public bool Change(TimeSpan dueTime, TimeSpan period)
