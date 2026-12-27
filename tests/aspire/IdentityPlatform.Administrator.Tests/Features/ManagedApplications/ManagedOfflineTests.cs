@@ -21,7 +21,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 [Collection("administrator-bootstrap")]
 public sealed class ManagedOfflineTests(BootstrapFixture fixture)
 {
-    private const string Request = "openid offline_access";
+    internal const string Request = "openid offline_access";
     private const string Button = "consent-offline";
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -71,7 +71,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     private const string Full = "openid email orders.read offline_access", Reduced = "email openid offline_access";
     private const string Security = "/account/administrator/security", Handle = "Family";
     private const int BeyondLoginMinutes = 6;
-    private sealed record Credentials(ManagedTokenFlow Flow, string Access, string Refresh);
+    internal sealed record Credentials(ManagedTokenFlow Flow, string Access, string Refresh);
 
     /// <summary>Validate scope reduction, current email and expiry independently of the login row and browser cookie.</summary>
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
@@ -303,7 +303,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     }
 
     /// <summary>Re-read the entire native family, including any concurrently committed successor.</summary>
-    private static async Task RequireReplayAsync(ManagedCacheTestContext test, Credentials target)
+    internal static async Task RequireReplayAsync(ManagedCacheTestContext test, Credentials target)
     {
         await using var scope = test.Http.Scope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
@@ -319,7 +319,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     }
 
     /// <summary>Confirm the application setting independently through real administrative HTTPS.</summary>
-    private static async Task ReviewAsync(ManagedCacheTestContext test)
+    internal static async Task ReviewAsync(ManagedCacheTestContext test)
     {
         var review = await new ManagedPreapprovalEvidence(test).PreviewAsync(ConsentRules.Offline, []);
         using var approved = await review();
@@ -327,7 +327,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     }
 
     /// <summary>Bind initial credentials to an explicit prompt and a separate affirmative offline decision.</summary>
-    private static async Task<Credentials> IssueAsync(ManagedCacheTestContext test, string request = Request)
+    internal static async Task<Credentials> IssueAsync(ManagedCacheTestContext test, string request = Request)
     {
         var flow = new ManagedTokenFlow(test, request);
         await flow.CacheAsync(OpenIddictConstants.PromptValues.Consent);
@@ -339,7 +339,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     }
 
     /// <summary>Require an actual rotation and the exact effective scope, withholding all credentials from diagnostics.</summary>
-    private static async Task<Credentials> RenewAsync(Credentials previous, string? requested = null, string? expected = null)
+    internal static async Task<Credentials> RenewAsync(Credentials previous, string? requested = null, string? expected = null)
     {
         using var response = await previous.Flow.RefreshAsync(previous.Refresh, requested);
         var next = await ReadAsync(previous.Flow, response, expected ?? requested ?? Request);
@@ -348,7 +348,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     }
 
     /// <summary>Use boolean comparisons for opaque credentials and independent scope membership checks.</summary>
-    private static async Task<Credentials> ReadAsync(ManagedTokenFlow flow, HttpResponseMessage response, string expected)
+    internal static async Task<Credentials> ReadAsync(ManagedTokenFlow flow, HttpResponseMessage response, string expected)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Token));
@@ -361,7 +361,7 @@ public sealed class ManagedOfflineTests(BootstrapFixture fixture)
     }
 
     /// <summary>Deny the credential and the associated signed bearer at the platform's live authority boundary.</summary>
-    private static async Task RequireRevocationAsync(ManagedCacheTestContext test, Credentials credentials)
+    internal static async Task RequireRevocationAsync(ManagedCacheTestContext test, Credentials credentials)
     {
         using var revoked = await credentials.Flow.RefreshAsync(credentials.Refresh);
         await ManagedTokenEvidence.ErrorAsync(revoked, HttpStatusCode.BadRequest, OpenIddictConstants.Errors.InvalidGrant);
