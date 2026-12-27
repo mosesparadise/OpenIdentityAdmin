@@ -230,3 +230,18 @@ python3 -m scripts.capacity.availability "$EXPORT" --month 2024-04 --deployment 
 The [evaluator](../../scripts/capacity/availability.py) reports known uptime, downtime, unobserved time, longest gap and remaining downtime budget in milliseconds. Availability bounds in parts per million round down for display. Use the full month for the exact 99.9% calculation. The 28, 29, 30 and 31-day budgets are 2,419.2, 2,505.6, 2,592 and 2,678.4 seconds. Equality meets the target only with complete coverage.
 
 Exit 0 means within budget. Exit 1 means known excess downtime or incomplete coverage. Known excess takes precedence over missing observations. Exit 2 means invalid or unverified input. Preserve raw failures for incident review and investigate gaps before claiming compliance. NFR-07 also requires measured service, suitable database service and redundant deployment evidence.
+
+## Compare the two short diagnostics
+
+Use the [paired comparator](../../scripts/capacity/compare.py) with two separately retained exports from the same source revision and runtime. Each must come from the passing traffic and replay cases on its own engine. The private test records and trusted job identity remain the authority for execution, provider version, dataset, configuration and placement.
+
+Use UTF-8 JSON of at most 64 KiB per provider. Set `format` to 1, `revision` to the 40-character lowercase commit hash and `provider` to `PostgreSql` or `SqlServer`. The only remaining field is `stages`. Use the eight marker names without the `CAPACITY_` prefix as its keys and the unchanged JSON objects emitted after each marker as values. Include READS, EXCHANGE, MIXED, OVERLOAD, RECOVERY, WITHDRAWAL, PERMISSION and REPLAY exactly once. Never include request text, raw test logs or credentials. Record the export digests independently with the run provenance.
+
+```sh
+python3 scripts/test_capacity_compare.py
+python3 -m scripts.capacity.compare --revision "$REVISION" \
+  --postgres "$PG_EXPORT" --postgres-sha256 "$PG_DIGEST" \
+  --sql-server "$SQL_EXPORT" --sql-server-sha256 "$SQL_DIGEST"
+```
+
+Exit 2 rejects mismatched, incomplete or malformed observations. Exit 0 means the diagnostic reports are consistent. A valid comparison can show slow responses, work finishing during drain and deliberate service failures. Keep the original exports, including unsuccessful attempts. The comparison checks the short two-offer phases, provider-specific counter shapes, exact expected throttles, concurrent reads and withdrawal bounds. It retains phase 0 warm-up and phase 1 measurement separately, with stream 0 management and stream 1 exchange. Times are 100 ns ticks. The output cannot establish reference load, deployment provenance or monthly availability.
