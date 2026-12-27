@@ -113,7 +113,7 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
     private sealed record Pair(BrowserHttpsFixture Environment, BrowserHttpsEndpoint Endpoint, CapacityCatalogue Catalogue, CapacityMachine Machine);
 
     /// <summary>Populate a pristine database before adding the real administrator, system registration and ceremony records.</summary>
-    private static async Task PrepareAsync(BootstrapDatabase lease)
+    internal static async Task PrepareAsync(BootstrapDatabase lease)
     {
         var token = TestContext.Current.CancellationToken;
         await using var scope = lease.Runtime.CreateAsyncScope();
