@@ -71,14 +71,27 @@ class ComparisonTests(unittest.TestCase):
     def test_Given_DrainAndBoundaryLatency_When_Comparing_Then_DoNotHideMisses(self):
         data = sample()
         current = data["stages"]["MIXED"]["report"]["Streams"][-1]
-        current.update(Scheduled=latency(maximum=10000000), SuccessfulScheduled=latency(maximum=10000000),
+        current.update(Scheduled=latency(maximum=10000000), Service=latency(maximum=10000000),
+                       SuccessfulScheduled=latency(maximum=10000000),
                        SuccessfulPerSecond=0.5, SuccessfulInWindow=1, CompletedInWindow=1, BelowLimits=False)
         result = compare(data, sample("SqlServer"), REVISION)
         last = result["providers"]["PostgreSql"]["traffic"]["MIXED"]["streams"][-1]
         self.assertFalse(last["below_limits"])
         self.assertEqual(1, last["successful_in_window"])
-        current.update(Scheduled=latency(maximum=5000000), SuccessfulScheduled=latency(maximum=5000000),
+        current.update(Scheduled=latency(maximum=5000000), Service=latency(maximum=5000000),
+                       SuccessfulScheduled=latency(maximum=5000000),
                        SuccessfulPerSecond=1, SuccessfulInWindow=2, CompletedInWindow=2, BelowLimits=True)
+        self.reject(data)
+
+    def test_Given_ThrottleFirst_When_SecondSlotDrains_Then_CannotClaimTimelySuccess(self):
+        data = sample()
+        current = data["stages"]["OVERLOAD"]["report"]["Streams"][1]
+        current.update(Scheduled=latency(maximum=10000000), Service=latency(maximum=10000000),
+                       SuccessfulScheduled=dict(Count=1, P50=10000000, P95=10000000, P99=10000000))
+        self.reject(data)
+        current.update(CompletedInWindow=1, SuccessfulInWindow=0, SuccessfulPerSecond=0)
+        self.assertEqual("diagnostic", compare(data, sample("SqlServer"), REVISION)["scope"])
+        current["Service"] = dict(Count=2, P50=0, P95=0, P99=0)
         self.reject(data)
 
     def test_Given_SwappedOrUnrelatedRun_When_Pairing_Then_Reject(self):
@@ -143,4 +156,4 @@ class ComparisonTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(7)
+    run(8)

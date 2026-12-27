@@ -60,15 +60,17 @@ def stream(row, stage, elapsed):
     require(0 <= completed - timely <= throttled)
     require(type(row["SuccessfulPerSecond"]) in (int, float) and row["SuccessfulPerSecond"] == timely / 2)
     scheduled = latency(row["Scheduled"], 2, elapsed)
-    # The two offers were due at zero and one second. Either ordering of the latency pair is possible.
-    require(any(completed == int(first < 2 * SECOND) + int(last < SECOND)
-                for first, last in (scheduled, scheduled[::-1])))
     service = latency(row["Service"], 2, TIMEOUT - 1)
     successful = latency(row["SuccessfulScheduled"], successes, elapsed)
-    require(all(work <= total for work, total in zip(service, scheduled)))
+    # Driver admission closes at the next slot. Each ordered service time must lie within that lag.
+    require(all(0 <= total - work < SECOND for work, total in zip(service, scheduled)))
     require(successful[0] in scheduled if throttled else successful == scheduled)
-    if throttled:
-        require(int(successful[0] < SECOND) <= timely <= int(successful[0] < 2 * SECOND))
+    # Only the second exchange succeeds during overload. Check all timing facts in one ordering.
+    remaining = elapsed - phase * 2 * SECOND
+    require(any(completed == int(first < 2 * SECOND) + int(last < SECOND)
+                and max(first, SECOND + last) <= remaining
+                and (not throttled or last == successful[0] and timely == int(last < SECOND))
+                for first, last in (scheduled, scheduled[::-1])))
     require(row["BelowLimits"] is (not throttled and scheduled[1] < LIMIT))
     return (phase, operation), {"scheduled_p95_ticks": scheduled[1], "service_p95_ticks": service[1],
                                 "successful_in_window": timely, "errors": throttled, "below_limits": row["BelowLimits"]}
@@ -80,7 +82,7 @@ def resources(source, provider):
     require(type(source["Runtime"]) is str and re.fullmatch(r"10\.0\.[1-9][0-9]{0,2}", source["Runtime"]))
     number(source["Processors"], 1)
     number(source["ProbeTicks"])
-    elapsed = number(source["ElapsedTicks"], 1)
+    elapsed = number(source["ElapsedTicks"], 4 * SECOND)
     process = source["Process"]
     fields(process, PROCESS)
     for key, value in process.items():
