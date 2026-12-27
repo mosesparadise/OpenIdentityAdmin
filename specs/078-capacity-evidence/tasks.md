@@ -32,5 +32,5 @@
 ## Operational evidence · FR-17/18, NFR-02/03/04/05/07/08/11
 
 - [x] T018 Evaluate monthly availability with explicit gaps and downtime budgets.
-- [ ] T019 Validate and compare sanitized evidence from both provider runs.
+- [x] T019 Validate and compare sanitized evidence from both provider runs.
 - [ ] T020 Rehearse the integrated workload, publish provider findings and reconcile remaining capacity decisions.
