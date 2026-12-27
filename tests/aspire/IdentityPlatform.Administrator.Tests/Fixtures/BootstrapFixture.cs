@@ -33,13 +33,45 @@ public sealed class BootstrapFixture : IAsyncLifetime
     private readonly Dictionary<string, BootstrapHost> hosts = new(StringComparer.Ordinal);
     public ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    /// <summary>Leases one isolated Platform database from the existing shared provider graph.</summary>
+    private BootstrapFixture? Parent
+    {
+        get; init;
+    }
+
+    private Func<BootstrapDatabase, Task>? Prepare
+    {
+        get; init;
+    }
+
+    /// <summary>Scope pre-bootstrap data to this caller's fresh leases without mutating the shared collection fixture.</summary>
+    internal BootstrapFixture WithPreparation(Func<BootstrapDatabase, Task> prepare) => new() { Parent = this, Prepare = prepare };
+
+    /// <summary>Leases one isolated Platform database and releases it on any preparation failure.</summary>
     public async Task<BootstrapDatabase> LeaseAsync(string provider)
-        => await (await HostAsync(provider)).LeaseAsync(TestContext.Current.CancellationToken);
+    {
+        var lease = await (await HostAsync(provider)).LeaseAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            if (Prepare is not null)
+            {
+                await Prepare(lease);
+            }
+            return lease;
+        }
+        catch
+        {
+            await lease.DisposeAsync();
+            throw;
+        }
+    }
 
     /// <summary>Shares only the running provider graph; each caller still receives its own disposable database.</summary>
     private async Task<BootstrapHost> HostAsync(string provider)
     {
+        if (Parent is not null)
+        {
+            return await Parent.HostAsync(provider);
+        }
         if (!hosts.TryGetValue(provider, out var host))
         {
             host = await BootstrapHost.CreateAsync(provider, TestContext.Current.CancellationToken);
