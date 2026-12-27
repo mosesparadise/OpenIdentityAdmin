@@ -1,10 +1,14 @@
 # Delivery roadmap and task register
 
-## Next — M09-C performance and capacity evidence
+## Next — M09-D assurance and conformance evidence
 
-[Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 19 of 20 engineering items complete.
+Map applicable ASVS 5.0.0 Level 3 controls to evidence and regressions. Prepare versioned Config OP evidence and track Basic OP compatibility under [A-001](amendments/A-001-certification-sequencing.md). Preserve mandatory PKCE. Independent assessment, official certification and release approval remain open.
 
-The two-node protected request budget falls short of the proposed exchange demand. Keep admission and revocation controls enabled. Reference capacity and monthly monitoring evidence remain open.
+## M09-C performance and capacity evidence
+
+[Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 20 of 20 engineering items complete.
+
+The [paired rehearsal](../specs/078-capacity-evidence/findings.md) passed on PostgreSQL and SQL Server. The two issuers can admit at most 37,200 protected requests in the reference window. At least 89,911 successful exchanges are required. Review admission and retained-token capacity before the full run. Existing safeguards remain enabled. Monthly availability still requires deployment monitoring.
 
 ## M09-B release packaging and production readiness
 
@@ -1151,9 +1155,9 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified. Private Config OP automation available. Official results and assessed controls remain open |
 | NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist. The [Scalar browser parser fix](../eng/contracts/README.md#selected-documentation-viewers) covers the selected protected viewer. Independent assessment remains pending. |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
-| NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
-| NFR-04 latency/error targets | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
-| NFR-05 five-second enforcement | M02-D, M06-C, M09-C | Two-instance checks cover application reads and [subject withdrawal at UserInfo](../specs/052-subject-revocation/verification.md) on both providers. Other APIs and reference-load acceptance remain open. |
+| NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) and [full population](../specs/078-capacity-evidence/dataset.md) recorded. Admission and retention constraints block the reference workload. |
+| NFR-04 latency/error targets | M08-A, M09-C | [Short diagnostic timings and errors](../specs/078-capacity-evidence/findings.md#authenticated-traffic) recorded. The 30-minute reference run remains open. |
+| NFR-05 five-second enforcement | M02-D, M06-C, M09-C | Two-instance checks cover application reads and [subject withdrawal at UserInfo](../specs/052-subject-revocation/verification.md) on both providers. [Short traffic checks](../specs/078-capacity-evidence/findings.md#authority-and-contention) cover revocation, disablement and permission removal. Other APIs and reference-load acceptance remain open. |
 | NFR-06 RPO/RTO | M01-B/E, M09-B | [Timed native restore and reconciliation drills](../specs/077-release-packaging/verification.md) cover isolated copies. Production objectives remain unverified. |
 | NFR-07 availability | M09-B/C/E | [Monthly budget and gap controls](../specs/078-capacity-evidence/quickstart.md#account-for-monthly-service-availability) available. Deployment and monitoring evidence required. |
 | NFR-08 no secret leakage | Every feature, M02, M04-C/E, M09-D/E/F | Scoped evidence exists |

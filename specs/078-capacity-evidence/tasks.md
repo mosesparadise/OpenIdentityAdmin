@@ -33,4 +33,4 @@
 
 - [x] T018 Evaluate monthly availability with explicit gaps and downtime budgets.
 - [x] T019 Validate and compare sanitized evidence from both provider runs.
-- [ ] T020 Rehearse the integrated workload, publish provider findings and reconcile remaining capacity decisions.
+- [x] T020 Rehearse the integrated workload, publish provider findings and reconcile remaining capacity decisions.
