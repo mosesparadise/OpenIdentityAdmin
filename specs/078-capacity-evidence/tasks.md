@@ -24,7 +24,7 @@
 
 - [x] T012 Exercise authenticated application reads through the browser backend and management API.
 - [x] T013 Exercise native client-credentials token exchanges and verify issued authority.
-- [ ] T014 Exercise simultaneous traffic, overload and recovery without obscuring capacity denials.
+- [x] T014 Exercise simultaneous traffic, overload and recovery without obscuring capacity denials.
 - [ ] T015 Measure committed disablement and revocation across warm peers with an unaffected control.
 - [ ] T016 Check current permissions after a committed change under concurrent reads.
 - [ ] T017 Exercise authentication concurrency and replay safeguards under background traffic.

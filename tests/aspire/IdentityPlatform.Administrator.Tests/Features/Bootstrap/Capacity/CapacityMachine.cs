@@ -24,6 +24,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 /// <summary>Verify machine-only exchanges using public discovery material and independent committed-state observations.</summary>
 internal sealed class CapacityMachine
 {
+    private const string RateDenied = "Too many sign-in requests. Wait a minute and try again.";
     private const string Client = "capacity-indexer", Display = "Synthetic order indexer", Wrong = "invalid-credential";
     private const string Invalid = "invalid_client", AccessType = "at+jwt", Cookie = "Set-Cookie", Json = "application/json";
     private const string Issued = "machine-token-issued", Application = "application", Accepted = "accepted";
@@ -77,9 +78,14 @@ internal sealed class CapacityMachine
     internal async Task<CapacityOutcome> ExchangeAsync(CapacityOffer offer, CancellationToken token)
     {
         using var response = await MachineClientProtocol.TokenAsync(issuers[offer.Node], Client, ManagedConsentTest.ApiScope, context.Secret, token);
+        if (response.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            return response.Headers.CacheControl?.NoStore == true && !response.Headers.Contains(Cookie) && response.Headers.Location == null &&
+                await response.Content.ReadAsStringAsync(token) == RateDenied ? CapacityOutcome.Throttled : CapacityOutcome.SecurityFailure;
+        }
         if (response.StatusCode != HttpStatusCode.OK)
         {
-            return response.StatusCode == HttpStatusCode.TooManyRequests ? CapacityOutcome.Throttled : CapacityOutcome.Denied;
+            return CapacityOutcome.Denied;
         }
         if (response.Headers.CacheControl?.NoStore != true || response.Headers.Contains(Cookie) ||
             response.Content.Headers.ContentType?.MediaType != Json)
