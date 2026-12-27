@@ -80,6 +80,14 @@ internal sealed class CapacitySchedule
         }
     }
 
+    /// <summary>Use the next ordinal, including the exact phase endpoint for the last slot, as an exclusive deadline.</summary>
+    internal TimeSpan StartDeadline(CapacityOffer offer)
+    {
+        var rate = offer.Stream == CapacityStream.Management ? ReadRate : ExchangeRate;
+        var start = offer.Phase == CapacityPhase.Measurement ? TimeSpan.FromSeconds(WarmupSeconds) : TimeSpan.Zero;
+        return start + TimeSpan.FromTicks(checked((offer.Ordinal + 1) * TimeSpan.TicksPerSecond) / rate);
+    }
+
     /// <summary>Offer work to a synchronous admission decision without awaiting a response. Keep the final interval open until its end.</summary>
     internal async Task RunAsync(CapacityTimeline timeline, Action<CapacityOffer> admit, CancellationToken token)
     {

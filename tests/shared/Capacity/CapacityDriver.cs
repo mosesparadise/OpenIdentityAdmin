@@ -10,7 +10,8 @@ internal enum CapacityOutcome
 internal sealed record CapacitySample(CapacityOffer Offer, CapacityOutcome Outcome, TimeSpan? Started = null, TimeSpan? Finished = null);
 
 /// <summary>Immutable observations survive the bounded drain. Retain ownership of a stalled fixture until cleanup completes.</summary>
-internal sealed record CapacityRun(IReadOnlyList<CapacitySample> Samples, int Peak, bool Drained, bool Cancelled, Task Cleanup);
+internal sealed record CapacityRun(CapacitySchedule Schedule, int Limit, TimeSpan Timeout,
+    IReadOnlyList<CapacitySample> Samples, int Peak, bool Drained, bool Cancelled, Task Cleanup);
 
 /// <summary>Admit once without queuing behind busy workers. Bound both active work and the time spent waiting for cleanup.</summary>
 internal sealed class CapacityDriver
@@ -32,14 +33,20 @@ internal sealed class CapacityDriver
     /// <summary>One bounded run owns its outstanding operations and its result snapshot.</summary>
     internal CapacityDriver(CapacitySchedule schedule, TimeProvider clock, int limit, TimeSpan timeout)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(limit, MaximumWorkers);
-        ArgumentOutOfRangeException.ThrowIfLessThan(timeout, TimeSpan.FromMilliseconds(1));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(timeout, MaximumTimeout);
+        ValidateBounds(limit, timeout);
         this.schedule = schedule;
         this.clock = clock;
         this.limit = limit;
         this.timeout = timeout;
+    }
+
+    /// <summary>Validate identical limits when configuring a run and reviewing its results.</summary>
+    internal static void ValidateBounds(int limit, TimeSpan timeout)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(limit, MaximumWorkers);
+        ArgumentOutOfRangeException.ThrowIfLessThan(timeout, TimeSpan.FromMilliseconds(1));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(timeout, MaximumTimeout);
     }
 
     /// <summary>Account for the entire original schedule even when cancellation interrupts an absolute wait.</summary>
@@ -80,19 +87,11 @@ internal sealed class CapacityDriver
         return Snapshot(cleanup, token.IsCancellationRequested);
     }
 
-    /// <summary>Use the next ordinal, including the exact phase endpoint for the last slot, as an exclusive deadline.</summary>
-    internal TimeSpan StartDeadline(CapacityOffer offer)
-    {
-        var rate = offer.Stream == CapacityStream.Management ? schedule.ReadRate : schedule.ExchangeRate;
-        var start = offer.Phase == CapacityPhase.Measurement ? TimeSpan.FromSeconds(schedule.WarmupSeconds) : TimeSpan.Zero;
-        return start + TimeSpan.FromTicks(checked((offer.Ordinal + 1) * TimeSpan.TicksPerSecond) / rate);
-    }
-
     /// <summary>Reserve before dispatching. Even synchronous work in a handler must run outside the scheduler.</summary>
     private void Admit(CapacityOffer offer, CapacityTimeline timeline,
         Func<CapacityOffer, CancellationToken, Task<CapacityOutcome>> operation, CancellationToken token)
     {
-        var deadline = StartDeadline(offer);
+        var deadline = schedule.StartDeadline(offer);
         lock (sync)
         {
             var now = timeline.Elapsed;
@@ -131,7 +130,7 @@ internal sealed class CapacityDriver
         lock (sync)
         {
             start = timeline.Elapsed;
-            if (closed || token.IsCancellationRequested || start >= StartDeadline(offer))
+            if (closed || token.IsCancellationRequested || start >= schedule.StartDeadline(offer))
             {
                 return new(offer, token.IsCancellationRequested ? CapacityOutcome.Cancelled : CapacityOutcome.Late);
             }
@@ -189,7 +188,7 @@ internal sealed class CapacityDriver
             }
             var samples = schedule.Offers().Select(offer => completed.TryGetValue(offer, out var sample) ? sample :
                 cancelled ? new CapacitySample(offer, CapacityOutcome.Cancelled) : throw new InvalidOperationException()).ToArray();
-            return new(Array.AsReadOnly(samples), peak, active.Count == 0 && cleanup.IsCompletedSuccessfully, cancelled, cleanup);
+            return new(schedule, limit, timeout, Array.AsReadOnly(samples), peak, active.Count == 0 && cleanup.IsCompletedSuccessfully, cancelled, cleanup);
         }
     }
 
