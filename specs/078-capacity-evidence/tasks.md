@@ -22,7 +22,7 @@
 
 ## Authenticated traffic · FR-01/03/05/09/10/11, NFR-02/04/05/08
 
-- [ ] T012 Exercise authenticated application reads through the browser backend and management API.
+- [x] T012 Exercise authenticated application reads through the browser backend and management API.
 - [ ] T013 Exercise native client-credentials token exchanges and verify issued authority.
 - [ ] T014 Exercise simultaneous traffic, overload and recovery without obscuring capacity denials.
 - [ ] T015 Measure committed disablement and revocation across warm peers with an unaffected control.

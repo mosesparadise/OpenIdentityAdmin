@@ -123,6 +123,10 @@ internal sealed class BrowserHttpsFixture : IAsyncDisposable
         catch { await owner.DisposeAsync(); throw; }
     }
 
+    /// <summary>Start another real BFF on this fixture's session store and protection keys. Dispose it before the fixture.</summary>
+    internal Task<BrowserHttpsClient> StartPeerAsync(BrowserHttpsEndpoint endpoint, Uri api) =>
+        BrowserHttpsClient.CreateAsync(database!, Issuer.Account.Journey.Clock, Profile, keys!, protection!, endpoint, api: api);
+
     /// <summary>Reconciles actual native transport observations without exposing sensitive request headers or URLs.</summary>
     internal void RequirePolicies(int logins, int logouts, int confirmations, int issuerVisits = 0, int returnReloads = 0)
     {
