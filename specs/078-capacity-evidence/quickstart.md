@@ -206,3 +206,27 @@ Race two requests for one genuine PKCE code. In a second stage race one rotating
 - Check spent code state, at most one committed issuance with its exact native access and ID pair, unchanged authorization and no new output on a subsequent `invalid_grant` replay. A live issuance may advance observation and retention. Derive these fields from the audit and native rows before comparing the rest of the interaction.
 - Require refresh `invalid_grant`, at most one rotation and one replay audit tied to the original authorization and family. Check unchanged expiry, blocked family, revoked authorization and linked tokens, denial on both UserInfo hosts and the unusability of any published successor. Renew the unrelated family and require its bearer to work on both hosts.
 - `CAPACITY_REPLAY` reports read counts, published responses and unavailable responses out of two competitors per race. An empty, non-cacheable 503 is an availability failure. The security verdict requires separate replay responses and durable evidence even if neither competitor receives credentials. Keep these induced races separate from the timed service sample.
+
+## Account for monthly service availability
+
+Use one completed UTC calendar month of **service-level** monitoring per deployment. Observe the normal user-facing route through the redundant ingress, issuer and database dependencies. Establish the probe frequency, success predicate and coverage rules in advance. Reconcile overlapping sources into one timeline at the monitor. A failed instance can coexist with working service. Record dependency incidents separately. Never infer coverage from liveness, readiness, one node, a short workload or elapsed time between sparse samples. Include maintenance downtime. Mark unobserved periods unknown.
+
+Export a single regular UTF-8 JSON file. Each interval includes its start and excludes its end, in Unix milliseconds. Use only `up`, `down` or `unknown`. Coalesce adjacent identical states as needed within 50,000 intervals and 4 MiB. Reject overlaps, unsorted, empty or out-of-month spans and extra fields. This synthetic April example has a one-second unobserved gap before the final healthy period.
+
+```json
+{"format":1,"deployment":7,"month":"2024-04","intervals":[
+  {"start_ms":1711929600000,"end_ms":1711929601000,"state":"down"},
+  {"start_ms":1711929602000,"end_ms":1714521600000,"state":"up"}
+]}
+```
+
+Use the expected positive numeric deployment reference, month and exact export SHA-256 from a separately trusted monitoring record. Keep that provenance and raw observations private. A matching digest checks file identity only.
+
+```sh
+python3 scripts/test_capacity_availability.py
+python3 -m scripts.capacity.availability "$EXPORT" --month 2024-04 --deployment 7 --sha256 "$MONITOR_DIGEST"
+```
+
+The [evaluator](../../scripts/capacity/availability.py) reports known uptime, downtime, unobserved time, longest gap and remaining downtime budget in milliseconds. Availability bounds in parts per million round down for display. Use the full month for the exact 99.9% calculation. The 28, 29, 30 and 31-day budgets are 2,419.2, 2,505.6, 2,592 and 2,678.4 seconds. Equality meets the target only with complete coverage.
+
+Exit 0 means within budget. Exit 1 means known excess downtime or incomplete coverage. Known excess takes precedence over missing observations. Exit 2 means invalid or unverified input. Preserve raw failures for incident review and investigate gaps before claiming compliance. NFR-07 also requires measured service, suitable database service and redundant deployment evidence.

@@ -10,7 +10,7 @@ if __package__ == "capacity":
     from product_release import contents, manifest
 else:
     from ..product_release import contents, manifest
-from . import preflight
+from . import evidence, preflight
 
 MAX_BYTES = 4096
 GIB = 1024 ** 3
@@ -26,15 +26,7 @@ def require(condition):
 
 
 def load(path):
-    info = manifest.regular(path)
-    require(0 < info.st_size <= MAX_BYTES)
-    with path.open("rb") as stream:
-        data = stream.read(MAX_BYTES + 1)
-    require(len(data) == info.st_size)
-    try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=contents.unique)
-    except (ValueError, RecursionError):
-        raise ValueError("Invalid capacity declaration") from None
+    return evidence.load(path, MAX_BYTES)
 
 
 def classify(declaration, revision, digest):
