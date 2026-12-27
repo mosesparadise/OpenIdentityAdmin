@@ -134,3 +134,11 @@ Run the [virtual-time controls](../../tests/backend/IdentityPlatform.Host.Tests/
 ```sh
 dotnet test --project tests/backend/IdentityPlatform.Host.Tests --filter 'FullyQualifiedName~Features.Capacity.'
 ```
+
+## Bound dispatch and account for every offer
+
+Use one [driver](../../tests/shared/Capacity/CapacityDriver.cs) per run. Choose a shared limit of 1 to 256 reserved operations and an operation timeout from 1 ms to one minute. Record both. The limit includes dispatched work that has yet to start. Admission never queues behind a full slot. Each offer expires at the next same-stream deadline or the end of its phase. Recheck on the worker before calling the handler once. A handler must perform at most one operation and must honor cancellation. It may report a validated success, a denial, throttling, a transport error, malformed evidence or a security failure. The driver catches synchronous and asynchronous faults without exporting their content.
+
+Keep busy and late offers, cancellations and unfinished operations in the denominator. A late success at or beyond the operation timeout counts as a timeout. A security failure remains visible even on a late return. Keep a reserved slot until the underlying handler exits. Finish the drain within the operation timeout plus one second from the planned end or earlier stop. Discard a cancelled or undrained run. Preserve the frozen observations, retain ownership of outstanding tasks through `Cleanup` and isolate the fixture until they exit. Never reuse the driver or start a replacement operation for a missed offer.
+
+The [driver controls](../../tests/backend/IdentityPlatform.Host.Tests/Features/Capacity/CapacityDriverTests.cs) run under the same Host filter as the schedule.
