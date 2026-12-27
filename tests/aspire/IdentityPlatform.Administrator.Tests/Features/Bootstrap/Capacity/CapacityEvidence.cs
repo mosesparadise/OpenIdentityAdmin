@@ -8,6 +8,7 @@ using IdentityPlatform.Core.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
+using IdentityPlatform.Testing.Capacity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -46,21 +47,12 @@ internal static class CapacityEvidence
         await using var scope = runtime.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         await db.Database.OpenConnectionAsync(token);
-        var last = (applications - 1) / Size + 1;
-        var firstPage = await CatalogueAsync(db, capture, 1, applications, token);
-        var finalPage = await CatalogueAsync(db, capture, last, applications, token);
-        var journal = await JournalAsync(db, capture, token);
+        var probe = new CapacityStorageProbe(observer, postgres);
+        var (reads, resources) = await CapacityResources.ObserveAsync(
+            () => ReadsAsync(db, capture, applications, token), probe.ReadAsync, token);
+        Assert.True(resources.Complete);
         var plans = await capture.PlansAsync(observer, postgres, token);
-        await using var counts = lease.Runtime.CreateAsyncScope();
-        var database = counts.ServiceProvider.GetRequiredService<PlatformDbContext>();
-        var rows = new
-        {
-            Users = await database.Users.CountAsync(token),
-            Applications = await database.Set<OpenIddictEntityFrameworkCoreApplication>().CountAsync(token),
-            Policies = await database.Set<ApplicationPolicy>().CountAsync(token),
-            Tokens = await database.Set<OpenIddictEntityFrameworkCoreToken>().CountAsync(token),
-            Events = await database.Set<SecurityAuditIntent>().CountAsync(token)
-        };
+        var rows = await CountsAsync(lease, token);
         var engine = (observer is NpgsqlConnection pg ? pg.PostgreSqlVersion : Version.Parse(observer.ServerVersion)).ToString();
         var migrations = (await admin.Database.GetAppliedMigrationsAsync(token)).Count();
         Assert.True(migrations > 0);
@@ -70,11 +62,38 @@ internal static class CapacityEvidence
             migrations,
             rows,
             bytes,
-            firstPage,
-            finalPage,
-            journal,
+            reads.firstPage,
+            reads.finalPage,
+            reads.journal,
+            resources,
             plans
         }));
+    }
+
+    /// <summary>Keep metadata collection and plan replay outside the measured read interval.</summary>
+    private static async Task<(double firstPage, double finalPage, double journal)> ReadsAsync(
+        PlatformDbContext db, CapacityCommand capture, int applications, CancellationToken token)
+    {
+        var last = (applications - 1) / Size + 1;
+        var firstPage = await CatalogueAsync(db, capture, 1, applications, token);
+        var finalPage = await CatalogueAsync(db, capture, last, applications, token);
+        var journal = await JournalAsync(db, capture, token);
+        return (firstPage, finalPage, journal);
+    }
+
+    /// <summary>Count the five logical populations separately from allocation and query observations.</summary>
+    private static async Task<object> CountsAsync(BootstrapDatabase lease, CancellationToken token)
+    {
+        await using var counts = lease.Runtime.CreateAsyncScope();
+        var database = counts.ServiceProvider.GetRequiredService<PlatformDbContext>();
+        return new
+        {
+            Users = await database.Users.CountAsync(token),
+            Applications = await database.Set<OpenIddictEntityFrameworkCoreApplication>().CountAsync(token),
+            Policies = await database.Set<ApplicationPolicy>().CountAsync(token),
+            Tokens = await database.Set<OpenIddictEntityFrameworkCoreToken>().CountAsync(token),
+            Events = await database.Set<SecurityAuditIntent>().CountAsync(token)
+        };
     }
 
     /// <summary>Require one positive table and index allocation for every fixture relation, excluding logs and unrelated tables.</summary>
