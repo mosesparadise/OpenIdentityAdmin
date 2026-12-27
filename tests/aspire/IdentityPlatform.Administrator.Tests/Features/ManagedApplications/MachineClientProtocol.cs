@@ -32,12 +32,12 @@ internal static class MachineClientProtocol
     private const string Email = "email";
 
     /// <summary>Authenticates the service through HTTPS Basic on an exact client-credentials request.</summary>
-    internal static async Task<HttpResponseMessage> TokenAsync(HttpClient issuer, string clientId, string scope, string secret)
+    internal static async Task<HttpResponseMessage> TokenAsync(HttpClient issuer, string clientId, string scope, string secret, CancellationToken? cancellation = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint);
         request.Headers.Authorization = new AuthenticationHeaderValue(Basic, Convert.ToBase64String(Encoding.UTF8.GetBytes(Uri.EscapeDataString(clientId) + Separator + Uri.EscapeDataString(secret))));
         request.Content = new FormUrlEncodedContent(new Dictionary<string, string> { [GrantField] = Grant, [ScopeField] = scope });
-        return await issuer.SendAsync(request, TestContext.Current.CancellationToken);
+        return await issuer.SendAsync(request, cancellation ?? TestContext.Current.CancellationToken);
     }
 
     /// <summary>Uses the registered machine client ID and a single assigned resource scope over the actual token endpoint.</summary>
