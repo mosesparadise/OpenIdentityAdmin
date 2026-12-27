@@ -182,3 +182,11 @@ After the individual probes, retain the hosts, session, client and persisted row
 - `CAPACITY_RECOVERY` repeats the schedule immediately after releasing the permits. Require all successes without restarting hosts, replacing credentials or clearing counters.
 
 This deliberately saturates the actual concurrency guard. It cannot identify the traffic rate at which the system saturates naturally. The limiter's fixed-window budget still applies, including the probe reservation.
+
+## Measure online withdrawal during reads
+
+The same traffic case registers a second machine for the same resource and provisions introspection through the normal initializer. Warm both issuers by checking two distinct access tokens from the target machine and a third from the original client. Revoke the first token through the protocol, then disable the target through the management route. Each action runs during its own twelve-second schedule of authenticated catalogue reads at one per second. Require successful reads before and after the action, complete drain and no failed reads.
+
+A test-only transaction observer records the monotonic timestamp of the commit carrying the corresponding application audit. Each interval includes the remaining mutation response and concurrent introspections of all three tokens on both issuers. Require the first token inactive, the sibling active until disablement and the control active throughout. All six responses must match within five seconds of each commit with more than five seconds of signed lifetime remaining. Confirm the revoked native ID, retained sibling row, policy state and audit counts from a fresh database scope.
+
+`CAPACITY_WITHDRAWAL` contains elapsed 100 ns ticks and the background read count. This measures online enforcement in a shared test process. Offline signature validation has its own expiry and skew limits.

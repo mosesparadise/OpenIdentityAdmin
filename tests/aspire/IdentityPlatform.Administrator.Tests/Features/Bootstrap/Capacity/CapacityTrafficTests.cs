@@ -18,6 +18,7 @@ namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 [Collection("administrator-bootstrap")]
 public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHelper output)
 {
+    private readonly CapacityCommit commits = new();
     private const string Callback = "/callback", Marker = "CAPACITY_READS ", Exchanges = "CAPACITY_EXCHANGE ";
     private const string Mixed = "CAPACITY_MIXED ", Overload = "CAPACITY_OVERLOAD ", Recovery = "CAPACITY_RECOVERY ";
     private const string TokenPath = "/connect/token";
@@ -33,7 +34,7 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
         await using var prepared = fixture.WithPreparation(PrepareAsync);
         var cookies = new CookieContainer();
         await using var http = await ApplicationHttpFixture.CreateAsync(prepared, provider, managed: true, distinctSites: true,
-            sharedCookies: cookies, clock: new FactorClock(TimeProvider.System));
+            sharedCookies: cookies, clock: new FactorClock(TimeProvider.System), configureIssuer: commits.Register, configureApi: commits.Register);
         var environment = http.Environment;
         var journey = environment.Issuer.Account.Journey;
         var profile = environment.Profile;
@@ -82,6 +83,7 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
             issued = await MixedAsync(pair, Overload, issued, token);
         }
         await MixedAsync(pair, Recovery, issued, token);
+        await CapacityWithdrawal.CheckAsync(machine, catalogue, commits, primary, peer, output, token);
     }
 
     /// <summary>Send both streams on one clock and reconcile requests and committed artifacts after each stage.</summary>
