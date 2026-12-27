@@ -54,9 +54,9 @@ internal sealed class IntrospectionEvidence(ManagedCacheTestContext test, string
     }
 
     /// <summary>Require minimal inactive results for every token outside this resource's current managed authority.</summary>
-    internal async Task InactiveAsync(string value)
+    internal async Task InactiveAsync(string value, HttpClient? transport = null)
     {
-        using var response = await SendAsync(value, credential);
+        using var response = await SendAsync(value, credential, transport: transport);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(Cancellation));
         var field = Assert.Single(body.RootElement.EnumerateObject());
@@ -64,15 +64,15 @@ internal sealed class IntrospectionEvidence(ManagedCacheTestContext test, string
     }
 
     /// <summary>Verify the complete active field set and independent application, audience and API scope values.</summary>
-    internal async Task ActiveAsync(string value, string? subject = null)
+    internal async Task ActiveAsync(string value, string? subject = null, HttpClient? transport = null, string? expectedClient = null)
     {
-        using var response = await SendAsync(value, credential);
+        using var response = await SendAsync(value, credential, transport: transport);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(Cancellation));
         var json = body.RootElement;
         Assert.Equal(new[] { Active, Audience, Client, Expiry, Scope, Subject }, json.EnumerateObject().Select(pair => pair.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.True(json.GetProperty(Active).GetBoolean() && json.GetProperty(Audience).GetString() == Resource);
-        Assert.True(json.GetProperty(Client).GetString() == test.ClientIdentifier && json.GetProperty(Scope).GetString() == Api);
+        Assert.True(json.GetProperty(Client).GetString() == (expectedClient ?? test.ClientIdentifier) && json.GetProperty(Scope).GetString() == Api);
         Assert.True(json.GetProperty(Subject).GetString() is { Length: > 0 } actual && (subject is null || subject == actual));
         Assert.True(json.GetProperty(Expiry).GetInt64() > test.Http.Now.ToUnixTimeSeconds());
     }
@@ -167,9 +167,10 @@ internal sealed class IntrospectionEvidence(ManagedCacheTestContext test, string
     };
 
     /// <summary>Send one canonical form through actual issuer HTTPS and require no cache, cookie or redirect.</summary>
-    private async Task<HttpResponseMessage> SendAsync(string value, string? secret, string caller = Resource, IEnumerable<KeyValuePair<string, string>>? fields = null)
+    private async Task<HttpResponseMessage> SendAsync(string value, string? secret, string caller = Resource, IEnumerable<KeyValuePair<string, string>>? fields = null, HttpClient? transport = null)
     {
-        using var http = Backchannel();
+        using var owned = transport is null ? Backchannel() : null;
+        var http = transport ?? owned!;
         using var request = new HttpRequestMessage(HttpMethod.Post, Path);
         if (secret is not null)
         {

@@ -31,6 +31,7 @@ internal sealed class CapacityMachine
     private const string Revision = "managed_revision_2", Scope = "managed_scope_", Audience = "managed_audience_";
     private const int Lifetime = 300, ResponseFields = 3, MaxBytes = 32_768;
     private readonly ManagedCacheTestContext context;
+    internal ManagedCacheTestContext Context => context;
     private readonly string scopeId;
     private readonly HttpClient[] issuers;
     private readonly TokenValidationParameters validation;
@@ -55,14 +56,7 @@ internal sealed class CapacityMachine
     /// <summary>Use genuine protected registration and scope assignment. Fetch trusted keys before starting the measurement.</summary>
     internal static async Task<CapacityMachine> CreateAsync(ApplicationHttpFixture http, HttpClient primary, HttpClient peer, CancellationToken token)
     {
-        var expiry = http.Now.AddDays(1).ToString(ApplicationEditorRules.ExpiryFormat, CultureInfo.InvariantCulture);
-        var input = JsonSerializer.Serialize(new ApplicationMachineCreate(Client, Display, expiry), JsonSerializerOptions.Web);
-        using var created = await http.CreateAsync(input, machine: true);
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var service = await created.Content.ReadFromJsonAsync<ApplicationCredentialOutput>(cancellationToken: token);
-        Assert.NotNull(service);
-        Assert.Equal(MachineClientRules.Profile, service.Application.Profile);
-        var machine = new ManagedCacheTestContext(http, service.Application.Id, Client, string.Empty, service.ClientSecret);
+        var machine = await RegisterAsync(http, Client, token);
         var scopeId = await ManagedConsentTest.SeedAsync(machine, machine: true);
         using var rejected = await MachineClientProtocol.TokenAsync(peer, Client, ManagedConsentTest.ApiScope, Wrong, token);
         await MachineClientProtocol.RequireErrorAsync(rejected, HttpStatusCode.Unauthorized, Invalid);
@@ -72,6 +66,19 @@ internal sealed class CapacityMachine
         parameters.ValidateIssuerSigningKey = true;
         parameters.ValidAudience = ManagedConsentTest.Resource;
         return new(machine, scopeId, primary, peer, parameters);
+    }
+
+    /// <summary>Use the protected machine creation path for a new independent client without reseeding the catalogue.</summary>
+    internal static async Task<ManagedCacheTestContext> RegisterAsync(ApplicationHttpFixture http, string client, CancellationToken token)
+    {
+        var expiry = http.Now.AddDays(1).ToString(ApplicationEditorRules.ExpiryFormat, CultureInfo.InvariantCulture);
+        var input = JsonSerializer.Serialize(new ApplicationMachineCreate(client, Display, expiry), JsonSerializerOptions.Web);
+        using var created = await http.CreateAsync(input, machine: true);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var service = await created.Content.ReadFromJsonAsync<ApplicationCredentialOutput>(cancellationToken: token);
+        Assert.NotNull(service);
+        Assert.Equal(MachineClientRules.Profile, service.Application.Profile);
+        return new ManagedCacheTestContext(http, service.Application.Id, client, string.Empty, service.ClientSecret);
     }
 
     /// <summary>Submit one Basic-authenticated client credentials request. Reject redirects, cookies and extra token fields.</summary>
