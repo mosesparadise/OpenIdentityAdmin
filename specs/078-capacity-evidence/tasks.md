@@ -18,7 +18,7 @@
 - [x] T008 Implement fixed arrivals and independent warm-up and measurement windows.
 - [x] T009 Account for bounded concurrency, missed starts, cancellation and single-attempt outcomes.
 - [x] T010 Compute per-stream latency, throughput and strict error thresholds.
-- [ ] T011 Collect bounded resource and runtime observations without private request data.
+- [x] T011 Collect bounded resource and runtime observations without private request data.
 
 ## Authenticated traffic · FR-01/03/05/09/10/11, NFR-02/04/05/08
 
