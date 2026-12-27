@@ -175,7 +175,7 @@ The same traffic fixture uses its protected administrator session to provision a
 
 ## Exercise simultaneous requests and recovery
 
-After the individual probes, retain the hosts, session, client and persisted rows. The traffic test runs three stages at one read and one exchange per second with the same two-second warm-up and two-second measurement. Each stage checks actual overlap, four reads, two attempted exchanges per issuer, complete drain and cumulative issuance and audit counts.
+After the individual probes, retain the hosts, session, client and persisted rows. The traffic test runs three stages at one read and one exchange per second with the same two-second warm-up and two-second measurement. The diagnostic driver can admit all eight offers even when earlier responses are outstanding. Each stage checks actual overlap, four reads, two attempted exchanges per issuer, complete drain and cumulative issuance and audit counts.
 
 - `CAPACITY_MIXED` requires successful reads and exchanges.
 - `CAPACITY_OVERLOAD` reserves the primary issuer's 16 permits through its configured global limiter on the token partition. Only its exchanges must return the fixed no-store 429 with no redirect or cookie. Each refusal remains an error in the report. An admission miss on the driver cannot satisfy this check. The other issuer and both browser routes must remain usable.
@@ -190,3 +190,9 @@ The same traffic case registers a second machine for the same resource and provi
 A test-only transaction observer records the monotonic timestamp of the commit carrying the corresponding application audit. Each interval includes the remaining mutation response and concurrent introspections of all three tokens on both issuers. Require the first token inactive, the sibling active until disablement and the control active throughout. All six responses must match within five seconds of each commit with more than five seconds of signed lifetime remaining. Confirm the revoked native ID, retained sibling row, policy state and audit counts from a fresh database scope.
 
 `CAPACITY_WITHDRAWAL` contains elapsed 100 ns ticks and the background read count. This measures online enforcement in a shared test process. Offline signature validation has its own expiry and skew limits.
+
+## Withdraw a directory permission under traffic
+
+Use separate operator and Auditor cookie jars. Sign in the otherwise independent Auditor with a password and authenticator. Warm both browser backend and API pairs by reading the same synthetic directory row as each user. Keep reading applications as the Auditor while the operator submits one reviewed removal of the Auditor role's `users.read` permission through the issuer with fresh MFA.
+
+Measure from the matching grant removal commit through both exact no-store 403 responses and both successful operator reads. Require all four observations within five seconds. Check the reviewed permission, role, actor, authority revision, audit and persisted grant independently. Repeat the two denials and two successes after drain. Reject ticket or source session replacement, new token exchanges, expiration or any lost catalogue read. `CAPACITY_PERMISSION` contains only elapsed ticks and the number of successful background reads.

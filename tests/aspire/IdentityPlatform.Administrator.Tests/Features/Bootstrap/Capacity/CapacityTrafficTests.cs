@@ -23,7 +23,8 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
     private const string Mixed = "CAPACITY_MIXED ", Overload = "CAPACITY_OVERLOAD ", Recovery = "CAPACITY_RECOVERY ";
     private const string TokenPath = "/connect/token";
     private const int Concurrency = 16, Primary = 0;
-    private const int PhaseSeconds = 2, Limit = 4;
+    private const int PhaseSeconds = 2, Phases = 2, Streams = 2;
+    private const int MaximumOffers = Phases * PhaseSeconds * Streams;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     /// <summary>Use genuine password, MFA, cookie and API credential validation with cookie-only timed reads and separate machine authentication.</summary>
@@ -42,6 +43,7 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
         using var endpoint = new BrowserHttpsEndpoint(ipAddress: true);
         await using var client = await environment.StartPeerAsync(endpoint, api.Address);
         using var peer = ApplicationHttpFixture.Client(endpoint.Address, cookies);
+        peer.DefaultRequestHeaders.Host = profile.ClientUri.Authority;
         await RequireAnonymousAsync(profile.ClientUri, token);
         await RequireAnonymousAsync(endpoint.Address, token);
         var requests = environment.TokenRequests;
@@ -50,6 +52,7 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
         await MeasureAsync(journey.Lease, Marker, new(PhaseSeconds, PhaseSeconds, 1, 0), catalogue.ReadAsync, token);
         Assert.Equal(requests, environment.TokenRequests);
         await ExchangesAsync(provider, http, catalogue, token);
+        await CapacityPermission.CheckAsync(http, peer, commits, output, token);
     }
 
     /// <summary>Use two independently hosted issuers sharing the original identity, signing keys and persistent authority.</summary>
@@ -139,7 +142,7 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
         var db = owner.ServiceProvider.GetRequiredService<PlatformDbContext>();
         await db.Database.OpenConnectionAsync(token);
         var probe = new CapacityStorageProbe(db.Database.GetDbConnection(), db.Database.IsNpgsql());
-        var driver = new CapacityDriver(schedule, TimeProvider.System, Limit, Timeout);
+        var driver = new CapacityDriver(schedule, TimeProvider.System, MaximumOffers, Timeout);
         var (run, resources) = await CapacityResources.ObserveAsync(() => driver.RunAsync(operation, token), probe.ReadAsync, token);
         await run.Cleanup.WaitAsync(Timeout, token);
         var report = CapacityReport.From(run);

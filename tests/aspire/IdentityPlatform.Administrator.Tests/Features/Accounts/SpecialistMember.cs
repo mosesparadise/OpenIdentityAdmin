@@ -22,7 +22,7 @@ internal sealed class SpecialistMember(HttpClient browser, string userId) : IDis
     internal string Id => userId;
 
     /// <summary>Authenticates an eligible member using their own native password and factor, independently of the operator session.</summary>
-    internal static async Task<SpecialistMember> CreateAsync(ApplicationHttpFixture test, string role = GrantCases.Auditor)
+    internal static async Task<SpecialistMember> CreateAsync(ApplicationHttpFixture test, string role = GrantCases.Auditor, CookieContainer? sharedCookies = null)
     {
         var actor = test.Environment.Issuer.Account;
         var id = await GovernanceAccounts.AddAsync(actor, platformMember: false);
@@ -31,7 +31,7 @@ internal sealed class SpecialistMember(HttpClient browser, string userId) : IDis
         var token = TestContext.Current.CancellationToken;
         var username = await db.Users.Where(user => user.Id == id).Select(user => user.UserName).SingleAsync(token);
         await MembershipAsync(db, id, role, present: true);
-        var cookies = new CookieContainer();
+        var cookies = sharedCookies ?? new CookieContainer();
         var browser = ApplicationHttpFixture.Client(test.Environment.Profile.ClientUri, cookies);
         try
         {
