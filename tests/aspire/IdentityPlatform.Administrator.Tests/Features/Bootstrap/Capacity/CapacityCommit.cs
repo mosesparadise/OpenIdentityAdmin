@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Data.Common;
 using System.Diagnostics;
+using IdentityPlatform.Administrator.Tests.Features.Accounts;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -18,7 +19,7 @@ internal sealed class CapacityCommit : DbTransactionInterceptor
     internal void Register(IServiceCollection services) =>
         services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(this));
 
-    /// <summary>Record one monotonic observation per synthetic application transition and reject duplicates.</summary>
+    /// <summary>Record one monotonic observation per synthetic authority transition and reject duplicates.</summary>
     public override Task TransactionCommittedAsync(DbTransaction transaction, TransactionEndEventData eventData,
         CancellationToken cancellationToken = default)
     {
@@ -27,7 +28,7 @@ internal sealed class CapacityCommit : DbTransactionInterceptor
         {
             foreach (var row in database.ChangeTracker.Entries<SecurityAuditIntent>())
             {
-                if (row.Entity.Event is Revocation or Disable && row.Entity.TargetId is { } target)
+                if (row.Entity.Event is Revocation or Disable or GovernedRoleEvidence.Removed && row.Entity.TargetId is { } target)
                 {
                     Assert.True(timestamps.TryAdd((target, row.Entity.Event), timestamp));
                 }

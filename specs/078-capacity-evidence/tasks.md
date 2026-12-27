@@ -26,7 +26,7 @@
 - [x] T013 Exercise native client-credentials token exchanges and verify issued authority.
 - [x] T014 Exercise simultaneous traffic, overload and recovery without obscuring capacity denials.
 - [x] T015 Measure committed disablement and revocation across warm peers with an unaffected control.
-- [ ] T016 Check current permissions after a committed change under concurrent reads.
+- [x] T016 Check current permissions after a committed change under concurrent reads.
 - [ ] T017 Exercise authentication concurrency and replay safeguards under background traffic.
 
 ## Operational evidence · FR-17/18, NFR-02/03/04/05/07/08/11
