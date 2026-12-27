@@ -2,7 +2,7 @@
 
 ## Next — M09-C performance and capacity evidence
 
-[Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 17 of 20 engineering items complete.
+[Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 18 of 20 engineering items complete.
 
 The two-node protected request budget falls short of the proposed exchange demand. Keep admission and revocation controls enabled. Reference capacity and monthly monitoring evidence remain open.
 
@@ -1155,7 +1155,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | NFR-04 latency/error targets | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) recorded. Published full-system runs remain open. |
 | NFR-05 five-second enforcement | M02-D, M06-C, M09-C | Two-instance checks cover application reads and [subject withdrawal at UserInfo](../specs/052-subject-revocation/verification.md) on both providers. Other APIs and reference-load acceptance remain open. |
 | NFR-06 RPO/RTO | M01-B/E, M09-B | [Timed native restore and reconciliation drills](../specs/077-release-packaging/verification.md) cover isolated copies. Production objectives remain unverified. |
-| NFR-07 availability | M09-B/C/E | Deployment/operating evidence required |
+| NFR-07 availability | M09-B/C/E | [Monthly budget and gap controls](../specs/078-capacity-evidence/quickstart.md#account-for-monthly-service-availability) available. Deployment and monitoring evidence required. |
 | NFR-08 no secret leakage | Every feature, M02, M04-C/E, M09-D/E/F | Scoped evidence exists |
 | NFR-09 usability/accessibility | Every UI, M09-A | Partial. Workspace, sign-in and application creation have keyboard and browser checks. The [timing exercise](../specs/074-application-readiness/timing.md) awaits trained participants and qualified accessibility review remains open. |
 | NFR-10 retention | M08-A/B, M09-E | Partial. Audit dry run delivered. Deployment policy approval, legal holds, enforcement and operational log retention remain open. |
