@@ -2,7 +2,7 @@
 
 ## Next — M09-D assurance and conformance evidence
 
-[Engineering tasks](../specs/079-assurance-evidence/tasks.md) · [Worklist](../specs/079-assurance-evidence/quickstart.md) · [Verification](../specs/079-assurance-evidence/verification.md) · 7 of 20 engineering items complete.
+[Engineering tasks](../specs/079-assurance-evidence/tasks.md) · [Worklist](../specs/079-assurance-evidence/quickstart.md) · [Verification](../specs/079-assurance-evidence/verification.md) · 8 of 20 engineering items complete.
 
 Map applicable ASVS 5.0.0 Level 3 controls to evidence and regressions. Prepare versioned Config OP evidence and track Basic OP compatibility under [A-001](amendments/A-001-certification-sequencing.md). Preserve mandatory PKCE. Independent assessment, official certification and release approval remain open.
 
