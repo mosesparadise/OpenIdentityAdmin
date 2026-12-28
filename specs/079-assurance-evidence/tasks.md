@@ -3,7 +3,7 @@
 ## Review worklist · FR-25, NFR-01/08/13
 
 - [x] T001 Generate a validated offline ASVS worklist with assignment, evidence and decision gaps.
-- [ ] T002 Check review procedures against the pinned inventory, source files and regression identifiers.
+- [x] T002 Check review procedures against the pinned inventory, source files and regression identifiers.
 
 ## Control evidence and regression coverage · FR-21/25, NFR-01/08/13
 
