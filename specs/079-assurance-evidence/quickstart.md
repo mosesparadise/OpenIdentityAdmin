@@ -34,3 +34,15 @@ Use the [V6 procedures](../../docs/assurance/reviews/T006.md) with the 2025 guid
 | V6.8 | [C §3.4](https://pages.nist.gov/800-63-4/sp800-63c.html#federated-identifier), [§3.8.1](https://pages.nist.gov/800-63-4/sp800-63c.html#account-linking), [§3.13.2](https://pages.nist.gov/800-63-4/sp800-63c.html#signed-assertion) | Reconcile issuer and subject binding, signed assertion validation, link approval, provider trust and assurance fallback. |
 
 The approved administrator target is AAL2-oriented. Determining actual AAL and FAL requires the complete configuration, identity proofing, trust relationships and independent assessment.
+
+## Session lifetime comparison
+
+Compare [V7](../../docs/assurance/reviews/T007.md) with the [approved lifetimes](../../docs/approved-v0.2/03-protocol-security.md), NIST SP 800-63B-4 [§2.2.3](https://pages.nist.gov/800-63-4/sp800-63b.html#aal2reauth), [§5.1](https://pages.nist.gov/800-63-4/sp800-63b.html#bindings) and [§5.2](https://pages.nist.gov/800-63-4/sp800-63b.html#sessionreauthn).
+
+| Boundary | Observed in source | Verify at deployment |
+| --- | --- | --- |
+| Administrator issuer | [AdministratorPolicy](../../src/core/IdentityPlatform.Core/Features/Identity/Authentication/AdministratorPolicy.cs) sets idle to 30 minutes, absolute to eight hours and live sessions to eight. Both timeouts fall within the NIST AAL2 recommendations of one hour idle and 24 hours overall. | Review risk rationale, reauthentication, admission at capacity and time synchronization. |
+| Ordinary issuer | [OrdinarySessionPolicy](../../src/persistence/IdentityPlatform.Infrastructure/Features/Users/OrdinarySessionPolicy.cs) specifies a 900-second lifetime and 30 random bytes per handle. | Review parallel session limits and activity semantics independently of administrator settings. |
+| Admin BFF | [SessionHandle](../../src/backend/IdentityPlatform.Admin.Bff/Features/Sessions/SessionHandle.cs) generates 32 random bytes. Local logout can complete while issuer logout is pending. | Exercise timeout and termination in each store and verify the relying party requires renewed authentication when due. |
+
+Review session listing and termination independently of grant revocation. The presence of a grant-management screen does not establish that users can inspect or terminate their active sessions.
