@@ -16,7 +16,7 @@
 - [x] T009 Trace self-contained token issuance and validation across V9.
 - [x] T010 Trace client, resource server and issuer obligations across V10 with OAuth and OIDC references.
 - [x] T011 Trace key custody, cryptographic use and transport across V11 and V12.
-- [ ] T012 Trace configuration, secrets and data protection across V13 and V14.
+- [x] T012 Trace configuration, secrets and data protection across V13 and V14.
 - [ ] T013 Trace architecture, logging, failure behavior and conditional communications across V15–V17.
 
 ## Independent review · FR-21/25, NFR-01/08/13
