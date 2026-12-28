@@ -245,3 +245,32 @@ python3 -m scripts.capacity.compare --revision "$REVISION" \
 ```
 
 Exit 2 rejects mismatched, incomplete or malformed observations. Exit 0 means the diagnostic reports are consistent. A valid comparison can show slow responses, work finishing during drain and deliberate service failures. Keep the original exports, including unsuccessful attempts. The comparison checks the short two-offer phases, provider-specific counter shapes, exact expected throttles, concurrent reads and withdrawal bounds. It retains phase 0 warm-up and phase 1 measurement separately, with stream 0 management and stream 1 exchange. Times are 100 ns ticks. The output cannot establish reference load, deployment provenance or monthly availability.
+
+## Rehearse both engines and retain the evidence
+
+Use a clean checkout and the private worker configured for the dataset exercise, including trusted loopback HTTPS. Build the administrator tests with the pinned SDK. Run the small dataset, authenticated traffic and replay cases together on each engine. Keep the three leases separate and store the original results outside the checkout.
+
+```sh
+set -eu
+umask 077
+unset IDENTITY_CAPACITY_DATASET
+project=tests/aspire/IdentityPlatform.Administrator.Tests
+revision=$(git rev-parse HEAD)
+evidence=$(mktemp -d)
+dotnet restore "$project" --locked-mode
+dotnet build "$project" --no-restore
+for provider in PostgreSql SqlServer
+do
+  dotnet test --project "$project" --no-build --no-restore --parallel none \
+    --filter "(FullyQualifiedName~CapacityDatasetTests|FullyQualifiedName~CapacityTrafficTests|FullyQualifiedName~CapacityReplayTests)&Provider=$provider" \
+    --report-trx --report-trx-filename Administrator.trx --results-directory "$evidence/$provider"
+done
+python3 scripts/test_capacity_rehearsal.py
+python3 -m scripts.capacity.rehearse local --revision "$revision" \
+  --postgres "$evidence/PostgreSql/Administrator.trx" \
+  --sql-server "$evidence/SqlServer/Administrator.trx" --output "$evidence/summary"
+```
+
+The [extractor](../../scripts/capacity/rehearse.py) requires a fresh output directory and one complete TRX file per provider, each at most 16 MiB. It checks the expected test names, pass counters and execution identities. Each marker must occur once in the owning test's standard output. Record the receipt and export digests in `comparison.json` with the private run record. Retain the two provider JSON exports to repeat the comparison. A local revision is an operator declaration. A digest alone cannot establish who produced a result.
+
+In full CI each provider runs the entire Bootstrap inventory. After the coverage identity check, the provider job records the original TRX and sanitized export digests alongside its build identity. The coverage job rechecks both files against the same commit, run and attempt after download. Repeat the entire workflow if an attempt must be replaced. Inspect `capacity/` in `foundation-coverage` within seven days. Keep raw test evidence restricted. See the [paired findings](findings.md) for the limits of these results.
