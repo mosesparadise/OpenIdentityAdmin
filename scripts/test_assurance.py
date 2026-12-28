@@ -24,7 +24,7 @@ def clean_result(result):
     return result.wasSuccessful() and result.testsRun > 0 and not result.skipped and not result.expectedFailures
 
 
-class AssuranceTests(unittest.TestCase):
+class RegisterFixture(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -73,6 +73,8 @@ class AssuranceTests(unittest.TestCase):
             row['applicability'] = 'not_applicable'
         return row
 
+
+class AssuranceTests(RegisterFixture):
     def test_real_baseline_is_pending_and_unchanged(self):
         self.assertEqual({'not_assessed': 345}, dict(validate(ROOT, TODAY)))
 

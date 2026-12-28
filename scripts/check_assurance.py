@@ -3,6 +3,7 @@ import collections
 import csv
 from datetime import date
 import hashlib
+import io
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -57,8 +58,12 @@ def read_json(path):
 
 
 def read_csv(path, fields, allow_blank_lines=False):
+    return parse_csv(path.read_bytes(), fields, allow_blank_lines)
+
+
+def parse_csv(data, fields, allow_blank_lines=False):
     try:
-        with path.open(encoding='utf-8', newline='') as stream:
+        with io.StringIO(data.decode('utf-8'), newline='') as stream:
             reader = csv.reader(stream, strict=True)
             require(next(reader, None) == fields, 'CSV header mismatch')
             result = []
@@ -100,7 +105,8 @@ def calendar(value, label):
         raise ValueError(label + ' invalid date') from exc
 
 
-def validate(root=ROOT, today=None):
+def snapshot(root=ROOT, today=None):
+    """Return the checked register, catalogue and roles together so callers never reread unchecked rows."""
     today = today or date.today()
     root = Path(root)
     manifest = read_json(root / BASE / 'catalogue.json')
@@ -108,9 +114,10 @@ def validate(root=ROOT, today=None):
         require(type(manifest.get(key)) is type(expected) and manifest[key] == expected, 'catalogue ' + key)
     require(calendar(manifest.get('acquired_on', ''), 'catalogue acquired_on') <= today, 'catalogue acquired_on future')
     source_path = local_file(root, PIN['path'], 'catalogue path')
-    require(hashlib.sha256(source_path.read_bytes()).hexdigest() == PIN['sha256'], 'source digest mismatch')
+    data = source_path.read_bytes()
+    require(hashlib.sha256(data).hexdigest() == PIN['sha256'], 'source digest mismatch')
     # The immutable upstream release includes a trailing blank line.
-    source = read_csv(source_path, SOURCE_FIELDS, allow_blank_lines=True)
+    source = parse_csv(data, SOURCE_FIELDS, allow_blank_lines=True)
     official = {row['req_id']: row for row in source}
     require(len(source) == len(official) == PIN['row_count'], 'source inventory')
     require(len({row['chapter_id'] for row in source}) == PIN['chapter_count'], 'source chapters')
@@ -141,7 +148,6 @@ def validate(root=ROOT, today=None):
     require(bool(requirements) and bool(tasks), 'requirement/task inventory empty')
     rows = read_csv(root / BASE / 'controls.csv', FIELDS)
     seen = set()
-    results = collections.Counter()
     for number, row in enumerate(rows, 2):
         label = f'control row {number}: '
         sid = row['source_id']
@@ -186,9 +192,13 @@ def validate(root=ROOT, today=None):
                 require(not row['exception_expiry'], label + 'exclusion expiry must be empty')
         else:
             require(not any(row[field] for field in ['exception_approver', 'exception_reason', 'exception_expiry']), label + 'stale exception metadata')
-        results[result] += 1
     require(seen == set(official), 'control inventory incomplete')
-    return results
+    return rows, official, roles
+
+
+def validate(root=ROOT, today=None):
+    rows, _, _ = snapshot(root, today)
+    return collections.Counter(row['result'] for row in rows)
 
 
 def main():
