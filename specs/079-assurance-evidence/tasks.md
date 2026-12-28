@@ -15,7 +15,7 @@
 - [x] T008 Trace permission, object and administrative access enforcement across V8.
 - [x] T009 Trace self-contained token issuance and validation across V9.
 - [x] T010 Trace client, resource server and issuer obligations across V10 with OAuth and OIDC references.
-- [ ] T011 Trace key custody, cryptographic use and transport across V11 and V12.
+- [x] T011 Trace key custody, cryptographic use and transport across V11 and V12.
 - [ ] T012 Trace configuration, secrets and data protection across V13 and V14.
 - [ ] T013 Trace architecture, logging, failure behavior and conditional communications across V15–V17.
 
