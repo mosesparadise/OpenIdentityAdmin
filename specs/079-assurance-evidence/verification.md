@@ -7,3 +7,11 @@ Candidate source references and internal checks remain distinct from independent
 - T001 · FR-25, NFR-01/08/13. Reviewed routing, privacy and catalogue consistency. Parsed the same bytes checked against the pinned digest. Ran the four Python commands in the quickstart (27 register and nine worklist tests), seven Config OP controls and eight CI scope tests. All passed. The 345 controls include 12 populated pilot rows. All decisions and results remain open. No runtime, provider or browser behavior changed.
 
 - T002 · FR-21/25, NFR-01/08/13. Reviewed source attribution, ordering and xUnit declaration limits. Required explicit scope evidence for source-free checks and rejected ambiguous or disabled references, including multiline literals. Both quickstart check suites and both reports ran locally along with Config OP and CI scope controls (63 tests passed). Synthetic fixtures exercise a chapter pair. No real chapter was counted in advance.
+
+### V1–V17 evidence baseline
+
+For each chapter review, compare every named file with its tracked contents in [the full verification run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/52367309991/attempts/2) at `0cfde605`. The first attempt returned 503 in the PostgreSQL/WebKit account membership journey. All 155 jobs passed in a fresh second attempt on the same commit, including both databases, browser checks, coverage and final acceptance. The cause of the first failure remains undetermined. The workflow result supplies context only. It does not establish that an individual assertion verifies an ASVS requirement. Retain candidate-specific test records and independent review before making that determination.
+
+Reproduce chapter checks with the [quickstart](quickstart.md), `python3 scripts/test_config_op.py`, `python3 scripts/test_ci_scope.py` and `git diff 0cfde605 -- <referenced paths>`.
+
+- T003 · FR-21/25, NFR-01/08/13. [Review procedures](../../docs/assurance/reviews/T003.md) · 43 controls. 15 candidate methods. 27 files unchanged from the full run. Distinguished JSON serialization from HTML substitution. Kept separate approvals, resource disposal and human timing as manual checks. The quickstart checks and local Config OP and CI scope controls passed (63 tests).
