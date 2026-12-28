@@ -15,3 +15,5 @@ For each chapter review, compare every named file with its tracked contents in [
 Reproduce chapter checks with the [quickstart](quickstart.md), `python3 scripts/test_config_op.py`, `python3 scripts/test_ci_scope.py` and `git diff 0cfde605 -- <referenced paths>`.
 
 - T003 · FR-21/25, NFR-01/08/13. [Review procedures](../../docs/assurance/reviews/T003.md) · 43 controls. 15 candidate methods. 27 files unchanged from the full run. Distinguished JSON serialization from HTML substitution. Kept separate approvals, resource disposal and human timing as manual checks. The quickstart checks and local Config OP and CI scope controls passed (63 tests).
+
+- T004 · FR-21/25, NFR-01/08/13. [Review procedures](../../docs/assurance/reviews/T004.md) · 31 controls. 5 candidate methods. 16 files unchanged from the full run. The issuer sets a per-response script nonce. Verify effective CSP reporting and opener isolation at deployment. Kept embedding checks manual where tests only inspect viewer routes. The quickstart checks and local Config OP and CI scope controls passed (63 tests).

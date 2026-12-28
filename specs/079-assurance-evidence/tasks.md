@@ -8,7 +8,7 @@
 ## Control evidence and regression coverage · FR-21/25, NFR-01/08/13
 
 - [x] T003 Trace encoding, input validation and business invariants across V1 and V2.
-- [ ] T004 Trace browser protection, cookies and origin controls across V3.
+- [x] T004 Trace browser protection, cookies and origin controls across V3.
 - [ ] T005 Trace API and file boundaries across V4 and V5.
 - [ ] T006 Trace authentication, authenticator lifecycle and recovery across V6 with NIST references.
 - [ ] T007 Trace session creation, renewal and termination across V7.
