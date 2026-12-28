@@ -10,7 +10,7 @@
 - [x] T003 Trace encoding, input validation and business invariants across V1 and V2.
 - [x] T004 Trace browser protection, cookies and origin controls across V3.
 - [x] T005 Trace API and file boundaries across V4 and V5.
-- [ ] T006 Trace authentication, authenticator lifecycle and recovery across V6 with NIST references.
+- [x] T006 Trace authentication, authenticator lifecycle and recovery across V6 with NIST references.
 - [ ] T007 Trace session creation, renewal and termination across V7.
 - [ ] T008 Trace permission, object and administrative access enforcement across V8.
 - [ ] T009 Trace self-contained token issuance and validation across V9.
