@@ -74,3 +74,11 @@ The [loopback audit client](../../src/persistence/IdentityPlatform.Infrastructur
 For [V13 and V14](../../docs/assurance/reviews/T012.md), compare [session cleanup](../../src/persistence/IdentityPlatform.Infrastructure/Features/Sessions/Browser/BrowserSessionCleanup.cs) with [audit retention planning](../../docs/operations/audit-retention.md). The cleanup path selects expired browser dependencies for bounded deletion. The retention report is a read-only estimate. Its default 365-day horizon cannot authorize deletion or establish compliance with a hold. Record actual scheduling, disposal, backup treatment and access restrictions per data class in the protected deployment record.
 
 Review [protected document access](../../src/backend/IdentityPlatform.Admin.Bff/Features/Documentation/ProtectedDocumentEndpoint.cs) for both viewers and the contract bytes. Check monitoring separately. Confirm actual audience restrictions and caching at every reverse proxy.
+
+## Component and event review
+
+Use [V15–V17](../../docs/assurance/reviews/T013.md) with the [dependency policy](../../docs/engineering/supply-chain.md), [audit investigation](../../docs/operations/audit-investigation.md) and [delivery procedure](../../docs/operations/audit-delivery.md). Compare direct and transitive packages with the release inventory and the remediation schedule in force for that release. Check version provenance and risk classification independently of license approval.
+
+Follow a synthetic event from source through projection, restricted storage, delivery and independent ingestion. Match timestamp, operation, result, actor and correlation fields across both journals. The [projection](../../src/persistence/IdentityPlatform.Infrastructure/Features/AuditDelivery/AuditProjection.cs) represents platform time from Unix seconds and session time with a zero offset. Clock synchronization and alert response still require operational evidence. Verify missing event classes and denied actions explicitly. A successfully delivered event cannot establish completeness.
+
+Determine whether any deployed service or integration implements TURN, media handling or signaling. Refer each V17 control to its assigned reviewers with that inventory, even if the candidate includes no such endpoints.
