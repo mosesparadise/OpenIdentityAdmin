@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.Net;
+using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
+using IdentityPlatform.AuthServer.Features.Issuer.Credentials;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 
@@ -21,7 +24,9 @@ internal static class ManagedDiscovery
     private const string KeyId = "kid", Modulus = "n", Exponent = "e";
     private const string DirectorySetting = "IDENTITY_CONFIG_OP_DIRECTORY", Solution = "IdentityPlatform.slnx";
     private const string Script = "scripts/config_op.py", Python = "python3";
-    private const int DeadlineSeconds = 170;
+    private const string ExpectedCommit = "IDENTITY_CONFIG_OP_COMMIT", ReceiptSuffix = ".json";
+    private const string EvidenceFormat = "IdentityConfigOp {0} {1} {2}", VersionSeparator = "+";
+    private const int DeadlineSeconds = 210;
     private static readonly string[] Private = ["d", "p", "q", "dp", "dq", "qi", "oth", "k"];
     private static readonly string[] Supported = ["aud", "exp", "iat", "iss", "sub", "auth_time", "nonce", "at_hash", "sid", "amr", "email", "email_verified"];
     private static readonly Dictionary<string, string> Endpoints = new()
@@ -135,10 +140,15 @@ internal static class ManagedDiscovery
     /// <summary>On the isolated conformance runner only, hold the disposable TLS issuer open during the pinned plan.</summary>
     internal static async Task RunConfigPlanAsync(HttpClient client, string provider)
     {
-        if (Environment.GetEnvironmentVariable(DirectorySetting) is null)
+        if (Environment.GetEnvironmentVariable(DirectorySetting) is not { } directory)
         {
             return;
         }
+        var commit = Environment.GetEnvironmentVariable(ExpectedCommit);
+        Assert.False(string.IsNullOrWhiteSpace(commit));
+        var version = typeof(IssuerCredentials).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+        Assert.NotNull(version);
+        Assert.EndsWith(VersionSeparator + commit, version.InformationalVersion, StringComparison.Ordinal);
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName, Solution)))
         {
@@ -155,6 +165,9 @@ internal static class ManagedDiscovery
         {
             await process.WaitForExitAsync(deadline.Token);
             Assert.Equal(0, process.ExitCode);
+            var receipt = await File.ReadAllBytesAsync(Path.Combine(directory, provider + ReceiptSuffix), deadline.Token);
+            var digest = Convert.ToHexStringLower(SHA256.HashData(receipt));
+            TestContext.Current.TestOutputHelper?.WriteLine(EvidenceFormat, provider, commit, digest);
         }
         finally
         {

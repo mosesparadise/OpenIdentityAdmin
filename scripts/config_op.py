@@ -1,19 +1,34 @@
 """Run the private Config OP plan against both disposable managed HTTPS fixtures."""
+import hashlib
 import http.client
 import json
 import os
 from pathlib import Path
 import re
+import secrets
+import signal
 import ssl
 import subprocess
 import sys
 import tempfile
 import time
 from urllib.parse import urlencode
+from uuid import UUID
+
+if __package__:
+    from .assurance import observations, private
+else:
+    from assurance import observations, private
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = 'tests/aspire/IdentityPlatform.Administrator.Tests'
 METHOD = 'Given_ManagedIssuer_When_Discovered_Then_OnlyEnabledCapabilitiesArePublished'
+ASSEMBLY = 'IdentityPlatform.Administrator.Tests'
+TARGET = ASSEMBLY + '.Features.ManagedApplications.ManagedInteroperabilityTests.' + METHOD
+REPORT = 'discovery.trx'
+INVOCATION = 'IDENTITY_CONFIG_OP_INVOCATION'
+CANDIDATE = 'IDENTITY_CONFIG_OP_COMMIT'
+OUTPUT = 'CONFIG_OP_OUTPUT_DIRECTORY'
 PLAN = 'oidcc-config-certification-test-plan'
 MODULE = 'oidcc-discovery-endpoint-verification'
 VARIANT = {'server_metadata': 'discovery', 'client_registration': 'static_client'}
@@ -162,46 +177,128 @@ def check_container():
     require(state.strip() == IMAGE + ' true')
 
 
+def candidate():
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, timeout=15).strip()
+    require(not subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, timeout=15))
+    return private.hexadecimal(commit, 40)
+
+
 def record(provider, issuer):
     require(provider in PROVIDERS)
+    directory = Path(os.environ[RUN_DIRECTORY])
+    invocation = private.hexadecimal(os.environ[INVOCATION], 32)
+    commit = candidate()
+    require(os.environ[CANDIDATE] == commit)
     check_container()
     evidence = run_plan(issuer)
-    with (Path(os.environ[RUN_DIRECTORY]) / (provider + '.json')).open('x') as stream:
-        json.dump(evidence, stream)
+    require(candidate() == commit)
+    evidence.update(provider=provider, commit=commit, invocation=invocation)
+    with (directory / (provider + '.json')).open('x') as stream:
+        stream.write(canonical(evidence))
 
 
-def receipts(directory):
-    """Refuse missing providers and reused execution identifiers."""
-    results = {}
-    for provider in PROVIDERS:
-        evidence = json.loads((Path(directory) / (provider + '.json')).read_text(), object_pairs_hook=unique)
-        require(set(evidence) == {'planId', 'testId', 'issuer', 'informational'})
-        require(type(evidence['informational']) is int and evidence['informational'] >= 0)
-        check_issuer(evidence['issuer'])
-        for field in ('planId', 'testId'):
-            identifier(evidence[field])
-            require(all(previous[field] != evidence[field] for previous in results.values()))
-        results[provider] = evidence
-    return results
+def canonical(record):
+    return json.dumps(record, sort_keys=True, separators=(',', ':'))
+
+
+def guid(value):
+    parsed = UUID(value)
+    require(parsed.int and str(parsed) == value)
+    return value
+
+
+def marker(row, evidence):
+    output = observations.one(observations.one(row, 'Output'), 'StdOut')
+    lines = [line.strip() for line in (output.text or '').splitlines() if 'IdentityConfigOp' in line]
+    digest = hashlib.sha256(canonical(evidence).encode()).hexdigest()
+    require(lines == ['IdentityConfigOp ' + evidence['provider'] + ' ' + evidence['commit'] + ' ' + digest])
+
+
+def executions(data, runs):
+    """Check exactly two passing MTP results and bind each provider to its execution."""
+    root = observations.parse(data)
+    observed = observations.observe(root, {TARGET: ASSEMBLY})
+    cases = {TARGET + f'(provider: "{provider}")': provider for provider in PROVIDERS}
+    rows = observations.one(root, 'Results')
+    require(len(rows) == len(observed) == len(cases) and {name for _, name in observed} == cases.keys())
+    ids = {}
+    for row in rows:
+        provider = cases[row.attrib['testName']]
+        marker(row, runs[provider])
+        ids[provider] = guid(row.attrib['executionId'])
+    return {'sha256': hashlib.sha256(data).hexdigest(), 'runId': guid(root.attrib['id']), 'executions': ids}
+
+
+def check_run(evidence, provider, commit, invocation):
+    private.exact(evidence, 'planId testId issuer informational provider commit invocation')
+    require(evidence['provider'] == provider and provider in PROVIDERS)
+    require(evidence['commit'] == private.hexadecimal(commit, 40))
+    require(evidence['invocation'] == private.hexadecimal(invocation, 32))
+    require(type(evidence['informational']) is int and 0 <= evidence['informational'] <= LIMIT)
+    check_issuer(evidence['issuer'])
+    identifier(evidence['planId'])
+    identifier(evidence['testId'])
+
+
+def check_runs(runs, commit, invocation):
+    require(isinstance(runs, dict) and runs.keys() == set(PROVIDERS))
+    for provider, evidence in runs.items():
+        check_run(evidence, provider, commit, invocation)
+    for field in ('planId', 'testId'):
+        require(len({run[field] for run in runs.values()}) == len(PROVIDERS))
+
+
+def receipts(directory, commit, invocation, data):
+    results = {p: private.read(directory / (p + '.json')) for p in PROVIDERS}
+    check_runs(results, commit, invocation)
+    return dict(schema=1, commit=commit, invocation=invocation, suite=VERSION, reviewedSource=REVISION,
+                image=IMAGE, plan=PLAN, module=MODULE, variant=VARIANT, runs=results, native=executions(data, results))
+
+
+def run_native(directory, env):
+    command = ['dotnet', 'test', '--project', PROJECT, '--no-restore', '--parallel', 'none',
+               '--filter-method', TARGET, '--report-trx', '--report-trx-filename', REPORT,
+               '--results-directory', str(directory), '--pre-enumerate-theories', 'on']
+    with subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as process:
+        try:
+            require(process.wait(timeout=900) == 0)
+        finally:
+            for action in (signal.SIGTERM, signal.SIGKILL):
+                try:
+                    os.killpg(process.pid, action)
+                except ProcessLookupError:
+                    break
+                if action == signal.SIGTERM:
+                    time.sleep(2)
 
 
 def execute():
-    """Run both provider cases in one invocation. Never accept stale receipts or an empty test selection."""
+    """Emit only after both fresh receipts and both native cases agree on a clean checkout."""
+    destination = Path(os.environ[OUTPUT]).absolute()
+    require(destination.resolve() == destination and not destination.is_relative_to(ROOT))
+    require(destination.parent.is_dir() and not destination.exists())
     check_container()
-    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    require(not subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT))
-    with tempfile.TemporaryDirectory() as directory:
-        env = {**os.environ, RUN_DIRECTORY: directory}
-        subprocess.run(['dotnet', 'test', '--project', PROJECT, '--no-restore', '--parallel', 'none',
-                        '--filter-method', '*ManagedInteroperabilityTests.' + METHOD], cwd=ROOT, env=env,
-                       check=True, timeout=900, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        results = receipts(directory)
+    commit, invocation = candidate(), secrets.token_hex(16)
+    with tempfile.TemporaryDirectory() as temp:
+        directory = Path(temp)
+        env = {**os.environ, RUN_DIRECTORY: temp, CANDIDATE: commit, INVOCATION: invocation,
+               'IDENTITY_TEST_ARTIFACTS': temp, 'DOTNET_ENVIRONMENT': 'Development'}
+        run_native(directory, env)
+        data = private.read_bytes(directory / REPORT)
+        evidence = receipts(directory, commit, invocation, data)
         check_container()
-        print(json.dumps(dict(commit=commit, suite=VERSION, reviewedSource=REVISION, image=IMAGE,
-                              plan=PLAN, module=MODULE, variant=VARIANT, runs=results)))
+        require(candidate() == commit)
+        destination.mkdir(mode=0o700)
+        with (destination / REPORT).open('xb') as stream:
+            stream.write(data)
+        with (destination / 'receipt.json').open('x') as stream:
+            json.dump(evidence, stream)
+        print('Private Config OP receipt and native report saved.')
 
 
 if __name__ == '__main__':
+    os.umask(0o077)
     try:
         if len(sys.argv) == 1:
             execute()

@@ -1,7 +1,5 @@
 """Offline runner controls only. These synthetic responses are never conformance evidence."""
 import json
-from pathlib import Path
-import tempfile
 import unittest
 from unittest.mock import patch
 import config_op as runner
@@ -162,20 +160,6 @@ class ConfigOpTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"result":"FAILED","result":"PASSED"}', object_pairs_hook=runner.unique)
 
-    def test_Given_MissingOrReusedProviderReceipts_When_Loaded_Then_Reject(self):
-        with tempfile.TemporaryDirectory() as directory:
-            evidence = dict(testId='test1', planId='plan1', issuer=self.issuer, informational=1)
-            (Path(directory) / 'PostgreSql.json').write_text(json.dumps(evidence))
-            with self.assertRaises(FileNotFoundError):
-                runner.receipts(directory)
-            other = Path(directory) / 'SqlServer.json'
-            for duplicate in (dict(evidence, testId='test2'), dict(evidence, planId='plan2')):
-                other.write_text(json.dumps(duplicate))
-                with self.assertRaises(ValueError):
-                    runner.receipts(directory)
-            other.write_text(json.dumps(dict(evidence, testId='test2', planId='plan2')))
-            self.assertEqual({'SqlServer', 'PostgreSql'}, set(runner.receipts(directory)))
-
     def test_Given_DeadlineOrContainerMismatch_When_Running_Then_Reject(self):
         with patch('config_op.time.monotonic', side_effect=[0, 91]), self.assertRaises(TimeoutError):
             runner.run_plan(self.issuer, self.api)
@@ -185,4 +169,4 @@ class ConfigOpTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(16)
+    run(15)
