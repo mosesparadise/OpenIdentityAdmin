@@ -23,10 +23,14 @@ def read(path):
     require(path.is_file() and not path.is_symlink(), 'invalid report')
     with path.open('rb') as stream:
         data = stream.read(MAX_BYTES + 1)
+    return parse(data), len(data)
+
+
+def parse(data):
     require(len(data) <= MAX_BYTES and b'<!' not in data and b'\x00' not in data, 'unsupported report')
     root = ET.fromstring(data.decode('utf-8-sig'))
     require(root.tag == NS + 'TestRun' and root.get('id'), 'run identity')
-    return root, len(data)
+    return root
 
 
 def check_summary(root, count):

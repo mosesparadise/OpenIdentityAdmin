@@ -35,7 +35,7 @@ def reject_number(_):
     raise ValueError('non-integer number')
 
 
-def read(path):
+def read_bytes(path):
     path = Path(path).absolute()
     require(path.resolve(strict=True) == path and not path.is_relative_to(register.ROOT), 'private location')
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -51,7 +51,11 @@ def read(path):
                 and not info.st_mode & 0o077 and 0 < info.st_size <= LIMIT, 'private file')
         data = stream.read(LIMIT + 1)
         require(len(data) == info.st_size, 'changed file')
-    return json.loads(data.decode('utf-8'), object_pairs_hook=register.unique_object,
+    return data
+
+
+def read(path):
+    return json.loads(read_bytes(path).decode('utf-8'), object_pairs_hook=register.unique_object,
                       parse_constant=reject_number, parse_float=reject_number)
 
 
