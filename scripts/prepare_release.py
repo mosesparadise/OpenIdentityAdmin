@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from product_release import images, inspect_images, installation, javascript, managed
+from product_release import browser, images, inspect_images, installation, javascript, managed
 from product_release import predecessor, production, publish, runtime, services
 
 
@@ -12,6 +12,7 @@ def prepare(destination):
     revision, digest = publish.publish(destination)
     inventory = managed.inventory(destination, revision, digest)
     frontend = javascript.inventory(revision)
+    resources = browser.inventory(destination, inventory)
     receipt = images.build(destination, revision, digest)
     inspect_images.verify(destination, revision, digest, receipt)
     runtime.rehearse(receipt)
@@ -21,6 +22,7 @@ def prepare(destination):
     predecessor.rehearse(destination, revision, digest)
     managed.write(destination.parent / "product-managed.json", inventory)
     managed.write(destination.parent / "product-javascript.json", frontend)
+    managed.write(destination.parent / "product-browser.json", resources)
     with (destination.parent / "product-images.json").open("x") as report:
         json.dump(receipt, report, sort_keys=True)
         report.write("\n")
