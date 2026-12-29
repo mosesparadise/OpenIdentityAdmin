@@ -182,9 +182,13 @@ def inventory(directory, revision, digest):
         raise ValueError('Managed release inventory failed') from None
 
 
+def encode(data):
+    return (json.dumps(data, sort_keys=True, separators=(',', ':')) + '\n').encode()
+
+
 def write(path, data):
     """Create an owner-only sidecar without replacing a previous report."""
-    encoded = (json.dumps(data, sort_keys=True, separators=(',', ':')) + '\n').encode()
+    encoded = encode(data)
     try:
         with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as stream:
             stream.write(encoded)

@@ -91,3 +91,27 @@ python3 scripts/check_deployment.py "$PROFILE_PATH" "$REVISION" "$RELEASE_SHA256
 ```
 
 Exit 1 means invalid or unavailable evidence. Exit 2 lists outstanding components. Exit 0 confirms record coverage and digest agreement. All results require manual review of the original sources, isolation, support, service states and deployment identity. An inventory check alone cannot establish deployment readiness.
+
+## CycloneDX release bill of materials
+
+Run `python3 scripts/test_release_sbom.py`. Standard preparation writes `product.cdx.json` in CycloneDX 1.6 JSON format alongside six private `product-*.json` reports. The release component names the source revision and binds each report and the release manifest by digest. Rebuilding from the same inputs produces the same bytes. Given `REPORTS` pointing at a trusted private preparation directory, check consistency from the repository root with
+
+```sh
+PYTHONPATH=scripts python3 - <<'PY'
+import os
+from pathlib import Path
+from product_release import sbom, contents
+folder = Path(os.environ['REPORTS'])
+reports = {key: contents.read(folder / f'product-{key}.json') for key in sbom.SOURCES}
+document = contents.read(folder / 'product.cdx.json')
+sbom.verify(document, reports)
+print(len(document['components']), 'component entries')
+PY
+```
+
+Preparation checks the graph and compares the stored document to a fresh rendering from verified inputs. Re-reading files together checks consistency only. Authenticate the evidence set separately before relying on it. For independent schema validation, use the [CycloneDX 1.6 schema directory](https://github.com/CycloneDX/specification/tree/1.6/schema) with a draft 7 validator. Resolve `spdx.schema.json` and `jsf-0.82.schema.json` locally. Keep the private bill offline.
+
+- Each container references the common base and its own .NET application graph. The same NuGet package can have different resolved dependencies in two hosts. Use the package URL for identity and the BOM reference for the occurrence. The SHA-512 is the restored package archive digest. Project hashes identify the principal DLL.
+- Browser components identify bundled assets, delivered JS and CSS dependencies, viewer wrappers and the embedded viewer package records. Viewer and UI occurrences remain distinct even when versions agree. A UI archive digest does not attest to the viewer's build. Build-only and optional npm candidates remain in the JavaScript report.
+- The OS inventory describes installed dpkg packages. The two shared framework versions, host and notice files link to the hashed system report with the full runtime tree. Docker image IDs identify local configuration objects. They are distinct from registry manifest digests.
+- The composition stays incomplete. The product report omits unobserved deployment services, exercise database images and transitive relationships without verified edges. Preserve the external profile and [review its gaps](#external-deployment-inventory) alongside it. A release bill alone cannot establish full deployment coverage.

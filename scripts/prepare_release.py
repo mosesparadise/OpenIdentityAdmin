@@ -1,10 +1,9 @@
 """Publish and build a candidate locally in an isolated CI workspace."""
 import argparse
-import json
 from pathlib import Path
 
 from product_release import browser, external, images, inspect_images, installation, javascript, managed
-from product_release import predecessor, production, publish, runtime, services
+from product_release import predecessor, production, publish, runtime, sbom, services
 
 
 def prepare(destination):
@@ -21,14 +20,14 @@ def prepare(destination):
     services.rehearse(receipt)
     installation.rehearse(destination, revision, digest)
     predecessor.rehearse(destination, revision, digest)
-    managed.write(destination.parent / "product-managed.json", inventory)
-    managed.write(destination.parent / "product-javascript.json", frontend)
-    managed.write(destination.parent / "product-browser.json", resources)
-    managed.write(destination.parent / "product-system.json", operating_system)
-    managed.write(destination.parent / "product-external.json", dependencies)
-    with (destination.parent / "product-images.json").open("x") as report:
-        json.dump(receipt, report, sort_keys=True)
-        report.write("\n")
+    reports = dict(managed=inventory, javascript=frontend, browser=resources, system=operating_system,
+                   external=dependencies, images=receipt)
+    document = sbom.build(reports)
+    for name, data in reports.items():
+        managed.write(destination.parent / f"product-{name}.json", data)
+    bill = destination.parent / "product.cdx.json"
+    managed.write(bill, document)
+    sbom.verify(managed.contents.read(bill), reports)
     print(f"Built five local images for {revision} with package digest {digest}")
 
 
