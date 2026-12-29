@@ -9,7 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
-from assurance import candidate, private
+from assurance import candidate, private, submission
+import test_assurance_findings as assessment
 import config_op as op
 from control_runner import run
 from test_assurance_receipts import COMMIT, INVOCATION, PROVIDERS, report, runs
@@ -189,5 +190,141 @@ class CandidateTests(unittest.TestCase):
         self.invalid()
 
 
+class SubmissionTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.folder = Path(directory.name)
+        self.configuration = fixture(self.folder)
+        self.record = dict(submission.template(), revision=COMMIT, configuration=self.configuration)
+        self.exports = {}
+        receipt = private.read(self.folder / 'receipt.json')
+        for provider in PROVIDERS:
+            row = receipt['runs'][provider]
+            digest = save(self.folder, provider + '.export', provider.encode())
+            self.exports[provider] = dict(planId=row['planId'], testId=row['testId'], sha256=digest)
+
+    def check(self):
+        save(self.folder, 'submission.json', self.record)
+        result = submission.evaluate(self.folder, COMMIT, self.configuration)
+        self.assertEqual('A-001', result['blockers']['basic_op'])
+        for key in ('submission_authorized', 'release_approval', 'certified', 'export_contents_verified',
+                    'provider_attribution_verified'):
+            self.assertFalse(result[key])
+        return result
+
+    def test_Given_AbsentPartialAndPairedExports_When_Inventoried_Then_KeepProfilesSeparate(self):
+        empty = self.check()
+        self.assertEqual('absent', empty['config']['state'])
+        self.assertEqual(['listing', 'mark_authorization', 'submission_status'], empty['external_records_missing'])
+        self.assertNotIn('listing', empty['blockers']['missing_references'])
+        self.assertIn('client_deactivation', empty['blockers']['missing_references'])
+        self.assertIn('credential_revocation', empty['blockers']['missing_references'])
+        self.record['config'] = dict(self.exports, SqlServer=None)
+        self.assertEqual('incomplete', self.check()['config']['state'])
+        self.record['config'] = self.exports
+        result = self.check()
+        self.assertEqual('awaiting_review', result['config']['state'])
+        self.assertEqual(2, result['blockers']['review_informational'])
+        self.assertEqual(2, result['config']['exports'])
+
+    def test_Given_BasicSuccessOrApprovalClaim_When_Declared_Then_Reject(self):
+        for key, value in [('basic', self.exports), ('schema', True), ('approval', True),
+                           ('configuration', '0'*64), ('revision', 'f'*40)]:
+            with patch.dict(self.record, {key: value}), self.assertRaises(ValueError):
+                self.check()
+
+    def test_Given_ExportSwapsOrTampering_When_Matched_Then_Reject(self):
+        self.record['config'] = self.exports
+        for field in ('planId', 'testId', 'sha256'):
+            with patch.dict(self.exports['SqlServer'], {field: self.exports['PostgreSql'][field]}), \
+                    self.assertRaises(ValueError):
+                self.check()
+        save(self.folder, 'SqlServer.export', b'replaced')
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_Given_ChangedSuiteLog_When_ExportsMatch_Then_Reject(self):
+        self.record['config'] = self.exports
+        save(self.folder, 'PostgreSql.log.json', b'[]')
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_Given_RelabelledContents_When_HashesAgree_Then_KeepAttributionOpen(self):
+        self.record['config'] = self.exports
+        for provider, other in zip(PROVIDERS, reversed(PROVIDERS)):
+            self.exports[provider]['sha256'] = save(self.folder, provider + '.export', other.encode())
+        self.assertEqual('awaiting_review', self.check()['config']['state'])
+
+    def test_Given_DuplicateBytesOrUnsafeFile_When_Compared_Then_Reject(self):
+        self.record['config'] = self.exports
+        with patch.object(submission, 'MAX_EXPORT', 2), self.assertRaises(ValueError):
+            self.check()
+        path = self.folder / 'SqlServer.export'
+        path.chmod(0o644)
+        with self.assertRaises(ValueError):
+            self.check()
+        path.chmod(0o600)
+        self.exports['SqlServer']['sha256'] = save(self.folder, path.name, b'PostgreSql')
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_Given_DanglingExportOrIncompleteBindings_When_Checked_Then_Reject(self):
+        self.record['config'] = self.exports
+        (self.folder / 'SqlServer.export').unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.check()
+        self.exports.pop('SqlServer')
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_Given_ReferencesForEverySlot_When_Recorded_Then_RequireManualDecision(self):
+        self.record['config'] = self.exports
+        reference = dict(owner='custodian', recorded=assessment.day(0), sha256='1'*64)
+        self.record['support'] = dict.fromkeys(submission.SUPPORT, reference)
+        result = self.check()
+        self.assertNotIn('missing_references', result['blockers'])
+        self.assertTrue(result['blockers']['independent_review_required'])
+        for field, value in [('owner', ''), ('recorded', assessment.day(1)), ('sha256', None)]:
+            with patch.dict(reference, {field: value}), self.assertRaises(ValueError):
+                self.check()
+
+    def test_Given_Findings_When_Compared_Then_KeepResidualRiskAndBlockers(self):
+        record = assessment.fixture()
+        record['configuration'] = record['original']['configuration'] = self.configuration
+        self.record['findings'] = save(self.folder, 'findings.json', record)
+        result = self.check()
+        self.assertEqual({'high': 1}, result['residual'])
+        self.assertEqual({'unresolved_serious_risk': 1}, result['blockers']['findings'])
+        review = dict(owner='reviewer', recorded=assessment.day(-1), sha256='f'*64)
+        self.record['support']['independent_assessment'] = review
+        with self.assertRaises(ValueError):
+            self.check()
+        review['sha256'] = record['report']
+        self.assertEqual(result['residual'], self.check()['residual'])
+        self.record['findings'] = '0'*64
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_Given_PrivateInput_When_RunningCli_Then_ReturnOnlyAggregateBlockers(self):
+        command = [sys.executable, '-m', 'scripts.assurance.submission']
+        template = subprocess.run(command + ['--template'], cwd=op.ROOT, capture_output=True, timeout=10, check=True)
+        self.assertEqual(submission.template(), json.loads(template.stdout))
+        self.record['config'] = self.exports
+        self.check()
+        args = command + [str(self.folder), COMMIT, self.configuration]
+        result = subprocess.run(args, cwd=op.ROOT, capture_output=True, text=True, timeout=10)
+        self.assertEqual(2, result.returncode)
+        self.assertEqual('', result.stderr)
+        self.assertEqual('blocked', json.loads(result.stdout)['basic'])
+        for value in (COMMIT, self.configuration, str(self.folder), 'test0', 'plan0'):
+            self.assertNotIn(value, result.stdout)
+        save(self.folder, 'submission.json', b'private-canary')
+        failed = subprocess.run(args, cwd=op.ROOT, capture_output=True, text=True, timeout=10)
+        self.assertEqual(1, failed.returncode)
+        self.assertEqual('', failed.stdout)
+        self.assertEqual('Invalid or unavailable private evidence.\n', failed.stderr)
+
+
 if __name__ == '__main__':
-    run(11)
+    run(21)

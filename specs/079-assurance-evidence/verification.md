@@ -53,3 +53,7 @@ PR #349 first returned HTTP 503 instead of 200 during the SQL Server managed app
 PR #350 passed 155 jobs on its first attempt, including the PostgreSQL and SQL Server managed application Disclosure jobs. Those jobs exercise the native discovery scenario without enabling the private suite.
 
 - T018 · FR-17/25, NFR-08/13. [Versioned comparison](candidate.md) checks the externally anchored profile, paired deployment records, native versions, captured API bytes and both Config OP runs. Reviewed equal timestamps, profile substitutions and evidence custody. The .NET 10.0.405 administrator test build, code-quality checks and all 128 local controls passed including 11 synthetic candidate tests. Private originals, actual suite results and release equivalence still require independent review.
+
+PR #351 initially timed out during the solution build in static analysis. A complete second attempt on the same commit passed all 155 jobs. The merged files matched the checked revision.
+
+- T019 · FR-17/25, NFR-08/13. The [restricted inventory](submission.md) matches private Config OP records and export references to both providers. It reports security evidence, findings, test client cleanup and external decisions separately. Reviewed identifier suppression, file limits and the need for independent export attribution. All 138 local controls passed including 10 submission cases. No original submission package, external action or Basic OP exception was created.

@@ -1,4 +1,6 @@
 """Small offline evidence records in a private Linux directory outside the checkout."""
+from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -36,7 +38,8 @@ def reject_number(_):
     raise ValueError('non-integer number')
 
 
-def read_bytes(path):
+@contextmanager
+def protected(path, limit):
     path = Path(path).absolute()
     require(path.resolve(strict=True) == path and not path.is_relative_to(register.ROOT), 'private location')
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -49,10 +52,30 @@ def read_bytes(path):
     with os.fdopen(fd, 'rb') as stream:
         info = os.fstat(stream.fileno())
         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.geteuid()
-                and not info.st_mode & 0o077 and 0 < info.st_size <= LIMIT, 'private file')
-        data = stream.read(LIMIT + 1)
-        require(len(data) == info.st_size, 'changed file')
-    return data
+                and not info.st_mode & 0o077 and 0 < info.st_size <= limit, 'private file')
+        yield stream
+        final = os.fstat(fd)
+        require(stream.tell() == info.st_size == final.st_size and final.st_mtime_ns == info.st_mtime_ns
+                and final.st_ctime_ns == info.st_ctime_ns, 'changed file')
+
+
+def read_bytes(path):
+    with protected(path, LIMIT) as stream:
+        return stream.read(LIMIT + 1)
+
+
+def digest(path, limit):
+    with protected(path, limit) as stream:
+        checksum = hashlib.sha256()
+        remaining = limit + 1
+        while remaining:
+            block = stream.read(min(remaining, 65536))
+            if not block:
+                break
+            remaining -= len(block)
+            checksum.update(block)
+        require(remaining > 0, 'oversized file')
+        return checksum.hexdigest()
 
 
 def decode(data):
