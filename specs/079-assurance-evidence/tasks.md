@@ -22,7 +22,7 @@
 ## Independent review · FR-21/25, NFR-01/08/13
 
 - [x] T014 Reconcile complete catalogue coverage with the regression inventory and unresolved checks.
-- [ ] T015 Validate the private findings and retest register with explicit risk and evidence gaps.
+- [x] T015 Validate the private findings and retest register with explicit risk and evidence gaps.
 
 ## Conformance and release evidence · FR-17/25, NFR-08/13
 
