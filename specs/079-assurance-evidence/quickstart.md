@@ -99,3 +99,7 @@ The reader requires consistent passing rows, definitions and execution identifie
 ## Independent findings
 
 Run `python3 scripts/test_assurance_findings.py` with the other local checks. Use the [private review procedure](private-review.md) to compare the assessor's declared findings and retests with a candidate. Keep the reports, identities and input files out of CI.
+
+## Config OP
+
+Run `python3 scripts/test_config_op.py` for the synthetic contract. Follow the [restricted runbook](../../docs/operations/config-op.md) only on an authorized, isolated runner with the pinned suite and two-way TLS trust configured.

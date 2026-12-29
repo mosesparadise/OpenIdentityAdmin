@@ -41,3 +41,7 @@ Reproduce chapter checks with the [quickstart](quickstart.md), `python3 scripts/
 PR #347 initially failed in the SQL Server local demo browser check with `ERR_NETWORK_CHANGED` during restored administrator session invalidation. A full second attempt on the same head passed all 155 jobs. The first failure remains unexplained.
 
 - T015 · FR-21/25, NFR-01/13. [Private review](private-review.md) distinguishes the assessed baseline from the candidate and checks ownership, scope, risk and independent retest declarations. Reviewed private file handling, conflict checks and residual counts. Ran all 98 local controls including 19 synthetic findings tests. The example correctly flagged unresolved serious risk. No independent review or approval is inferred.
+
+PR #348 hit the 300-second solution build timeout during the static analysis step. The cold local build timed out too. The local incremental self-test and the second full workflow attempt on the same commit passed, including all 155 jobs. No timeout or acceptance rule changed.
+
+- T016 · FR-17/25, NFR-08/13. Compared the [terminal and condition checks](../../docs/operations/config-op.md) with the pinned Java event writer, lifecycle, API and discovery conditions. Reviewed transient finalization, log attribution, unsupported PKCE metadata and informational entries. Ran 107 local controls including 16 synthetic Config OP tests. No local suite container or listener on 8443 was present. No official result claimed.
