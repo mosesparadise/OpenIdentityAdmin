@@ -95,3 +95,7 @@ Start with [the reconciliation record](reconciliation.md). The static command re
 For an execution comparison, first authenticate private CI artifacts against a single reviewed revision, workflow run and attempt. Match each downloaded archive to its GitHub digest and approved job. Select the reports for the referenced tests. Copy just the original TRX files, with distinct filenames, to an empty restricted directory outside the checkout. Run `python3 -m scripts.assurance.traceability --trx "$PRIVATE_TRX_DIRECTORY"`. Keep the reports, download links and raw test parameters private. The reader accepts up to 256 ordinary UTF-8 MTP reports with at most 32 MiB per report and 256 MiB total.
 
 The reader requires consistent passing rows, definitions and execution identifiers. It counts results by declared assembly, type and method, including repeated theory and browser runs. It compares the two reviewed native case inventories on both databases. Review job, browser and provider scope separately. The report cannot establish build provenance, full test discovery, an assessor's conclusion or evidence freshness. Use the normal acceptance workflow for each new candidate.
+
+## Independent findings
+
+Run `python3 scripts/test_assurance_findings.py` with the other local checks. Use the [private review procedure](private-review.md) to compare the assessor's declared findings and retests with a candidate. Keep the reports, identities and input files out of CI.
