@@ -5,7 +5,7 @@
 - [x] T001 Reconcile each published .NET dependency graph with its host lock and package manifest.
 - [x] T002 Inventory the two locked JavaScript graphs and distinguish build inputs from distributed assets.
 - [x] T003 Trace bundled viewers, browser assets and notices to their published bytes.
-- [ ] T004 Capture the runtime and operating system inventory from the pinned product images.
+- [x] T004 Capture the runtime and operating system inventory from the pinned product images.
 - [ ] T005 Account for external deployment components and provider-specific evidence gaps.
 - [ ] T006 Assemble and validate a deterministic CycloneDX bill of materials for the release.
 
