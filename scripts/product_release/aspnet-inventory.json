@@ -1,0 +1,7 @@
+{
+  "base": "mcr.microsoft.com/dotnet/aspnet@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7",
+  "platform": "linux/amd64",
+  "osReleaseSha256": "87458b3b1f1ca0e5c693ade771de7007c3783bdc692fa6b39eb6414bf2af2763",
+  "dpkgStatusSha256": "b3912016e1d3ceb1d3b90d821ca74c1ac1d30988e409f8efe11ee5c57b5ebde0",
+  "runtimeFilesSha256": "c158cbfb62810b4eebc1c2d29071c11c2b81b81a4850e33f3ffd81c9b0e87b23"
+}

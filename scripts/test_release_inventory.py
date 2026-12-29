@@ -217,7 +217,7 @@ class ManagedInventoryTests(unittest.TestCase):
             resources = stack.enter_context(patch.object(prepare_release.browser, 'inventory', return_value={'bff': 1}))
             inventory = stack.enter_context(patch.object(managed, 'inventory', return_value=record))
             stack.enter_context(patch.object(prepare_release.images, 'build', return_value={}))
-            stack.enter_context(patch.object(prepare_release.inspect_images, 'verify'))
+            stack.enter_context(patch.object(prepare_release.inspect_images, 'verify', return_value={'system': 1}))
             stack.enter_context(patch('builtins.print'))
             for module in ('runtime', 'production', 'services', 'installation', 'predecessor'):
                 stack.enter_context(patch.object(getattr(prepare_release, module), 'rehearse'))
@@ -227,6 +227,7 @@ class ManagedInventoryTests(unittest.TestCase):
             self.assertEqual({'ui': 1}, managed.contents.read(target.parent / 'product-javascript.json'))
             resources.assert_called_once_with(target, record)
             self.assertEqual({'bff': 1}, managed.contents.read(target.parent / 'product-browser.json'))
+            self.assertEqual({'system': 1}, managed.contents.read(target.parent / 'product-system.json'))
 
     def test_Given_ReleasePreparation_When_WorkflowRuns_Then_RequireGraphChecks(self):
         root = managed.publish.ROOT

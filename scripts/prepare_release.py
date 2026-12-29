@@ -14,7 +14,7 @@ def prepare(destination):
     frontend = javascript.inventory(revision)
     resources = browser.inventory(destination, inventory)
     receipt = images.build(destination, revision, digest)
-    inspect_images.verify(destination, revision, digest, receipt)
+    operating_system = inspect_images.verify(destination, revision, digest, receipt)
     runtime.rehearse(receipt)
     production.rehearse(receipt)
     services.rehearse(receipt)
@@ -23,6 +23,7 @@ def prepare(destination):
     managed.write(destination.parent / "product-managed.json", inventory)
     managed.write(destination.parent / "product-javascript.json", frontend)
     managed.write(destination.parent / "product-browser.json", resources)
+    managed.write(destination.parent / "product-system.json", operating_system)
     with (destination.parent / "product-images.json").open("x") as report:
         json.dump(receipt, report, sort_keys=True)
         report.write("\n")

@@ -9,11 +9,12 @@ import subprocess
 import tarfile
 from tempfile import TemporaryDirectory, TemporaryFile
 
-from . import images, manifest
+from . import images, manifest, system
 from .contents import HOSTS, read, require
 
 PIN = read(Path(__file__).with_name("aspnet-base.json"))
 LIMIT = 120
+MAX_APP_ARCHIVE = 256 * 1024 * 1024
 
 
 def check_config(info, role, receipt):
@@ -57,8 +58,13 @@ def check_archive(stream, folder):
     require(not expected)
 
 
-def command(*args, **options):
+def command(*args, cap=None, **options):
     """Do not inject the build worker's Docker client proxy settings into any candidate."""
+    if args[0] == "cp":
+        # Limit the writing client before any archive data reaches temporary storage.
+        require(type(cap) is int and cap > 0)
+        return subprocess.run(["prlimit", f"--fsize={cap}:{cap}", "--", *images.DOCKER, *args],
+                              check=True, timeout=LIMIT, stderr=subprocess.DEVNULL, **options)
     if args[0] == "create":
         with TemporaryDirectory() as clean:
             return subprocess.run([*images.DOCKER, *args], check=True, timeout=LIMIT, stderr=subprocess.DEVNULL,
@@ -76,9 +82,10 @@ def inspect_role(folder, role, receipt):
     require(re.fullmatch("[0-9a-f]{64}", container))
     try:
         with TemporaryFile() as archive:
-            command("cp", "--archive", container + ":/app", "-", stdout=archive)
+            command("cp", "--archive", container + ":/app", "-", stdout=archive, cap=MAX_APP_ARCHIVE)
             archive.seek(0)
             check_archive(archive, folder)
+        return system.verify(command, container, PIN)
     finally:
         command("rm", "-v", container, stdout=subprocess.DEVNULL)
 
@@ -92,8 +99,13 @@ def verify(root, revision, digest, receipt):
     ids = receipt["images"]
     require(set(ids) == set(HOSTS) and len(set(ids.values())) == len(HOSTS))
     require(all(re.fullmatch("sha256:[0-9a-f]{64}", image) for image in ids.values()))
+    common = None
     for role in HOSTS:
-        inspect_role(root / role, role, receipt)
+        observed = inspect_role(root / role, role, receipt)
+        require(observed and (common is None or common == observed))
+        common = observed
+    return {"schema": 1, "revision": revision, "release": digest, "images": ids,
+            "base": PIN["base"], "platform": PIN["platform"], "system": common}
 
 
 if __name__ == "__main__":
