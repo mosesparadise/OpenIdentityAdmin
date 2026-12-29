@@ -1,10 +1,14 @@
 # Delivery roadmap and task register
 
-## Next — M09-D assurance and conformance evidence
+## Next — M09-E software supply chain, privacy and evidence retention
 
-[Engineering tasks](../specs/079-assurance-evidence/tasks.md) · [Worklist](../specs/079-assurance-evidence/quickstart.md) · [Verification](../specs/079-assurance-evidence/verification.md) · 19 of 20 engineering items complete.
+Complete the deployment SBOM and signed provenance. Resolve notices, licensing, incident procedures, retention, privacy and deletion decisions. Protect retained evidence. Carry the [open M09-D decisions](../specs/079-assurance-evidence/handoff.md) forward to release convergence.
 
-Map applicable ASVS 5.0.0 Level 3 controls to evidence and regressions. Prepare versioned Config OP evidence and track Basic OP compatibility under [A-001](amendments/A-001-certification-sequencing.md). Preserve mandatory PKCE. Independent assessment, official certification and release approval remain open.
+## M09-D assurance and conformance evidence
+
+[Engineering tasks](../specs/079-assurance-evidence/tasks.md) · [Worklist](../specs/079-assurance-evidence/quickstart.md) · [Verification](../specs/079-assurance-evidence/verification.md) · 20 of 20 engineering items complete.
+
+The [engineering handoff](../specs/079-assurance-evidence/handoff.md) accounts for all 345 ASVS controls. All remain unassessed. Native discovery passed on both databases. Official Config OP execution remains open. [A-001](amendments/A-001-certification-sequencing.md) blocks Basic OP pending mandatory PKCE compatibility. Independent assessment, certification and release approval remain open.
 
 ## M09-C performance and capacity evidence
 
@@ -1154,7 +1158,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-22 engineering | Every task, M01-G | Ongoing |
 | FR-23 AI instructions | M01-A; evaluation per feature | Initial install/evaluation done; ongoing use |
 | FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; controlled mail and federation fixtures exercise account journeys. The actual Windows walkthrough remains open |
-| FR-25 assurance | M01-C, M07-D, M09-D/E/F | Register baseline verified. Private Config OP automation available. Official results and assessed controls remain open |
+| FR-25 assurance | M01-C, M07-D, M09-D/E/F | [M09-D inventory and evidence checks](../specs/079-assurance-evidence/handoff.md) delivered. Official results and independent assessment remain open |
 | NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist. The [Scalar browser parser fix](../eng/contracts/README.md#selected-documentation-viewers) covers the selected protected viewer. Independent assessment remains pending. |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
 | NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) and [full population](../specs/078-capacity-evidence/dataset.md) recorded. Admission and retention constraints block the reference workload. |
@@ -1167,7 +1171,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | NFR-10 retention | M08-A/B, M09-E | Partial. Audit dry run delivered. Deployment policy approval, legal holds, enforcement and operational log retention remain open. |
 | NFR-11 traceability/coverage | Every task, M01-C, M09-F | Partial |
 | NFR-12 visual/browser regression | Feature/nightly gates, M09-A/F | T027 and PR #12 established the pilot baselines. Workspace, sign-in and [creation reflow](../specs/074-application-readiness/presentation.md) have automated checks. Visual approval, intermittent failures and wider release coverage remain open. |
-| NFR-13 independent assurance | M01-C, M07-D, M09-D | Planned; Basic OP external dependency |
+| NFR-13 independent assurance | M01-C, M07-D, M09-D | Independent assessment pending. Basic OP compatibility remains externally blocked under A-001. |
 | NFR-14 reproducibility/contracts | M01-A/F, M02-E, M04-D, M09-F | Foundation evidence exists |
 
 ## Acceptance applied to every future feature

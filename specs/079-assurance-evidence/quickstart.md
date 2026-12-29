@@ -107,3 +107,7 @@ Run `python3 scripts/test_config_op.py` for the synthetic contract. Follow the [
 Use the [candidate comparison](candidate.md) to prepare and reconcile versioned deployment records with the original protected Config OP responses. Run `python3 scripts/test_assurance_candidate.py` for offline verification.
 
 For the [restricted submission inventory](submission.md), use `python3 -m scripts.assurance.submission --template`. The candidate test command above also exercises the private inventory and the separate Basic OP and Config OP gates.
+
+## Handoff
+
+Use the [rehearsal results and outstanding decisions](handoff.md) to assign work and separate engineering progress from independent assessment and external certification.
