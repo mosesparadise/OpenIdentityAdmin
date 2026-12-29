@@ -66,12 +66,16 @@ def plan(files, provider, run):
     return count
 
 
-def reconcile(folder, revision, configuration):
+def paired_runs(folder, revision, configuration):
     versions = profile(folder, revision, configuration)
     runs, actual = receipt(folder, revision, configuration)
     require(versions == actual, 'running versions')
     files = op.snapshots(folder, runs)
-    return {provider: plan(files, provider, run) for provider, run in runs.items()}
+    return runs, {provider: plan(files, provider, run) for provider, run in runs.items()}
+
+
+def reconcile(folder, revision, configuration):
+    return paired_runs(folder, revision, configuration)[1]
 
 
 def evaluate(folder, revision, configuration):
