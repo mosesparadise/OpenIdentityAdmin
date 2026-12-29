@@ -9,15 +9,12 @@ from pathlib import Path
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from renderer_evidence import digest, require_notices, reviewed_file
 from verify_contrast_experiment import execute, install_cancellation_handler
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / 'src/frontend/IdentityPlatform.Admin.Contracts'
 POLICY = ROOT / 'eng/contracts'
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def inventory_toolchain(package=None, policy=None):
@@ -81,13 +78,6 @@ def require_generator_compatibility(package=None, policy=None):
     before, after = review['before'].encode(), adapter.rstrip()
     if source.count(after) != 1 or hashlib.sha256(source.replace(after, before)).hexdigest() != review['originalSha256']:
         raise ValueError('Generator compatibility patch is not the reviewed header matcher adaptation')
-
-
-def reviewed_file(directory, binding):
-    path = (directory / binding['path']).resolve()
-    if not path.is_relative_to(directory.resolve()) or digest(path) != binding['sha256']:
-        raise ValueError('Selected renderer evidence differs from its review')
-    return path
 
 
 def verify_renderers():
@@ -187,28 +177,6 @@ def require_scalar_parser(directory, inventory):
             raise ValueError(f'Unexpected Scalar {package} modules or inventory')
         if package == 'parse5' and prefix + 'dist/tokenizer/preprocessor.js' not in matches:
             raise ValueError('Missing Scalar tokenizer preprocessor')
-
-
-def require_notices(manifest, bundle, required):
-    with_notices = set()
-    sections = {}
-    for item in manifest['packageRecords']:
-        key = (item['type'], item['name'], item['version'])
-        if key in with_notices or not item['sections']:
-            raise ValueError('Duplicate or missing selected package notice sections')
-        with_notices.add(key)
-        for section in item['sections']:
-            sha, length = section['sectionSha256'], section['sectionBytes']
-            if type(length) is not int or length <= 0 or sections.setdefault(sha, length) != length:
-                raise ValueError('Invalid selected notice section length')
-    if required != with_notices or len(sections) != manifest['uniqueNoticeSections']:
-        raise ValueError('Notice inventory differs from the delivered renderer components')
-    for sha, length in sections.items():
-        marker = b'Section SHA256 ' + sha.encode('ascii') + b'\n' + b'=' * 72 + b'\n'
-        offset = bundle.find(marker) + len(marker)
-        source = bundle[offset:offset + length]
-        if bundle.count(marker) != 1 or len(source) != length or hashlib.sha256(source).hexdigest() != sha:
-            raise ValueError('Delivered notice section text differs from the reviewed bytes')
 
 
 def require_advisory_packages(actual, expected):
