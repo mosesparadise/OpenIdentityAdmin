@@ -20,7 +20,8 @@ class ConfigOpTests(unittest.TestCase):
         rows = [
             dict(src=self.module, startBlock=True),
             dict(src='GetDynamicServerConfiguration', result='SUCCESS', issuer=self.issuer,
-                 code_challenge_methods_supported=['S256']),
+                 code_challenge_methods_supported=['S256'], response_types_supported=['code'],
+                 response_modes_supported=['query']),
             dict(src='EnsureDiscoveryEndpointResponseStatusCodeIs200', result='SUCCESS', http_status=200),
             dict(src='CheckDiscoveryEndpointReturnedJsonContentType', result='SUCCESS'),
             dict(src='CheckDiscEndpointDiscoveryUrl', result='SUCCESS', actual=self.server['discoveryUrl']),
@@ -108,6 +109,7 @@ class ConfigOpTests(unittest.TestCase):
 
     def test_Given_SuccessLabel_When_UnsupportedOrConflictingMetadata_Then_Reject(self):
         for index, key, values in [
+            (1, 'response_types_supported', (None, ['token'])), (1, 'response_modes_supported', (['form_post'],)),
             (1, 'issuer', (None, 'other')), (2, 'http_status', (None, 500, 200.0)),
             (1, 'code_challenge_methods_supported', (None, [], ['plain'], ['S256', 'plain'])),
             (0, 'src', ('OIDCCCheckDiscEndpointGrantTypesSupportedDynamic',

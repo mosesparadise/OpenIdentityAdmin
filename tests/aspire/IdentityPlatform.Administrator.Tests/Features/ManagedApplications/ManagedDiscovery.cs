@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using IdentityPlatform.AuthServer.Features.Issuer.Credentials;
+using OpenIddict.Server;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 
@@ -25,7 +26,7 @@ internal static class ManagedDiscovery
     private const string DirectorySetting = "IDENTITY_CONFIG_OP_DIRECTORY", Solution = "IdentityPlatform.slnx";
     private const string Script = "scripts/config_op.py", Python = "python3";
     private const string ExpectedCommit = "IDENTITY_CONFIG_OP_COMMIT", ReceiptSuffix = ".json";
-    private const string EvidenceFormat = "IdentityConfigOp {0} {1} {2}", VersionSeparator = "+";
+    private const string EvidenceFormat = "IdentityConfigOp {0} {1} {2} {3} {4} {5}", VersionSeparator = "+";
     private const int DeadlineSeconds = 210;
     private static readonly string[] Private = ["d", "p", "q", "dp", "dq", "qi", "oth", "k"];
     private static readonly string[] Supported = ["aud", "exp", "iat", "iss", "sub", "auth_time", "nonce", "at_hash", "sid", "amr", "email", "email_verified"];
@@ -167,7 +168,11 @@ internal static class ManagedDiscovery
             Assert.Equal(0, process.ExitCode);
             var receipt = await File.ReadAllBytesAsync(Path.Combine(directory, provider + ReceiptSuffix), deadline.Token);
             var digest = Convert.ToHexStringLower(SHA256.HashData(receipt));
-            TestContext.Current.TestOutputHelper?.WriteLine(EvidenceFormat, provider, commit, digest);
+            var server = typeof(OpenIddictServerOptions).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+            Assert.NotNull(server);
+            TestContext.Current.TestOutputHelper?.WriteLine(EvidenceFormat, provider, commit, digest,
+                version.InformationalVersion.Split(VersionSeparator)[0], Environment.Version,
+                server.InformationalVersion.Split(VersionSeparator)[0]);
         }
         finally
         {

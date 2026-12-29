@@ -24,10 +24,16 @@ TARGET = ('IdentityPlatform.Administrator.Tests.Features.ManagedApplications.Man
 PROVIDERS = ('PostgreSql', 'SqlServer')
 
 
+def snapshot(provider, kind):
+    return json.dumps([provider, kind]).encode()
+
+
 def runs():
     return {provider: dict(provider=provider, commit=COMMIT, invocation=INVOCATION,
                            testId=f'test{i}', planId=f'plan{i}', issuer='https://localhost:45501/',
-                           informational=0) for i, provider in enumerate(PROVIDERS)}
+                           informational=0, configuration='c'*64,
+                           logDigest=hashlib.sha256(snapshot(provider, 'log')).hexdigest(),
+                           infoDigest=hashlib.sha256(snapshot(provider, 'info')).hexdigest()) for i, provider in enumerate(PROVIDERS)}
 
 
 def report(evidence):
@@ -44,7 +50,7 @@ def report(evidence):
         raw = json.dumps(evidence[provider], sort_keys=True, separators=(',', ':')).encode()
         digest = hashlib.sha256(raw).hexdigest()
         output = ET.SubElement(row, obs.NS + 'Output')
-        ET.SubElement(output, obs.NS + 'StdOut').text = f'IdentityConfigOp {provider} {COMMIT} {digest}'
+        ET.SubElement(output, obs.NS + 'StdOut').text = f'IdentityConfigOp {provider} {COMMIT} {digest} 1.0.0 10.0.11 7.7.2'
     return ET.tostring(root)
 
 
@@ -54,6 +60,10 @@ def write(directory):
         path = directory / (provider + '.json')
         path.touch(mode=0o600)
         path.write_text(op.canonical(item))
+        for kind in ('info', 'log'):
+            path = directory / f'{provider}.{kind}.json'
+            path.touch(mode=0o600)
+            path.write_bytes(snapshot(provider, kind))
     path = directory / 'discovery.trx'
     path.touch(mode=0o600)
     path.write_bytes(report(records))
@@ -77,14 +87,14 @@ class ReceiptTests(unittest.TestCase):
     def test_Given_MissingOrReusedProviderReceipts_When_Loaded_Then_Reject(self):
         with self.assertRaises(FileNotFoundError):
             op.receipts(self.root, COMMIT, INVOCATION, self.data)
-        for field in ('provider', 'testId', 'planId'):
+        for field in ('provider', 'testId', 'planId', 'infoDigest', 'logDigest'):
             records = runs()
             records['SqlServer'][field] = records['PostgreSql'][field]
             with self.assertRaises(ValueError):
                 op.check_runs(records, COMMIT, INVOCATION)
 
     def test_Given_StaleOrMalformedReceipt_When_Read_Then_Reject(self):
-        for field, value in [('invocation', 'c'*32), ('commit', 'e'*40), ('issuer', 'wrong'),
+        for field, value in [('configuration', 'f'*64), ('invocation', 'c'*32), ('commit', 'e'*40), ('issuer', 'wrong'),
                              ('informational', True), ('other', 1), ('testId', 'bad id')]:
             records = runs()
             records['SqlServer'][field] = value
@@ -135,7 +145,7 @@ class ReceiptTests(unittest.TestCase):
         write(folder)
 
     def exercise(self, final, output):
-        with patch.dict(os.environ, {op.OUTPUT: str(output)}), patch.object(op, 'check_container'), \
+        with patch.dict(os.environ, {op.OUTPUT: str(output), op.CONFIGURATION: 'c'*64}), patch.object(op, 'check_container'), \
                 patch.object(op.secrets, 'token_hex', return_value=INVOCATION), \
                 patch.object(op, 'candidate', side_effect=[COMMIT, final]), \
                 patch.object(op, 'run_native', side_effect=self.simulate):

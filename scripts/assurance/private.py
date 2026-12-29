@@ -5,11 +5,12 @@ from pathlib import Path
 import re
 import stat
 import sys
+from xml.etree.ElementTree import ParseError
 
 from .reviews import register, require
 
 LIMIT = 1 << 20
-ERRORS = (ValueError, TypeError, OSError, RuntimeError, LookupError, OverflowError)
+ERRORS = (ParseError, ValueError, TypeError, OSError, RuntimeError, LookupError, OverflowError)
 
 
 def exact(value, fields):
@@ -54,15 +55,19 @@ def read_bytes(path):
     return data
 
 
-def read(path):
-    return json.loads(read_bytes(path).decode('utf-8'), object_pairs_hook=register.unique_object,
+def decode(data):
+    return json.loads(data.decode('utf-8'), object_pairs_hook=register.unique_object,
                       parse_constant=reject_number, parse_float=reject_number)
 
 
-def run(args, evaluate):
+def read(path):
+    return decode(read_bytes(path))
+
+
+def run(args, evaluate, loader=read):
     try:
         require(len(args) == 3, 'expected path, revision and configuration')
-        result = evaluate(read(args[0]), *args[1:])
+        result = evaluate(loader(args[0]), *args[1:])
         line = json.dumps(result, sort_keys=True)
     except ERRORS:
         print('Invalid or unavailable private evidence.', file=sys.stderr)

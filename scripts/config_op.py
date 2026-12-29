@@ -1,4 +1,5 @@
 """Run the private Config OP plan against both disposable managed HTTPS fixtures."""
+from functools import partial
 import hashlib
 import http.client
 import json
@@ -29,6 +30,7 @@ REPORT = 'discovery.trx'
 INVOCATION = 'IDENTITY_CONFIG_OP_INVOCATION'
 CANDIDATE = 'IDENTITY_CONFIG_OP_COMMIT'
 OUTPUT = 'CONFIG_OP_OUTPUT_DIRECTORY'
+CONFIGURATION = 'CONFIG_OP_CONFIGURATION_SHA256'
 PLAN = 'oidcc-config-certification-test-plan'
 MODULE = 'oidcc-discovery-endpoint-verification'
 VARIANT = {'server_metadata': 'discovery', 'client_registration': 'static_client'}
@@ -59,7 +61,7 @@ def unique(pairs):
     return result
 
 
-def request(method, path, query=None, body=None):
+def request(method, path, query=None, body=None, *, capture=None):
     """Use only the TLS-verified local API, without proxy inheritance, redirects or mutation retries."""
     headers = {'Content-Type': 'application/json'}
     if token_file := os.environ.get('CONFIG_OP_TOKEN_FILE'):
@@ -76,7 +78,10 @@ def request(method, path, query=None, body=None):
         require(response.headers.get_content_type() == 'application/json')
         raw = response.read(LIMIT + 1)
         require(len(raw) <= LIMIT)
-        return json.loads(raw, object_pairs_hook=unique)
+        value = parse_response(raw)
+        if capture is not None and method == 'GET':
+            capture[path.partition('/')[0]] = raw
+        return value
     finally:
         client.close()
 
@@ -89,6 +94,7 @@ def identifier(value):
 def check_success(row, source, issuer):
     if source == 'GetDynamicServerConfiguration':
         require(row.get('code_challenge_methods_supported') == ['S256'])
+        require(row.get('response_types_supported') == ['code'] and row.get('response_modes_supported') == ['query'])
     if source in ('GetDynamicServerConfiguration', 'CheckDiscEndpointIssuer'):
         require(row.get('issuer') == issuer)
     if source == 'EnsureDiscoveryEndpointResponseStatusCodeIs200':
@@ -137,6 +143,16 @@ def check_issuer(issuer):
     require(1024 <= port <= 65535 and port != 8443)
 
 
+def check_info(info, test_id, plan_id, issuer):
+    require(info['testId'] == test_id and info['planId'] == plan_id and info['testName'] == MODULE)
+    require(info['version'] == VERSION and info['variant'] == VARIANT and info.get('publish') is None)
+    require(info['config']['server'] == {'discoveryUrl': issuer + DISCOVERY})
+
+
+def parse_response(raw):
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique, parse_constant=private.reject_number)
+
+
 def run_plan(issuer, api=request):
     """Require the complete pinned plan and its own terminal result for the actual issuer."""
     check_issuer(issuer)
@@ -153,9 +169,7 @@ def run_plan(issuer, api=request):
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         info = api('GET', 'info/' + test_id)
-        require(info['testId'] == test_id and info['planId'] == plan_id and info['testName'] == MODULE)
-        require(info['version'] == VERSION and info['variant'] == VARIANT and info.get('publish') is None)
-        require(info['config']['server'] == config['server'])
+        check_info(info, test_id, plan_id, issuer)
         if info['status'] == 'FINISHED':
             require(info['result'] == 'PASSED')
             logs = api('GET', 'log/' + test_id)
@@ -190,15 +204,22 @@ def record(provider, issuer):
     commit = candidate()
     require(os.environ[CANDIDATE] == commit)
     check_container()
-    evidence = run_plan(issuer)
+    captured = {}
+    evidence = run_plan(issuer, partial(request, capture=captured))
     require(candidate() == commit)
-    evidence.update(provider=provider, commit=commit, invocation=invocation)
+    for kind in ('info', 'log'):
+        raw = captured[kind]
+        evidence[kind + 'Digest'] = hashlib.sha256(raw).hexdigest()
+        with (directory / f'{provider}.{kind}.json').open('xb') as stream:
+            stream.write(raw)
+    evidence.update(provider=provider, commit=commit, invocation=invocation,
+                    configuration=private.hexadecimal(os.environ[CONFIGURATION]))
     with (directory / (provider + '.json')).open('x') as stream:
         stream.write(canonical(evidence))
 
 
 def canonical(record):
-    return json.dumps(record, sort_keys=True, separators=(',', ':'))
+    return json.dumps(record, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
 
 def guid(value):
@@ -211,7 +232,11 @@ def marker(row, evidence):
     output = observations.one(observations.one(row, 'Output'), 'StdOut')
     lines = [line.strip() for line in (output.text or '').splitlines() if 'IdentityConfigOp' in line]
     digest = hashlib.sha256(canonical(evidence).encode()).hexdigest()
-    require(lines == ['IdentityConfigOp ' + evidence['provider'] + ' ' + evidence['commit'] + ' ' + digest])
+    require(len(lines) == 1)
+    fields = lines[0].split()
+    require(len(fields) == 7 and fields[:4] == ['IdentityConfigOp', evidence['provider'], evidence['commit'], digest])
+    require(all(re.fullmatch(r'(?:0|[1-9][0-9]{0,6})(?:\.(?:0|[1-9][0-9]{0,6})){2}', v) for v in fields[4:]))
+    return dict(zip(('version', 'dotnet', 'openiddict'), fields[4:]))
 
 
 def executions(data, runs):
@@ -221,16 +246,21 @@ def executions(data, runs):
     cases = {TARGET + f'(provider: "{provider}")': provider for provider in PROVIDERS}
     rows = observations.one(root, 'Results')
     require(len(rows) == len(observed) == len(cases) and {name for _, name in observed} == cases.keys())
-    ids = {}
+    ids, versions = {}, {}
     for row in rows:
         provider = cases[row.attrib['testName']]
-        marker(row, runs[provider])
+        versions[provider] = marker(row, runs[provider])
         ids[provider] = guid(row.attrib['executionId'])
-    return {'sha256': hashlib.sha256(data).hexdigest(), 'runId': guid(root.attrib['id']), 'executions': ids}
+    require(all(value == versions[PROVIDERS[0]] for value in versions.values()))
+    return {'sha256': hashlib.sha256(data).hexdigest(), 'runId': guid(root.attrib['id']),
+            'executions': ids, 'versions': versions[PROVIDERS[0]]}
 
 
 def check_run(evidence, provider, commit, invocation):
-    private.exact(evidence, 'planId testId issuer informational provider commit invocation')
+    private.exact(evidence, 'planId testId issuer informational provider commit invocation configuration logDigest infoDigest')
+    private.hexadecimal(evidence['configuration'])
+    private.hexadecimal(evidence['logDigest'])
+    private.hexadecimal(evidence['infoDigest'])
     require(evidence['provider'] == provider and provider in PROVIDERS)
     require(evidence['commit'] == private.hexadecimal(commit, 40))
     require(evidence['invocation'] == private.hexadecimal(invocation, 32))
@@ -244,14 +274,15 @@ def check_runs(runs, commit, invocation):
     require(isinstance(runs, dict) and runs.keys() == set(PROVIDERS))
     for provider, evidence in runs.items():
         check_run(evidence, provider, commit, invocation)
-    for field in ('planId', 'testId'):
+    require(len({run['configuration'] for run in runs.values()}) == 1)
+    for field in ('planId', 'testId', 'logDigest', 'infoDigest'):
         require(len({run[field] for run in runs.values()}) == len(PROVIDERS))
 
 
 def receipts(directory, commit, invocation, data):
     results = {p: private.read(directory / (p + '.json')) for p in PROVIDERS}
     check_runs(results, commit, invocation)
-    return dict(schema=1, commit=commit, invocation=invocation, suite=VERSION, reviewedSource=REVISION,
+    return dict(schema=2, commit=commit, invocation=invocation, suite=VERSION, reviewedSource=REVISION,
                 image=IMAGE, plan=PLAN, module=MODULE, variant=VARIANT, runs=results, native=executions(data, results))
 
 
@@ -273,11 +304,23 @@ def run_native(directory, env):
                     time.sleep(2)
 
 
+def snapshots(directory, runs):
+    files = {}
+    for provider, run in runs.items():
+        for kind in ('info', 'log'):
+            name = f'{provider}.{kind}.json'
+            data = private.read_bytes(directory / name)
+            require(hashlib.sha256(data).hexdigest() == run[kind + 'Digest'])
+            files[name] = data
+    return files
+
+
 def execute():
     """Emit only after both fresh receipts and both native cases agree on a clean checkout."""
     destination = Path(os.environ[OUTPUT]).absolute()
     require(destination.resolve() == destination and not destination.is_relative_to(ROOT))
     require(destination.parent.is_dir() and not destination.exists())
+    configuration = private.hexadecimal(os.environ[CONFIGURATION])
     check_container()
     commit, invocation = candidate(), secrets.token_hex(16)
     with tempfile.TemporaryDirectory() as temp:
@@ -287,11 +330,15 @@ def execute():
         run_native(directory, env)
         data = private.read_bytes(directory / REPORT)
         evidence = receipts(directory, commit, invocation, data)
+        require(all(row['configuration'] == configuration for row in evidence['runs'].values()))
         check_container()
         require(candidate() == commit)
+        files = snapshots(directory, evidence['runs'])
+        files[REPORT] = data
         destination.mkdir(mode=0o700)
-        with (destination / REPORT).open('xb') as stream:
-            stream.write(data)
+        for name, content in files.items():
+            with (destination / name).open('xb') as stream:
+                stream.write(content)
         with (destination / 'receipt.json').open('x') as stream:
             json.dump(evidence, stream)
         print('Private Config OP receipt and native report saved.')

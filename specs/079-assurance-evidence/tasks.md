@@ -28,6 +28,6 @@
 
 - [x] T016 Strengthen Config OP terminal and condition evidence checks with permanent regressions.
 - [x] T017 Bind Config OP receipts to both native provider executions and the running candidate.
-- [ ] T018 Check versioned candidate, deployment and plan evidence across the two providers.
+- [x] T018 Check versioned candidate, deployment and plan evidence across the two providers.
 - [ ] T019 Prepare a restricted submission inventory with separate Basic OP and Config OP gates.
 - [ ] T020 Rehearse the engineering handoff and publish outstanding security and certification decisions.
