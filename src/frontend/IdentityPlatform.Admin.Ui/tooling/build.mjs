@@ -34,8 +34,27 @@ async function notices() {
 }
 try {
   const result = await build({ absWorkingDir: root, entryPoints: ["main.tsx"], outfile: "app.js", bundle: true,
-    minify: true, platform: "browser", target: ["es2022"], format: "iife", jsx: "automatic", write: false,
+    minify: true, platform: "browser", target: ["es2022"], format: "iife", jsx: "automatic", write: false, metafile: true,
     define: { ...auditChoices, "process.env.NODE_ENV": '"production"' }, legalComments: "external", sourcemap: false });
+  // Only count dependencies that actually contributed bytes to the production script.
+  const inputs = Object.entries(result.metafile.outputs["app.js"].inputs)
+    .filter(([name, record]) => {
+      if (!record.bytesInOutput) return false;
+      if (path.isAbsolute(name) || name.includes("\\") || name.split("/").includes("..") ||
+          (name.includes("/node_modules/") && !name.startsWith("node_modules/"))) {
+        throw new Error("Unexpected bundle source outside the reviewed dependency tree");
+      }
+      return name.startsWith("node_modules/");
+    })
+    .map(([name]) => name).sort();
+  if (!inputs.length) throw new Error("Missing bundled npm sources");
+  const record = path.join(root, "tooling/bundle-inputs.json");
+  const expected = JSON.stringify(inputs, null, 2) + "\n";
+  if (check) {
+    if (await readFile(record, "utf8") !== expected) throw new Error("Bundled npm sources differ");
+  } else {
+    await writeFile(record, expected);
+  }
   execFileSync(process.execPath, [path.join(root, "node_modules/@tailwindcss/cli/dist/index.mjs"),
     "-i", "Features/Shell/app.css", "-o", path.join(scratch, "app.css"), "--minify"], { cwd: root, stdio: "pipe" });
   const files = new Map(result.outputFiles.map(file => [path.basename(file.path), file.contents]));
