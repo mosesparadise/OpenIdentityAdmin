@@ -201,7 +201,8 @@ class ManagedInventoryTests(unittest.TestCase):
             self.assertEqual(3, verify.call_count)
 
     def test_Given_UnverifiedInventory_When_PreparingRelease_Then_StopBeforeImages(self):
-        with patch.object(managed.publish, 'publish', return_value=('a'*40, 'b'*64)), \
+        with patch.object(prepare_release.provenance, 'start', return_value=('a'*40, {})), \
+                patch.object(managed.publish, 'publish', return_value=('a'*40, 'b'*64)), \
                 patch.object(managed, 'inventory', side_effect=ValueError), \
                 patch.object(prepare_release.images, 'build') as build:
             with self.assertRaises(ValueError):
@@ -211,6 +212,7 @@ class ManagedInventoryTests(unittest.TestCase):
     def test_Given_SuccessfulRehearsal_When_Completed_Then_RetainExactGraph(self):
         with TemporaryDirectory() as folder, ExitStack() as stack:
             target = Path(folder) / 'hosts'
+            stack.enter_context(patch.object(prepare_release.provenance, 'start', return_value=('a'*40, {})))
             record = self.graph()
             stack.enter_context(patch.object(managed.publish, 'publish', return_value=('a'*40, 'b'*64)))
             stack.enter_context(patch.object(prepare_release.javascript, 'inventory', return_value={'ui': 1}))
@@ -221,10 +223,11 @@ class ManagedInventoryTests(unittest.TestCase):
             stack.enter_context(patch.object(prepare_release.inspect_images, 'verify', return_value={'system': 1}))
             build = stack.enter_context(patch.object(prepare_release.sbom, 'build', return_value={'version': 1}))
             verify = stack.enter_context(patch.object(prepare_release.sbom, 'verify'))
+            create = stack.enter_context(patch.object(prepare_release.provenance, 'create', return_value='d'*64))
             stack.enter_context(patch('builtins.print'))
             for module in ('runtime', 'production', 'services', 'installation', 'predecessor'):
                 stack.enter_context(patch.object(getattr(prepare_release, module), 'rehearse'))
-            prepare_release.prepare(target)
+            self.assertEqual(('a'*40, 'b'*64, 'd'*64), prepare_release.prepare(target))
             inventory.assert_called_once_with(target, 'a'*40, 'b'*64)
             self.assertEqual(record, managed.contents.read(target.parent / 'product-managed.json'))
             self.assertEqual({'ui': 1}, managed.contents.read(target.parent / 'product-javascript.json'))
@@ -233,6 +236,7 @@ class ManagedInventoryTests(unittest.TestCase):
             self.assertEqual({'system': 1}, managed.contents.read(target.parent / 'product-system.json'))
             self.assertEqual({'profiles': 2}, managed.contents.read(target.parent / 'product-external.json'))
             verify.assert_called_once_with({'version': 1}, build.call_args.args[0])
+            create.assert_called_once_with(target, 'a'*40, 'b'*64, build.call_args.args[0], {'version': 1}, {})
             self.assertEqual({'version': 1}, managed.contents.read(target.parent / 'product.cdx.json'))
 
     def test_Given_ReleasePreparation_When_WorkflowRuns_Then_RequireGraphChecks(self):
