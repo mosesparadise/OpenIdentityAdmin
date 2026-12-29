@@ -3,6 +3,7 @@
 This is the initial M01-C assurance inventory for the approved greenfield product. **345 controls imported; 345 applicability decisions pending; 345 results not assessed; zero passes, exclusions or exceptions.** The register is not an ASVS verification, certification or release approval. Existing foundation tests are not automatically control evidence.
 
 Use the [M09-D worklist](../../specs/079-assurance-evidence/quickstart.md) to find missing assignments, decisions and evidence references.
+See [regression reconciliation](../../specs/079-assurance-evidence/reconciliation.md) for control procedures, observed execution scope and outstanding checks.
 
 Start with [controls.csv](controls.csv). Every row links an official requirement to a provisional owner, threat, enforcing boundary and [roadmap tasks](../roadmap.md). All 17 chapters and 80 sections are present, including conditional technologies. [roles.json](roles.json) defines seven responsibility roles; **all named human assignments are still pending**. The SEC role owns applicability and exceptions; delivery roles supply evidence; an independent assessor reviews release security. AI reviewers do not replace these people.
 

@@ -82,3 +82,16 @@ Use [V15–V17](../../docs/assurance/reviews/T013.md) with the [dependency polic
 Follow a synthetic event from source through projection, restricted storage, delivery and independent ingestion. Match timestamp, operation, result, actor and correlation fields across both journals. The [projection](../../src/persistence/IdentityPlatform.Infrastructure/Features/AuditDelivery/AuditProjection.cs) represents platform time from Unix seconds and session time with a zero offset. Clock synchronization and alert response still require operational evidence. Verify missing event classes and denied actions explicitly. A successfully delivered event cannot establish completeness.
 
 Determine whether any deployed service or integration implements TURN, media handling or signaling. Refer each V17 control to its assigned reviewers with that inventory, even if the candidate includes no such endpoints.
+
+## Reconcile the inventory and observed results
+
+```sh
+python3 scripts/test_assurance_traceability.py
+python3 -m scripts.assurance.traceability
+```
+
+Start with [the reconciliation record](reconciliation.md). The static command requires all chapters and verifies the source convention, project membership and reviewed provider cases where available. Its `observations` field remains null. Look up each public method in `method_controls` to see which checks share a regression. The check uses the repository's single outer test class and file-scoped namespace convention. Resolve an ambiguous reference by reviewing the implementation and test declaration before changing a reference.
+
+For an execution comparison, first authenticate private CI artifacts against a single reviewed revision, workflow run and attempt. Match each downloaded archive to its GitHub digest and approved job. Select the reports for the referenced tests. Copy just the original TRX files, with distinct filenames, to an empty restricted directory outside the checkout. Run `python3 -m scripts.assurance.traceability --trx "$PRIVATE_TRX_DIRECTORY"`. Keep the reports, download links and raw test parameters private. The reader accepts up to 256 ordinary UTF-8 MTP reports with at most 32 MiB per report and 256 MiB total.
+
+The reader requires consistent passing rows, definitions and execution identifiers. It counts results by declared assembly, type and method, including repeated theory and browser runs. It compares the two reviewed native case inventories on both databases. Review job, browser and provider scope separately. The report cannot establish build provenance, full test discovery, an assessor's conclusion or evidence freshness. Use the normal acceptance workflow for each new candidate.

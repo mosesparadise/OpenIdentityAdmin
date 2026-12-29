@@ -114,6 +114,10 @@ def parse(root, key, catalogue):
 def inventory(root=register.ROOT):
     root = Path(root).resolve()
     _, official, _ = register.snapshot(root)
+    return procedures(root, official)
+
+
+def procedures(root, official):
     result = []
     for key in selected(root):
         chapters = {f'V{number}' for number in CHAPTERS[key]}
