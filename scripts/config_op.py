@@ -23,6 +23,13 @@ IMAGE = 'registry.gitlab.com/openid/conformance-suite@sha256:c795df1b151e0c2f2e4
 PROVIDERS = ('PostgreSql', 'SqlServer')
 DISCOVERY = '.well-known/openid-configuration'
 LIMIT = 1 << 20
+# Minimum observed successes for the reviewed static-registration discovery path.
+CONDITIONS = frozenset((
+    'GetDynamicServerConfiguration', 'EnsureDiscoveryEndpointResponseStatusCodeIs200',
+    'CheckDiscoveryEndpointReturnedJsonContentType', 'CheckDiscEndpointDiscoveryUrl',
+    'CheckDiscEndpointIssuer', 'FetchServerKeys', 'OIDCCCheckDiscEndpointGrantTypesSupported',
+    'CheckDiscEndpointAllEndpointsAreHttps', 'EnsureServerConfigurationCodeChallengeMethodsSupportedIsAnArray',
+))
 RUN_DIRECTORY = 'IDENTITY_CONFIG_OP_DIRECTORY'
 
 
@@ -64,34 +71,85 @@ def identifier(value):
     return value
 
 
-def run_plan(issuer, api=request):
-    """Require the complete pinned plan and its own terminal result for the actual issuer."""
-    require(re.fullmatch(r'https://localhost:[1-9][0-9]{0,4}/', issuer))
+def check_success(row, source, issuer):
+    if source == 'GetDynamicServerConfiguration':
+        require(row.get('code_challenge_methods_supported') == ['S256'])
+    if source in ('GetDynamicServerConfiguration', 'CheckDiscEndpointIssuer'):
+        require(row.get('issuer') == issuer)
+    if source == 'EnsureDiscoveryEndpointResponseStatusCodeIs200':
+        require(type(row.get('http_status')) is int and row['http_status'] == 200)
+    if source == 'CheckDiscEndpointDiscoveryUrl':
+        require(row.get('actual') == issuer + DISCOVERY)
+
+
+def check_log(logs, test_id, issuer):
+    """Require the pinned module's own completion and attributable condition successes."""
+    require(isinstance(logs, list))
+    seen, passed = set(), set()
+    previous, finished, informational = 0, None, 0
+    for row in logs:
+        require(isinstance(row, dict) and row.get('testId') == test_id)
+        key, source, stamp = row.get('_id'), row.get('src'), row.get('time')
+        require(isinstance(key, str) and re.fullmatch(test_id + r'-[A-Za-z0-9]{32}', key) and key not in seen)
+        seen.add(key)
+        require(isinstance(source, str) and source.strip())
+        require(type(stamp) is int and stamp > 0 and stamp >= previous)
+        require(source not in ('OIDCCCheckDiscEndpointGrantTypesSupportedDynamic',
+                               'OIDCCCheckDiscEndpointResponseTypesSupportedDynamic'))
+        require(finished is None or stamp == finished)  # Ties have no guaranteed order.
+        previous = stamp
+        if row.get('result') == 'FINISHED':
+            require(finished is None and source == MODULE and row.get('testmodule_result') == 'PASSED')
+            finished = stamp
+            continue
+        require('testmodule_result' not in row)
+        if 'result' not in row:
+            continue
+        require(row['result'] in ('SUCCESS', 'INFO'))
+        if row['result'] == 'INFO':
+            require(source not in CONDITIONS)
+            informational += 1
+            continue
+        check_success(row, source, issuer)
+        passed.add(source)
+    require(finished is not None and CONDITIONS <= passed)
+    return informational
+
+
+def check_issuer(issuer):
+    require(isinstance(issuer, str) and re.fullmatch(r'https://localhost:[1-9][0-9]{0,4}/', issuer))
     port = int(issuer.split(':')[-1][:-1])
     require(1024 <= port <= 65535 and port != 8443)
+
+
+def run_plan(issuer, api=request):
+    """Require the complete pinned plan and its own terminal result for the actual issuer."""
+    check_issuer(issuer)
     config = {'server': {'discoveryUrl': issuer + DISCOVERY}}
     plan = api('POST', 'plan', {'planName': PLAN, 'variant': '{}'}, config)
-    require(plan['name'] == PLAN and len(plan['modules']) == 1)
+    require(plan['name'] == PLAN and plan.get('publish') is None)
+    require(isinstance(plan['modules'], list) and len(plan['modules']) == 1)
     module = plan['modules'][0]
-    require(module['testModule'] == MODULE and module['variant'] == VARIANT and not module.get('instances'))
+    require(module['testModule'] == MODULE and module['variant'] == VARIANT and module.get('instances') in (None, []))
     plan_id = identifier(plan['id'])
     test = api('POST', 'runner', {'test': MODULE, 'plan': plan_id, 'variant': json.dumps(VARIANT)})
-    require(test['name'] == MODULE)
+    require(test['name'] == MODULE and test.get('publish') is None)
     test_id = identifier(test['id'])
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         info = api('GET', 'info/' + test_id)
         require(info['testId'] == test_id and info['planId'] == plan_id and info['testName'] == MODULE)
-        require(info['version'] == VERSION and info['variant'] == VARIANT and not info.get('publish'))
+        require(info['version'] == VERSION and info['variant'] == VARIANT and info.get('publish') is None)
         require(info['config']['server'] == config['server'])
         if info['status'] == 'FINISHED':
             require(info['result'] == 'PASSED')
             logs = api('GET', 'log/' + test_id)
-            require(isinstance(logs, list) and all(isinstance(row, dict) for row in logs))
-            results = [row['result'] for row in logs if 'result' in row]
-            require('SUCCESS' in results and all(value in ('SUCCESS', 'INFO') for value in results))
-            return {'planId': plan_id, 'testId': test_id, 'issuer': issuer}
-        require(info['status'] in ('CREATED', 'CONFIGURING', 'CONFIGURED', 'RUNNING'))
+            informational = check_log(logs, test_id, issuer)
+            if time.monotonic() >= deadline:
+                raise TimeoutError()
+            return {'planId': plan_id, 'testId': test_id, 'issuer': issuer, 'informational': informational}
+        require(info['status'] in ('CREATED', 'CONFIGURING', 'CONFIGURED', 'RUNNING', 'WAITING'))
+        require(info.get('result') in (None, 'UNKNOWN', 'PASSED'))
         time.sleep(1)
     raise TimeoutError()
 
@@ -117,7 +175,9 @@ def receipts(directory):
     results = {}
     for provider in PROVIDERS:
         evidence = json.loads((Path(directory) / (provider + '.json')).read_text(), object_pairs_hook=unique)
-        require(set(evidence) == {'planId', 'testId', 'issuer'})
+        require(set(evidence) == {'planId', 'testId', 'issuer', 'informational'})
+        require(type(evidence['informational']) is int and evidence['informational'] >= 0)
+        check_issuer(evidence['issuer'])
         for field in ('planId', 'testId'):
             identifier(evidence[field])
             require(all(previous[field] != evidence[field] for previous in results.values()))

@@ -26,7 +26,7 @@
 
 ## Conformance and release evidence · FR-17/25, NFR-08/13
 
-- [ ] T016 Strengthen Config OP terminal and condition evidence checks with permanent regressions.
+- [x] T016 Strengthen Config OP terminal and condition evidence checks with permanent regressions.
 - [ ] T017 Bind Config OP receipts to both native provider executions and the running candidate.
 - [ ] T018 Check versioned candidate, deployment and plan evidence across the two providers.
 - [ ] T019 Prepare a restricted submission inventory with separate Basic OP and Config OP gates.
