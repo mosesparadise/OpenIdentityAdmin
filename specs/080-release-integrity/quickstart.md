@@ -1,0 +1,26 @@
+# Reproduce M09-E checks
+
+[Scope](spec.md) · [Release preparation](../077-release-packaging/quickstart.md) · [Verification history](verification.md)
+
+Use a clean trusted checkout and an isolated Linux runner. Keep original artifacts and deployment evidence in protected storage outside the checkout. Test data and rehearsal keys must be disposable.
+
+## Managed release inventory
+
+Run `python3 scripts/test_release_inventory.py` from the checkout. The normal [five-host preparation](../077-release-packaging/quickstart.md) also checks the actual release and writes `product-managed.json` in the private parent directory alongside the image receipt. Use a fresh workspace for each run. Never overwrite an earlier candidate. Keep the matching NuGet restore cache available in the standard location or under `NUGET_PACKAGES`.
+
+For a separate comparison, set `CANDIDATE` to the five-host directory and take `REVISION` and `RELEASE_SHA256` from the independent publication record. Use the repository containing that exact commit.
+
+```sh
+PYTHONPATH=scripts python3 - <<'PY'
+import os
+from pathlib import Path
+from product_release import managed
+report = managed.inventory(Path(os.environ['CANDIDATE']), os.environ['REVISION'], os.environ['RELEASE_SHA256'])
+for role, host in report['hosts'].items():
+    print(role, len(host['components']), sum(len(component['files']) for component in host['components'].values()))
+PY
+```
+
+The JSON records each host root, resolved dependency edges and the SHA-256 of each distributed binary. NuGet entries have two SHA-512 values. `nugetContentHash` is the locked content hash checked against the dependency manifest and restore metadata. `archiveSha512` identifies the actual restored package archive, including any signing material. These values can differ. The check compares each NuGet binary with its exact archive entry and accounts separately for project outputs. It relies on a trusted locked restore and build environment. It does not authenticate upstream publishers, determine which files load at runtime or establish redistribution permission.
+
+The host root uses the published dependency edges and the lock's direct package and project declarations. The checker compares non-root edges with locked dependencies present in the published graph. The full dependency review still includes build and test inputs, which may be absent from this distribution.
