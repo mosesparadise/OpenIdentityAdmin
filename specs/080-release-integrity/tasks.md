@@ -6,7 +6,7 @@
 - [x] T002 Inventory the two locked JavaScript graphs and distinguish build inputs from distributed assets.
 - [x] T003 Trace bundled viewers, browser assets and notices to their published bytes.
 - [x] T004 Capture the runtime and operating system inventory from the pinned product images.
-- [ ] T005 Account for external deployment components and provider-specific evidence gaps.
+- [x] T005 Account for external deployment components and provider-specific evidence gaps.
 - [ ] T006 Assemble and validate a deterministic CycloneDX bill of materials for the release.
 
 ## Provenance and custody · FR-18/25, NFR-01/08/11

@@ -50,3 +50,44 @@ The product image inspector never starts its containers. It verifies each image 
 For a base upgrade, verify the new image and layer pins independently. Use `system.collect` and `system.fingerprints` from `product_release` with `inspect_images.command` and the updated pin on a never-started, read-only base container with networking disabled. Compare version, package, license and runtime changes before committing a reviewed baseline. Remove only the container created for that inspection. Do not derive the baseline from a product image being checked.
 
 The installed dpkg records describe package versions and architecture. They cannot verify each operating system file or identify every unpackaged binary. The base digest, layer check and build procedure remain necessary. External databases and services require their own deployment evidence.
+
+## External deployment inventory
+
+Run `python3 scripts/test_release_external.py`. Release preparation writes `product-external.json`. The two digest-pinned AppHost images identify the installation exercises only. A deployment uses either PostgreSQL or SQL Server for both separate stores. All 16 deployment observations start missing. Record one private profile per deployment. For provider parity, reconcile two independent profiles for the same release.
+
+| Component IDs | Responsible role | Evidence to review |
+| --- | --- | --- |
+| `platform`, `adminsessions` | OPS | Engine build, edition, store identity, isolation, permissions and support status |
+| `hosting`, `tls`, `trusted-proxy` | OPS | Host, runtime, orchestrator, termination point and edge appliances. Check [proxy restrictions](../077-release-packaging/quickstart.md#configure-a-single-trusted-https-proxy). |
+| `secrets`, `issuer-keys`, `data-protection`, `bff-credentials` | SEC, AUTH, API | Vault, protection mechanism, key lifecycle and recovery dependencies. Include no key material. |
+| `backup`, `logging`, `telemetry-export`, `evidence-storage` | OPS, SEC | Backup, restore, collector, retention and restricted storage services |
+| `recovery-mail`, `external-oidc`, `audit-delivery` | DATA, AUTH | SMTP, upstream authorities and delivery targets. Check each configured processor, location and retention agreement. |
+
+Keep the profile, receipts and sources outside the repository in a private directory (0700, files 0600). Start with the following in an empty private directory, using the absolute path to the release's external report and a separately verified hash of the deployment configuration. This example writes a gap report for PostgreSQL.
+
+```sh
+umask 077
+python3 - "$EXTERNAL_REPORT" "$CONFIGURATION_SHA256" <<'PY'
+import json, sys
+from pathlib import Path
+report = json.loads(Path(sys.argv[1]).read_bytes())
+profile = dict(schema=1, revision=report['revision'], release=report['release'], provider='PostgreSql',
+               configuration=sys.argv[2], components=dict.fromkeys(report['components']))
+with open('deployment.json', 'x') as stream:
+    json.dump(profile, stream, sort_keys=True)
+PY
+```
+
+Keep a component null until observed. For each observation save the bounded, sanitized source as `<component>.source` and a JSON receipt as `<component>.evidence`. Each file must be nonempty and at most 1 MiB. List every contributing vendor, version, image or service revision and nested dependency in the source. Include references to protected originals for multiple instances or large inventories. Use the exact following fields.
+
+- Copy `revision`, `release`, `provider` and `configuration` from the profile. Use `PostgreSql` or `SqlServer`. Set `component` to the exact ID and `source` to the lowercase SHA-256 of the source file.
+- For `state` equal to `present` set `product` and `version` to lowercase identifiers. Use exact versions or immutable service revision identifiers. For the stores use `postgresql` with a major.minor version or `sqlserver` with the four-part product build. An optional suffix beginning with `+` identifies a build.
+- Only entries marked conditional can use `state` equal to `disabled` with JSON null for both `product` and `version`. Supply the reviewed configuration decision and evidence of inactivity. Disabled mail requires a separate FR-07 disposition.
+
+Replace each corresponding null in `components` with the SHA-256 of its receipt. Have the custodian retain the completed profile digest independently. From the checkout run
+
+```sh
+python3 scripts/check_deployment.py "$PROFILE_PATH" "$REVISION" "$RELEASE_SHA256" "$PROFILE_SHA256"
+```
+
+Exit 1 means invalid or unavailable evidence. Exit 2 lists outstanding components. Exit 0 confirms record coverage and digest agreement. All results require manual review of the original sources, isolation, support, service states and deployment identity. An inventory check alone cannot establish deployment readiness.
