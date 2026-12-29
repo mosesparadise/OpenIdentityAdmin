@@ -213,6 +213,7 @@ class ManagedInventoryTests(unittest.TestCase):
             target = Path(folder) / 'hosts'
             record = self.graph()
             stack.enter_context(patch.object(managed.publish, 'publish', return_value=('a'*40, 'b'*64)))
+            stack.enter_context(patch.object(prepare_release.javascript, 'inventory', return_value={'ui': 1}))
             inventory = stack.enter_context(patch.object(managed, 'inventory', return_value=record))
             stack.enter_context(patch.object(prepare_release.images, 'build', return_value={}))
             stack.enter_context(patch.object(prepare_release.inspect_images, 'verify'))
@@ -222,6 +223,7 @@ class ManagedInventoryTests(unittest.TestCase):
             prepare_release.prepare(target)
             inventory.assert_called_once_with(target, 'a'*40, 'b'*64)
             self.assertEqual(record, managed.contents.read(target.parent / 'product-managed.json'))
+            self.assertEqual({'ui': 1}, managed.contents.read(target.parent / 'product-javascript.json'))
 
     def test_Given_ReleasePreparation_When_WorkflowRuns_Then_RequireGraphChecks(self):
         root = managed.publish.ROOT

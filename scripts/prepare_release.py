@@ -3,13 +3,15 @@ import argparse
 import json
 from pathlib import Path
 
-from product_release import images, inspect_images, installation, managed, predecessor, production, publish, runtime, services
+from product_release import images, inspect_images, installation, javascript, managed
+from product_release import predecessor, production, publish, runtime, services
 
 
 def prepare(destination):
     """Pass the independent publication result directly to the image builder."""
     revision, digest = publish.publish(destination)
     inventory = managed.inventory(destination, revision, digest)
+    frontend = javascript.inventory(revision)
     receipt = images.build(destination, revision, digest)
     inspect_images.verify(destination, revision, digest, receipt)
     runtime.rehearse(receipt)
@@ -18,6 +20,7 @@ def prepare(destination):
     installation.rehearse(destination, revision, digest)
     predecessor.rehearse(destination, revision, digest)
     managed.write(destination.parent / "product-managed.json", inventory)
+    managed.write(destination.parent / "product-javascript.json", frontend)
     with (destination.parent / "product-images.json").open("x") as report:
         json.dump(receipt, report, sort_keys=True)
         report.write("\n")

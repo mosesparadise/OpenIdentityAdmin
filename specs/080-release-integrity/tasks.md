@@ -3,7 +3,7 @@
 ## Component inventory · FR-18/25, NFR-01/08/14
 
 - [x] T001 Reconcile each published .NET dependency graph with its host lock and package manifest.
-- [ ] T002 Inventory the two locked JavaScript graphs and distinguish build inputs from distributed assets.
+- [x] T002 Inventory the two locked JavaScript graphs and distinguish build inputs from distributed assets.
 - [ ] T003 Trace bundled viewers, browser assets and notices to their published bytes.
 - [ ] T004 Capture the runtime and operating system inventory from the pinned product images.
 - [ ] T005 Account for external deployment components and provider-specific evidence gaps.
