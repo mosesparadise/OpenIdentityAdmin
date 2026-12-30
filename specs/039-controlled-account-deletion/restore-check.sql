@@ -44,6 +44,12 @@ SELECT CASE
         WHERE ("Status" IN ('valid', 'inactive') OR "Properties" IS NOT NULL OR "Scopes" IS NOT NULL)
     ) THEN 'remaining-authorization'
     WHEN EXISTS (
+        SELECT 1 FROM "platform"."DevicePollingWindow" AS polling
+        INNER JOIN owned_authorization AS grant_row
+            ON polling."NativeAuthorizationId" = grant_row."Id" COLLATE __ORDINAL__
+           AND CONCAT(polling."NativeAuthorizationId", '|') COLLATE __ORDINAL__ = CONCAT(grant_row."Id", '|')
+    ) THEN 'remaining-device-window'
+    WHEN EXISTS (
         SELECT 1 FROM "platform"."OpenIddictTokens"
         WHERE (("Subject" = @subject AND CONCAT("Subject", '|') COLLATE __ORDINAL__ = CONCAT(@subject, '|'))
                OR "AuthorizationId" IN (SELECT "Id" FROM owned_authorization))
