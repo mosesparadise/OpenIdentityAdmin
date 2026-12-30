@@ -166,3 +166,5 @@ for provider in ("PostgreSql", "SqlServer"):
         raise SystemExit(f"Review {provider} tables and update the map")
     print(provider, len(tables))
 ```
+
+For the daily [schedule and hold review](retention.md), use the independent inventory pin and the current UTC observation date.

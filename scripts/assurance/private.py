@@ -97,3 +97,11 @@ def run(args, evaluate, loader=read):
         return 1
     print(line)
     return 2 if result['blockers'] else 0
+
+
+def pinned(path, pins):
+    """Decode only the exact bytes covered by a single independently supplied SHA-256."""
+    expected, = pins
+    data = read_bytes(path)
+    require(hashlib.sha256(data).hexdigest() == hexadecimal(expected), 'inventory digest')
+    return decode(data)
