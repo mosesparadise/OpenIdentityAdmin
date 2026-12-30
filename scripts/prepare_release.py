@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from product_release import browser, external, images, inspect_images, installation, javascript, managed
+from product_release import browser, external, images, inspect_images, installation, javascript, licenses, managed
 from product_release import predecessor, production, provenance, publish, runtime, sbom, services
 
 
@@ -24,6 +24,7 @@ def prepare(destination):
     predecessor.rehearse(destination, revision, digest)
     reports = dict(managed=inventory, javascript=frontend, browser=resources, system=operating_system,
                    external=dependencies, images=receipt)
+    reports['licenses'] = licenses.inventory(reports)
     document = sbom.build(reports)
     for name, data in reports.items():
         managed.write(destination.parent / f"product-{name}.json", data)

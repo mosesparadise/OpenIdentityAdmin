@@ -94,7 +94,7 @@ Exit 1 means invalid or unavailable evidence. Exit 2 lists outstanding component
 
 ## CycloneDX release bill of materials
 
-Run `python3 scripts/test_release_sbom.py`. Standard preparation writes `product.cdx.json` in CycloneDX 1.6 JSON format alongside six private `product-*.json` reports. The release component names the source revision and binds each report and the release manifest by digest. Rebuilding from the same inputs produces the same bytes. Given `REPORTS` pointing at a trusted private preparation directory, check consistency from the repository root with
+Run `python3 scripts/test_release_sbom.py`. Standard preparation writes `product.cdx.json` in CycloneDX 1.6 JSON format alongside seven private `product-*.json` reports. The release component names the source revision and binds each report and the release manifest by digest. Rebuilding from the same inputs produces the same bytes. Given `REPORTS` pointing at a trusted private preparation directory, check consistency from the repository root with
 
 ```sh
 PYTHONPATH=scripts python3 - <<'PY'
@@ -119,3 +119,17 @@ Preparation checks the graph and compares the stored document to a fresh renderi
 ## Build provenance
 
 Follow the [build definition and independent comparison](provenance.md). Preserve the three original anchors under separate custody.
+
+## Distribution license and notice reconciliation
+
+Run `python3 scripts/test_release_licenses.py`. Release preparation writes `product-licenses.json` alongside the other protected reports. It is the seventh inventory and receipt file and brings the [provenance statement](provenance.md) to 14 subjects. Check it against the original release, signed statement and committed [NuGet policy](../../eng/license-policy.json). The repository-wide license scan also checks build and test inputs.
+
+| Component | Evidence and remaining check |
+| --- | --- |
+| NuGet | For every shipped identity, compare host membership, original archive SHA-512, package metadata and declaration or approved file digest. Archive member names and SHA-256 values identify possible notice text. Review each against the exact version, copyright, modifications and redistribution channel. |
+| Admin UI | Compare embedded notices and legal-comment hashes with the committed production assets. Check each credited section and keep the normalized text hash for each bundled dependency. Retain the complete original files for distribution. |
+| Scalar and Swagger UI | Reconcile the two managed wrappers and all bundled package choices with the reviewed notice manifest. Inspect the per-package section digests in `product-browser.json` and the full published `viewers.txt`. |
+| Runtime and OS | Match both runtime documents by digest against `product-system.json`. The Ubuntu package list remains pending until the actual copyright, license and any source obligations are reviewed. |
+| External dependencies | Check the [operator profile](#external-deployment-inventory) for engine editions, third-party service terms and any separately supplied software. |
+
+`archiveNoticeCandidates` is a filename-based index. A hit is not proof of complete attribution. A missing hit requires examination of the upstream material. The obligation codes are review prompts. File exceptions preserve the reviewed disposition and original file hash. No inferred SPDX identifier is assigned to a file-only declaration. Preserve the applicable text in a separately reviewed distribution package and bind any packaging changes to a new build.

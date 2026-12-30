@@ -3,12 +3,12 @@ import hashlib
 import re
 from urllib.parse import quote
 
-from . import assets, external, managed
+from . import assets, external, licenses, managed
 from .contents import HOSTS, require, unique
 
 ROOT = 'release'
 BASE = 'aspnet-base'
-SOURCES = ('managed', 'browser', 'system', 'javascript', 'external', 'images')
+SOURCES = ('managed', 'browser', 'system', 'javascript', 'external', 'images', 'licenses')
 PREFIX = 'openidentityadmin:'
 
 
@@ -55,8 +55,9 @@ class Graph:
         return nodes, edges
 
 
-def application(graph, hosts, images):
+def application(graph, hosts, images, licenses):
     require(hosts.keys() == images.keys() == HOSTS.keys())
+    observed = {}
     for role, host in hosts.items():
         image = images[role]
         require(re.fullmatch('sha256:[a-f0-9]{64}', image))
@@ -68,12 +69,18 @@ def application(graph, hosts, images):
             ref = prefix + key
             if node['kind'] == 'nuget':
                 package = 'pkg:nuget/' + name + '@' + version
-                item = component(ref, 'library', name, version, package, node['archiveSha512'])
+                record = licenses[key]
+                require(record['archiveSha512'] == node['archiveSha512'])
+                observed.setdefault(key, []).append(role)
+                item = component(ref, 'library', name, version, package, node['archiveSha512'], record['license'],
+                                 {'obligation': record['obligation']})
             else:
                 require(node['kind'] == 'project')
                 kind = 'application' if key == host['root'] else 'library'
                 item = component(ref, kind, name, version, digest=node['files'][name + '.dll'])
             graph.add(item, children=[prefix + child for child in node['dependsOn']])
+    require(observed.keys() == licenses.keys())
+    require(all(sorted(roles) == licenses[key]['hosts'] for key, roles in observed.items()))
 
 
 def operating_system(graph, system):
@@ -121,7 +128,7 @@ def viewers(graph, report):
         wrapper_node = graph.nodes[wrapper]
         wrapper_license = licenses[('nuget', wrapper_node['name'], wrapper_node['version'])]
         require(isinstance(wrapper_license, str) and wrapper_license.strip())
-        wrapper_node['licenses'] = [{'license': {'name': wrapper_license}}]
+        require(wrapper_node['licenses'] == [{'license': {'name': wrapper_license}}])
         for resource in viewer['resources']:
             ref = 'embedded:' + resource['name']
             graph.add(component(ref, 'file', resource['name'], digest=resource['encodedSha256']), [wrapper])
@@ -168,6 +175,9 @@ def check_inputs(reports):
     require(len(set(reports['images']['images'].values())) == len(HOSTS))
     require(reports['external']['components'].keys() == external.ROLES.keys())
     require(all(i['status'] == 'missing' for i in reports['external']['components'].values()))
+    require(reports['licenses']['redistribution'] == 'unassessed')
+    require(reports['licenses']['osPackagesPending'] == sorted(reports['system']['system']['packages']))
+    licenses.validate(reports)
     return revision, release
 
 
@@ -197,7 +207,7 @@ def validate(document):
 def build(reports):
     revision, release = check_inputs(reports)
     graph = Graph()
-    application(graph, reports['managed']['hosts'], reports['images']['images'])
+    application(graph, reports['managed']['hosts'], reports['images']['images'], reports['licenses']['nuget'])
     operating_system(graph, reports['system'])
     web(graph, reports)
     components, dependencies = graph.render()
