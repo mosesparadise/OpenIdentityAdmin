@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generatorVersion": "7.13.0",
   "parserVersion": "1.34.23",
-  "matcherVersion": "11.0.10",
+  "matcherVersion": "11.0.31",
   "target": "node_modules/openapi-typescript/node_modules/@redocly/openapi-core/lib/utils.js",
   "upstreamIntegrity": "sha512-si5RAEgXylHljgfvUr5k3b+doRmLcWaF8X5RLtPmZSBt3paskSXauqJ6DDx7IChInlUnXz0SHQSXI/5xff61oA==",
   "originalSha256": "896a9acce92e3e5905aa267e895985d57888a87f500d58c29da9c8f9d488ff1c",
@@ -11,10 +11,10 @@
   "scope": "Build-time parser header rules use the pinned matcher and its bounded brace expansion for the permitted destination set.",
   "removeWhen": "A maintained openapi-typescript release supports a fixed matcher through its parser without this adaptation; regenerate and rerun all contract/security controls before removing the exact override/patch together.",
   "matcherUpgradeReview": {
-    "reviewedDate": "2026-12-05",
-    "previousVersion": "11.0.9",
-    "selectedPublishedUtc": "2026-11-30T19:39:15.988Z",
-    "selection": "11.0.10 is the first patched release for GHSA-3924-r96c-gp9w. The lockfile changes only the build-time matcher.",
+    "reviewedDate": "2026-12-30",
+    "previousVersion": "11.0.10",
+    "selectedPublishedUtc": "2026-12-29T16:50:31.954Z",
+    "selection": "11.0.31 is the current stable patch outside GHSA-p9q2-3w37-w9wr. Its required dependency ranges also advance the nonrecursive matcher and brace expansion.",
     "advisories": [
       {
         "id": "GHSA-cf2h-pxjq-68xw",
@@ -35,9 +35,14 @@
         "id": "GHSA-3924-r96c-gp9w",
         "affected": ">=11.0.6 <=11.0.9",
         "firstPatched": "11.0.10"
+      },
+      {
+        "id": "GHSA-p9q2-3w37-w9wr",
+        "affected": ">=11.0.0 <11.0.25",
+        "firstPatched": "11.0.25"
       }
     ],
-    "source": "https://github.com/isaacs/minimatch/tree/07a8e3dd983528cea7f9d7b47757f0e0edd17bc6",
+    "source": "https://github.com/isaacs/minimatch/tree/cdcd3ab3aefed6df9b4b510b26ddf3313c7071ab",
     "boundary": "Build-time URL and header matching in the generator parser. The reviewed adapter preserves bounded destination membership for brace expressions."
   },
   "adapterSha256": "b3a54837975f53223c58b107997e7a9065afdfe74223690874021e4d13951213"

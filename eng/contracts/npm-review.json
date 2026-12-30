@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "ba9f6e351eb31cfafc24f640f90761076433666964a83539be44b6f19e6b617b",
+  "lockSha256": "df8d22c64ba79830b6ad366ca34408e84bb359eac050b4f83f9dfdbe1228bdda",
   "allowedExpressions": [
     "MIT",
     "Apache-2.0",
@@ -24,34 +24,44 @@
   ],
   "generatorCompatibilityReview": "generator-compatibility.json",
   "licenseReview": {
-    "BlueOak-1.0.0": "Read shipped LICENSE.md in minimatch 11.0.10 and @isaacs/nonrecursive-glob-match 1.1.0. Copyright/patent permission and notice/link preservation apply. Keep shipped notices; this private tooling review does not authorize redistribution or close public-release legal/provenance gates."
+    "BlueOak-1.0.0": "Read shipped LICENSE.md in minimatch 11.0.31 and @isaacs/nonrecursive-glob-match 1.1.14. Copyright/patent permission and notice/link preservation apply. Keep shipped notices; this private tooling review does not authorize redistribution or close public-release legal/provenance gates.",
+    "MIT": "Preserve the copyright and permission notices in brace-expansion 5.1.6 when redistributing tooling."
   },
   "matcherNoticeBindings": [
     {
       "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.1.0",
-      "archiveUrl": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
-      "archiveSha256": "d8eab172188bcaa83b950160fcd7c0b9dc68f44f7c470660e5d7f4c8a437d658",
+      "version": "1.1.14",
+      "archiveUrl": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz",
+      "archiveSha256": "4af8d31b918f985641bf6defbe90a6985e505e0fd227734827483ba1e5f2d296",
       "noticePath": "package/LICENSE.md",
       "noticeSha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
     },
     {
+      "name": "brace-expansion",
+      "version": "5.1.6",
+      "archiveUrl": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+      "archiveSha256": "b48af9ac230f8fc465a12e6d71dc825fad1816d006e8bddbb324d96b80ec85d5",
+      "noticePath": "package/LICENSE",
+      "noticeSha256": "9c63a23124d68cd30cd316a94a1a0bca34f032786df6df69fc4b5f136bac8d2e"
+    },
+    {
       "name": "minimatch",
-      "version": "11.0.10",
-      "archiveUrl": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
-      "archiveSha256": "d40cebf4cdc8685dc7d4dad80e9da37e37d40a182d23232a9468062a46304258",
+      "version": "11.0.31",
+      "archiveUrl": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.31.tgz",
+      "archiveSha256": "fbfb998d076616014b0c0a0c6c5a7ec497cf86e94fbd5d38e5acd7af0a341f6f",
       "noticePath": "package/LICENSE.md",
       "noticeSha256": "2c7c5d22ed5a8ee968c64757710979afcd77438c48b4a265b94e615babd8a901"
     }
   ],
   "matcherSignatureReview": {
-    "reviewedDate": "2026-12-05",
+    "reviewedDate": "2026-12-30",
     "keySource": "https://registry.npmjs.org/-/npm/v1/keys",
     "signingKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
-    "result": "Registry ECDSA signatures verify for both listed package versions and their locked SHA512 integrity values. Both downloaded archives match those values.",
+    "result": "Verified registry ECDSA signatures for all three exact versions and their locked SHA512 values. Downloaded archives match the locks and notice hashes.",
     "metadataSha256": {
-      "@isaacs/nonrecursive-glob-match@1.1.0": "0ef0f0449d7d1cc22d51d324c973fa18a3d117745111e96c4ccce8d2992c7bd7",
-      "minimatch@11.0.10": "a9b21948341e3e1176520502de7ca839992e70707203b47bc87bbea926d3112f"
+      "@isaacs/nonrecursive-glob-match@1.1.14": "f5fcf42c9f4fdf1c5e4f448218154239941f9cd3b5f6cea6ce36de8cbd262061",
+      "brace-expansion@5.1.6": "a6818513e4fb63d4616e279573b1b9bf6b41090ee6c88cf4763f604b857c72fc",
+      "minimatch@11.0.31": "5e8e31fb75ad3b00152e1b718c6960f9c8407fb18db87550ea09c8716f6dd304"
     }
   }
 }
