@@ -27,7 +27,7 @@
 
 - [x] T015 Map personal data flows across the identity stores, services and external processors.
 - [x] T016 Reconcile notice, access, export and minimization decisions against actual product behavior.
-- [ ] T017 Validate proposed retention schedules, ownership, holds and expiry decisions.
+- [x] T017 Validate proposed retention schedules, ownership, holds and expiry decisions.
 - [ ] T018 Rehearse controlled deletion and post-restore handling against persistent dependencies.
 - [ ] T019 Verify protected evidence inventories, custody, access and disposal controls.
 - [ ] T020 Rehearse the M09-E handoff and publish remaining decisions for M09-F convergence.

@@ -60,6 +60,7 @@ jobs:
       - run: python3 scripts/test_assurance_traceability.py
       - run: python3 scripts/test_assurance_findings.py
       - run: python3 scripts/test_assurance_response.py
+      - run: python3 scripts/test_assurance_retention.py
       - run: python3 -m scripts.assurance.reviews
       - run: python3 scripts/test_config_op.py
       - run: python3 scripts/test_assurance_receipts.py
