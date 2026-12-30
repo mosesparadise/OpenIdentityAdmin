@@ -28,3 +28,27 @@ PY
 ```
 
 This comparison reconstructs the statement and checks original file contents. The digest must come from a trusted record kept separately. The statement alone cannot authenticate a worker, demonstrate a SLSA assurance level or authorize a release.
+
+## Detached signature
+
+Run `python3 scripts/test_release_signing.py` on Linux with a trusted `/usr/bin/openssl` from OpenSSL 3, an enabled Ed25519 provider and the system OpenSSL configuration. The tests generate disposable keys. Keep rehearsal keys, files and fingerprints out of the production trust store. No production identity or release approval is provided by the repository.
+
+A signing custodian must separately authorize the build, revision, release digest, statement digest, signer and its active period. Obtain `SIGNER_SHA256` from that independent approval. It is the lowercase SHA-256 of the exact public PEM file in canonical `openssl pkey -pubout` format, including the final newline. Verify the signer’s purpose, expiry, revocation and rotation status through the organization's trust record. Never take the fingerprint solely from files supplied with the candidate.
+
+This utility supports a dedicated external Ed25519 PEM key accessible to the authorized signer on an isolated worker. Use an owner-only private mount. Do not export non-exportable credentials or store a key in the repository, publication directory, command line, environment values or CI. If custody policy requires remote signing, use that approved facility to sign the same bytes and use the public verification command below. The local signer has no remote key integration.
+
+Set `CANDIDATE` to the five-host directory in a private workspace. Keep all reports, keys and their parent directories owner-only (0600 and 0700 respectively). Key paths must be separate from the release workspace. Use a trusted build record for the three anchors. On the authorized signing worker only, supply the key file path.
+
+```sh
+python3 scripts/sign_release.py sign "$CANDIDATE" "$REVISION" "$RELEASE_SHA256" "$PROVENANCE_SHA256" "$SIGNER_SHA256" "$SIGNING_KEY_PATH"
+```
+
+The signer reconstructs the release statement and checks the independently supplied digest against the bytes to sign. OpenSSL signs the complete canonical statement, including its final newline. It verifies the result before writing a new 64-byte `product.provenance.sig` alongside the statement. A previous file is never replaced.
+
+The independent verifier needs the candidate, the authenticated anchors, the statement and related reports, the detached signature and the approved public key only. Run from the trusted checkout.
+
+```sh
+python3 scripts/sign_release.py verify "$CANDIDATE" "$REVISION" "$RELEASE_SHA256" "$PROVENANCE_SHA256" "$SIGNER_SHA256" "$PUBLIC_KEY_PATH"
+```
+
+A nonzero result stops handoff. Preserve the failed evidence privately, review the authorization and compare with the original publication. A successful check proves consistency and signature validity for the supplied trust inputs. It cannot establish who approved the key or whether it is still authorized.

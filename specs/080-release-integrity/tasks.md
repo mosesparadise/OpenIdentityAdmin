@@ -12,7 +12,7 @@
 ## Provenance and custody · FR-18/25, NFR-01/08/11
 
 - [x] T007 Bind build provenance to the revision, materials, release subjects and bill of materials.
-- [ ] T008 Sign and independently verify private provenance with tampering and wrong-signer regressions.
+- [x] T008 Sign and independently verify private provenance with tampering and wrong-signer regressions.
 - [ ] T009 Rehearse release evidence assembly and verification through the existing CI publication path.
 
 ## License and response procedures · FR-25, NFR-01/08
