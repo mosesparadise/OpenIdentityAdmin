@@ -1,10 +1,14 @@
 # Delivery roadmap and task register
 
-## Next — M09-E software supply chain, privacy and evidence retention
+## Next — M09-F release convergence
 
-[Engineering tasks](../specs/080-release-integrity/tasks.md) · [Reproduction](../specs/080-release-integrity/quickstart.md) · [Verification](../specs/080-release-integrity/verification.md) · 19 of 20 engineering items complete.
+Begin with the [M09-E handoff](../specs/080-release-integrity/handoff.md#decisions-for-m09-f). Map each requirement and critical decision to provider, browser and operational evidence. Reconcile permanent regressions, mutation coverage, unresolved findings and owner decisions before release review.
 
-Complete the deployment SBOM and signed provenance. Resolve notices, licensing, incident procedures, retention, privacy and deletion decisions. Protect retained evidence. Carry the [open M09-D decisions](../specs/079-assurance-evidence/handoff.md) forward to release convergence.
+## M09-E software supply chain, privacy and evidence retention
+
+[Engineering tasks](../specs/080-release-integrity/tasks.md) · [Reproduction](../specs/080-release-integrity/quickstart.md) · [Verification](../specs/080-release-integrity/verification.md) · 20 of 20 engineering items complete.
+
+The [engineering handoff](../specs/080-release-integrity/handoff.md) covers candidate inventory, signed provenance, incident response, privacy, recovery and protected custody. Deployment observations, production signing, nine redistribution decisions, legal review, enforcement and independent assessment remain open.
 
 ## M09-D assurance and conformance evidence
 
@@ -1123,7 +1127,7 @@ Prerequisites: all R1 milestones above. These tasks verify completeness; testing
 | M09-B | Published containers/assets and production configuration, trusted proxies, least privilege, protected bootstrap, fresh/upgrade/rolling-restart tests, key rotation and both-provider backup/restore drills meeting RPO/RTO. |
 | M09-C | Published reference dataset/hardware, 30-minute load tests, latency/error targets, five-second revocation under load, availability monitoring and capacity evidence. Harness timings are not product benchmarks. |
 | M09-D | Complete applicable ASVS evidence and independent assessment; security regressions; actual conformance plans and version/configuration-bound Basic OP/Config OP submission package. Basic OP suite compatibility is externally blocked under A-001; Config OP is not blocked by that specific mismatch. |
-| M09-E | Complete deployment SBOM, signed provenance, notices/license decisions, vulnerability/incident procedures, retention/privacy/deletion decisions and protected evidence retention. |
+| M09-E | [Engineering checks and remaining decisions](../specs/080-release-integrity/handoff.md). Complete deployment SBOM, signed provenance, notices/license decisions, vulnerability/incident procedures, retention/privacy/deletion decisions and protected evidence retention. |
 | M09-F | Complete requirement/browser/provider/operations matrix, permanent regressions, critical-decision mutation coverage, unresolved-finding disposition and release convergence. |
 
 ## Milestone 010 — Extended parity (later release, outside R1)
@@ -1140,7 +1144,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-02 client profiles | M01-D, M02-B, M04-B/E, M07-A/B/D | Partial. The fixed pilot, managed confidential web profile (PR120), public native profile (PR143), public browser profile (PR146), confidential machine profile (PR149) and public device profile (PR152) are delivered. PR150 adds asymmetric authentication to the machine and confidential web profiles. PA01–05 add required PAR for shared-secret web registrations. |
 | FR-03 credentials | M04-C/E, M07-A | Partial. PR120 delivers expiring one-time shared secrets and explicit replacement. PR150 delivers public-key registration, rotation and replay-resistant client authentication. Broader credential lifecycle work remains open. |
 | FR-04 scopes/audiences/claims | M01-D, M03-A/B/C, M06-A/B | Approved managed-profile scope delivered in PR128/PR130/PR132/PR134: catalogue, assignment, current policy, explicit consent, finite email claims and UserInfo; broader profile/release gates remain open |
-| FR-05 users | M05-A/B, M06-B/C | Directory search, ordinary account creation, username/email edits, custom role assignment and removal, ordinary account disablement, sign-in unlock, recovery and configured claim assignment are accepted. [Controlled deletion](../specs/039-controlled-account-deletion/verification.md#hosted-acceptance) is accepted, including access cutoff, authority-loss recovery, retention and username reuse. |
+| FR-05 users | M05-A/B, M06-B/C, M09-E | Directory search, ordinary account creation, username/email edits, custom role assignment and removal, ordinary account disablement, sign-in unlock, recovery and configured claim assignment are accepted. [Controlled deletion](../specs/039-controlled-account-deletion/verification.md#hosted-acceptance) is accepted, including access cutoff, authority-loss recovery, retention and username reuse. [Post-restore review](operations/deletion-recovery.md) covers the permanent reservation and remaining dependencies. |
 | FR-06 roles/permissions | M02-A/D, M05-A | Role discovery, creation, assignment and removal for ordinary users are accepted. Ordinary account claim assignment is accepted under FR-05. Issuer-confirmed permission removal and restoration are accepted for the three specialist roles. |
 | FR-07 account/authenticator journeys | M01-D, M02-A, M05-B/C, M07-C | Pilot login and lockout, administrator TOTP enrollment and restricted recovery, ordinary account address confirmation, administrator-assisted and optional self-service password reset, and optional public registration are accepted. Ordinary TOTP, recovery codes and passkey management are accepted. Administrator passkeys are accepted. [Complete loss of proof](operations/credential-loss.md) has no support override. |
 | FR-08 consent/grants | M06-A/C | Managed consent in [048](../specs/048-consent-policies/verification.md) extends PR134. PR124 covers application-wide grant revocation. Managed personal withdrawal is covered in [051](../specs/051-personal-access/verification.md). |
@@ -1153,15 +1157,15 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-15 keys/inventory | M01-B/E, M08-C, M09-B | Public inventory and expiry visibility implemented. Packaged rollover and historical decryptor recovery exercised in isolation. Production rotation and recovery evidence pending. |
 | FR-16 API/docs/contracts | M01-F, M04-D | Partial. PR136 delivered the Aspire client/API example. PR147 delivered protected, permission-filtered documentation for the current management resources. T007 records its hosted acceptance. Further resources follow their respective milestones. |
 | FR-17 provider equivalence | M01-A, every affected feature, M09-B/F | Partial: implemented scope tested |
-| FR-18 installation/recovery | M01-A/B/E, M02-A, M09-B | Packaged installation, upgrade, replacement, bootstrap and isolated restore exercised on both providers. Production operations remain open. |
+| FR-18 installation/recovery | M01-A/B/E, M02-A, M09-B/E | Packaged installation, upgrade, replacement, bootstrap and isolated restore exercised on both providers. Production operations remain open. |
 | FR-19 UI/theme | M01-D, M02-E, every UI, M09-A | Partial. The shared design covers workspace, application, catalogue, scope assignment, grant and Razor journeys and the PR136 sample. Registration adds typed English text and profile controls. Remaining screens and manual checks stay open. |
 | FR-20 later parity | M10-A | Outside R1 |
 | FR-21 comprehensive tests | Every task, M09-F | Partial: current bounded feature024 CI603 evidence covers 6,398 ordinary native executions, 132 UI cases, 46 Node cases and 143 mutations; full product/manual matrix remains open |
 | FR-22 engineering | Every task, M01-G | Ongoing |
 | FR-23 AI instructions | M01-A; evaluation per feature | Initial install/evaluation done; ongoing use |
 | FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; controlled mail and federation fixtures exercise account journeys. The actual Windows walkthrough remains open |
-| FR-25 assurance | M01-C, M07-D, M09-D/E/F | [M09-D inventory and evidence checks](../specs/079-assurance-evidence/handoff.md) delivered. Official results and independent assessment remain open |
-| NFR-01 security findings | M01-C, feature controls/reviews, M09-D | Scoped checks exist. The [Scalar browser parser fix](../eng/contracts/README.md#selected-documentation-viewers) covers the selected protected viewer. Independent assessment remains pending. |
+| FR-25 assurance | M01-C, M07-D, M09-D/E/F | [M09-D evidence checks](../specs/079-assurance-evidence/handoff.md) and [M09-E integrity checks](../specs/080-release-integrity/handoff.md) delivered. Official results and independent assessment remain open |
+| NFR-01 security findings | M01-C, feature controls/reviews, M09-D/E | [Triage and retest checks](../specs/080-release-integrity/response.md) delivered. The [Scalar browser parser fix](../eng/contracts/README.md#selected-documentation-viewers) covers the selected protected viewer. Independent assessment remains pending. |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
 | NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) and [full population](../specs/078-capacity-evidence/dataset.md) recorded. Admission and retention constraints block the reference workload. |
 | NFR-04 latency/error targets | M08-A, M09-C | [Short diagnostic timings and errors](../specs/078-capacity-evidence/findings.md#authenticated-traffic) recorded. The 30-minute reference run remains open. |
@@ -1170,11 +1174,11 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | NFR-07 availability | M09-B/C/E | [Monthly budget and gap controls](../specs/078-capacity-evidence/quickstart.md#account-for-monthly-service-availability) available. Deployment and monitoring evidence required. |
 | NFR-08 no secret leakage | Every feature, M02, M04-C/E, M09-D/E/F | Scoped evidence exists |
 | NFR-09 usability/accessibility | Every UI, M09-A | Partial. Workspace, sign-in and application creation have keyboard and browser checks. The [timing exercise](../specs/074-application-readiness/timing.md) awaits trained participants and qualified accessibility review remains open. |
-| NFR-10 retention | M08-A/B, M09-E | Partial. Audit dry run delivered. Deployment policy approval, legal holds, enforcement and operational log retention remain open. |
+| NFR-10 retention | M08-A/B, M09-E | Partial. Audit dry run, [schedule review](../specs/080-release-integrity/retention.md) and [custody checks](../specs/080-release-integrity/custody.md) delivered. Deployment policy approval, actual holds, enforcement and operational log retention remain open. |
 | NFR-11 traceability/coverage | Every task, M01-C, M09-F | Partial |
 | NFR-12 visual/browser regression | Feature/nightly gates, M09-A/F | T027 and PR #12 established the pilot baselines. Workspace, sign-in and [creation reflow](../specs/074-application-readiness/presentation.md) have automated checks. Visual approval, intermittent failures and wider release coverage remain open. |
 | NFR-13 independent assurance | M01-C, M07-D, M09-D | Independent assessment pending. Basic OP compatibility remains externally blocked under A-001. |
-| NFR-14 reproducibility/contracts | M01-A/F, M02-E, M04-D, M09-F | Foundation evidence exists |
+| NFR-14 reproducibility/contracts | M01-A/F, M02-E, M04-D, M09-E/F | [Build provenance](../specs/080-release-integrity/provenance.md) and inventory checks delivered. Deployment verification remains open. |
 
 ## Acceptance applied to every future feature
 
