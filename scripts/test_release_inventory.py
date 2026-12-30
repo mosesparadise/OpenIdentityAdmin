@@ -244,7 +244,8 @@ class ManagedInventoryTests(unittest.TestCase):
         workflow = (root / '.github/workflows/verify.yml').read_text()
         job = workflow.split('\n  supply-chain:')[1].split('\n  source-secrets:')[0]
         self.assertIn('run: python3 scripts/test_release_inventory.py', job)
-        self.assertIn('run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"', job)
+        self.assertIn('run: python3 scripts/rehearse_release.py', job)
+        self.assertIn('anchors = prepare_release.prepare(hosts)', (root / 'scripts/rehearse_release.py').read_text())
         source = (root / 'scripts/prepare_release.py').read_text()
         self.assertIn('managed.inventory(destination, revision, digest)', source)
 

@@ -52,3 +52,11 @@ python3 scripts/sign_release.py verify "$CANDIDATE" "$REVISION" "$RELEASE_SHA256
 ```
 
 A nonzero result stops handoff. Preserve the failed evidence privately, review the authorization and compare with the original publication. A successful check proves consistency and signature validity for the supplied trust inputs. It cannot establish who approved the key or whether it is still authorized.
+
+## Disposable CI rehearsal
+
+`python3 scripts/test_release_rehearsal.py` runs a synthetic publication through separate signing and verification processes. `python3 scripts/rehearse_release.py` runs the full [five-host build and two-provider installation checks](../077-release-packaging/quickstart.md) on a fresh, trusted Linux runner. It requires the same prerequisites plus the signing prerequisites above. Use an isolated temporary filesystem outside the checkout.
+
+The full workflow runs the package contents and embedded asset tests on those exact hosts. Only then does the rehearsal create a disposable signer. It passes the three original publication values directly to the signing and verification commands. It removes the private key directory before independent verification begins. A failed step fails the job. The worker removes its private rehearsal directories on normal exit or a handled exception. Use ephemeral runner teardown after interruptions. Docker images and build caches follow the existing worker lifecycle.
+
+The workflow uploads only the existing advisory and license outputs from the supply-chain job. The private release statement, inventory, bill of materials, detached signature, keys and publication are outside that artifact path. A successful job is evidence of a rehearsal with a disposable key. Obtain fresh independent authorization and evidence for an actual release.
