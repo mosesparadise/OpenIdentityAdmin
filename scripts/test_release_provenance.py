@@ -51,9 +51,10 @@ class ProvenanceTests(unittest.TestCase):
         self.assertEqual('https://slsa.dev/provenance/v1', doc['predicateType'])
         self.assertEqual(MATERIALS, doc['predicate']['buildDefinition']['resolvedDependencies'])
         expected = {'hosts/release.json', 'product.cdx.json', *('docker-config/' + k for k in p.HOSTS)}
-        expected.update('product-' + k + '.json' for k in ('managed', 'images', 'browser', 'system', 'external', 'javascript'))
+        expected.update('product-' + k + '.json' for k in
+                        ('managed', 'images', 'browser', 'system', 'external', 'javascript', 'licenses'))
         self.assertEqual(expected, {row['name'] for row in doc['subject']})
-        self.assertEqual(13, len(doc['subject']))
+        self.assertEqual(14, len(doc['subject']))
         self.assertEqual(self.statement, p.manifest.file_digest(self.path))
 
     def test_Given_SubstitutedToolVersion_When_Reconciled_Then_RequireIndependentDigest(self):

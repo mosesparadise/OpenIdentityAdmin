@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 
 from control_runner import run
-from product_release import managed, sbom
+from product_release import licenses, managed, sbom
 
 REVISION, RELEASE = 'a'*40, 'b'*64
 HOSTS = {'api': 'IdentityPlatform.Admin.Api', 'issuer': 'IdentityPlatform.AuthServer',
@@ -33,6 +33,7 @@ def software():
         viewers[key] = dict(wrapper=wrapper, assembly='bff/' + dll, sha256='2'*64, packages=packages,
                             resources=[dict(name=key + '.js', encodedSha256='3'*64)])
     resources = embedded['bff/IdentityPlatform.Admin.Bff.dll']['resources']
+    resources['IdentityPlatform.Admin.Ui.notices.txt'] = 'a'*64
     resources.update({'IdentityPlatform.Admin.Ui.app.js': '4'*64, 'IdentityPlatform.Admin.Ui.app.css': '5'*64})
     return hosts, dict(hosts=embedded, viewers=viewers, notices=dict(path='viewers.txt', sha256='6'*64, packages=notices))
 
@@ -48,7 +49,15 @@ def fixture():
     packages = {'node_modules/' + name: dict(name=name, version='1.2.3', sha512='8'*128, license='MIT',
                                             usage=usage, links={})
                 for name, usage in [('react', 'browser-script'), ('css', 'browser-css'), ('build', 'toolchain')]}
+    terms = {row['wrapper']: dict(license='MIT', archiveSha512='e'*128, hosts=['bff'],
+                                  obligation='permission-and-copyright') for row in browser['viewers'].values()}
+    notices = {i['type'] + ':' + i['name'] + '@' + i['version']: 'MIT' for i in browser['notices']['packages']}
+    web = dict(viewerNoticeSha256='6'*64, viewerPackages=notices, uiNoticeSha256='a'*64,
+               ui={name + '@1.2.3': {'license': 'MIT', 'textSha256': '3'*64} for name in ('react', 'css')})
     return {'managed': dict(common, hosts=hosts), 'browser': dict(common, **browser),
+            'licenses': dict(common, nuget=terms, redistribution='unassessed', osPackagesPending=['libc6'],
+                             obligations=licenses.OBLIGATIONS, browser=web,
+                             runtimeDocuments={'LICENSE.txt': '7'*64, 'ThirdPartyNotices.txt': '7'*64}),
             'javascript': dict(schema=1, revision=REVISION, projects={'ui': {'packages': packages}}),
             'images': dict(revision=REVISION, digest=RELEASE, images=images),
             'system': dict(common, base='example@sha256:' + '9'*64, platform='linux/amd64', images=dict(images),
@@ -81,6 +90,7 @@ class SbomTests(unittest.TestCase):
         items = self.inputs['javascript']['projects']['ui']['packages']
         child = 'node_modules/@sample/scalar'
         items[child] = dict(items['node_modules/react'], name='@sample/scalar')
+        self.inputs['licenses']['browser']['ui']['@sample/scalar@1.2.3'] = {'license': 'MIT', 'textSha256': '3'*64}
         items['node_modules/react']['links'] = {'dependencies': [child, 'node_modules/build']}
         bill = sbom.build(self.inputs)
         nodes = {i['bom-ref']: i for i in bill['components']}
@@ -93,6 +103,7 @@ class SbomTests(unittest.TestCase):
     def test_Given_PlusInDebianName_When_Identified_Then_EncodePurl(self):
         items = self.inputs['system']['system']['packages']
         items['libstdc++6'] = items.pop('libc6')
+        self.inputs['licenses']['osPackagesPending'] = ['libstdc++6']
         bill = sbom.build(self.inputs)
         row = next(i for i in bill['components'] if i['name'] == 'libstdc++6')
         self.assertIn('/libstdc%2B%2B6@', row['purl'])
