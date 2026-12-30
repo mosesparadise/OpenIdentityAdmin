@@ -3,6 +3,7 @@
   "generatorVersion": "7.13.0",
   "parserVersion": "1.34.23",
   "matcherVersion": "11.0.31",
+  "yamlVersion": "4.3.3",
   "target": "node_modules/openapi-typescript/node_modules/@redocly/openapi-core/lib/utils.js",
   "upstreamIntegrity": "sha512-si5RAEgXylHljgfvUr5k3b+doRmLcWaF8X5RLtPmZSBt3paskSXauqJ6DDx7IChInlUnXz0SHQSXI/5xff61oA==",
   "originalSha256": "896a9acce92e3e5905aa267e895985d57888a87f500d58c29da9c8f9d488ff1c",

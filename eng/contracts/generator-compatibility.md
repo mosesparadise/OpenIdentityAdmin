@@ -1,6 +1,8 @@
-# Development generator matcher compatibility
+# Development generator compatibility
 
-The generator's former nested minimatch 5.1.9 dependency was affected by GHSA-g3hv-75wg-m249. The scoped override updates only its Redocly parser to 1.34.23 and matcher to 11.0.31, plus the matcher's three required transitives. Direct Redocly 2.71.2 and openapi-typescript 7.13.0 remain pinned. Updating the generator's parser to Redocly 2 is incompatible with its private imports; replacing the matcher alone breaks its CommonJS callable import.
+The scoped override also selects `js-yaml` 4.3.3 for the generator’s Redocly parser. This replaces the 4.3.2 copy affected by [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j). The separate top-level 5.x dependency stays unchanged. Remove the YAML override when a supported generator resolves a fixed version unaided, then recheck the lock, emitted documents, compatibility tests and release inventory.
+
+The generator's former nested minimatch 5.1.9 dependency was affected by GHSA-g3hv-75wg-m249. The matcher override updates its Redocly parser to 1.34.23 and matcher to 11.0.31, plus the matcher's three required transitives. Direct Redocly 2.71.2 and openapi-typescript 7.13.0 remain pinned. Updating the generator's parser to Redocly 2 is incompatible with its private imports; replacing the matcher alone breaks its CommonJS callable import.
 
 On 2 December 2026, the mandatory npm audit identified GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 in the previously pinned 11.0.4. Upstream records fix these by 11.0.7 or 11.0.8. The exact stable 11.0.9 release, published 16 November, is outside all three affected ranges. The refreshed lock changes only minimatch and its required @isaacs/nonrecursive-glob-match dependency, from 1.0.3 to 1.1.0. The full npm audit at that time reported zero vulnerabilities. Both changed archives match their SHA512 integrity, their registry signatures verify, and their shipped BlueOak notices are hashed in `npm-review.json`. The separate `npm audit signatures` command could not complete its download, so no Sigstore attestation result is claimed.
 

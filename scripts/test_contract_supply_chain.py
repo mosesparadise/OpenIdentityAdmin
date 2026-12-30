@@ -20,12 +20,13 @@ class ContractSupplyChainTests(unittest.TestCase):
             before, after = 'const minimatch = require("minimatch");', 'const { minimatch } = require("minimatch");'
             original, adapted = (before + '\n'), (after + '\n')
             review = {'schemaVersion': 2, 'target': target, 'parserVersion': '1.34.23',
-                      'generatorVersion': '7.13.0', 'matcherVersion': '11.0.31',
+                      'generatorVersion': '7.13.0', 'matcherVersion': '11.0.31', 'yamlVersion': '4.3.3',
                       'upstreamIntegrity': 'sha512-synthetic', 'before': before,
                       'adapterSha256': hashlib.sha256(adapted.encode()).hexdigest(),
                       'originalSha256': hashlib.sha256(original.encode()).hexdigest(),
                       'patchedSha256': hashlib.sha256(adapted.encode()).hexdigest()}
-            versions = {parser: '1.34.23', 'node_modules/openapi-typescript': '7.13.0', 'node_modules/minimatch': '11.0.31'}
+            versions = {parser: '1.34.23', 'node_modules/openapi-typescript': '7.13.0', 'node_modules/minimatch': '11.0.31',
+                        'node_modules/openapi-typescript/node_modules/js-yaml': '4.3.3'}
             lock = {'packages': {location: {'version': version, 'integrity': 'sha512-synthetic'} for location, version in versions.items()}}
             def write(source=adapted, candidate=None, policy=None, installed=None):
                 for location, version in versions.items():
@@ -164,6 +165,39 @@ class ContractSupplyChainTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Scalar'):
                     guard.require_scalar_parser(vendor, inventory)
 
+    def test_swagger_yaml_requires_the_fixed_emitted_source_and_matching_bundle(self):
+        vendor = guard.POLICY / 'vendor'
+        inventory = json.loads((vendor / 'swagger5341-yaml433-inventory.json').read_bytes())
+        guard.require_swagger_yaml(vendor, inventory)
+        for field in ('lockPath', 'version', 'lockIntegrity', 'installedIntegrity', 'sourceInputFiles', 'sourceInputSetSha256'):
+            changed = copy.deepcopy(inventory)
+            next(item for item in changed['components'] if item['name'] == 'js-yaml')[field] = '4.3.2'
+            with self.assertRaisesRegex(ValueError, 'Swagger YAML'):
+                guard.require_swagger_yaml(vendor, changed)
+        for invalid in [dict(inventory, rebuildEvidence=[]), dict(inventory, advisoryPackages={'js-yaml': ['4.3.2']}),
+                        dict(inventory, components=inventory['components'] * 2), dict(inventory, deliveredResources=[]),
+                        dict(inventory, deliveredResources=[dict(item, sha256='0' * 64) for item in inventory['deliveredResources']])]:
+            with self.assertRaisesRegex(ValueError, 'Swagger YAML'):
+                guard.require_swagger_yaml(vendor, invalid)
+
+    def test_swagger_receipt_must_identify_both_changed_inputs_even_after_rehashing(self):
+        original = guard.POLICY / 'vendor'
+        inventory = json.loads((original / 'swagger5341-yaml433-inventory.json').read_bytes())
+        with tempfile.TemporaryDirectory() as temp:
+            vendor = Path(temp)
+            for item in inventory['rebuildEvidence']:
+                if item['path'].endswith(('/build-receipt.json', '/yaml.patch')):
+                    path = vendor / item['path']
+                    path.parent.mkdir(exist_ok=True)
+                    path.write_bytes((original / item['path']).read_bytes())
+                    if path.name == 'build-receipt.json':
+                        receipt = json.loads(path.read_bytes())
+                        receipt['verification']['bundleChangedInputFiles'].remove('node_modules/js-yaml/dist/js-yaml.mjs')
+                        path.write_text(json.dumps(receipt))
+                        item['sha256'] = guard.digest(path)
+            with self.assertRaisesRegex(ValueError, 'Unexpected Swagger YAML'):
+                guard.require_swagger_yaml(vendor, inventory)
+
     def test_selected_gate_binds_bytes_reached_by_both_renderer_packages(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -184,7 +218,7 @@ class ContractSupplyChainTests(unittest.TestCase):
             project_xml = ('<Project><Content Include="../../../vendor/notices.txt" Link="third-party-notices/viewers.txt" '
                        'CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></Project>')
             bff.write_text(project_xml)
-            request = {'example': ['1.0.0'], 'parse5': ['8.1.1'], 'entities': ['9.0.0']}
+            request = {'example': ['1.0.0'], 'parse5': ['8.1.1'], 'entities': ['9.0.0'], 'js-yaml': ['4.3.3']}
             selected['advisoryRequest'] = reviewed('request.json', json.dumps(request))
             packages = {'scalar': 'IdentityPlatform.Vendor.Scalar', 'swagger': 'IdentityPlatform.Vendor.SwaggerUI'}
             identities = [*(('npm', name, versions[0]) for name, versions in request.items()), *(('nuget', name, '1.0') for name in packages.values())]
@@ -205,7 +239,7 @@ class ContractSupplyChainTests(unittest.TestCase):
                 archive = installed / (name.lower() + '.1.0.nupkg')
                 with zipfile.ZipFile(archive, 'w') as content:
                     content.write(installed / dll, dll)
-                packages_in_viewer = request if key == 'scalar' else {'example': ['1.0.0']}
+                packages_in_viewer = {pkg: versions for pkg, versions in request.items() if pkg != 'js-yaml'} if key == 'scalar' else {}
                 components = [{'type': 'npm', 'name': pkg, 'version': versions[0]} for pkg, versions in packages_in_viewer.items()]
                 components.append({'type': 'nuget', 'name': name, 'version': '1.0'})
                 vendor_archive = vendor / archive.name
@@ -213,20 +247,33 @@ class ContractSupplyChainTests(unittest.TestCase):
                 inventory = {'inventoryComplete': True, 'components': components, 'advisoryPackages': packages_in_viewer,
                              'localPackage': {'path': archive.name, 'sha256': guard.digest(vendor_archive)},
                              'rebuildEvidence': [reviewed('source-receipt.json', 'fixture')]}
+                original = guard.POLICY / 'vendor'
                 if key == 'scalar':
-                    original = guard.POLICY / 'vendor'
                     inputs = json.loads((original / 'scalar219-parse5811-inventory.json').read_bytes())['rebuildEvidence']
-                    for item in inputs:
-                        target = vendor / item['path']
-                        target.parent.mkdir(exist_ok=True)
-                        target.write_bytes((original / item['path']).read_bytes())
-                    inventory['rebuildEvidence'].extend(inputs)
+                else:
+                    swagger = json.loads((original / 'swagger5341-yaml433-inventory.json').read_bytes())
+                    inputs = [item for item in swagger['rebuildEvidence'] if item['path'].startswith('swagger5341-dompurify351/')]
+                    inventory['deliveredResources'] = swagger['deliveredResources']
+                    components.insert(0, next(item for item in swagger['components'] if item['name'] == 'js-yaml'))
+                    packages_in_viewer['js-yaml'] = ['4.3.3']
+                for item in inputs:
+                    target = vendor / item['path']
+                    target.parent.mkdir(exist_ok=True)
+                    target.write_bytes((original / item['path']).read_bytes())
+                inventory['rebuildEvidence'].extend(inputs)
                 selected['renderers'][key] = {'packageId': name, 'version': '1.0', 'archiveSha256': guard.digest(archive),
                     'assemblyPath': dll, 'assemblySha256': guard.digest(installed / dll),
-                    'inventory': reviewed(key + '-inventory.json', json.dumps(inventory))}
+                    'inventory': reviewed(key + '-inventory.json', json.dumps(inventory)),
+                    'resources': inventory.get('deliveredResources', [])}
             with patch.object(guard, 'POLICY', root), patch.object(guard, 'ROOT', root), patch.dict(guard.os.environ, NUGET_PACKAGES=str(cache)):
                 path.write_text(json.dumps(selected))
                 self.assertEqual((selected, vendor), guard.verify_renderers())
+                changed = copy.deepcopy(selected)
+                changed['renderers']['swagger']['resources'][0]['sha256'] = '0' * 64
+                path.write_text(json.dumps(changed))
+                with self.assertRaisesRegex(ValueError, 'Swagger delivered resources'):
+                    guard.verify_renderers()
+                path.write_text(json.dumps(selected))
                 bff.write_text(project_xml.replace('CopyToPublishDirectory="PreserveNewest"', 'CopyToPublishDirectory="Never"'))
                 with self.assertRaisesRegex(ValueError, 'must ship the selected'): guard.verify_renderers()
                 bff.write_text(project_xml)

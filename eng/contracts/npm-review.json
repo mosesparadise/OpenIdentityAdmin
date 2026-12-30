@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "df8d22c64ba79830b6ad366ca34408e84bb359eac050b4f83f9dfdbe1228bdda",
+  "lockSha256": "f8cdbcc504d60fb04108c05380ecd878f7a42c5668c49fed14c7da171c0a7a8c",
   "allowedExpressions": [
     "MIT",
     "Apache-2.0",
@@ -63,5 +63,15 @@
       "brace-expansion@5.1.6": "a6818513e4fb63d4616e279573b1b9bf6b41090ee6c88cf4763f604b857c72fc",
       "minimatch@11.0.31": "5e8e31fb75ad3b00152e1b718c6960f9c8407fb18db87550ea09c8716f6dd304"
     }
+  },
+  "yamlSignatureReview": {
+    "reviewedDate": "2026-12-30",
+    "keySource": "https://registry.npmjs.org/-/npm/v1/keys",
+    "signingKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+    "result": "Verified the registry signature and locked archive integrity for js-yaml 4.3.3. Its MIT notice matches the existing selected notice section.",
+    "metadataSha256": {
+      "js-yaml@4.3.3": "d193e4ea6a3e362f7b211cd8abb25dfe1a9b76b08ad7813111b02d149a0af508"
+    },
+    "archiveSha256": "a8204ded396592e771777d42bf8772892b99cb5c785bff889e7a430cf761fb3c"
   }
 }

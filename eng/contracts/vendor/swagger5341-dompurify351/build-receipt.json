@@ -1,14 +1,15 @@
 {
-  "build": "Swagger UI 5.34.1 with pinned DOMPurify 3.5.1",
+  "build": "Swagger UI 5.34.1 with pinned DOMPurify 3.5.1 and js-yaml 4.3.3",
   "inputs": {
     "swaggerCommit": "2d2d0b07b87beb4de38f99c6fcc813383e3f4dd9",
     "node": "24.22.1",
     "npm": "11.19.1",
     "originalLockSha256": "176e42b775a0410dd2088e1920bebf11c3dfc6ed788cec2126de66529a42b3ac",
-    "patchedManifestSha256": "40bfcc38bf1c81bc41f46d061ac1934a53706c4c7d224fec235fa72c0e666712",
-    "patchedLockSha256": "26bcdeabe010cf34e75a49ad826e0b8b5429668beae18f32cace83a0e37cb2fd",
+    "patchedManifestSha256": "d8f3321952926d1006c661669978150b4a7a0219e4e03dfcb1be031b4b5dbb61",
+    "patchedLockSha256": "550972a1cec87338378e010c9861fca8d6ec7e62246e8f8c4aa4d92d53888b26",
     "patchSha256": "5793236b468f978cd94e03316b212b74d7184bad3bd7188bca69aac9d99debfe",
-    "originalComponentInventoriesSha256": "cdd702d16337ad2e9db09e88e6dd8dfb361c4fee1e7233cc009c2917a650432b"
+    "originalComponentInventoriesSha256": "cdd702d16337ad2e9db09e88e6dd8dfb361c4fee1e7233cc009c2917a650432b",
+    "yamlPatchSha256": "9c02fe8e7041ef524881e9d3b3513e0a730e092cb5269f70c64ac153474bebb5"
   },
   "dompurify": {
     "version": "3.5.1",
@@ -22,8 +23,8 @@
   },
   "outputs": {
     "rebuilt/swagger-ui-bundle.js": {
-      "bytes": 1687476,
-      "sha256": "445ff3258f1bf494638606c7c9cc957635c57a72f34d81764cc6a0093ec957fa"
+      "bytes": 1687862,
+      "sha256": "6a1b918ed848569cff59d6544a0678210303433067143067c6ead2bb9b0055de"
     },
     "rebuilt/swagger-ui-bundle.js.LICENSE.txt": {
       "bytes": 4604,
@@ -43,9 +44,20 @@
     "bundlePackageInstances": 113,
     "bundleThirdPartyInputFiles": 1514,
     "bundleChangedInputFiles": [
-      "node_modules/dompurify/dist/purify.es.mjs"
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/js-yaml/dist/js-yaml.mjs"
     ],
     "coreDomPurifyImport": "external commonjs \"dompurify\"",
     "coreMatchesOriginal": true
+  },
+  "js-yaml": {
+    "version": "4.3.3",
+    "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz",
+    "integrity": "sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==",
+    "archiveSha256": "a8204ded396592e771777d42bf8772892b99cb5c785bff889e7a430cf761fb3c",
+    "module": {
+      "path": "dist/js-yaml.mjs",
+      "sha256": "1b05350b86cc631f5f6329311ea5b1222b0da672dbc769076762782e01e91952"
+    }
   }
 }

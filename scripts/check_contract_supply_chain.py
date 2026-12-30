@@ -63,7 +63,8 @@ def require_generator_compatibility(package=None, policy=None):
         raise ValueError('Unreviewed generator compatibility target')
     lock = json.loads((package / 'package-lock.json').read_text())['packages']
     expected = {parser: review['parserVersion'], 'node_modules/openapi-typescript': review['generatorVersion'],
-                'node_modules/minimatch': review['matcherVersion']}
+                'node_modules/minimatch': review['matcherVersion'],
+                'node_modules/openapi-typescript/node_modules/js-yaml': review['yamlVersion']}
     for location, version in expected.items():
         if lock[location]['version'] != version or json.loads((package / location / 'package.json').read_text())['version'] != version:
             raise ValueError('Generator compatibility version differs')
@@ -120,6 +121,11 @@ def verify_renderers():
         require_rebuild_evidence(directory, inventory, archive)
         if name == 'scalar':
             require_scalar_parser(directory, inventory)
+        else:
+            require_swagger_yaml(directory, inventory)
+            delivered = [item for item in record['resources'] if item.get('httpPath')]
+            if delivered != inventory['deliveredResources']:
+                raise ValueError('Swagger delivered resources differ from the selected assessment')
         components = {}
         for item in inventory['components']:
             if item['type'] == 'npm':
@@ -156,6 +162,33 @@ def require_rebuild_evidence(directory, inventory, archive):
         reviewed_file(directory, item)
     if digest(reviewed_file(directory, inventory['localPackage'])) != digest(archive):
         raise ValueError('Restored viewer wrapper differs from the reviewed local package')
+
+
+def require_swagger_yaml(directory, inventory):
+    """Trace the parser through the two-build receipt to the served Swagger bundle."""
+    base = 'swagger5341-dompurify351/'
+    evidence = {item['path']: item for item in inventory['rebuildEvidence']}
+    receipt, patch = base + 'build-receipt.json', base + 'yaml.patch'
+    if not {receipt, patch, base + 'verify.py'}.issubset(evidence):
+        raise ValueError('Missing Swagger YAML rebuild evidence')
+    build = json.loads(reviewed_file(directory, evidence[receipt]).read_bytes())
+    parser = build['js-yaml']
+    module = parser['module']
+    source = json.dumps({module['path']: module['sha256']}, sort_keys=True).encode()
+    packages = [item for item in inventory['components'] if item['type'] == 'npm' and item['name'] == 'js-yaml']
+    assets = [item for item in inventory['deliveredResources'] if item['httpPath'] == '/docs/swagger/swagger-ui-bundle.js']
+    output = build['outputs']['rebuilt/swagger-ui-bundle.js']
+    changes = ['node_modules/dompurify/dist/purify.es.mjs', 'node_modules/js-yaml/dist/js-yaml.mjs']
+    if (parser['version'] != '4.3.3' or inventory['advisoryPackages'].get('js-yaml') != ['4.3.3']
+            or build['inputs']['yamlPatchSha256'] != digest(reviewed_file(directory, evidence[patch]))
+            or build['verification']['patchedCleanInstallBuildsCompared'] != 2
+            or build['verification'].get('bundleChangedInputFiles') != changes
+            or module['path'] != 'dist/js-yaml.mjs' or len(packages) != 1
+            or packages[0]['version'] != parser['version'] or packages[0]['lockPath'] != 'node_modules/js-yaml'
+            or packages[0]['lockIntegrity'] != parser['integrity'] or packages[0]['installedIntegrity'] != parser['integrity']
+            or packages[0]['sourceInputFiles'] != 1 or packages[0]['sourceInputSetSha256'] != hashlib.sha256(source).hexdigest()
+            or len(assets) != 1 or any(assets[0][key] != output[key] for key in ('bytes', 'sha256'))):
+        raise ValueError('Unexpected Swagger YAML source, package or bundle')
 
 
 def require_scalar_parser(directory, inventory):

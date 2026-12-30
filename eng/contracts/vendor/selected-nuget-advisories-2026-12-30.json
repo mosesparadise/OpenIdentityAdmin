@@ -1,0 +1,52 @@
+{
+  "queriedUtc": "2026-12-30T23:28:49.287975+00:00",
+  "indexUrl": "https://api.nuget.org/v3/vulnerabilities/index.json",
+  "indexDecodedSha256": "48e097e80d7490271ce7f77849ab17a3622f9ddfafbe24b28941ecb49b60c114",
+  "index": [
+    {
+      "@name": "base",
+      "@id": "https://api.nuget.org/v3-vulnerabilities/2026.12.30.09.35.52/vulnerability.base.json",
+      "@updated": "2026-12-30T09:35:52.3888776Z",
+      "comment": "The base data for vulnerability update periodically"
+    },
+    {
+      "@name": "update",
+      "@id": "https://api.nuget.org/v3-vulnerabilities/2026.12.30.09.35.52/2026.12.30.09.35.52/vulnerability.update.json",
+      "@updated": "2026-12-30T09:35:52.3888776Z",
+      "comment": "The patch data for the vulnerability. Contains all the vulnerabilities since base was last updated."
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.12.30.09.35.52/vulnerability.base.json",
+      "updated": "2026-12-30T09:35:52.3888776Z",
+      "decodedBytes": 882674,
+      "decodedSha256": "c9e775863b66e188d537a09989356b13c398750ce623b4595eed50bc8977a114",
+      "selectedPackageEntries": {
+        "swashbuckle.aspnetcore.swaggerui": [
+          {
+            "url": "https://github.com/advisories/GHSA-qrmm-w75w-3wpx",
+            "severity": 1,
+            "versions": "(, 6.3.0)"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.nuget.org/v3-vulnerabilities/2026.12.30.09.35.52/2026.12.30.09.35.52/vulnerability.update.json",
+      "updated": "2026-12-30T09:35:52.3888776Z",
+      "decodedBytes": 2,
+      "decodedSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "selectedPackageEntries": {}
+    }
+  ],
+  "selectedPackages": {
+    "IdentityPlatform.Vendor.Scalar": "2.19.0-identityplatform.1",
+    "IdentityPlatform.Vendor.SwaggerUI": "11.0.1-identityplatform.2"
+  },
+  "upstreamPackages": {
+    "Swashbuckle.AspNetCore.SwaggerUI": "11.0.1",
+    "Scalar.AspNetCore": "2.19.0"
+  },
+  "result": "The reported upstream Swashbuckle range ends before 6.3.0. Source version 11.0.1 is outside that range. The Scalar and local package IDs have no entries in the registry snapshot."
+}

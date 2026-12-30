@@ -94,10 +94,13 @@ def generator_overrides(manifest, compatibility):
         require('overrides' not in manifest)
         return {}
     generator, parser = 'openapi-typescript', '@redocly/openapi-core'
-    overrides = {'.': compatibility['parserVersion'], 'minimatch': compatibility['matcherVersion']}
+    overrides = {'.': compatibility['parserVersion'], 'minimatch': compatibility['matcherVersion'],
+                 'js-yaml': compatibility['yamlVersion']}
     require(manifest['overrides'] == {generator: {parser: overrides}})
     parent = MODULE + generator
-    return {(parent, parser): overrides['.'], (parent + '/' + MODULE + parser, 'minimatch'): overrides['minimatch']}
+    parser_path = parent + '/' + MODULE + parser
+    return {(parent, parser): overrides['.'], (parser_path, 'js-yaml'): overrides['js-yaml'],
+            (parser_path, 'minimatch'): overrides['minimatch']}
 
 
 def graph(manifest, lock, review, compatibility=None):

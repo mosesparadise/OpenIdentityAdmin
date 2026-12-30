@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ORIGINAL = HERE.parent / 'swagger5341-reproduction'
 RECEIPT = json.loads((HERE / 'build-receipt.json').read_text())
-PACKAGE = 'node_modules/dompurify'
+DEPENDENCIES = ('dompurify', 'js-yaml')
 
 
 def digest(path):
@@ -60,8 +60,9 @@ def compare_inputs(build, inventory, name, stats_path):
         for path, sha in package['modules'].items():
             expected[package['lockPath'] + '/' + path] = sha
     if name == 'bundle':
-        module = RECEIPT['dompurify']['module']
-        expected[PACKAGE + '/' + module['path']] = module['sha256']
+        for dependency in DEPENDENCIES:
+            module = RECEIPT[dependency]['module']
+            expected[f"node_modules/{dependency}/{module['path']}"] = module['sha256']
     count, files, generated = emitted(build, asset, stats_path)
     same(count, historical['emittedChunkModuleRecords'], 'emitted module count')
     same(files, expected, 'emitted file set or source file digest')
@@ -69,27 +70,29 @@ def compare_inputs(build, inventory, name, stats_path):
                      for item in historical['generatedModules']}, 'generated modules')
 
 
-def verify_dependency(build, archive):
-    component = RECEIPT['dompurify']
+def verify_dependency(build, dependency, archive):
+    component = RECEIPT[dependency]
     integrity = 'sha512-' + base64.b64encode(hashlib.sha512(archive.read_bytes()).digest()).decode()
-    same(integrity, component['integrity'], 'DOMPurify archive integrity')
-    same(digest(archive), component['archiveSha256'], 'DOMPurify archive digest')
+    same(integrity, component['integrity'], dependency + ' archive integrity')
+    same(digest(archive), component['archiveSha256'], dependency + ' archive digest')
     for lock in ['package-lock.json', 'node_modules/.package-lock.json']:
-        entry = json.loads((build / 'source' / lock).read_bytes())['packages'][PACKAGE]
+        entry = json.loads((build / 'source' / lock).read_bytes())['packages']['node_modules/' + dependency]
         same((entry['version'], entry['integrity']), (component['version'], integrity), lock)
     module = component['module']
     with tarfile.open(archive, 'r:gz') as package:
         data = package.extractfile('package/' + module['path']).read()
-    same(hashlib.sha256(data).hexdigest(), module['sha256'], 'archived DOMPurify module')
+    same(hashlib.sha256(data).hexdigest(), module['sha256'], dependency + ' archived module')
 
 
-def verify(build, archive):
+def verify(build, dompurify, yaml):
     inputs = RECEIPT['inputs']
     same(digest(HERE / 'dompurify.patch'), inputs['patchSha256'], 'dependency patch')
     same(digest(build / 'source/package-lock.json'), inputs['patchedLockSha256'], 'patched lock')
     same(digest(build / 'source/package.json'), inputs['patchedManifestSha256'], 'patched manifest')
     same(json.loads((build / 'rebuild-inputs.json').read_text())['node'], 'v' + inputs['node'], 'Node version')
-    verify_dependency(build, archive)
+    same(digest(HERE / 'yaml.patch'), inputs['yamlPatchSha256'], 'YAML patch')
+    for name, archive in zip(DEPENDENCIES, (dompurify, yaml)):
+        verify_dependency(build, name, archive)
     original = ORIGINAL / 'component-inventories.json.gz'
     same(digest(original), inputs['originalComponentInventoriesSha256'], 'reviewed inventory')
     inventory = json.loads(gzip.decompress(original.read_bytes()))
@@ -104,6 +107,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build', type=Path)
     parser.add_argument('dompurify_archive', type=Path)
+    parser.add_argument('yaml_archive', type=Path)
     args = parser.parse_args()
-    verify(args.build.resolve(), args.dompurify_archive.resolve())
+    verify(args.build.resolve(), args.dompurify_archive.resolve(), args.yaml_archive.resolve())
     print('Verified the rebuilt assets, archive integrity and complete emitted input sets.')
