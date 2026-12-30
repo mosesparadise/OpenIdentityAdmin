@@ -25,7 +25,7 @@
 
 ## Privacy and evidence retention · FR-05/12/25, NFR-08/10/11
 
-- [ ] T015 Map personal data flows across the identity stores, services and external processors.
+- [x] T015 Map personal data flows across the identity stores, services and external processors.
 - [ ] T016 Reconcile notice, access, export and minimization decisions against actual product behavior.
 - [ ] T017 Validate proposed retention schedules, ownership, holds and expiry decisions.
 - [ ] T018 Rehearse controlled deletion and post-restore handling against persistent dependencies.

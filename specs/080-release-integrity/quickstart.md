@@ -137,3 +137,32 @@ Run `python3 scripts/test_release_licenses.py`. Release preparation writes `prod
 Review the [open redistribution decisions and owners](redistribution.md) before proposing any release channel.
 
 Use the [response evidence procedure](response.md) to reconcile private vulnerability intake, deadlines and independent retests.
+
+## Trace personal data
+
+Start with the [flow and table inventory](data-flows.md). Compare the two snapshots for each provider and follow the configured recipients, including queues and off-host copies. Reconcile the private deployment record whenever the schema or processing changes.
+
+Run from the checkout root. This inventory check compares schema-qualified table names. It cannot verify field use, off-host copies or the running database.
+
+```python
+from collections import Counter
+from pathlib import Path
+import re
+
+mapped = []
+for line in Path("specs/080-release-integrity/data-flows.md").read_text().splitlines():
+    if "Tables in " in line:
+        schema = line.split("`")[1]
+    if line.startswith("| ") and " · " in line.split("|")[1]:
+        mapped.extend((schema, name) for name in line.split("|")[-2].split())
+
+for provider in ("PostgreSql", "SqlServer"):
+    root = Path("src/migrations/IdentityPlatform.Migrations." + provider)
+    tables = set()
+    for snapshot in root.glob("*/*ModelSnapshot.cs"):
+        for name, schema in re.findall(r'\.ToTable\("([^"]+)", "([^"]+)"', snapshot.read_text()):
+            tables.add((schema, name))
+    if len(tables) != 83 or Counter(mapped) != Counter(tables):
+        raise SystemExit(f"Review {provider} tables and update the map")
+    print(provider, len(tables))
+```
