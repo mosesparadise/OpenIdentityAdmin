@@ -39,3 +39,5 @@ Record `affected` or `unknown` against the original candidate with null `recheck
 Deadlines include their UTC calendar day. A time-limited disposition reopens on its recheck date. Missing the recheck is recorded separately from missing the original due date. A later successful retest preserves earlier deadline misses. Historical records must remain available for review.
 
 The [operating procedure](../../docs/operations/vulnerability-response.md) covers private intake, dependency updates and coordinated disclosure.
+
+The [identity incident rehearsal](../../docs/operations/identity-incident.md) records recovery checks and outstanding notification decisions.
