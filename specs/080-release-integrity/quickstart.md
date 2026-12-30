@@ -115,3 +115,7 @@ Preparation checks the graph and compares the stored document to a fresh renderi
 - Browser components identify bundled assets, delivered JS and CSS dependencies, viewer wrappers and the embedded viewer package records. Viewer and UI occurrences remain distinct even when versions agree. A UI archive digest does not attest to the viewer's build. Build-only and optional npm candidates remain in the JavaScript report.
 - The OS inventory describes installed dpkg packages. The two shared framework versions, host and notice files link to the hashed system report with the full runtime tree. Docker image IDs identify local configuration objects. They are distinct from registry manifest digests.
 - The composition stays incomplete. The product report omits unobserved deployment services, exercise database images and transitive relationships without verified edges. Preserve the external profile and [review its gaps](#external-deployment-inventory) alongside it. A release bill alone cannot establish full deployment coverage.
+
+## Build provenance
+
+Follow the [build definition and independent comparison](provenance.md). Preserve the three original anchors under separate custody.

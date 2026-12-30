@@ -113,6 +113,7 @@ jobs:
       - run: python3 scripts/test_release_system.py
       - run: python3 scripts/test_release_external.py
       - run: python3 scripts/test_release_sbom.py
+      - run: python3 scripts/test_release_provenance.py
       - run: python3 scripts/test_release_runtime.py
       - run: python3 scripts/test_production_hosts.py
       - run: python3 scripts/test_release_services.py
