@@ -135,3 +135,5 @@ Run `python3 scripts/test_release_licenses.py`. Release preparation writes `prod
 `archiveNoticeCandidates` is a filename-based index. A hit is not proof of complete attribution. A missing hit requires examination of the upstream material. The obligation codes are review prompts. File exceptions preserve the reviewed disposition and original file hash. No inferred SPDX identifier is assigned to a file-only declaration. Preserve the applicable text in a separately reviewed distribution package and bind any packaging changes to a new build.
 
 Review the [open redistribution decisions and owners](redistribution.md) before proposing any release channel.
+
+Use the [response evidence procedure](response.md) to reconcile private vulnerability intake, deadlines and independent retests.

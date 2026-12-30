@@ -2,7 +2,7 @@
 
 ## Next — M09-E software supply chain, privacy and evidence retention
 
-[Engineering tasks](../specs/080-release-integrity/tasks.md) · [Reproduction](../specs/080-release-integrity/quickstart.md) · [Verification](../specs/080-release-integrity/verification.md) · 11 of 20 engineering items complete.
+[Engineering tasks](../specs/080-release-integrity/tasks.md) · [Reproduction](../specs/080-release-integrity/quickstart.md) · [Verification](../specs/080-release-integrity/verification.md) · 12 of 20 engineering items complete.
 
 Complete the deployment SBOM and signed provenance. Resolve notices, licensing, incident procedures, retention, privacy and deletion decisions. Protect retained evidence. Carry the [open M09-D decisions](../specs/079-assurance-evidence/handoff.md) forward to release convergence.
 
