@@ -18,7 +18,7 @@
 ## License and response procedures · FR-25, NFR-01/08
 
 - [x] T010 Reconcile distribution notices and license obligations with the component inventory.
-- [ ] T011 Record unresolved licensing and redistribution decisions with evidence and owners.
+- [x] T011 Record unresolved licensing and redistribution decisions with evidence and owners.
 - [ ] T012 Check vulnerability triage, remediation deadlines, dispositions and retests.
 - [ ] T013 Establish vulnerability intake, dependency update and coordinated disclosure procedures.
 - [ ] T014 Rehearse an identity incident, including containment, recovery and notification decisions.
