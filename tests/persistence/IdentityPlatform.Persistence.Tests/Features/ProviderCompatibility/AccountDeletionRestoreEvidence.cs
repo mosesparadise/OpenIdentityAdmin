@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using IdentityPlatform.Infrastructure.Features.Applications;
 using IdentityPlatform.Infrastructure.Features.Identity.Persistence;
 using IdentityPlatform.Infrastructure.Features.Users;
 using IdentityPlatform.Infrastructure.Persistence;
@@ -15,6 +16,9 @@ internal static class AccountDeletionRestoreEvidence
     private const string Subject = "restore-former-Subject", Match = "match", Resource = "AccountDeletionRestore";
     private const string MissingClosure = "missing-closure", ActiveProfile = "active-profile", CompletionRegressed = "completion-regressed";
     private const string RemainingProfile = "remaining-profile", RemainingToken = "remaining-token";
+    private const string RemainingWindow = "remaining-device-window", Device = "managed-device-v1";
+    private const string Authorization = "a1010000-0000-4000-8000-000000000001";
+    private const string TrailingSpace = " ";
     private const string SubjectParameter = "subject", PhaseParameter = "completed", Marker = "__ORDINAL__";
     private const string PgOrdinal = "\"C\"", SqlOrdinal = "Latin1_General_100_BIN2";
 
@@ -62,11 +66,42 @@ internal static class AccountDeletionRestoreEvidence
         db.Users.Remove(user);
         await db.SaveChangesAsync(token);
         await OutcomeAsync(command, true, Match, token);
-        db.Remove(job);
+        await RequireDeviceAsync(db, command, job, token);
         db.Users.Add(new PlatformUser { Id = Subject.ToUpperInvariant() });
         await db.SaveChangesAsync(token);
         await OutcomeAsync(command, false, Match, token);
         await RequireAccessAsync(db, command, token);
+    }
+
+    /// <summary>Even a scrubbed grant identifies its polling window. A case variant belongs to a different identifier.</summary>
+    private static async Task RequireDeviceAsync(PlatformDbContext db, DbCommand command, AccountDeletionJob job, CancellationToken token)
+    {
+        var policy = new ApplicationPolicy { ApplicationId = ManagedSchemaRows.Digest(), Profile = Device, Revision = 1 };
+        var grant = new OpenIddictEntityFrameworkCoreAuthorization
+        {
+            Id = Authorization,
+            Subject = Subject,
+            Status = Statuses.Revoked,
+            Type = AuthorizationTypes.Permanent
+        };
+        var other = DevicePollingWindow.Start(ManagedSchemaRows.Digest(), policy, 0);
+        other.NativeAuthorizationId = Authorization.ToUpperInvariant();
+        var padded = DevicePollingWindow.Start(ManagedSchemaRows.Digest(), policy, 0);
+        padded.NativeAuthorizationId = Authorization + TrailingSpace;
+        db.AddRange(policy, grant, other, padded);
+        await db.SaveChangesAsync(token);
+        await OutcomeAsync(command, true, Match, token);
+        var owned = DevicePollingWindow.Start(ManagedSchemaRows.Digest(), policy, 0);
+        owned.NativeAuthorizationId = Authorization;
+        db.Add(owned);
+        await db.SaveChangesAsync(token);
+        await OutcomeAsync(command, true, RemainingWindow, token);
+        db.Remove(job);
+        await db.SaveChangesAsync(token);
+        await OutcomeAsync(command, true, RemainingWindow, token);
+        db.Remove(owned);
+        await db.SaveChangesAsync(token);
+        await OutcomeAsync(command, true, Match, token);
     }
 
     /// <summary>A usable grant from the retired account still fails the comparison even after its job receipt is pruned.</summary>

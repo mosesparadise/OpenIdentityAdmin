@@ -30,13 +30,13 @@ Drain the previous issuer, management services and Worker for the schema change,
 
 Keep a protected recovery record of accepted subject IDs outside the database backup’s failure domain, using the deployment’s protected backup, transaction-log or security-audit facilities. Handle these IDs as sensitive evidence. Before restoring service:
 
-1. Keep user traffic, recovery delivery and credential issuance isolated. Assemble the complete set of accepted deletions through the recovery point, including decisions accepted after the selected backup. A missing interval requires investigation.
+1. Keep user traffic, recovery delivery and credential issuance isolated. Assemble the complete set of accepted deletions and the latest independently witnessed phase for each through isolation, including acceptances and completions after the selected backup. A missing interval requires investigation.
 2. Compare the accepted subjects to the restored permanent reservations by exact opaque ID. Verify that reservations for pending or paused jobs still block access. Completed subjects must have neither a live Identity account nor usable credentials. Compare by subject even if a username has since been assigned again.
 3. If reservations or accepted decisions are missing, recover the later transactions or restore an appropriate protected copy. Reconcile outstanding work on the original subjects. Require a successful check of already completed and interrupted deletions before reopening issuance and recovery. Preserve the comparison result and its recovery point using the deployment’s audit process.
 
 ### Check each trusted deletion against the restored database
 
-For each original subject, obtain the latest independently witnessed phase through the recovery point. An accepted deletion can legitimately have finished since its acceptance. A recorded completion requires completed state even when the operational receipt has expired. Keep the database isolated from application and Worker writes for the whole comparison.
+For each original subject, obtain the latest independently witnessed phase through isolation, even when the backup predates that phase. An accepted deletion can legitimately have finished since its acceptance. A recorded completion requires completed state even when the operational receipt has expired. Keep the database isolated from application and Worker writes for the whole comparison.
 
 Run the version-matched [reconciliation query](restore-check.sql) once per checkpoint through an existing read-only platform connection. It takes the exact subject and a numeric completion flag as bound parameters. In this PowerShell example, `$connection` is an open deployment-provided native connection and `$checkpoint` comes from the protected external record with `SubjectId` and `Phase` fields. Run from the repository root.
 
@@ -73,7 +73,7 @@ try {
 }
 ```
 
-A match requires the permanent reservation and either a disabled account with pending or paused work, or a fully removed account with completed or pruned status. The completion check also looks for remaining issuer sessions, interactions, recovery work and usable or unscrubbed native grants. A missing reservation, an earlier phase than the checkpoint, a mismatched state or a query error keeps service isolated. Record the recovery point, count checked and outcome in the protected recovery record.
+A match requires the permanent reservation and either a disabled account with pending or paused work, or a fully removed account with completed or pruned status. The completion check also looks for remaining issuer sessions, interactions, recovery work, device polling windows linked by exact authorization ID and usable or unscrubbed native grants. A missing reservation, an earlier phase than the checkpoint, a mismatched state or a query error keeps service isolated. Record the recovery point, count checked and outcome in the protected recovery record.
 
 [Approved behavior and acceptance scenarios](spec.md) · [Delivery register](tasks.md)
 
