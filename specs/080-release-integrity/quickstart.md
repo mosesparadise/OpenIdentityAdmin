@@ -168,3 +168,5 @@ for provider in ("PostgreSql", "SqlServer"):
 ```
 
 For the daily [schedule and hold review](retention.md), use the independent inventory pin and the current UTC observation date.
+
+Check the [evidence custody register](custody.md) against its separately retained pin and a frozen private directory.
