@@ -14,6 +14,7 @@ DEFINITION = REPOSITORY + '/blob/main/specs/080-release-integrity/provenance.md'
 BUILDER = REPOSITORY + '/blob/main/scripts/prepare_release.py'
 STATEMENT = 'product.provenance.json'
 BILL = 'product.cdx.json'
+REPORT_LIMIT = 2 * 1024 * 1024
 BUILD_INPUTS = ('src', 'eng', 'scripts', '.github/workflows/verify.yml', '.editorconfig',
                 'Directory.Build.props', 'Directory.Packages.props', 'global.json', 'NuGet.Config')
 
@@ -109,7 +110,8 @@ def statement(revision, release, reports, bill, versions_used):
 
 def load(path):
     """Require canonical, single-link reports in the operator-controlled publication workspace."""
-    require(0 < manifest.regular(path).st_size <= 2 * 1024 * 1024)
+    info = manifest.regular(path)
+    require(0 < info.st_size <= REPORT_LIMIT and not info.st_mode & 0o077)
     data = read(path)
     require(sha256(data) == manifest.file_digest(path))
     return data
