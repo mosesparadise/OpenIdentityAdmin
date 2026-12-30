@@ -49,3 +49,5 @@ Reconcile the 70 platform and 13 session names with each [provider snapshot](../
 ## Deployment owner record
 
 For **each** enabled flow, including indirect copies, DATA records the controller, processing purpose and basis, people and fields affected, source, destination, recipient role, supplier and subprocessors, storage and access locations, transfers and safeguards, agreement, authority, notice, retention trigger, rights and deletion contact and evidence of verification. Keep the populated record private. Match it to the [deployment inventory](quickstart.md) and actual settings. Require owner confirmation for exclusions and for changes in scope. A configured integration alone does not determine legal roles, applicable law or approval.
+
+Use the [notice and access review](../../docs/operations/privacy-review.md) to assess the configured experience and the limits of product exports.
