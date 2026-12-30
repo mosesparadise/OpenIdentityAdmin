@@ -37,3 +37,5 @@ Record `affected` or `unknown` against the original candidate with null `recheck
 - Exit 0 means no modeled blocker remains in the supplied register. Review residual risks and owners, missed deadlines and the independent assessment separately. A lower-severity open case may remain before its deadline. The output always sets `release_approval` to false.
 
 Deadlines include their UTC calendar day. A time-limited disposition reopens on its recheck date. Missing the recheck is recorded separately from missing the original due date. A later successful retest preserves earlier deadline misses. Historical records must remain available for review.
+
+The [operating procedure](../../docs/operations/vulnerability-response.md) covers private intake, dependency updates and coordinated disclosure.

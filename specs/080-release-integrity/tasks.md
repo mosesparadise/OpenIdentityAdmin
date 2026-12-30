@@ -20,7 +20,7 @@
 - [x] T010 Reconcile distribution notices and license obligations with the component inventory.
 - [x] T011 Record unresolved licensing and redistribution decisions with evidence and owners.
 - [x] T012 Check vulnerability triage, remediation deadlines, dispositions and retests.
-- [ ] T013 Establish vulnerability intake, dependency update and coordinated disclosure procedures.
+- [x] T013 Establish vulnerability intake, dependency update and coordinated disclosure procedures.
 - [ ] T014 Rehearse an identity incident, including containment, recovery and notification decisions.
 
 ## Privacy and evidence retention · FR-05/12/25, NFR-08/10/11
