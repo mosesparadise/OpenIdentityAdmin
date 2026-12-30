@@ -139,7 +139,8 @@ class PublicationTests(unittest.TestCase):
         text = (publish.ROOT / ".github/workflows/verify.yml").read_text()
         job = text.split("\n  supply-chain:")[1].split("\n  source-secrets:")[0]
         self.assertIn("run: python3 scripts/test_release.py", job)
-        self.assertIn('run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"', job)
+        self.assertIn('run: python3 scripts/rehearse_release.py', job)
+        self.assertIn('anchors = prepare_release.prepare(hosts)', (publish.ROOT / 'scripts/rehearse_release.py').read_text())
 
 
 if __name__ == "__main__":

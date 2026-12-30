@@ -115,6 +115,7 @@ jobs:
       - run: python3 scripts/test_release_sbom.py
       - run: python3 scripts/test_release_provenance.py
       - run: python3 scripts/test_release_signing.py
+      - run: python3 scripts/test_release_rehearsal.py
       - run: python3 scripts/test_release_runtime.py
       - run: python3 scripts/test_production_hosts.py
       - run: python3 scripts/test_release_services.py
@@ -133,10 +134,8 @@ jobs:
       - run: python3 scripts/test_capacity_availability.py
       - run: python3 scripts/test_capacity_compare.py
       - run: python3 scripts/test_capacity_rehearsal.py
-      - name: Publish product hosts, build images and rehearse installation and upgrade
-        run: python3 scripts/prepare_release.py "$RUNNER_TEMP/product-hosts"
-      - run: python3 scripts/test_release_contents.py "$RUNNER_TEMP/product-hosts"
-      - run: python3 scripts/test_release_assets.py "$RUNNER_TEMP/product-hosts"
+      - name: Publish and inspect five hosts, exercise both stores and verify disposable release signing
+        run: python3 scripts/rehearse_release.py
       - name: Check current NuGet advisories
         run: |
           mkdir -p artifacts/security
