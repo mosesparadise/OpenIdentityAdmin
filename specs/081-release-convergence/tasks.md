@@ -7,7 +7,7 @@
 - [x] T003 Compare browser journeys across provider and browser profiles, including release-only coverage.
 - [x] T004 Reconcile management operations, contracts, permissions and protected documentation coverage.
 - [x] T005 Map protocol and account journeys to specific positive and negative verification.
-- [ ] T006 Account for startup, dependencies, background work, shutdown and failure checks by service.
+- [x] T006 Account for startup, dependencies, background work, shutdown and failure checks by service.
 - [ ] T007 Reconcile first-party project and module coverage boundaries, floors and exclusions.
 
 ## Critical decisions and permanent regressions · FR-05–12/16/21/22/25, NFR-01/05/08/11/12
