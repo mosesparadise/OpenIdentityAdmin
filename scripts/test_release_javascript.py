@@ -111,9 +111,17 @@ class JavascriptTests(unittest.TestCase):
                     js.check_styles(sheet, tokens)
 
     def test_Given_UnknownOverride_When_ComparedWithAdaptation_Then_Reject(self):
-        policy = {'parserVersion': '1.0.0', 'matcherVersion': '2.0.0'}
+        policy = {'parserVersion': '1.0.0', 'matcherVersion': '2.0.0', 'yamlVersion': '4.3.3'}
         manifest = {'overrides': {'openapi-typescript': {'@redocly/openapi-core': {'.': '1.0.0',
                                                                                    'minimatch': '1.0.0'}}}}
+        generator = manifest['overrides']['openapi-typescript']
+        generator['@redocly/openapi-core']['js-yaml'] = '4.3.3'
+        with self.assertRaises(ValueError):
+            js.generator_overrides(manifest, policy)
+        generator['@redocly/openapi-core']['minimatch'] = '2.0.0'
+        edges = js.generator_overrides(manifest, policy)
+        self.assertEqual('4.3.3', edges['node_modules/openapi-typescript/node_modules/@redocly/openapi-core', 'js-yaml'])
+        generator['@redocly/openapi-core']['js-yaml'] = '4.3.2'
         with self.assertRaises(ValueError):
             js.generator_overrides(manifest, policy)
 

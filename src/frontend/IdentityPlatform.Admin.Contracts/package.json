@@ -25,6 +25,7 @@
     "openapi-typescript": {
       "@redocly/openapi-core": {
         ".": "1.34.23",
+        "js-yaml": "4.3.3",
         "minimatch": "11.0.31"
       }
     }

@@ -14,10 +14,10 @@ import tempfile
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-PACKAGE = 'IdentityPlatform.Vendor.SwaggerUI.11.0.1-identityplatform.1.nupkg'
+PACKAGE = 'IdentityPlatform.Vendor.SwaggerUI.11.0.1-identityplatform.2.nupkg'
 SDK = '10.0.404'
 DIST_SHA = '8e7286de0230e431fc8a5a75490d28117af3d0c306413b6f9e17f7bb55045fb6'
-BUNDLE_SHA = '445ff3258f1bf494638606c7c9cc957635c57a72f34d81764cc6a0093ec957fa'
+BUNDLE_SHA = '6a1b918ed848569cff59d6544a0678210303433067143067c6ead2bb9b0055de'
 BUNDLE_LICENSE_SHA = '06bb831f20dcf85ed16d5667537e88099fcd73a0091c25ed1654e31d9145a797'
 
 
@@ -71,7 +71,9 @@ def normalize_package(source, destination):
     # normalize only the archive envelope so independent builds compare byte-for-byte.
     with zipfile.ZipFile(source) as packed, zipfile.ZipFile(destination, 'w') as stable:
         for name in sorted(packed.namelist()):
-            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            # Give each revision a distinct fixed timestamp. MSBuild skips a DLL
+            # when its size and timestamp match the previous output.
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 2, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             stable.writestr(info, packed.read(name))

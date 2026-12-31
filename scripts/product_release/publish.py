@@ -11,7 +11,7 @@ from . import assets, manifest
 
 ROOT = Path(__file__).resolve().parents[2]
 VENDOR = "eng/contracts/vendor/"
-NOTICE = VENDOR + "selected-viewer-notices-2026-12-22.txt"
+NOTICE = VENDOR + "selected-viewer-notices-2026-12-30.txt"
 INPUTS = (assets.POLICY, assets.ASSESSMENT, "src", ".editorconfig", "Directory.Build.props", "Directory.Packages.props",
           "global.json", "NuGet.Config", NOTICE, VENDOR + "swagger-wrapper/feed", VENDOR + "scalar-wrapper/feed")
 BUILD_LIMIT = 900

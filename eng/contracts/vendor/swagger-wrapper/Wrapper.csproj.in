@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <PackageId>IdentityPlatform.Vendor.SwaggerUI</PackageId>
-    <Version>11.0.1-identityplatform.1</Version>
+    <Version>11.0.1-identityplatform.2</Version>
     <AssemblyName>Swashbuckle.AspNetCore.SwaggerUI</AssemblyName>
     <RootNamespace>Swashbuckle.AspNetCore.SwaggerUI</RootNamespace>
     <Authors>IdentityPlatform contributors, Richard Morris</Authors>

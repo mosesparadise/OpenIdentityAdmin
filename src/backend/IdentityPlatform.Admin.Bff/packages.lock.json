@@ -30,9 +30,9 @@
       },
       "IdentityPlatform.Vendor.SwaggerUI": {
         "type": "Direct",
-        "requested": "[11.0.1-identityplatform.1, )",
-        "resolved": "11.0.1-identityplatform.1",
-        "contentHash": "9kET0DItLdZ+TmthB04ABuI2iJF6SlZCqxPjcAED8+rygzBt7t7reMqDWRT65heuwg28LfItQqu8EHGcbN1Gww=="
+        "requested": "[11.0.1-identityplatform.2, )",
+        "resolved": "11.0.1-identityplatform.2",
+        "contentHash": "4OUlixf03KP6zNhxdNDIZxcVgwDtXr2D4QVqtA+XHmoAc1aIHhf3EdAf1912I87sQzRwlgkevdGzaSFueFZ6Sw=="
       },
       "Microsoft.AspNetCore.OpenApi": {
         "type": "Direct",

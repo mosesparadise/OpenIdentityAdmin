@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from .contents import read, require
 
 POLICY = "eng/contracts/viewer-review.json"
-ASSESSMENT = "eng/contracts/vendor/activation-review-2026-12-22.json"
+ASSESSMENT = "eng/contracts/vendor/activation-review-2026-12-30.json"
 VENDORS = {"scalar": "Scalar.AspNetCore.dll", "swagger": "Swashbuckle.AspNetCore.SwaggerUI.dll"}
 ISSUER = "IdentityPlatform.AuthServer"
 BFF = "IdentityPlatform.Admin.Bff"
