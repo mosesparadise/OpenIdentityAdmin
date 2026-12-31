@@ -2,7 +2,7 @@
 !src/**
 !eng/contracts/vendor/swagger-wrapper/feed/*.nupkg
 !eng/contracts/vendor/scalar-wrapper/feed/*.nupkg
-!eng/contracts/vendor/selected-viewer-notices-2026-12-22.txt
+!eng/contracts/vendor/selected-viewer-notices-2026-12-30.txt
 !Directory.Build.props
 !Directory.Packages.props
 !global.json

@@ -1,4 +1,5 @@
 """Exercise release preparation against owned fixtures and the CI command contract."""
+import json
 from pathlib import Path
 import subprocess
 import tarfile
@@ -135,6 +136,15 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(1, tool.call_count)
             self.assertEqual("a" * 40, tool.call_args.args[0][4])
 
+    def test_Given_selected_viewer_notices_When_building_demo_Then_include_the_release_copy(self):
+        assessment = publish.ROOT / publish.assets.ASSESSMENT
+        notice = json.loads(assessment.read_bytes())["notices"]["bundle"]["path"]
+        selected = (assessment.parent / notice).relative_to(publish.ROOT).as_posix()
+        self.assertEqual(selected, publish.NOTICE)
+        rules = (publish.ROOT / ".dockerignore").read_text().splitlines()
+        prefix = "!" + publish.VENDOR + "selected-viewer-notices-"
+        self.assertEqual(["!" + selected], [line for line in rules if line.startswith(prefix)])
+
     def test_Given_workflow_When_full_checks_run_Then_real_publication_is_required(self):
         text = (publish.ROOT / ".github/workflows/verify.yml").read_text()
         job = text.split("\n  supply-chain:")[1].split("\n  source-secrets:")[0]
@@ -144,4 +154,4 @@ class PublicationTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(7)
+    run(8)
