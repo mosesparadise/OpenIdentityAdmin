@@ -42,3 +42,7 @@ python3 -m scripts.convergence.browsers
 ```
 
 Match each active label to the corresponding report. The 56 active partitions require 518 planned executions. The declared total excludes missing profiles. See `release_gaps` for the unresolved Firefox sample. A-009 defers 255 more across 25 Firefox partitions and two partially deferred WebKit partitions. The report derives Firefox labels for comparison only. Only administrator rows have static case lists. Obtain the other complete identities at native discovery. A null provider marks a shared contract partition. A null case list means dynamic discovery is still needed.
+
+## Management operations
+
+Review [the comparison table](operations.md). After the normal locked build and contract tooling preparation, run `python3 scripts/verify_contracts.py core`. This clears the two enabled surface exports before discovery results are executed. Core generates both documents through test hosts and runs [operation checks](../../scripts/test_convergence_operations.mjs), then performs ordinary exports, generator validation, compatibility and supply-chain checks. Keep synthetic fixtures and default empty inventories separate. Review changed routes against both [management registration](../../src/backend/IdentityPlatform.Admin.Api/Features/Applications/Setup.cs) and [the browser proxy](../../src/backend/IdentityPlatform.Admin.Bff/Features/Applications/Setup.cs) before updating the table. A metadata match is only one part of the protected viewer and authorization review.
