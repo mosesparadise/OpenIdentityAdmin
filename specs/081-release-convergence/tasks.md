@@ -23,7 +23,7 @@
 - [x] T013 Reconcile exact candidate and workflow evidence, including reruns, omissions and failures.
 - [x] T014 Validate coverage observations per required module against approved thresholds.
 - [x] T015 Reconcile human review evidence for the four primary journeys and accessibility.
-- [ ] T016 Reconcile installation, service recovery, deployment, capacity and availability evidence.
+- [x] T016 Reconcile installation, service recovery, deployment, capacity and availability evidence.
 - [ ] T017 Reconcile open findings, independent assurance and external decision ownership.
 - [ ] T018 Combine release evidence and report unresolved criteria without conferring approval.
 - [ ] T019 Rehearse candidate review, incomplete evidence and failure recovery using controlled fixtures.
