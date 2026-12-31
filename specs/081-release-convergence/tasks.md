@@ -14,7 +14,7 @@
 
 - [x] T008 Inventory critical mutation decisions and verify their mandatory execution paths.
 - [x] T009 Close a demonstrated critical-decision mutation coverage gap with a permanent test.
-- [ ] T010 Validate mutation outcomes, missing executions and survivor dispositions.
+- [x] T010 Validate mutation outcomes, missing executions and survivor dispositions.
 - [ ] T011 Trace verified defects to permanent regressions and remediate an uncovered case.
 - [ ] T012 Investigate intermittent verification failures and improve reproducibility or diagnosis.
 

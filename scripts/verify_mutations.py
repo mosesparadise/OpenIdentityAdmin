@@ -15,6 +15,7 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 
+from mutation_outcomes import validate as validate_outcomes
 from test_selection import catalogue
 from sample_mutation_selection import sample_catalogue, sample_filter, sample_identity
 from administrator_inventory import load_inventory, require_native_inventory
@@ -527,6 +528,7 @@ def main():
                 raise MutationError('Restored discovery differs from baseline')
             evidence['restored'] = perform('restored', 'execution', execute, expression, selected, directory, environment)
             evidence['source_restored'] = True
+        validate_outcomes(evidence, ROOT, commit.strip(), args.suite, args.provider, items)
         evidence_path.write_text(json.dumps(evidence, indent=2) + '\n')
         print(f"{args.provider}: {len(items)} behavioral kills; baseline/restored controls pass; source hashes restored", flush=True)
 

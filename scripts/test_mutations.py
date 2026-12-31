@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 import verify_mutations as verifier
+from test_mutation_outcomes import OutcomeTests
 import xml.etree.ElementTree as ET
 
 from verify_mutations import changed_source, execute, validate_report, manifest, run, require_clean_checkout, ROOT, FAILURE_DIAGNOSTIC

@@ -62,3 +62,7 @@ Run `python3 scripts/test_coverage_gate.py` in the checkout. Reconcile [project 
 ## Critical decisions
 
 Follow the [mutation index](mutations.md) to the exact suite and provider. Check all three execution phases and review retained failures separately. Use only disposable builds for mutation testing.
+
+## Mutation outcomes
+
+Run `python3 scripts/test_mutations.py` for fixtures. Prepare the [private report set](mutations.md#reconcile-outcomes) for the exact checkout, then run `python3 scripts/mutation_outcomes.py "$PRIVATE_REPORT_DIRECTORY" "$(git rev-parse HEAD)"`. Any failure keeps evidence open. Retain earlier attempts and review survivor dispositions and provenance separately.

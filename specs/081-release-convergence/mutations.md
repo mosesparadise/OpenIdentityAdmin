@@ -118,6 +118,22 @@ Follow each test to its provider trait or data source. Review method bindings in
 | sample | [sample-ticket-removal](../../src/samples/IdentityPlatform.Sample.Client/Features/Sessions/SampleTickets.cs) | [SampleSessionTests.Given_RemovedNativeTicket_When_StoreRepeats_Then_AdmissionIsTerminal](../../tests/backend/IdentityPlatform.Host.Tests/Features/Samples/SampleSessionTests.cs) |
 | sample | [sample-publication-gate](../../src/samples/IdentityPlatform.Sample.Client/Features/Presentation/Endpoints.cs) | [SamplePublicationTests.Given_ProfilePublicationOwnsGate_When_LogoutArrives_Then_ResultFinishesBeforeTerminalLogout](../../tests/backend/IdentityPlatform.Host.Tests/Features/Samples/SamplePublicationTests.cs) |
 
+## Reconcile outcomes
+
+The [outcome check](../../scripts/mutation_outcomes.py) runs before a suite writes positive evidence. It independently recomputes original and edited source hashes, checks each selected test including theory data, and compares the baseline, ordered mutant results and restored controls. Report names and verdicts are claims by the reviewed runner. The checker cannot establish artifact authenticity, checkout integrity on a remote machine or which attempt supplied a report.
+
+Before offline review, use the exact tested Git revision in a trusted clean Linux checkout. Independently verify the CI run, attempts, job and artifact identities, digests and retention. Use a new private directory outside the checkout for one attempt. Keep the original artifacts separately. Inspect archive member names and reject unexpected paths, links, duplicates or destination collisions before copying any member. Never overwrite evidence.
+
+- In each of the two `application-mutations-<provider>` archives preserve the four suite folders for applications, application-grants, catalogue and application-lifecycle.
+- Each of the other 17 archives supplies one `evidence.json`. Put it in the report folder named above, deriving the suite and provider from the verified job. For example, the critical issuer archive for PostgreSql maps to `PostgreSql/evidence.json`, and the managed application archive for SqlServer maps to `managed-applications-SqlServer/evidence.json`.
+- Require owner-only directories (0700) and regular report files (0600). Supply exactly the 25 folders. Do not combine attempts to fill gaps. Follow the [offline procedure](quickstart.md#mutation-outcomes).
+
+### Survivor disposition
+
+A surviving edit, unchecked result, missing report or unrelated failure blocks reconciliation. Record the candidate, suite, provider, decision ID, failed phase, retained evidence reference, owner and follow-up in the restricted finding register. Review whether the test is inadequate, the mutation is equivalent, or execution failed. Require an independently reviewed change to the test or definition, then new baseline, mutant and restored results. A waiver or a later pass cannot convert the earlier failure into a successful kill.
+
 ## Residual work
 
 The issuer mutations distinguish short proof syntax, the first excess verifier byte and incorrect proof. The existing 128-character success case guards the permitted maximum. The 129-character case sends a matching S256 challenge and expects denial without tokens. Require validated issuance before accepting a kill for the widened limit. Ordinary factor and passkey recovery, external identity linking and the remaining unlisted decisions need explicit review for targeted mutations. See the [protocol decision map](protocol.md). Passing these suites alone cannot establish full critical decision coverage or external assurance.
+
+The [administrator inventory](../../eng/administrator-test-matrix.json) includes 146 tagged cases. The 144 selected administrator cases have exact manifest and provider bindings. The two `managed-policy-binding` cases cover policy substitution before password proof directly. Their dedicated mutant remains open. The separate `managed-displayed-policy-binding` mutant targets consent after presentation. The [inventory regression](../../scripts/test_mutation_outcomes.py) checks this distinction.
