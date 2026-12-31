@@ -94,3 +94,7 @@ Run `python3 scripts/check_assurance.py` and `python3 -m scripts.assurance.revie
 ## Combined assessment
 
 Use the [private input guide](combined.md) and `python3 scripts/check_convergence.py --inventory` to allocate review work. Keep the original evidence separate. Run `python3 scripts/test_convergence_requirements.py` to check the selection and failure controls.
+
+## Rehearsal
+
+Run `python3 scripts/test_convergence_rehearsal.py` for the [controlled failure and recovery exercise](rehearsal.md). Keep actual release records outside that fixture.

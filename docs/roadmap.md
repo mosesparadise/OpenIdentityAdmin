@@ -2,7 +2,7 @@
 
 ## Next — M09-F release convergence
 
-[Engineering tasks](../specs/081-release-convergence/tasks.md) · [Requirements](../specs/081-release-convergence/requirements.md) · [Verification](../specs/081-release-convergence/verification.md) · 18 of 20 engineering items complete.
+[Engineering tasks](../specs/081-release-convergence/tasks.md) · [Requirements](../specs/081-release-convergence/requirements.md) · [Verification](../specs/081-release-convergence/verification.md) · 19 of 20 engineering items complete.
 
 Begin with the [M09-E handoff](../specs/080-release-integrity/handoff.md#decisions-for-m09-f). Map each requirement and critical decision to provider, browser and operational evidence. Reconcile permanent regressions, mutation coverage, unresolved findings and owner decisions before release review.
 
