@@ -58,3 +58,7 @@ Follow the [service map](services.md) for the selected profile and both database
 ## Coverage scope
 
 Run `python3 scripts/test_coverage_gate.py` in the checkout. Reconcile [project boundaries and exclusions](coverage.md) before accepting any per-module observations.
+
+## Critical decisions
+
+Follow the [mutation index](mutations.md) to the exact suite and provider. Check all three execution phases and review retained failures separately. Use only disposable builds for mutation testing.
