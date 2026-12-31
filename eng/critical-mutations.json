@@ -10,6 +10,14 @@
       "marker": "Critical decision bypass: pkce-syntax."
     },
     {
+      "id": "pkce-maximum",
+      "path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/ProofKeyPolicy.cs",
+      "before": "Length: >= 43 and <= 128",
+      "after": "Length: >= 43 and <= 129",
+      "method": "IdentityPlatform.Issuer.Tests.Features.Protocol.ProofKeyBoundaryTests.Given_MatchingChallenge_When_VerifierExceedsMaximum_Then_NoTokensAreIssued",
+      "marker": "Critical decision bypass: pkce-maximum."
+    },
+    {
       "id": "pkce-proof",
       "path": "src/backend/IdentityPlatform.AuthServer/Features/Protocol/Setup.cs",
       "before": "options.RequireProofKeyForCodeExchange();",

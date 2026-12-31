@@ -2,7 +2,7 @@
 
 [Requirements](requirements.md) · [Verification workflow](../../.github/workflows/verify.yml) · [Final gate](../../scripts/ci_scope.py) · [Mutation runner](../../scripts/verify_mutations.py)
 
-FR-21/22/25 and NFR-01/05/11/12. These are representative decisions. For the M09-F T008 baseline, 82 definitions target 60 production files and 78 test methods. The twelve provider suites require 79 decisions on each database. The sample suite adds three unit decisions once, for **161 distinct executions** before baseline and restoration controls. These totals describe obligations. Actual kills need candidate evidence.
+FR-21/22/25 and NFR-01/05/11/12. These are representative decisions. For the M09-F T009 inventory, 83 definitions target 60 production files and 79 test methods. The twelve provider suites require 80 decisions on each database. The sample suite adds three unit decisions once, for **163 distinct executions** before baseline and restoration controls. These totals describe obligations. Actual kills need candidate evidence.
 
 ## Required full verification
 
@@ -10,7 +10,7 @@ Each row links the reviewed source edit, method identity and expected failure ma
 
 | Suite and source manifest | Workflow job ID | Scope | Definitions | Decision boundary |
 | --- | --- | --- | --- | --- |
-| [issuer](../../eng/critical-mutations.json) | `mutations` | both | 7 | FR-07/09 · proof, replay, session and subject eligibility |
+| [issuer](../../eng/critical-mutations.json) | `mutations` | both | 8 | FR-07/09 · proof, replay, session and subject eligibility |
 | [administrator](../../eng/administrator-mutations.json) | `administrator-mutations` | both | 8 | FR-06/07/12 · administrator credentials, recovery and audit |
 | [administrator-protocol](../../eng/administrator-protocol-mutations.json) | `administrator-protocol-mutations` | both | 3 | FR-09/11 · client proof, current authority and replay |
 | [governance](../../eng/governance-mutations.json) | `governance-mutations` | both | 6 | FR-06/12 · active grants and administrator continuity |
@@ -28,13 +28,14 @@ The final acceptance job depends on all ten mutation job IDs. Require 19 success
 
 Require one discovered, active case per decision and applicable provider. Match the method and trait, then require distinct native identities within the suite. Four methods each serve two decisions with different data. Preserve each decision separately. Require every baseline case to pass, the selected mutant to fail at its named bypass and restored discovery, source hashes and tests to match. A compilation error, timeout, unrelated failure, absent report or unexplained survivor keeps the decision open.
 
-## Decision index at T008
+## Decision index at T009
 
 Follow each test to its provider trait or data source. Review method bindings in the corresponding manifest if a file hosts several cases.
 
 | Suite | Decision and implementation | Target test |
 | --- | --- | --- |
 | issuer | [pkce-syntax](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/ProofKeyPolicy.cs) | [DenialTests.Matching_sha256_does_not_allow_a_short_verifier](../../tests/aspire/IdentityPlatform.Issuer.Tests/Features/Protocol/DenialTests.cs) |
+| issuer | [pkce-maximum](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/Policy/ProofKeyPolicy.cs) | [ProofKeyBoundaryTests.Given_MatchingChallenge_When_VerifierExceedsMaximum_Then_NoTokensAreIssued](../../tests/aspire/IdentityPlatform.Issuer.Tests/Features/Protocol/ProofKeyBoundaryTests.cs) |
 | issuer | [pkce-proof](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/Setup.cs) | [DenialTests.Code_exchange_rejects_incorrect_proof_and_client_bindings](../../tests/aspire/IdentityPlatform.Issuer.Tests/Features/Protocol/DenialTests.cs) |
 | issuer | [browser-binding](../../src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/InteractionSecrets.cs) | [RequestBindingTests.Another_browsers_valid_antiforgery_cannot_replace_correlation_binding](../../tests/aspire/IdentityPlatform.Issuer.Tests/Features/Protocol/RequestBindingTests.cs) |
 | issuer | [completed-session](../../src/backend/IdentityPlatform.AuthServer/Features/Accounts/Login/LoginInteractions.cs) | [InteractionRaceTests.Completed_interaction_consumption_requires_its_exact_new_session](../../tests/aspire/IdentityPlatform.Issuer.Tests/Features/Protocol/InteractionRaceTests.cs) |
@@ -119,4 +120,4 @@ Follow each test to its provider trait or data source. Review method bindings in
 
 ## Residual work
 
-The current issuer mutations exercise short proof syntax and incorrect proof, among other paths. Check the upper verifier limit independently. Ordinary factor and passkey recovery, external identity linking and the remaining unlisted decisions need explicit review for targeted mutations. See the [protocol decision map](protocol.md). Passing these suites alone cannot establish full critical decision coverage or external assurance.
+The issuer mutations distinguish short proof syntax, the first excess verifier byte and incorrect proof. The existing 128-character success case guards the permitted maximum. The 129-character case sends a matching S256 challenge and expects denial without tokens. Require validated issuance before accepting a kill for the widened limit. Ordinary factor and passkey recovery, external identity linking and the remaining unlisted decisions need explicit review for targeted mutations. See the [protocol decision map](protocol.md). Passing these suites alone cannot establish full critical decision coverage or external assurance.
