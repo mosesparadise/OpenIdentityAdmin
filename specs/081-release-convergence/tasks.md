@@ -1,4 +1,4 @@
-# M09-F · [Scenarios](spec.md) · [Plan](plan.md) · [Results](verification.md)
+# M09-F · [Scenarios](spec.md) · [Plan](plan.md) · [Results](verification.md) · [Assessment](handoff.md)
 
 ## Requirement and surface coverage · FR-01–25, NFR-01–14
 
@@ -27,4 +27,4 @@
 - [x] T017 Reconcile open findings, independent assurance and external decision ownership.
 - [x] T018 Combine release evidence and report unresolved criteria without conferring approval.
 - [x] T019 Rehearse candidate review, incomplete evidence and failure recovery using controlled fixtures.
-- [ ] T020 Publish the convergence assessment, unresolved work and recommended next steps.
+- [x] T020 Publish the convergence assessment, unresolved work and recommended next steps.
