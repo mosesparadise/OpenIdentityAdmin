@@ -13,7 +13,7 @@
 ## Critical decisions and permanent regressions · FR-05–12/16/21/22/25, NFR-01/05/08/11/12
 
 - [x] T008 Inventory critical mutation decisions and verify their mandatory execution paths.
-- [ ] T009 Close a demonstrated critical-decision mutation coverage gap with a permanent test.
+- [x] T009 Close a demonstrated critical-decision mutation coverage gap with a permanent test.
 - [ ] T010 Validate mutation outcomes, missing executions and survivor dispositions.
 - [ ] T011 Trace verified defects to permanent regressions and remediate an uncovered case.
 - [ ] T012 Investigate intermittent verification failures and improve reproducibility or diagnosis.

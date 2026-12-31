@@ -727,7 +727,10 @@ class MutationEvidenceTests(unittest.TestCase):
 
     def test_Given_ReviewedMutationManifests_When_TargetsAreResolved_Then_ExactInventoriesAndUniqueSubstitutionsAreRequired(self):
         """Keep issuer and administrator inventories explicit and reject drift or ambiguous source substitutions."""
-        self.assertEqual(7, len(manifest(ROOT)))
+        issuer = manifest(ROOT)
+        self.assertEqual(8, len(issuer))
+        self.assertEqual({'pkce-syntax', 'pkce-maximum', 'pkce-proof'},
+                         {item['id'] for item in issuer if item['id'].startswith('pkce-')})
         self.assertEqual(8, len(manifest(ROOT, "administrator")))
         self.assertEqual(6, len(manifest(ROOT, "governance")))
         self.assertEqual(3, len(manifest(ROOT, "administrator-protocol")))

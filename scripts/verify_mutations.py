@@ -206,7 +206,7 @@ class MutationError(ValueError):
 def manifest(root, suite='issuer'):
     suites = {
         'sample': (3, 'eng/sample-mutations.json', None),
-        'issuer': (7, 'eng/critical-mutations.json', 'src/backend/IdentityPlatform.AuthServer/Features'),
+        'issuer': (8, 'eng/critical-mutations.json', 'src/backend/IdentityPlatform.AuthServer/Features'),
         'administrator': (8, 'eng/administrator-mutations.json', 'src/persistence/IdentityPlatform.Infrastructure/Features/Identity'),
         'administrator-protocol': (3, 'eng/administrator-protocol-mutations.json', None),
         'application-retirement': (7, 'eng/application-retirement-mutations.json', None),

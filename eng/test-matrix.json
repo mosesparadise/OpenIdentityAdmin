@@ -35,14 +35,14 @@
     "PostgreSql": {
       "Persistence": 58,
       "AppHost": 25,
-      "Issuer": 293,
+      "Issuer": 294,
       "Issuer.Lifecycle": 43,
       "Administrator": 1509
     },
     "SqlServer": {
       "Persistence": 58,
       "AppHost": 25,
-      "Issuer": 293,
+      "Issuer": 294,
       "Issuer.Lifecycle": 45,
       "Administrator": 1614
     }
@@ -154,6 +154,7 @@
         "CombinedProtocolTests",
         "CurrentStateTests",
         "DenialTests",
+        "ProofKeyBoundaryTests",
         "InitializationTests",
         "InteractionTests",
         "MetadataTests",
@@ -161,8 +162,8 @@
         "OperationsTests"
       ],
       "counts": {
-        "PostgreSql": 131,
-        "SqlServer": 131
+        "PostgreSql": 132,
+        "SqlServer": 132
       }
     },
     "Boundaries": {
