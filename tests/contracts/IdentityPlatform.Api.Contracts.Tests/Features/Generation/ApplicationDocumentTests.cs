@@ -26,6 +26,8 @@ public sealed class ApplicationDocumentTests
     private const int MaximumIdentifier = 400;
     private const int MaximumClientId = 100;
     private const int MaximumDisplayName = 200;
+    private const string OutputVariable = "IDENTITY_CONTRACT_OUTPUT";
+    private const string ExportFile = "api-v1.management.json";
     private const string Project = "src/backend/IdentityPlatform.Admin.Api";
     private const string DocumentPath = "/openapi/{documentName}.json";
     private const string DocumentUri = "/openapi/v1.json";
@@ -86,6 +88,12 @@ public sealed class ApplicationDocumentTests
         var text = await client.GetStringAsync(DocumentUri, TestContext.Current.CancellationToken);
         Assert.Equal(text, await client.GetStringAsync(DocumentUri, TestContext.Current.CancellationToken));
         RequireContract(JsonNode.Parse(text)!);
+        var output = Environment.GetEnvironmentVariable(OutputVariable);
+        if (output is not null)
+        {
+            Directory.CreateDirectory(output);
+            await File.WriteAllTextAsync(Path.Combine(output, ExportFile), text, TestContext.Current.CancellationToken);
+        }
     }
 
     /// <summary>Assertions use independent wire expectations, so weakening a DTO attribute or operation security cannot silently update the oracle.</summary>

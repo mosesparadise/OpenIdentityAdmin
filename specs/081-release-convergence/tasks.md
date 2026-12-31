@@ -5,7 +5,7 @@
 - [x] T001 Reconcile the approved requirements with verification sources, outcomes, owners and open evidence.
 - [x] T002 Bind provider-sensitive scenarios to reviewed native cases on PostgreSQL and SQL Server.
 - [x] T003 Compare browser journeys across provider and browser profiles, including release-only coverage.
-- [ ] T004 Reconcile management operations, contracts, permissions and protected documentation coverage.
+- [x] T004 Reconcile management operations, contracts, permissions and protected documentation coverage.
 - [ ] T005 Map protocol and account journeys to specific positive and negative verification.
 - [ ] T006 Account for startup, dependencies, background work, shutdown and failure checks by service.
 - [ ] T007 Reconcile first-party project and module coverage boundaries, floors and exclusions.

@@ -58,6 +58,9 @@ def main():
     environment['IDENTITY_CONTRACT_OUTPUT'] = str(ROOT / 'artifacts/contracts')
     if args.partition != 'core':
         environment['IDENTITY_TEST_BROWSER'] = args.partition
+    if args.partition == 'core':
+        for name in ('api-v1.management.json', 'bff-v1.browser.json'):
+            (Path(environment['IDENTITY_CONTRACT_OUTPUT']) / name).unlink(missing_ok=True)
     report = output / 'Contracts.trx'
     report.unlink(missing_ok=True)
     run(['dotnet', 'test', '--project', str(PROJECT), '--no-build', '--no-restore', '--filter', expression,
@@ -67,6 +70,7 @@ def main():
     require_execution_names(report, selected)
     require_lifecycle_execution(report, selected)  # Reuse strict MTP counter/definition/entry validation.
     if args.partition == 'core':
+        run(['node', 'scripts/test_convergence_operations.mjs'])
         run(['python3', 'scripts/export_api_contracts.py'])
         run(['python3', 'scripts/install_contract_tools.py'])
         run(['python3', 'scripts/check_contract_supply_chain.py'])
