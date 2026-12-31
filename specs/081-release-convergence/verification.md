@@ -96,3 +96,20 @@ The five-host package, notice copy and embedded assets passed local validation. 
 [PR #391](https://github.com/mosesparadise/OpenIdentityAdmin/pull/391) passed all 155 jobs on [run 53014884319](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53014884319). Squash `4b1044c7` on main matched the tested tree.
 
 - T019 · FR-21/22/25 and NFR-01/08/11/12/14. The [rehearsal](rehearsal.md) covers eight calls of the actual CLI in isolated local Git fixtures. Independently checked selection of all 19 controls, 13 mutation definition files and 163 planned executions. Architecture, security and test review selected a stable non-mutation job, constrained the child environment and removed captured output from failure messages. Hosted verification runs all three scenarios. Synthetic success confers no approval.
+
+[PR #392](https://github.com/mosesparadise/OpenIdentityAdmin/pull/392) passed all 155 jobs on [run 53023267268](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53023267268), including 19 controls in the [assurance job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53023267268/job/164181436270). Squash `502e3f1e` on main matched the tested tree.
+
+- T020 · FR-01–25 and NFR-01–14. The [convergence assessment](handoff.md) reconciles the 19 preceding squash commits, consecutive parents, PR titles and tested trees. Architecture, compliance and test review clarified the early fixture deadline, focused provider bindings, distinct historical coverage observations and candidate-specific threat-model closure. The engineering tasks are complete. Remaining verification, remediation and external decisions prevent release acceptance.
+
+## Direct main verification at 502e3f1e
+
+[Run 53034068910](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53034068910) passed all 155 jobs on attempt one. The restored Linux workspace used Python 3.12.14. The workflow CLI rejected a relative path containing a parent segment. The canonical private path passed, with zero missing or unsuccessful jobs. An initial GitHub CLI artifact transfer was refused by the storage endpoint. The GitHub connector supplied the archives. Each byte count and SHA-256 matched GitHub metadata. The [coverage job](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53034068910/job/164238568709) used SDK 10.0.405 and collector 18.12.0. Archive `18360134096` had SHA-256 `1165a723fc9f4860b2d5f69ecddd48e319bd7c5dca9ca24fa34d578c0b0d479f`. Its build identity and all 17 module count rows matched the job projection. Reconciled the 19 mutation archives against the attempt jobs and all 25 extracted reports against their pins and source files. The standalone outcomes CLI also accepted all 163 execution records.
+
+Ran the following 245 local tests across 13 suites. The command uses Bash brace expansion. The three inventory commands reproduced the requirement, provider and browser allocations. The ASVS checks confirmed 345 pending assessments. The capacity preflight correctly returned exit 1 with 10,000 retained rows. Follow the [reproduction guide](quickstart.md) for commands and evidence limits.
+
+```sh
+for suite in scripts/test_{convergence_requirements,convergence_providers,convergence_browsers,coverage_gate,coverage_identity,coverage_bounds,mutations,capacity_preflight,capacity_availability,capacity_compare,assurance_candidate,assurance_reviews,ci_scope}.py
+do
+  python3 "$suite" || exit 1
+done
+```

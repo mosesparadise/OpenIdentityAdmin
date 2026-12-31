@@ -1,10 +1,10 @@
 # Delivery roadmap and task register
 
-## Next — M09-F release convergence
+## M09-F release convergence · R1 remains internal
 
-[Engineering tasks](../specs/081-release-convergence/tasks.md) · [Requirements](../specs/081-release-convergence/requirements.md) · [Verification](../specs/081-release-convergence/verification.md) · 19 of 20 engineering items complete.
+[Engineering tasks](../specs/081-release-convergence/tasks.md) · [Requirements](../specs/081-release-convergence/requirements.md) · [Verification](../specs/081-release-convergence/verification.md) · 20 of 20 engineering items complete.
 
-Begin with the [M09-E handoff](../specs/080-release-integrity/handoff.md#decisions-for-m09-f). Map each requirement and critical decision to provider, browser and operational evidence. Reconcile permanent regressions, mutation coverage, unresolved findings and owner decisions before release review.
+The [convergence assessment](../specs/081-release-convergence/handoff.md) records the tested revision, remaining work and responsible roles. Reassess the frozen migration fixture before 9 January 2027 at 00:00 UTC. Address issuer admission and retained token capacity before the reference workload. Browser, human, deployment, independent assurance and certification decisions remain open. M10 stays outside R1.
 
 ## M09-E software supply chain, privacy and evidence retention
 
@@ -1130,7 +1130,7 @@ Prerequisites: all R1 milestones above. These tasks verify completeness; testing
 | M09-C | Published reference dataset/hardware, 30-minute load tests, latency/error targets, five-second revocation under load, availability monitoring and capacity evidence. Harness timings are not product benchmarks. |
 | M09-D | Complete applicable ASVS evidence and independent assessment; security regressions; actual conformance plans and version/configuration-bound Basic OP/Config OP submission package. Basic OP suite compatibility is externally blocked under A-001; Config OP is not blocked by that specific mismatch. |
 | M09-E | [Engineering checks and remaining decisions](../specs/080-release-integrity/handoff.md). Complete deployment SBOM, signed provenance, notices/license decisions, vulnerability/incident procedures, retention/privacy/deletion decisions and protected evidence retention. |
-| M09-F | Complete requirement/browser/provider/operations matrix, permanent regressions, critical-decision mutation coverage, unresolved-finding disposition and release convergence. |
+| M09-F | [Engineering review and remaining decisions](../specs/081-release-convergence/handoff.md). Reconcile the full candidate after closing the open verification and external evidence gaps. |
 
 ## Milestone 010 — Extended parity (later release, outside R1)
 
@@ -1162,13 +1162,13 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-18 installation/recovery | M01-A/B/E, M02-A, M09-B/E | Packaged installation, upgrade, replacement, bootstrap and isolated restore exercised on both providers. Production operations remain open. |
 | FR-19 UI/theme | M01-D, M02-E, every UI, M09-A | Partial. The shared design covers workspace, application, catalogue, scope assignment, grant and Razor journeys and the PR136 sample. Registration adds typed English text and profile controls. Remaining screens and manual checks stay open. |
 | FR-20 later parity | M10-A | Outside R1 |
-| FR-21 comprehensive tests | Every task, M09-F | Partial: current bounded feature024 CI603 evidence covers 6,398 ordinary native executions, 132 UI cases, 46 Node cases and 143 mutations; full product/manual matrix remains open |
+| FR-21 comprehensive tests | Every task, M09-F | [Candidate history and gaps](../specs/081-release-convergence/handoff.md) cover 163 selected mutation executions, permanent regressions and required follow-up. Product acceptance remains open. |
 | FR-22 engineering | Every task, M01-G | Ongoing |
 | FR-23 AI instructions | M01-A; evaluation per feature | Initial install/evaluation done; ongoing use |
 | FR-24 Aspire | M01-A, M02-E, M05-D, M09-F | Partial: native disposable administrator UI and PR136 client/API example accepted on both providers; controlled mail and federation fixtures exercise account journeys. The actual Windows walkthrough remains open |
 | FR-25 assurance | M01-C, M07-D, M09-D/E/F | [M09-D evidence checks](../specs/079-assurance-evidence/handoff.md) and [M09-E integrity checks](../specs/080-release-integrity/handoff.md) delivered. Official results and independent assessment remain open |
 | NFR-01 security findings | M01-C, feature controls/reviews, M09-D/E | [Triage and retest checks](../specs/080-release-integrity/response.md) delivered. The [Scalar browser parser fix](../eng/contracts/README.md#selected-documentation-viewers) covers the selected protected viewer. Independent assessment remains pending. |
-| NFR-02 equal providers | Every persistence/E2E task, M09-F | Partial |
+| NFR-02 equal providers | Every persistence/E2E task, M09-F | [Provider inventory](../specs/081-release-convergence/providers.md) reconciled. Complete scenario and observation mapping remains open. |
 | NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) and [full population](../specs/078-capacity-evidence/dataset.md) recorded. Admission and retention constraints block the reference workload. |
 | NFR-04 latency/error targets | M08-A, M09-C | [Short diagnostic timings and errors](../specs/078-capacity-evidence/findings.md#authenticated-traffic) recorded. The 30-minute reference run remains open. |
 | NFR-05 five-second enforcement | M02-D, M06-C, M09-C | Two-instance checks cover application reads and [subject withdrawal at UserInfo](../specs/052-subject-revocation/verification.md) on both providers. [Short traffic checks](../specs/078-capacity-evidence/findings.md#authority-and-contention) cover revocation, disablement and permission removal. Other APIs and reference-load acceptance remain open. |
@@ -1177,7 +1177,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | NFR-08 no secret leakage | Every feature, M02, M04-C/E, M09-D/E/F | Scoped evidence exists |
 | NFR-09 usability/accessibility | Every UI, M09-A | Partial. Workspace, sign-in and application creation have keyboard and browser checks. The [timing exercise](../specs/074-application-readiness/timing.md) awaits trained participants and qualified accessibility review remains open. |
 | NFR-10 retention | M08-A/B, M09-E | Partial. Audit dry run, [schedule review](../specs/080-release-integrity/retention.md) and [custody checks](../specs/080-release-integrity/custody.md) delivered. Deployment policy approval, actual holds, enforcement and operational log retention remain open. |
-| NFR-11 traceability/coverage | Every task, M01-C, M09-F | Partial |
+| NFR-11 traceability/coverage | Every task, M01-C, M09-F | [All 39 requirements](../specs/081-release-convergence/requirements.md) allocated. [Coverage boundaries](../specs/081-release-convergence/coverage.md), decision and assertion review remain open. |
 | NFR-12 visual/browser regression | Feature/nightly gates, M09-A/F | T027 and PR #12 established the pilot baselines. Workspace, sign-in and [creation reflow](../specs/074-application-readiness/presentation.md) have automated checks. Visual approval, intermittent failures and wider release coverage remain open. |
 | NFR-13 independent assurance | M01-C, M07-D, M09-D | Independent assessment pending. Basic OP compatibility remains externally blocked under A-001. |
 | NFR-14 reproducibility/contracts | M01-A/F, M02-E, M04-D, M09-E/F | [Build provenance](../specs/080-release-integrity/provenance.md) and inventory checks delivered. Deployment verification remains open. |
