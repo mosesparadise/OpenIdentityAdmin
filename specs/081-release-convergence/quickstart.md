@@ -86,3 +86,7 @@ Use the [journey register](human.md) and its separate observer worksheets for th
 ## Operations
 
 Review the [deployment and capacity evidence](operations-review.md). Run `python3 -m scripts.capacity.preflight --managed-tokens 10000 --managed-authorizations 0` for the modeled historical population. Exit 1 reports the known capacity blocker. Use measured occupancy and approved deployment evidence for a real review.
+
+## Findings and authority
+
+Run `python3 scripts/check_assurance.py` and `python3 -m scripts.assurance.reviews`. Compare the [decision register](decisions.md) with the current restricted assessment, incident, deployment and distribution records. Confirm the current date against the fixture exception before using the historical producer.
