@@ -18,3 +18,16 @@ The [checker](../../scripts/convergence/requirements.py) compares the reviewed P
 Thirty-eight rows require R1 evidence. Twenty-three require both databases plus browser review, 13 require both databases and two have shared engineering controls. Keep FR-20 for the later release. The checker reports zero observations even when every link resolves. Review source relevance, changed behavior and missing cases separately. A linked plan or past run cannot establish acceptance of the current build.
 
 Lead roles are engineering (ENG), identity (AUTH), management services (API), data (DATA), operations (OPS), security (SEC) and user experience (UX). Record the named individual for each role privately per candidate. An unassigned role remains open. Independent evidence and release authority remain with the designated owners.
+
+## Provider-sensitive scenarios
+
+Inspect [the provider selections](providers.md), then run these commands from the root.
+
+```sh
+python3 scripts/test_convergence_providers.py
+python3 -m scripts.convergence.providers
+```
+
+The [provider checker](../../scripts/convergence/providers.py) reads the reviewed inventories independently of test execution. In the initial review 1,602 administrator and 58 persistence pairs matched. The SQL-only classification cases are listed separately. The 42 links select 56 distinct pairs for 21 requirements. Look up the full PostgreSQL name in `pairs` for its SQL Server counterpart. `unmapped_pairs` lists the other 1,604 pairs, and `unmapped_requirements` lists 15 provider-sensitive requirements awaiting other evidence. This count describes the sample. Expand it as review decisions mature.
+
+Compare both names against the real provider reports from the same build, inspect the asserted effects and retain each failing or absent case. Review SQL guard changes against source and native metadata before refreshing the digest of the sorted, compact JSON name-to-metadata map. A new provider-specific class requires its own rationale. Never normalize other arguments to manufacture a match.
