@@ -46,7 +46,7 @@ class CoverageScopeTests(unittest.TestCase):
 
 
 class CoverageGateTests(unittest.TestCase):
-    def run_gate(self, missing=False, line=None, branch=None):
+    def run_gate(self, missing=False, line=None, branch=None, duplicate=None):
         root = Element("coverage")
         packages = SubElement(root, "packages")
         for index, name in enumerate(POLICY["requiredModules"]):
@@ -54,6 +54,9 @@ class CoverageGateTests(unittest.TestCase):
                 continue
             SubElement(packages, "package", {"name": name, "line-rate": str(line if index == 0 and line is not None else .9),
                                             "branch-rate": str(branch if index == 0 and branch is not None else .8)})
+        if duplicate is not None:
+            name = POLICY['requiredModules'][0] + duplicate
+            SubElement(packages, "package", {"name": name, "line-rate": "1", "branch-rate": "1"})
         with tempfile.TemporaryDirectory() as temp:
             report = Path(temp) / "coverage.xml"
             ElementTree(root).write(report)
@@ -61,6 +64,34 @@ class CoverageGateTests(unittest.TestCase):
 
     def test_every_module_at_exact_floors_passes(self):
         self.assertEqual(0, self.run_gate().returncode)
+
+    def test_duplicate_module_cannot_replace_a_failing_result(self):
+        for suffix in ('', '.dll'):
+            with self.subTest(suffix=suffix):
+                result = self.run_gate(line=.5, duplicate=suffix)
+                self.assertEqual(1, result.returncode)
+                self.assertIn('duplicate module', result.stdout)
+
+    def test_rates_must_be_finite_fractions_without_rounding_up(self):
+        for value in ('1.01', 'Infinity', 'NaN', '-0.01', 'invalid', '0._9'):
+            with self.subTest(rate=value):
+                result = self.run_gate(branch=value)
+                self.assertEqual(1, result.returncode)
+                self.assertIn('invalid coverage rate', result.stdout)
+                self.assertNotIn('Traceback', result.stderr)
+        self.assertEqual(1, self.run_gate(line='0.8999999999999999999999').returncode)
+        self.assertEqual(1, self.run_gate(branch='0.7999999999999999999999').returncode)
+
+    def test_invalid_document_fails_without_a_traceback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            report = Path(temp) / "coverage.xml"
+            for content in ('<coverage>', '<other />'):
+                report.write_text(content)
+                result = subprocess.run([sys.executable, str(ROOT / "scripts/check-coverage.py"), str(report)],
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(1, result.returncode)
+                self.assertIn('invalid coverage document', result.stdout)
+                self.assertNotIn('Traceback', result.stderr)
 
     def test_one_missing_module_fails(self):
         result = self.run_gate(missing=True)
