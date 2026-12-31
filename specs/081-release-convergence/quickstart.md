@@ -74,3 +74,7 @@ Use the [focused reproduction commands](intermittent.md#focused-reproduction) an
 ## Candidate identity
 
 Collect the [workflow projection](workflow.md#private-json-projection) and retest the exact main commit. Run `python3 scripts/test_convergence_requirements.py` for the combined requirement and workflow controls.
+
+## Coverage observations
+
+Run `python3 scripts/test_coverage_bounds.py` and `python3 scripts/test_coverage_identity.py`. Repeat the [independent count check](observations.md#independent-check) on the exact candidate's full coverage job and authenticated reports.
