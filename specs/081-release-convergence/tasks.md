@@ -3,7 +3,7 @@
 ## Requirement and surface coverage · FR-01–25, NFR-01–14
 
 - [x] T001 Reconcile the approved requirements with verification sources, outcomes, owners and open evidence.
-- [ ] T002 Bind provider-sensitive scenarios to reviewed native cases on PostgreSQL and SQL Server.
+- [x] T002 Bind provider-sensitive scenarios to reviewed native cases on PostgreSQL and SQL Server.
 - [ ] T003 Compare browser journeys across provider and browser profiles, including release-only coverage.
 - [ ] T004 Reconcile management operations, contracts, permissions and protected documentation coverage.
 - [ ] T005 Map protocol and account journeys to specific positive and negative verification.
