@@ -3,7 +3,10 @@
 import json
 from pathlib import Path
 import sys
-from browser_matrix import ENGINES, CONTRACT_PARTITIONS
+if __package__:
+    from .browser_matrix import ENGINES, CONTRACT_PARTITIONS
+else:
+    from browser_matrix import ENGINES, CONTRACT_PARTITIONS
 
 
 def browser_labels(matrix):
