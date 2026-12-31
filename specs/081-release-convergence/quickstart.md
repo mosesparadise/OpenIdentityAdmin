@@ -50,3 +50,7 @@ Review [the comparison table](operations.md). After the normal locked build and 
 ## Protocol and account journeys
 
 Use [the decision pairs and native method index](protocol.md). Locate each method in its source class and list all native theory variants. For administrator methods match the full display names, signature and traits in the [provider report](providers.md). For issuer methods keep the HTTP partition separate from the 30 browser identities and resolve the actual inline and member data. Compare both provider reports, the exact browser partition where applicable, denied side effects and the intended success. A class name or a count alone cannot close the row.
+
+## Service verification
+
+Follow the [service map](services.md) for the selected profile and both databases. Separate process startup, healthy service, dependency loss, recovery and stop. Link the exact case results and restricted runtime observations before accepting each claim.
