@@ -54,3 +54,7 @@ Use [the decision pairs and native method index](protocol.md). Locate each metho
 ## Service verification
 
 Follow the [service map](services.md) for the selected profile and both databases. Separate process startup, healthy service, dependency loss, recovery and stop. Link the exact case results and restricted runtime observations before accepting each claim.
+
+## Coverage scope
+
+Run `python3 scripts/test_coverage_gate.py` in the checkout. Reconcile [project boundaries and exclusions](coverage.md) before accepting any per-module observations.
