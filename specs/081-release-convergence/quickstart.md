@@ -31,3 +31,14 @@ python3 -m scripts.convergence.providers
 The [provider checker](../../scripts/convergence/providers.py) reads the reviewed inventories independently of test execution. In the initial review 1,602 administrator and 58 persistence pairs matched. The SQL-only classification cases are listed separately. The 42 links select 56 distinct pairs for 21 requirements. Look up the full PostgreSQL name in `pairs` for its SQL Server counterpart. `unmapped_pairs` lists the other 1,604 pairs, and `unmapped_requirements` lists 15 provider-sensitive requirements awaiting other evidence. This count describes the sample. Expand it as review decisions mature.
 
 Compare both names against the real provider reports from the same build, inspect the asserted effects and retain each failing or absent case. Review SQL guard changes against source and native metadata before refreshing the digest of the sorted, compact JSON name-to-metadata map. A new provider-specific class requires its own rationale. Never normalize other arguments to manufacture a match.
+
+## Browser journeys
+
+Read [current and deferred journeys](browsers.md), then run the [checker](../../scripts/convergence/browsers.py).
+
+```sh
+python3 scripts/test_convergence_browsers.py
+python3 -m scripts.convergence.browsers
+```
+
+Match each active label to the corresponding report. The 56 active partitions require 518 planned executions. The declared total excludes missing profiles. See `release_gaps` for the unresolved Firefox sample. A-009 defers 255 more across 25 Firefox partitions and two partially deferred WebKit partitions. The report derives Firefox labels for comparison only. Only administrator rows have static case lists. Obtain the other complete identities at native discovery. A null provider marks a shared contract partition. A null case list means dynamic discovery is still needed.

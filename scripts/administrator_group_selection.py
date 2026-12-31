@@ -1,6 +1,9 @@
 """Partition reviewed administrator stories without dropping or weakening native evidence."""
 import re
-from test_selection import administrator_invocations, require_administrator_story, administrator_browser_invocations, require_administrator_browser
+if __package__:
+    from .test_selection import administrator_invocations, require_administrator_story, administrator_browser_invocations, require_administrator_browser
+else:
+    from test_selection import administrator_invocations, require_administrator_story, administrator_browser_invocations, require_administrator_browser
 
 PROVIDERS = ('PostgreSql', 'SqlServer')
 DEFINITIONS = {
