@@ -70,3 +70,7 @@ Run `python3 scripts/test_mutations.py` for fixtures. Prepare the [private repor
 ## Intermittent results
 
 Use the [focused reproduction commands](intermittent.md#focused-reproduction) and retain each attempt. A subsequent green check cannot erase a failure.
+
+## Candidate identity
+
+Collect the [workflow projection](workflow.md#private-json-projection) and retest the exact main commit. Run `python3 scripts/test_convergence_requirements.py` for the combined requirement and workflow controls.

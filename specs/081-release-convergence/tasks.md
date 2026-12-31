@@ -20,7 +20,7 @@
 
 ## Candidate evidence · FR-17–19/21–25, NFR-01–14
 
-- [ ] T013 Reconcile exact candidate and workflow evidence, including reruns, omissions and failures.
+- [x] T013 Reconcile exact candidate and workflow evidence, including reruns, omissions and failures.
 - [ ] T014 Validate coverage observations per required module against approved thresholds.
 - [ ] T015 Reconcile human review evidence for the four primary journeys and accessibility.
 - [ ] T016 Reconcile installation, service recovery, deployment, capacity and availability evidence.
