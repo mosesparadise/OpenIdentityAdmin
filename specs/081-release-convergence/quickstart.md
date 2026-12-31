@@ -90,3 +90,7 @@ Review the [deployment and capacity evidence](operations-review.md). Run `python
 ## Findings and authority
 
 Run `python3 scripts/check_assurance.py` and `python3 -m scripts.assurance.reviews`. Compare the [decision register](decisions.md) with the current restricted assessment, incident, deployment and distribution records. Confirm the current date against the fixture exception before using the historical producer.
+
+## Combined assessment
+
+Use the [private input guide](combined.md) and `python3 scripts/check_convergence.py --inventory` to allocate review work. Keep the original evidence separate. Run `python3 scripts/test_convergence_requirements.py` to check the selection and failure controls.

@@ -8,6 +8,7 @@ import sys
 import unittest
 
 from control_runner import run
+from test_convergence import ConvergenceTests
 from test_convergence_workflow import WorkflowTests
 from convergence import requirements as review
 
@@ -104,4 +105,4 @@ class RequirementTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    run(11)
+    run(16)
