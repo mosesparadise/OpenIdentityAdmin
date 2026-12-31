@@ -78,3 +78,7 @@ Collect the [workflow projection](workflow.md#private-json-projection) and retes
 ## Coverage observations
 
 Run `python3 scripts/test_coverage_bounds.py` and `python3 scripts/test_coverage_identity.py`. Repeat the [independent count check](observations.md#independent-check) on the exact candidate's full coverage job and authenticated reports.
+
+## Product review
+
+Use the [journey register](human.md) and its separate observer worksheets for the reviewed build. Retain failures, unavailable environments, manual outcomes and reviewer decisions separately.
