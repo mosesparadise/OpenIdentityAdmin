@@ -113,17 +113,22 @@ def check_directory(folder, root):
     require(folder.is_dir() and info.st_uid == os.geteuid() and not info.st_mode & 0o077, 'directory mode')
 
 
-def reconcile(folder, root, revision, manifest):
+def reconcile(folder, root, revision, manifest, *, pins=None):
     check_directory(folder, root)
     paths = {folder / name: (suite, provider) for name, suite, provider in inventory()}
     require(len(paths) == 25 and set(folder.iterdir()) == set(paths), 'suite folders')
+    if pins is not None:
+        require(isinstance(pins, dict) and set(pins) == {path.name for path in paths}, 'report digests')
     count = 0
     for path, (suite, provider) in paths.items():
         check_directory(path, root)
         report = path / 'evidence.json'
         require(set(path.iterdir()) == {report}, 'suite contents')
         # The native runner emits fractional seconds. Only the timing field accepts a float.
-        data = json.loads(private.read_bytes(report).decode('utf-8'), object_pairs_hook=unique_object,
+        content = private.read_bytes(report)
+        if pins is not None:
+            require(hashlib.sha256(content).hexdigest() == private.hexadecimal(pins[path.name]), 'report digest')
+        data = json.loads(content.decode('utf-8'), object_pairs_hook=unique_object,
                           parse_constant=private.reject_number)
         count += validate(data, root, revision, suite, provider, manifest(root, suite))
     require(count == 163, 'reviewed inventory changed')
