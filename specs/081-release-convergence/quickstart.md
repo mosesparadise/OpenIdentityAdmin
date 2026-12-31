@@ -82,3 +82,7 @@ Run `python3 scripts/test_coverage_bounds.py` and `python3 scripts/test_coverage
 ## Product review
 
 Use the [journey register](human.md) and its separate observer worksheets for the reviewed build. Retain failures, unavailable environments, manual outcomes and reviewer decisions separately.
+
+## Operations
+
+Review the [deployment and capacity evidence](operations-review.md). Run `python3 -m scripts.capacity.preflight --managed-tokens 10000 --managed-authorizations 0` for the modeled historical population. Exit 1 reports the known capacity blocker. Use measured occupancy and approved deployment evidence for a real review.
