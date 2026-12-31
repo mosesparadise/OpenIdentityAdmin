@@ -30,7 +30,7 @@
       "Core": 94,
       "Host": 2778,
       "Architecture": 5,
-      "AppHost": 118
+      "AppHost": 119
     },
     "PostgreSql": {
       "Persistence": 58,

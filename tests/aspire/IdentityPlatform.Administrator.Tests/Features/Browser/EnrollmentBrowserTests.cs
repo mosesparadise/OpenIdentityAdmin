@@ -162,7 +162,9 @@ public sealed class EnrollmentBrowserTests(BootstrapFixture fixture)
         await page.Locator(Code).FillAsync(proof);
         await AdministratorBrowserEvidence.RequireRedirectAsync(page, target, () => page.Locator(Submit).PressAsync(EnterKey));
         FactorOracle.RequireWindow(seed, proof, started, valid: true);
-        await page.WaitForURLAsync(new Uri(environment.Issuer, AdministratorJourney.Security).AbsoluteUri);
+        var security = new Uri(environment.Issuer, AdministratorJourney.Security).AbsoluteUri;
+        await EnrollmentNavigation.RequireAsync(() => page.WaitForURLAsync(security),
+            () => string.Equals(page.Url, security, StringComparison.Ordinal));
         await RequirePageAsync(page);
     }
 

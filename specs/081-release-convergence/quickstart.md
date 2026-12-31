@@ -66,3 +66,7 @@ Follow the [mutation index](mutations.md) to the exact suite and provider. Check
 ## Mutation outcomes
 
 Run `python3 scripts/test_mutations.py` for fixtures. Prepare the [private report set](mutations.md#reconcile-outcomes) for the exact checkout, then run `python3 scripts/mutation_outcomes.py "$PRIVATE_REPORT_DIRECTORY" "$(git rev-parse HEAD)"`. Any failure keeps evidence open. Retain earlier attempts and review survivor dispositions and provenance separately.
+
+## Intermittent results
+
+Use the [focused reproduction commands](intermittent.md#focused-reproduction) and retain each attempt. A subsequent green check cannot erase a failure.

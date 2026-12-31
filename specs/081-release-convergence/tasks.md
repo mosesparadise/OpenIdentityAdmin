@@ -16,7 +16,7 @@
 - [x] T009 Close a demonstrated critical-decision mutation coverage gap with a permanent test.
 - [x] T010 Validate mutation outcomes, missing executions and survivor dispositions.
 - [x] T011 Trace verified defects to permanent regressions and remediate an uncovered case.
-- [ ] T012 Investigate intermittent verification failures and improve reproducibility or diagnosis.
+- [x] T012 Investigate intermittent verification failures and improve reproducibility or diagnosis.
 
 ## Candidate evidence · FR-17–19/21–25, NFR-01–14
 
