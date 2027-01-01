@@ -11,6 +11,8 @@ namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
 [Collection("administrator-bootstrap")]
 public sealed class ManagedCacheHistoryTests(BootstrapFixture fixture)
 {
+    // Allow setup-independent reads and end-of-reader probes, far below one transfer of the access history.
+    private const int CacheReadCeiling = 500;
     private const int RequestLimit = 10000;
     private const int TokenLimit = 20000;
     private const int AuthorizationLimit = 2000;
@@ -25,13 +27,21 @@ public sealed class ManagedCacheHistoryTests(BootstrapFixture fixture)
     [InlineData("SqlServer", true, Traits = ["Provider", "SqlServer"])]
     public async Task Given_LastRetainedNativeSlot_When_CacheThenOverflowRun_Then_ExactHistoricalTokenAndRequestLimitsHold(string provider, bool requests)
     {
-        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
+        var reads = new ManagedHistoryReads();
+        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider,
+            services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(reads)));
         var limit = requests ? RequestLimit : TokenLimit;
         await FillAsync(test, limit - 1, requests ? OpenIddictConstants.TokenTypeIdentifiers.Private.RequestToken : OpenIddictConstants.TokenTypeIdentifiers.AccessToken);
+        reads.Reset();
         using var last = await test.SendAsync(ManagedCacheTestContext.Initial());
         _ = await test.ResumeAsync(last);
         using var excess = await test.SendAsync(ManagedCacheTestContext.Initial());
         await ManagedCacheTestContext.UnavailableAsync(excess);
+        var observed = reads.Reset();
+        if (!requests)
+        {
+            Assert.InRange(observed, 1, CacheReadCeiling);
+        }
         var after = await test.SnapshotAsync();
         Assert.Equal(limit, after.Tokens.Length);
         Assert.Single(after.Interactions);

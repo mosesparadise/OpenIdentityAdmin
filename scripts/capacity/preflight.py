@@ -17,7 +17,7 @@ REVIEWED = (
     HOST / "Protocol/ManagedApplications/MachineIssuance.cs", LIMITS, STORAGE / "ManagedNativeBudget.cs",
 )
 # Bind the arithmetic to the reviewed admission, grant and storage semantics, including their wiring.
-REVIEW_DIGEST = "c2938bf12e419f0041318638e2543bed57777e10d2fa491e2af7c609694d60ca"
+REVIEW_DIGEST = "7e8aa2607af0e3b162ba7a5b2a64f60c1318b7bd300929f6f0e970df1c7a7929"
 INSTANCES = 2
 MINUTES = 30
 READ_RATE = 20

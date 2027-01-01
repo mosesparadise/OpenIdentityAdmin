@@ -2,7 +2,7 @@
 
 ## M09-C follow-up · Issuer capacity and token retention
 
-[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 1 of 20 engineering items complete.
+[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 2 of 20 engineering items complete.
 
 The reference workload remains blocked. Preserve history, audit, online revocation and bounded admission while separating machine exchanges from interactive capacity. R1 remains internal.
 

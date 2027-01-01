@@ -30,14 +30,26 @@ internal readonly record struct ManagedNativeBudget(long Tokens, long Authorizat
                 .Where(row => policies.Any(policy => policy.ApplicationId == (collation == null ? row.Application!.Id : EF.Functions.Collate(row.Application!.Id!, collation))));
             var authorizations = await database.Set<OpenIddictEntityFrameworkCoreAuthorization>().AsNoTracking()
                 .LongCountAsync(row => policies.Any(policy => policy.ApplicationId == (collation == null ? row.Application!.Id : EF.Functions.Collate(row.Application!.Id!, collation))), current);
-            var count = await tokens.LongCountAsync(current);
+            // Count access history in the store. Only the other types can contribute to request occupancy.
+            var ordinal = database.GetDatabaseProvider().Model.SessionOrdinalCollation;
+            var classified = tokens.Select(row => new
+            {
+                row.Type,
+                row.Status,
+                row.ExpirationDate,
+                Access = row.Type != null && EF.Functions.Collate(row.Type, ordinal) == OpenIddictConstants.TokenTypeIdentifiers.AccessToken
+            });
+            var totals = await classified.GroupBy(_ => 1)
+                .Select(group => new { Total = group.LongCount(), Access = group.LongCount(row => row.Access) })
+                .SingleOrDefaultAsync(current);
+            var count = totals?.Total ?? 0;
             if (count > ManagedLoginRules.TokenLimit)
             {
                 return new(count, authorizations, ManagedLoginRules.RequestLimit, ManagedLoginRules.LiveLimit);
             }
-            var rows = await tokens.Select(row => new { row.Type, row.Status, row.ExpirationDate })
+            var rows = await classified.Where(row => !row.Access).Select(row => new { row.Type, row.Status, row.ExpirationDate })
                 .Take(ManagedLoginRules.TokenLimit + 1).ToArrayAsync(current);
-            if (rows.LongLength != count)
+            if (rows.LongLength != count - (totals?.Access ?? 0))
             {
                 throw ProtocolStorageOwner.Unavailable();
             }
