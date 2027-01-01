@@ -1,5 +1,11 @@
 # Delivery roadmap and task register
 
+## M09-C follow-up · Issuer capacity and token retention
+
+[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 1 of 20 engineering items complete.
+
+The reference workload remains blocked. Preserve history, audit, online revocation and bounded admission while separating machine exchanges from interactive capacity. R1 remains internal.
+
 ## M09-F release convergence · R1 remains internal
 
 [Engineering tasks](../specs/081-release-convergence/tasks.md) · [Requirements](../specs/081-release-convergence/requirements.md) · [Verification](../specs/081-release-convergence/verification.md) · 20 of 20 engineering items complete.
