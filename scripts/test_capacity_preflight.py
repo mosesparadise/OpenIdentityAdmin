@@ -107,6 +107,50 @@ class PreflightTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preflight.evaluate(0, 0, 0, committed_attempts=traffic)
 
+    def test_Given_SpreadRoutes_When_ReplayingFullSchedule_Then_OnlyAssignedOffersFit(self):
+        for share, accepted in ((0, 54_000), (39, 89_100), (40, 90_000), (50, 90_000),
+                                (60, 90_000), (61, 89_100), (100, 54_000)):
+            with self.subTest(share=share):
+                result = preflight.evaluate(0, 0, 0, first_percent=share)
+                peers = result["issuers"]
+                self.assertEqual([900 * share, 900 * (100 - share)], [p["exchange_offers"] for p in peers])
+                self.assertEqual(15_000, sum(p["warmup_offers"] for p in peers))
+                self.assertEqual(accepted, result["scheduled_exchange_admissions"])
+                self.assertEqual(90_000 - accepted, result["scheduled_denials"])
+                self.assertEqual("measurement-required" if accepted >= 89_911 else "blocked", result["status"])
+
+    def test_Given_SkewAndOddWarmup_When_RoundingEachPrefixUp_Then_TheFirstTwoOffersCanShareAPeer(self):
+        for share, age, competitors, first in ((59, 0, 33, 30), (55, 59_200, 153, 28)):
+            result = preflight.evaluate(0, 0, 0, warmup_seconds=1, first_percent=share,
+                                        window_age_ms=(age, 0), competing_attempts=(competitors, 0))
+            self.assertEqual([first, 50 - first], [peer["warmup_offers"] for peer in result["issuers"]])
+            self.assertEqual(89_909, result["scheduled_exchange_admissions"])
+            self.assertEqual("blocked", result["status"])
+
+    def test_Given_PartialWarmupMinute_When_FirstMeasuredOfferHitsExpiry_Then_TheErrorGateCanChange(self):
+        for age, denied in ((58_960, 89), (58_999, 89), (59_000, 90)):
+            result = preflight.evaluate(0, 0, 0, warmup_seconds=1, window_age_ms=(age, 0), competing_attempts=(303, 0))
+            self.assertEqual(90_000, result["in_window_success_upper_bound"])
+            self.assertEqual(denied, result["scheduled_denials"])
+            self.assertEqual(90_000 - denied, result["scheduled_success_upper_bound"])
+            self.assertEqual(25, result["issuers"][0]["warmup_admitted"])
+            self.assertEqual("measurement-required" if denied == 89 else "blocked", result["status"])
+
+    def test_Given_CompetitionAndStoredHistory_When_IndependentLimitsBind_Then_NeverAddShortfalls(self):
+        result = preflight.evaluate(6_000, 0, 6_000, competing_attempts=(0, 400), window_age_ms=(0, 59_999))
+        self.assertEqual(89_000, result["measurement_headroom"])
+        self.assertEqual(87_000, result["scheduled_exchange_admissions"])
+        self.assertEqual(87_000, result["scheduled_success_upper_bound"])
+        self.assertEqual("blocked", result["status"])
+
+    def test_Given_InvalidRouteOrAge_When_Modeling_Then_NeverGuessAPeer(self):
+        for share in (-1, 101, 1.5, None, False):
+            with self.assertRaises(ValueError):
+                preflight.evaluate(0, 0, 0, first_percent=share)
+        for ages in ((-1, 0), (0, 60_000), (0,), (1, 1, 1), (0, True), (1.0, 1), "00", None):
+            with self.assertRaises(ValueError):
+                preflight.evaluate(0, 0, 0, window_age_ms=ages)
+
     def test_Given_ExactErrorBoundary_When_Counting_Then_RequireStrictInequality(self):
         for offers, successes in ((1, 1), (999, 999), (1000, 1000), (1001, 1000), (2000, 1999)):
             self.assertEqual(successes, preflight.minimum_successes(offers))
@@ -143,4 +187,4 @@ class PreflightTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(11)
+    run(16)
