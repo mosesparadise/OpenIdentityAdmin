@@ -10,7 +10,7 @@
 
 ## Admission · Scenario 2 · FR-01/02/03/09/12, NFR-04/05/08
 
-- [ ] T006 Implement bounded attempt reservations with one-use, window-local settlement and deterministic concurrency tests.
+- [x] T006 Implement bounded attempt reservations with one-use, window-local settlement and deterministic concurrency tests.
 - [ ] T007 Integrate settlement after verified machine commit and successful server publication and revise the admission bound.
 - [ ] T008 Challenge the real limiter with failed exchanges, other grants, successful exchanges and saturated peers.
 - [ ] T009 Verify pre-commit rollback, cancellation and lost replies after commit. Preserve committed tokens and audit without duplicate or delayed credit.

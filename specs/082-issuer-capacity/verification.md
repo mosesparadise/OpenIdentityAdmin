@@ -51,3 +51,11 @@ The shared-secret and signed-assertion journeys reconcile each native entry, its
 Architecture review caught an extra positive exchange in the replacement helper and a governance write in the observer. Account for that exchange and roll back the observation transaction on disposal. Test review covered both credential paths and retained audit identity. The initial quality check rejected method size and unnamed expectations. Extracted the retirement check and named each milestone. The quality check and administrator build then passed.
 
 With the T002 test command and filter `(FullyQualifiedName~MachineClientJourneyTests|FullyQualifiedName~KeyedMachineJourneyTests)&Provider=PostgreSql`, then SqlServer, two cases passed on each engine with no skips. These cases exercise the real local grant worker with a small history. Large revocation backlog drain time remains unmeasured.
+
+## T006 · Scenario 2 · FR-01/02/03/09/12, NFR-04/05/08
+
+The issuer window tracks 600 outstanding or uncredited attempts and 1,800 total admissions in the same fixed minute. A reservation can settle only once and only inside its own minute. Each peer owns its own counters. This step exercises the component in isolation. The HTTP pipeline still uses the original limiter.
+
+Architecture and test review identified a time regression after an expired credit. The first observation of expiry must advance the time floor even before the next reservation. Added `Given_ExpiryObservedThroughCredit_When_TimeRegresses_Then_OtherCreditsCannotReopenTheMinute`. With the earlier implementation it failed and the five other cases passed. After the correction, architecture, security and test review confirmed the one-use rule, elapsed-time checks and independent ceilings.
+
+On SDK 10.0.405 build the host tests and run `dotnet test --project tests/backend/IdentityPlatform.Host.Tests --no-build --no-restore --filter 'FullyQualifiedName~IssuerAdmissionWindowTests' --parallel none`. All six cases passed without skips. These include 2,400 competing reservations and 2,400 concurrent callbacks on one credit. The initial build and quality check caught test formatting and unnamed pending credits. After correction the build and `python3 scripts/check_code_quality.py` passed.
