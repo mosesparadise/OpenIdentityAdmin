@@ -34,6 +34,10 @@ internal sealed class BrowserHttpsFixture : IAsyncDisposable
     internal AdministratorProtocolScenario Issuer { get; private set; } = null!;
     internal NativeClientProfile Profile { get; private set; } = null!;
     internal IServiceProvider IssuerServices => issuerHost!.Services;
+
+    /// <summary>Wait for issuer middleware to return before measuring the effect of a completed HTTPS request.</summary>
+    internal Task JoinIssuerAsync() => issuerEndpoint.JoinAsync().WaitAsync(TestContext.Current.CancellationToken);
+
     /// <summary>Arms an isolated app-link handoff on the test issuer after password and MFA, immediately before native consent.</summary>
     internal NativeAppLinkDispatch ArmAppLink()
     {
