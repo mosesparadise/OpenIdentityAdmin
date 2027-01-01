@@ -121,11 +121,12 @@ Replacement immediately stops the old secret from obtaining another token.
 Disablement and permanent retirement also stop new exchanges. An API performing
 offline validation can accept a previously issued token until its expiration.
 
-Each successful machine exchange retains one native access-token row. All managed
-registrations share the existing 20,000-row token budget, including expired rows.
-At the limit the issuer refuses new issuance. Services should reuse a token for
-its authorized audience and scopes during its advertised lifetime. This increment
-provides no scheduled cleanup of expired machine tokens.
+Each successful machine exchange retains one native access-token row. Secret
+and keyed machine registrations share [110,000 retained access slots](../082-issuer-capacity/bounds.md)
+across all issuers. Expiry, revocation, disablement and retirement do not free
+slots. At the limit new machine issuance stops. The other managed token pool
+retains its 20,000-row ceiling. Reuse a token only for its authorized audience
+and scopes within its advertised lifetime. No automatic reclamation is enabled.
 
 ## Register and verify a public device
 

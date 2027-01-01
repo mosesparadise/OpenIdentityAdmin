@@ -31,22 +31,22 @@ Measure monthly service availability against 99.9% with explicit observation gap
 
 The [issuer policy](../../src/backend/IdentityPlatform.AuthServer/Features/Accounts/Shared/AccountPolicy.cs) and [fixed window](../../src/backend/IdentityPlatform.AuthServer/Features/Accounts/Shared/AccountProtection.cs) share 600 protected requests per minute per process across account, protocol and metadata traffic. Two processes sustain at most 20/s on average even if every permit goes to exchanges. Fixed-window boundaries can allow short bursts.
 
-[Machine issuance](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/ManagedApplications/MachineIssuance.cs) checks a [shared native budget](../../src/persistence/IdentityPlatform.Infrastructure/Features/Identity/ManagedApplications/ManagedNativeBudget.cs) against the [20,000-token limit](../../src/persistence/IdentityPlatform.Infrastructure/Features/Identity/ManagedApplications/ManagedLoginRules.cs). At 50 successful exchanges/s, one new retained row per exchange would fill an empty budget in 400 seconds without cleanup. Count actual budget occupancy independently of the total historical row count. More clients cannot expand the shared budget.
+[Machine issuance](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/ManagedApplications/MachineIssuance.cs) now uses a separate [110,000-row pool](../082-issuer-capacity/bounds.md) for exact machine access tokens, shared across issuers. The 20,000-token pool still covers interactive, device and other managed rows. Count both pools even for expired, revoked, disabled and retired history. More clients cannot expand either budget.
 
 Keep these controls intact. Report constraints before authorizing a long run. Do not restart nodes, purge state, remove checks or exclude denials to obtain a passing number. Any proposed change to security limits or the target needs separate review.
 
 ## Review admission and storage before running
 
-Run the [offline check](../../scripts/capacity/preflight.py) from the candidate checkout. Use observed managed token and authorization counts across all application policies, including expired and revoked entries and warm-up effects. An empty store gives the most optimistic example.
+Run the [offline check](../../scripts/capacity/preflight.py) from the candidate checkout. Supply the machine access subset within the total managed token count. Use observed managed token and authorization counts across all application policies, including expired and revoked entries and warm-up effects. An empty store gives the most optimistic example.
 
 ```sh
 python3 scripts/test_capacity_preflight.py
-python3 -m scripts.capacity.preflight --managed-tokens 0 --managed-authorizations 0
+python3 -m scripts.capacity.preflight --managed-tokens 0 --machine-tokens 0 --managed-authorizations 0
 ```
 
 A blocked model exits 1, invalid inputs or unreviewed source drift exit 2 and an inconclusive model requiring measurement exits 0. Review the full listed source set before updating its digest. A matching source digest cannot attest to deployed binaries or configuration.
 
-At most 31 fixed windows can intersect the half-open interval per uninterrupted issuer. Together they can admit at most 37,200 protected requests during the interval. The 50/s target requires 89,911 successes. With no reclamation, the empty shared store limits that further to 20,000. More than 2,000 managed authorizations also closes admission. Do not add the two shortfalls together. Track work admitted after the measurement interval separately during drain.
+At most 31 fixed windows can intersect the half-open interval per uninterrupted issuer. Together they can admit at most 37,200 protected requests during the interval. The 50/s target requires 89,911 successes. Without reclamation, an empty machine pool allows at most 110,000 successful issuances. Over 20,000 other tokens or over 2,000 managed authorizations closes machine admission. Do not add the two shortfalls together. Track work admitted after the measurement interval separately during drain.
 
 ## Verify the declaration
 
@@ -111,7 +111,7 @@ The dataset test also runs the [token loader](../../tests/aspire/IdentityPlatfor
 
 Each historical application owns two expired, revoked access-token rows and is the target of 198 application edit events. Tokens refer to distinct disabled users and carry no authorization, payload, reference ID or properties. Audit actors cycle through the user population. Events share timestamp buckets of 32. The fixture rolls back a two-table probe and rejects occupied stores. It commits the tokens and first audit batch together, then commits at most 25,000 events per statement to bound log growth. On any failure discard the entire lease. Do not resume a partial import.
 
-Count the 10,000 revoked rows against the shared 20,000-token budget. Recheck actual occupancy before and after traffic, including any additional grants and warm-up. The preflight for this fresh population uses `--managed-tokens 10000 --managed-authorizations 0`.
+The 10,000 revoked device rows occupy half of the non-machine pool. Recheck actual occupancy before and after traffic, including any additional grants and warm-up. The preflight for this fresh population uses `--managed-tokens 10000 --machine-tokens 0 --managed-authorizations 0`.
 
 ## Inspect dataset evidence
 

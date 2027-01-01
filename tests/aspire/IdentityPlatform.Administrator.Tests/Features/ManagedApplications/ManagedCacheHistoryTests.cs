@@ -1,3 +1,4 @@
+using IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,9 @@ public sealed class ManagedCacheHistoryTests(BootstrapFixture fixture)
 {
     // Allow setup-independent reads and end-of-reader probes, far below one transfer of the access history.
     private const int CacheReadCeiling = 500;
+    private const string Machine = "history-machine";
+    private const string TrailingSpace = " ";
+    private const int MalformedTypes = 2;
     private const int RequestLimit = 10000;
     private const int TokenLimit = 20000;
     private const int AuthorizationLimit = 2000;
@@ -30,7 +34,11 @@ public sealed class ManagedCacheHistoryTests(BootstrapFixture fixture)
         var reads = new ManagedHistoryReads();
         await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider,
             services => services.AddDbContext<PlatformDbContext>((_, options) => options.AddInterceptors(reads)));
-        var limit = requests ? RequestLimit : TokenLimit;
+        var limit = requests ? RequestLimit : TokenLimit - MalformedTypes;
+        if (!requests)
+        {
+            await SeedMachineAsync(test);
+        }
         await FillAsync(test, limit - 1, requests ? OpenIddictConstants.TokenTypeIdentifiers.Private.RequestToken : OpenIddictConstants.TokenTypeIdentifiers.AccessToken);
         reads.Reset();
         using var last = await test.SendAsync(ManagedCacheTestContext.Initial());
@@ -46,6 +54,17 @@ public sealed class ManagedCacheHistoryTests(BootstrapFixture fixture)
         Assert.Equal(limit, after.Tokens.Length);
         Assert.Single(after.Interactions);
         Assert.Equal(0, after.Authorizations);
+    }
+
+    /// <summary>Only the exact access type can leave the shared interactive budget, even with SQL Server space padding.</summary>
+    private static async Task SeedMachineAsync(ManagedCacheTestContext test)
+    {
+        var machine = await CapacityMachine.RegisterAsync(test.Http, Machine, TestContext.Current.CancellationToken);
+        const string access = OpenIddictConstants.TokenTypeIdentifiers.AccessToken;
+        await FillAsync(machine, 1, access);
+        await FillAsync(machine, 1, access + TrailingSpace);
+        await FillAsync(machine, 1, access.ToUpperInvariant());
+        Assert.Equal(1 + MalformedTypes, (await machine.SnapshotAsync()).Tokens.Length);
     }
 
     /// <summary>Existing managed authorizations at the limit allow request-only creation; an extra authorization denies the next cache.</summary>

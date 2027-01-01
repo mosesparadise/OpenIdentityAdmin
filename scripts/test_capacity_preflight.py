@@ -8,21 +8,26 @@ from control_runner import run
 
 
 class PreflightTests(unittest.TestCase):
-    def test_Given_ReviewedPolicy_When_Empty_Then_EachLimitSeparatelyBlocksReferenceDemand(self):
-        result = preflight.evaluate(0, 0)
+    def test_Given_ReviewedPolicy_When_Empty_Then_AdmissionStillBlocksDespiteStorageHeadroom(self):
+        result = preflight.evaluate(0, 0, 0)
         self.assertEqual("blocked", result["status"])
         self.assertEqual(1_200, result["protected_per_minute"])
         self.assertEqual(37_200, result["in_window_upper_bound"])
-        self.assertEqual(20_000, result["in_window_success_upper_bound"])
+        self.assertEqual(37_200, result["in_window_success_upper_bound"])
+        self.assertEqual(110_000, result["retained_headroom"])
         self.assertEqual(35_965, result["read_successes_required"])
         self.assertEqual(89_911, result["exchange_successes_required"])
 
     def test_Given_WarmStore_When_Modeling_Then_CountAllOccupiedSlotsOnceAcrossBothNodes(self):
-        for tokens, grants, available in ((10_000, 0, 10_000), (19_999, 2_000, 1), (20_000, 0, 0),
-                                          (20_001, 0, 0), (0, 2_001, 0)):
-            result = preflight.evaluate(tokens, grants)
-            self.assertEqual(available, result["retained_headroom"])
-            self.assertEqual(available, result["in_window_success_upper_bound"])
+        for total, machine, grants, available in (
+                (10_000, 0, 0, 110_000), (20_000, 0, 2_000, 110_000), (20_001, 0, 0, 0),
+                (129_999, 109_999, 0, 1), (110_000, 110_000, 0, 0), (110_001, 110_001, 0, 0),
+                (20_001, 1, 0, 109_999), (0, 0, 2_001, 0)):
+            with self.subTest(total=total, machine=machine, grants=grants):
+                result = preflight.evaluate(total, grants, machine)
+                self.assertEqual(total - machine, result["other_managed_tokens"])
+                self.assertEqual(available, result["retained_headroom"])
+                self.assertEqual(min(37_200, available), result["in_window_success_upper_bound"])
 
     def test_Given_ExactErrorBoundary_When_Counting_Then_RequireStrictInequality(self):
         for offers, successes in ((1, 1), (999, 999), (1000, 1000), (1001, 1000), (2000, 1999)):
@@ -31,11 +36,15 @@ class PreflightTests(unittest.TestCase):
     def test_Given_InvalidCounts_When_Evaluating_Then_RejectWithoutGuessing(self):
         for value in (-1, None, True, "0", 0.5):
             with self.assertRaises(ValueError):
-                preflight.evaluate(value, 0)
+                preflight.evaluate(value, 0, 0)
             with self.assertRaises(ValueError):
-                preflight.evaluate(0, value)
+                preflight.evaluate(0, value, 0)
+            with self.assertRaises(ValueError):
+                preflight.evaluate(1, 0, value)
             with self.assertRaises(ValueError):
                 preflight.minimum_successes(value)
+        with self.assertRaises(ValueError):
+            preflight.evaluate(9, 0, 10)
         with self.assertRaises(ValueError):
             preflight.minimum_successes(0)
 
@@ -43,7 +52,7 @@ class PreflightTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             with self.assertRaises(FileNotFoundError):
-                preflight.evaluate(0, 0, root=root)
+                preflight.evaluate(0, 0, 0, root=root)
             sources = preflight.reviewed_sources(preflight.ROOT)
             for path, body in sources.items():
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
@@ -51,7 +60,7 @@ class PreflightTests(unittest.TestCase):
             for path, body in sources.items():
                 (root / path).write_text(body + "\n")
                 with self.assertRaises(ValueError):
-                    preflight.evaluate(0, 0, root=root)
+                    preflight.evaluate(0, 0, 0, root=root)
                 (root / path).write_text(body)
 
 

@@ -51,7 +51,7 @@ internal static class DeviceProtocol
         await RequirePairAsync(scope, native, issued, user, token);
         await DevicePollAdmission.RegisterLockedAsync(scope, request, user, token);
         var final = await ManagedNativeBudget.ReadAsync(scope, now, token);
-        if (final.Tokens != budget.Tokens + PairTokens || final.Authorizations != budget.Authorizations + 1 || final.Requests != budget.Requests || final.LiveRequests != budget.LiveRequests)
+        if (final != budget.WithIssuance(PairTokens, 1))
         {
             throw ProtocolStorageOwner.Unavailable();
         }
@@ -126,10 +126,7 @@ internal static class DeviceProtocol
         DeviceTokenBinding.RequireIssuedTokens(issued, source, row.UserId!, email);
         await DeviceGrantState.IssuanceAsync(scope, row, issued, token);
         var finalBudget = await ManagedNativeBudget.ReadAsync(scope, scope.Owner.Clock.GetUtcNow().ToUnixTimeSeconds(), token);
-        var expectedBudget = budget with
-        {
-            Tokens = budget.Tokens + tokens
-        };
+        var expectedBudget = budget.WithIssuance(tokens);
         await scope.Owner.RunAsync(current => new ValueTask(snapshot.VerifyAsync((PlatformDbContext)scope.Owner.Database, scope.Owner.Clock, current, completedDevice: true)), token);
         await ManagedScopeBinding.RequireAsync(scope, row, native.Transaction.Request!.ClientId!, token);
         if (expectedBudget != finalBudget)

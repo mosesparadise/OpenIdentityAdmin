@@ -41,7 +41,7 @@ internal sealed class MachineIssuance(OpenIddictServerEvents.ProcessSignInContex
         var now = scope.Owner.Clock.GetUtcNow();
         var cutoff = now.ToUnixTimeSeconds();
         var budget = await ManagedNativeBudget.ReadAsync(scope, cutoff, token);
-        if (budget.Tokens >= ManagedLoginRules.TokenLimit || budget.Authorizations > ManagedLoginRules.AuthorizationLimit)
+        if (budget.MachineTokens >= ManagedLoginRules.MachineTokenLimit || budget.Authorizations > ManagedLoginRules.AuthorizationLimit)
         {
             throw ProtocolStorageOwner.Unavailable();
         }
@@ -120,7 +120,7 @@ internal sealed class MachineIssuance(OpenIddictServerEvents.ProcessSignInContex
         var after = await ManagedNativeBudget.ReadAsync(scope, cutoff, token);
         if (!formatter.IsCurrent() || !ResponseMatches(context, grant) || !context.IsRequestHandled || context.IsRejected || context.IsRequestSkipped || after != (before with
         {
-            Tokens = before.Tokens + 1
+            MachineTokens = before.MachineTokens + 1
         }) ||
             entry is null || !entry.Matches(context.AccessTokenPrincipal, context.AccessToken) ||
             !await entry.VerifyAsync(scope, scope.Services.GetRequiredService<IOpenIddictTokenManager>(), grant.Registration.ApplicationId, token) ||
