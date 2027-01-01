@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using IdentityPlatform.Administrator.Tests.Features.ApplicationGrants;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
 using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
@@ -20,6 +21,9 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
     private const string Registration = "/bff/api/v1/applications/machine-key-registrations";
     private const string KeyProfile = "managed-machine-key-v1";
     private const string Access = "access_token";
+    private const int BeforeRotation = 1;
+    private const int AfterReplacement = BeforeRotation + 1;
+    private const int AfterWithheldResponse = AfterReplacement + 1;
     private const string Error = "error";
 
     /// <summary>Registers and rotates using the protected API, redeems two independent proofs and validates an access token at the sample API.</summary>
@@ -45,20 +49,36 @@ public sealed class KeyedMachineJourneyTests(BootstrapFixture fixture)
         var probe = await IntrospectionEvidence.CreateAsync(test);
         var first = await RequireIssuedAsync(http, signed, application.Id);
         await probe.ActiveAsync(first);
+        var history = new MachineRetentionEvidence();
+        await history.RequireAsync(test, BeforeRotation);
         await RequireInvalidAsync(http, signed);
         await KeyedApplicationTest.RotateAsync(http, application, replacement, expiry);
         await probe.InactiveAsync(first);
+        await history.RequireAsync(test, BeforeRotation);
         await RequireInvalidAsync(http, Sign(http, initial));
         await RequireInvalidAsync(http, Sign(http, replacement, id));
         var next = await RequireIssuedAsync(http, Sign(http, replacement), application.Id);
         await probe.ActiveAsync(next);
         await SurrenderAsync(test, probe, replacement, next);
+        await history.RequireAsync(test, AfterReplacement);
+        await RequireRetiredHistoryAsync(test, history, boundary, replacement);
+    }
+
+    /// <summary>Reconcile a committed token with a withheld response through retirement and an actual worker drain.</summary>
+    private static async Task RequireRetiredHistoryAsync(ManagedCacheTestContext test, MachineRetentionEvidence history,
+        KeyedPublicationDeadline boundary, NativeAssertionMaterial replacement)
+    {
+        var http = test.Http;
         boundary.Arm();
         using var delayed = await MachineClientProtocol.SignedTokenAsync(http.IssuerClient, Client, Sign(http, replacement));
         await ManagedCacheTestContext.UnavailableAsync(delayed);
         Assert.True(boundary.Advanced);
-        await ManagedRetirementRaceTests.RetireAsync(test);
+        await history.RequireAsync(test, AfterWithheldResponse);
+        var retirement = await ManagedRetirementRaceTests.RetireAsync(test);
         await RequireInvalidAsync(http, Sign(http, replacement));
+        await history.RequireAsync(test, AfterWithheldResponse);
+        await GrantIssuerRevocation.ReconcileAsync(test, retirement.Job);
+        await history.RequireAsync(test, AfterWithheldResponse, revoked: true);
     }
 
     /// <summary>Signed revocation consumes its proof once across revocation and token requests.</summary>
