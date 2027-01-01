@@ -93,15 +93,18 @@ public sealed class ManagedInteroperabilityTests(BootstrapFixture fixture)
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_AccountCapacityHeld_When_ForwardingIsSpoofed_Then_ProtocolAndDiscoveryAreLimited(string provider)
     {
-        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider);
+        var clock = new IssuerAdmissionClock();
+        await using var test = await ManagedCacheTestContext.CreateAsync(fixture, provider, clock.Configure, clock: new FactorClock(TimeProvider.System));
         var client = test.Http.IssuerClient;
+        var paths = new[] { Discovery, MetadataAlias, Keys, TokenPath, Device };
+        clock.LeaveAttempts(paths.Length);
         var limiter = test.Http.Environment.IssuerServices.GetRequiredService<IOptions<RateLimiterOptions>>().Value.GlobalLimiter!;
         var context = new DefaultHttpContext();
         context.Request.Path = TokenPath;
         using (var lease = limiter.AttemptAcquire(context, Concurrency))
         {
             Assert.True(lease.IsAcquired);
-            foreach (var path in new[] { Discovery, MetadataAlias, Keys, TokenPath, Device })
+            foreach (var path in paths)
             {
                 using var request = ManagedDiscovery.Forwarded(path);
                 using var response = await client.SendAsync(request, Token);
@@ -109,9 +112,25 @@ public sealed class ManagedInteroperabilityTests(BootstrapFixture fixture)
                 Assert.Equal(Denied, await response.Content.ReadAsStringAsync(Token));
             }
         }
+        using var held = await client.GetAsync(Discovery, Token);
+        RequireLocal(held, HttpStatusCode.TooManyRequests);
+        Assert.Equal(Denied, await held.Content.ReadAsStringAsync(Token));
+        clock.Advance();
         await ManagedDiscovery.VerifyAsync(client, Discovery, refresh: false);
         using var invalid = ManagedDiscovery.Forwarded(TokenPath);
         await RejectAsync(client, TokenPath, invalid);
+        await ManagedAdmissionEvidence.RequireAsync(test, clock, provider);
+    }
+
+    /// <summary>Use the last protected attempt for valid discovery and require the same fixed denial on the next request.</summary>
+    internal static async Task ConsumeDiscoveryAsync(HttpClient client, BrowserHttpsFixture environment)
+    {
+        using var success = await client.GetAsync(Discovery, Token);
+        Assert.Equal(HttpStatusCode.OK, success.StatusCode);
+        await environment.JoinIssuerAsync();
+        using var denied = await client.GetAsync(Discovery, Token);
+        RequireLocal(denied, HttpStatusCode.TooManyRequests);
+        Assert.Equal(Denied, await denied.Content.ReadAsStringAsync(Token));
     }
 
     /// <summary>Distinguish endpoint-specific JSON, bearer, metadata and browser errors without accepting arbitrary error fields.</summary>

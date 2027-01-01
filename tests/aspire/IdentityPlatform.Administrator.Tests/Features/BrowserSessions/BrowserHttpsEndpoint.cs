@@ -216,6 +216,9 @@ internal sealed class BrowserHttpsEndpoint : IDisposable
         return true;
     }
 
+    /// <summary>Join observed delegates after a client has read its response, including middleware work after body completion.</summary>
+    internal Task JoinAsync() => Task.WhenAll(pending.Values.Select(value => value.Task));
+
     /// <summary>Stops admission before joining in-flight work; dependencies remain alive through server completion even after stop cancellation.</summary>
     internal async Task StopAsync(IHost host)
     {
@@ -228,7 +231,7 @@ internal sealed class BrowserHttpsEndpoint : IDisposable
         {
             while (!pending.IsEmpty)
             {
-                await Task.WhenAll(pending.Values.Select(value => value.Task));
+                await JoinAsync();
             }
         }
     }
