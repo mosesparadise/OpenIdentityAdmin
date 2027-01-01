@@ -42,3 +42,21 @@ Plan from observed pre-warm-up occupancy. Reserve one machine row for each warm-
 Budget the declared competing work first in every intersecting issuer minute. The example in the [quickstart](../078-capacity-evidence/quickstart.md#review-admission-and-storage-before-running) reserves 120 and 40 uncredited attempts and 80 and 60 published machine exchanges. At most 36 windows per peer intersect the entire 35-minute run. This reserves 5,040 shared machine slots for competing work, counting the warm-up and measurement boundary once. The empty machine pool then has 89,960 slots for the measurement. Adding `--committed-attempts 1 1` reserves 72 more rows, leaving only 89,888. In either case the model leaves 480 and 560 uncredited attempts and 1,600 and 1,700 total permits per minute for the test.
 
 This is a planning budget. It assumes immediate successful settlement of measured machine work and reserves worst-case storage even for partial minutes. Alignment, routing, incomplete requests, concurrency and service time can lower actual admissions. A blocked budget means the declared reserves leave insufficient modeled capacity. An open budget still requires a measured run.
+
+## T011 · When each arrival fits
+
+The default schedule alternates the 50 exchanges offered each second. To model an uneven route, give the first issuer a whole percentage of each phase. Round its cumulative share up at each arrival and route the next offer there only if the rounded count increases. This spreads demand deterministically. Management reads use their own schedule and consume no issuer exchange permits in this model.
+
+Advance to the exact due time of every exchange. Start each peer with its declared window age and reserves. The first arrival at or after expiry opens a new minute. Reserve competing work first each time. Keep the same windows across the transition from warm-up to measurement. Assume timely credit for every admitted test exchange. Record scheduled admissions and denials separately from shared storage headroom. Use the smaller of the two ceilings. The more optimistic 31-window arithmetic remains visible to show where timing matters.
+
+| First peer share | Warm-up seconds | Initial ages in ms | Other attempts per minute | Scheduled admissions | Decision with an empty store |
+| ---: | ---: | --- | --- | ---: | --- |
+| 50% | 300 | 0, 0 | 0, 0 | 90,000 | Measure |
+| 60% | 300 | 0, 0 | 0, 0 | 90,000 | Measure |
+| 61% | 300 | 0, 0 | 0, 0 | 89,100 | Blocked |
+| 50% | 1 | 58,960, 0 | 303, 0 | 89,911 | Measure |
+| 50% | 1 | 59,000, 0 | 303, 0 | 89,910 | Blocked |
+| 59% | 1 | 0, 0 | 33, 0 | 89,909 | Blocked |
+| 55% | 1 | 59,200, 0 | 153, 0 | 89,909 | Blocked |
+
+The [host tests](../../tests/backend/IdentityPlatform.Host.Tests/Features/Capacity/CapacityAdmissionTests.cs) use production reservations and the native schedule with independent cumulative rounding. These are idealized arrivals. Clock age, actual traffic order, credits delayed by storage and transport, and the number of in-flight requests still need measurement on the target deployment. A simulated share is a diagnostic assumption. It does not change the real driver or the approved workload.
