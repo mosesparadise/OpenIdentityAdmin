@@ -2,9 +2,9 @@
 
 ## M09-C follow-up · Issuer capacity and token retention
 
-[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 6 of 20 engineering items complete.
+[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 7 of 20 engineering items complete.
 
-Managed machine access now has a separate 110,000-row pool. Other managed tokens retain 20,000 slots. No expired or revoked history is reclaimed. Admission still blocks the reference workload. R1 remains internal.
+Managed machine access now has a separate 110,000-row pool. Other managed tokens retain 20,000 slots. No expired or revoked history is reclaimed. Each issuer now limits protected work to 1,800 requests with at most 600 uncredited attempts per fixed minute. Only a verified machine commit followed by successful server publication earns credit. Reference throughput and enforcement still require measurement. R1 remains internal.
 
 ## M09-F release convergence · R1 remains internal
 
@@ -28,7 +28,7 @@ The [engineering handoff](../specs/079-assurance-evidence/handoff.md) accounts f
 
 [Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 20 of 20 engineering items complete.
 
-The [paired rehearsal](../specs/078-capacity-evidence/findings.md) passed on PostgreSQL and SQL Server. The two issuers can admit at most 37,200 protected requests in the reference window. At least 89,911 successful exchanges are required. Follow the [capacity tasks](../specs/082-issuer-capacity/tasks.md) before the full run. Monthly availability still requires deployment monitoring.
+The [paired rehearsal](../specs/078-capacity-evidence/findings.md) passed on PostgreSQL and SQL Server. The original limit of 37,200 protected requests across two issuers is historical. The [current preflight](../specs/078-capacity-evidence/quickstart.md#review-admission-and-storage-before-running) gives a combined upper bound of 111,600. At least 89,911 successful exchanges are required. Follow the [capacity tasks](../specs/082-issuer-capacity/tasks.md) before the full run. Monthly availability still requires deployment monitoring.
 
 ## M09-B release packaging and production readiness
 

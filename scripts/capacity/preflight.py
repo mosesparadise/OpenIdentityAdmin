@@ -9,17 +9,24 @@ ROOT = Path(__file__).resolve().parents[2]
 HOST = Path("src/backend/IdentityPlatform.AuthServer/Features")
 STORAGE = Path("src/persistence/IdentityPlatform.Infrastructure/Features/Identity/ManagedApplications")
 POLICY = HOST / "Accounts/Shared/AccountPolicy.cs"
+WINDOW = HOST / "Accounts/Shared/IssuerAdmissionWindow.cs"
+TRANSPORT = STORAGE.parent.parent / "ProtocolTransport"
 LIMITS = STORAGE / "ManagedLoginRules.cs"
 REVIEWED = (
     Path("src/core/IdentityPlatform.Core/Features/Applications/MachineClientRules.cs"),
     STORAGE.parent.parent / "Applications/ApplicationPolicyModel.cs",
-    POLICY, HOST / "Accounts/Shared/AccountProtection.cs", HOST / "Accounts/Setup.cs", HOST / "Setup.cs",
+    POLICY, WINDOW, HOST / "Accounts/Shared/AccountProtection.cs", HOST / "Accounts/Setup.cs", HOST / "Setup.cs",
     HOST / "Protocol/Hosting/ProtocolOptions.cs", HOST / "Protocol/Token/Setup.cs",
+    HOST / "Protocol/Hosting/Setup.cs", HOST / "Protocol/Hosting/ProtocolHosting.cs",
+    HOST / "Protocol/ManagedApplications/ManagedTokenAdmission.cs",
     HOST / "Protocol/ManagedApplications/ManagedIssuanceCoordinator.cs",
+    TRANSPORT / "ProtocolHttpBoundary.cs", TRANSPORT / "ProtocolResponseTransfer.cs",
+    TRANSPORT / "ProtocolResponseDeadline.cs", TRANSPORT / "ProtocolResponseChild.cs",
+    STORAGE.parent.parent / "ProtocolStorage/ProtocolStorageRequest.cs",
     HOST / "Protocol/ManagedApplications/MachineIssuance.cs", LIMITS, STORAGE / "ManagedNativeBudget.cs",
 )
 # Bind the arithmetic to the reviewed admission, grant and storage semantics, including their wiring.
-REVIEW_DIGEST = "40794dd7ae096857d0dca0224b5f6301a1dbde94a0fb33f9df01fdac9e1cadf3"
+REVIEW_DIGEST = "45e523f04d2b4cec31e49140b75d31707e6d5b10ee35f5469bf85113e5c2dca4"
 INSTANCES = 2
 MINUTES = 30
 READ_RATE = 20
@@ -59,7 +66,8 @@ def evaluate(occupied, authorizations, machine, *, root=ROOT):
         raise ValueError("Machine tokens must be included in the total")
     other = occupied - machine
     sources = reviewed_sources(root)
-    permits = constant(sources[POLICY], "RequestsPerMinute")
+    attempts = constant(sources[POLICY], "RequestsPerMinute")
+    permits = constant(sources[WINDOW], "TotalPerMinute")
     capacity = constant(sources[LIMITS], "TokenLimit")
     machine_capacity = constant(sources[LIMITS], "MachineTokenLimit")
     grant_capacity = constant(sources[LIMITS], "AuthorizationLimit")
@@ -68,12 +76,13 @@ def evaluate(occupied, authorizations, machine, *, root=ROOT):
     eligible = other <= capacity and authorizations <= grant_capacity
     remaining = max(0, machine_capacity - machine) if eligible else 0
     needed = minimum_successes(SECONDS * EXCHANGE_RATE)
-    ceiling = min(admissions, remaining)
+    ceiling = min(admissions, remaining, SECONDS * EXCHANGE_RATE)
     return {
         "model": "no-reclamation",
         "status": "blocked" if ceiling < needed else "measurement-required",
         "read_offers": SECONDS * READ_RATE, "read_successes_required": minimum_successes(SECONDS * READ_RATE),
         "exchange_offers": SECONDS * EXCHANGE_RATE, "exchange_successes_required": needed,
+        "uncredited_per_minute_per_issuer": attempts, "protected_per_minute_per_issuer": permits,
         "protected_per_minute": INSTANCES * permits, "in_window_upper_bound": admissions,
         "managed_tokens": occupied, "managed_authorizations": authorizations,
         "machine_tokens": machine, "machine_token_limit": machine_capacity,

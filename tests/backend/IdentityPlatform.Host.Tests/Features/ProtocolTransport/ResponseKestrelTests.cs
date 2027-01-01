@@ -47,7 +47,7 @@ public sealed class ResponseKestrelTests
         using var slot = new SemaphoreSlim(1, 1);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         HttpContext? active = null;
         await using var app = CreateApplication(probe, slot, entered, release, finished, rejection, true, http => active = http);
         await app.StartAsync(TestContext.Current.CancellationToken);
@@ -66,7 +66,7 @@ public sealed class ResponseKestrelTests
         }
         finally { release.TrySetException(new IOException(CompletionFailure)); }
         await Assert.ThrowsAsync<HttpRequestException>(() => sending);
-        await finished.Task.WaitAsync(TimeSpan.FromSeconds(TestWaitSeconds), TestContext.Current.CancellationToken);
+        Assert.False(await finished.Task.WaitAsync(TimeSpan.FromSeconds(TestWaitSeconds), TestContext.Current.CancellationToken));
         Assert.Equal(1, slot.CurrentCount);
         Assert.Equal(1, Assert.Single(probe.Databases).Disposals);
         Assert.Equal(1, completing!.Completions);
@@ -79,7 +79,7 @@ public sealed class ResponseKestrelTests
         using var slot = new SemaphoreSlim(1, 1);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         HttpContext? active = null;
         await using var app = CreateApplication(probe, slot, entered, release, finished, publication, completion, http => active = http);
         await app.StartAsync(TestContext.Current.CancellationToken);
@@ -102,14 +102,14 @@ public sealed class ResponseKestrelTests
             Assert.Equal(publication || completion, ReferenceEquals(probe.Root, active!.RequestServices));
         }
         finally { release.TrySetResult(); }
-        await finished.Task.WaitAsync(TimeSpan.FromSeconds(TestWaitSeconds), TestContext.Current.CancellationToken);
+        Assert.False(await finished.Task.WaitAsync(TimeSpan.FromSeconds(TestWaitSeconds), TestContext.Current.CancellationToken));
         Assert.Equal(1, slot.CurrentCount);
         Assert.Equal(1, Assert.Single(probe.Databases).Disposals);
     }
 
     /// <summary>Installs the real Kestrel request delegate while exposing its retained context to the lifecycle assertions.</summary>
     private static WebApplication CreateApplication(StorageRequestProbe probe, SemaphoreSlim slot,
-        TaskCompletionSource entered, TaskCompletionSource release, TaskCompletionSource finished, bool publication, bool completion, Action<HttpContext> observe)
+        TaskCompletionSource entered, TaskCompletionSource release, TaskCompletionSource<bool> finished, bool publication, bool completion, Action<HttpContext> observe)
     {
         var builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();
@@ -129,17 +129,24 @@ public sealed class ResponseKestrelTests
             {
                 http.Response.OnStarting(async () => { entered.SetResult(); await release.Task; });
             }
+            bool published;
             try
             {
-                await ExecuteAsync(http, probe, publication, completion, entered, release);
+                published = await ExecuteAsync(http, probe, publication, completion, entered, release);
             }
-            finally { slot.Release(); finished.SetResult(); }
+            catch (Exception failure)
+            {
+                finished.SetException(failure);
+                throw;
+            }
+            finally { slot.Release(); }
+            finished.SetResult(published);
         });
         return app;
     }
 
     /// <summary>Deliberately ignores cancellation until released, so the test measures transport abort independently of cooperative work.</summary>
-    private static Task ExecuteAsync(HttpContext http, StorageRequestProbe probe, bool publication, bool completion,
+    private static Task<bool> ExecuteAsync(HttpContext http, StorageRequestProbe probe, bool publication, bool completion,
         TaskCompletionSource entered, TaskCompletionSource release) =>
         ProtocolHttpBoundary.RunAsync(http, probe.Factory, probe.Clock, async (_, _, _) =>
         {

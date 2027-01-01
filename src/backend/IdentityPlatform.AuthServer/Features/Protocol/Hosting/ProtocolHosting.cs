@@ -11,6 +11,12 @@ namespace IdentityPlatform.AuthServer.Features.Protocol.Hosting;
 /// <summary>Retains the legacy pilot transport while owning all enabled administrator/discovery native requests before authentication.</summary>
 internal static class ProtocolHosting
 {
+    private static readonly object MachinePublication = new();
+
+    /// <summary>Consume the private receipt produced after the verified machine response and both watchdogs completed.</summary>
+    internal static bool TakeMachinePublication(HttpContext http) =>
+        http.Items.Remove(MachinePublication, out var owner) && ReferenceEquals(owner, http);
+
     /// <summary>Classifies with actual native URI semantics after shared account limits and before authentication resolves handlers.</summary>
     internal static async Task InvokeAsync(HttpContext http, RequestDelegate next)
     {
@@ -48,32 +54,37 @@ internal static class ProtocolHosting
     {
         var deviceOutput = new Devices.DevicePublication();
         var request = new ProtocolStorageRequest(http.RequestServices.GetRequiredService<TimeProvider>(), http.RequestAborted, deviceOutput.Require);
-        await using var deadline = new ProtocolResponseDeadline(http, request);
-        if (profiles.Pilot && await PilotTransportIdentity.MatchesAsync(http, endpoint))
+        var deadline = new ProtocolResponseDeadline(http, request);
+        bool publishedMachine;
+        await using (deadline)
         {
-            request.RequireCurrent();
-            host.Bind(http, endpoint, ProtocolHostMode.PilotProtocol);
-            http.RequestServices.GetRequiredService<ProtocolStorageSelection>().Select(ProtocolStorageMode.LegacyPilot);
-            if (endpoint == OpenIddictServerEndpointType.Token)
+            if (profiles.Pilot && await PilotTransportIdentity.MatchesAsync(http, endpoint))
             {
-                await PilotHttpBoundary.RunAsync(http, next, request);
+                request.RequireCurrent();
+                host.Bind(http, endpoint, ProtocolHostMode.PilotProtocol);
+                http.RequestServices.GetRequiredService<ProtocolStorageSelection>().Select(ProtocolStorageMode.LegacyPilot);
+                if (endpoint == OpenIddictServerEndpointType.Token)
+                {
+                    await PilotHttpBoundary.RunAsync(http, next, request);
+                    return;
+                }
+                await next(http);
+                request.RequireCurrent();
                 return;
             }
-            else
-            {
-                await next(http);
-            }
-            request.RequireCurrent();
+            publishedMachine = await RunOwnedAsync(http, next, endpoint, request, deviceOutput);
         }
-        else
+        if (publishedMachine && endpoint == OpenIddictServerEndpointType.Token && !deadline.Expired && !request.Token.IsCancellationRequested)
         {
-            await RunOwnedAsync(http, next, endpoint, request, deviceOutput);
+            http.Items.Add(MachinePublication, http);
         }
     }
 
     /// <summary>Installs the marker in the actual fresh scope used by authentication, native stores and endpoint decisions.</summary>
-    private static Task RunOwnedAsync(HttpContext http, RequestDelegate next, OpenIddictServerEndpointType endpoint, ProtocolStorageRequest original, Devices.DevicePublication deviceOutput) =>
-        ProtocolHttpBoundary.RunAsync(http, http.RequestServices.GetRequiredService<IServiceScopeFactory>(),
+    private static async Task<bool> RunOwnedAsync(HttpContext http, RequestDelegate next, OpenIddictServerEndpointType endpoint, ProtocolStorageRequest original, Devices.DevicePublication deviceOutput)
+    {
+        var machine = false;
+        var published = await ProtocolHttpBoundary.RunAsync(http, http.RequestServices.GetRequiredService<IServiceScopeFactory>(),
             original, async (_, scope, token) =>
             {
                 var request = scope.Services.GetRequiredService<ProtocolHostRequest>();
@@ -106,19 +117,22 @@ internal static class ProtocolHosting
                 {
                     ManagedBrowserCors.RequireHeaders(http, origin);
                 }
-                return Claim(http, request, endpoint);
+                return Claim(http, request, endpoint, out machine);
             });
+        return published && machine;
+    }
 
     /// <summary>Requires actual native completion and the private administrator issuance permit before admitting success bytes.</summary>
-    private static ProtocolResponseOutcome Claim(HttpContext http, ProtocolHostRequest request, OpenIddictServerEndpointType endpoint)
+    private static ProtocolResponseOutcome Claim(HttpContext http, ProtocolHostRequest request, OpenIddictServerEndpointType endpoint, out bool machine)
     {
+        machine = false;
         var outer = request.Outer ?? throw ProtocolStorageOwner.Unavailable();
         request.RequireInferred(outer);
         if (endpoint == OpenIddictServerEndpointType.EndSession && IssuerLogoutFlow.Find(outer.Transaction) is { } logout)
         {
             return logout.Claim(outer);
         }
-        if (ManagedIssuanceCoordinator.Claim(http, outer))
+        if (ManagedIssuanceCoordinator.Claim(http, outer, out machine))
         {
             return ProtocolResponseOutcome.Committed;
         }

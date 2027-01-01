@@ -9,19 +9,32 @@ namespace IdentityPlatform.Infrastructure.Features.ProtocolTransport;
 internal static class ProtocolHttpBoundary
 {
     /// <summary>Aborts transport at the original deadline but never detaches work that still references its HTTP context.</summary>
-    internal static Task RunAsync(HttpContext context, IServiceScopeFactory factory, TimeProvider clock,
+    internal static Task<bool> RunAsync(HttpContext context, IServiceScopeFactory factory, TimeProvider clock,
         Func<HttpContext, ProtocolStorageScope, CancellationToken, ValueTask<ProtocolResponseOutcome>> operation) =>
         RunAsync(context, factory, new ProtocolStorageRequest(clock, context.RequestAborted), operation);
 
-    /// <summary>Retains a budget started before asynchronous host classification so entering owned execution cannot renew the request.</summary>
-    internal static async Task RunAsync(HttpContext context, IServiceScopeFactory factory, ProtocolStorageRequest request,
+    /// <summary>Retains the original budget and reports transfer only after guarded completion. A fallback or abort never confirms publication.</summary>
+    internal static async Task<bool> RunAsync(HttpContext context, IServiceScopeFactory factory, ProtocolStorageRequest request,
         Func<HttpContext, ProtocolStorageScope, CancellationToken, ValueTask<ProtocolResponseOutcome>> operation)
     {
         using var capture = new ProtocolResponseCapture(request);
         request.BindResponse(capture);
         var features = new ProtocolResponseFeatures(context, capture);
+        var deadline = new ProtocolResponseDeadline(context, request);
+        bool published;
+        await using (deadline)
+        {
+            published = await RunGuardedAsync(context, factory, request, operation, capture, features, deadline);
+        }
+        return published && !deadline.Expired && !features.Cancellation.IsCancellationRequested;
+    }
+
+    /// <summary>Distinguish complete transfer of the admitted response from fallback output or an interrupted write.</summary>
+    private static async Task<bool> RunGuardedAsync(HttpContext context, IServiceScopeFactory factory, ProtocolStorageRequest request,
+        Func<HttpContext, ProtocolStorageScope, CancellationToken, ValueTask<ProtocolResponseOutcome>> operation,
+        ProtocolResponseCapture capture, ProtocolResponseFeatures features, ProtocolResponseDeadline deadline)
+    {
         var response = features.Response;
-        await using var deadline = new ProtocolResponseDeadline(context, request);
         if (response.HasStarted)
         {
             context.Abort();
@@ -43,11 +56,10 @@ internal static class ProtocolHttpBoundary
             if (outcome == ProtocolResponseOutcome.NativeError)
             {
                 await RejectAsync(response, features.Body, features.Cancellation);
+                return false;
             }
-            else
-            {
-                await PublishAsync(response, features.Body, capture, request, outcome);
-            }
+            await PublishAsync(response, features.Body, capture, request, outcome);
+            return true;
         }
         catch
         {
@@ -68,6 +80,7 @@ internal static class ProtocolHttpBoundary
                     await RejectAsync(response, features.Body, features.Cancellation);
                 }
             }
+            return false;
         }
         finally { features.Restore(); }
     }

@@ -60,11 +60,12 @@ public sealed class ResponseBoundaryTests
             Assert.Empty(original.Headers);
             context.Handle();
         };
-        await ProtocolHttpBoundary.RunAsync(http, probe.Storage.Factory, probe.Storage.Clock, async (_, scope, _) =>
+        var published = await ProtocolHttpBoundary.RunAsync(http, probe.Storage.Factory, probe.Storage.Clock, async (_, scope, _) =>
         {
             Assert.True(await probe.InvokeAsync(http, scope));
             return ProtocolResponseOutcome.ReadOnly;
         });
+        Assert.True(published);
         Assert.Equal(StatusCodes.Status302Found, http.Response.StatusCode);
         Assert.Equal("/synthetic-complete", http.Response.Headers.Location);
         Assert.Contains("synthetic=admitted", http.Response.Headers.SetCookie.ToString(), StringComparison.Ordinal);
@@ -87,7 +88,7 @@ public sealed class ResponseBoundaryTests
         using var output = new MemoryStream();
         var http = new DefaultHttpContext { RequestServices = probe.Root };
         http.Response.Body = output;
-        await ProtocolHttpBoundary.RunAsync(http, probe.Factory, probe.Clock, async (_, scope, _) =>
+        var published = await ProtocolHttpBoundary.RunAsync(http, probe.Factory, probe.Clock, async (_, scope, _) =>
         {
             if (phase)
             {
@@ -98,6 +99,7 @@ public sealed class ResponseBoundaryTests
             await http.Response.WriteAsync(DeniedValue, TestContext.Current.CancellationToken);
             return (ProtocolResponseOutcome)outcome;
         });
+        Assert.False(published);
         Assert.Equal(StatusCodes.Status503ServiceUnavailable, http.Response.StatusCode);
         Assert.Empty(output.ToArray());
         Assert.Equal(0, http.Response.Headers.Location.Count);
