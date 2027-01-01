@@ -13,7 +13,7 @@
 - [x] T006 Implement bounded attempt reservations with one-use, window-local settlement and deterministic concurrency tests.
 - [x] T007 Integrate settlement after verified machine commit and successful server publication and revise the admission bound.
 - [x] T008 Challenge the real limiter with failed exchanges, other grants, successful exchanges and saturated peers.
-- [ ] T009 Verify pre-commit rollback, cancellation and lost replies after commit. Preserve committed tokens and audit without duplicate or delayed credit.
+- [x] T009 Verify pre-commit rollback, cancellation and lost replies after commit. Preserve committed tokens and audit without duplicate or delayed credit.
 
 ## Capacity verification · Scenario 3 · FR-09/17/21/24, NFR-02–05/08/11
 
