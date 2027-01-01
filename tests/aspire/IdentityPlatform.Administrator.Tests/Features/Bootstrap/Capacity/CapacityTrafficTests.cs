@@ -21,7 +21,7 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
     private readonly CapacityCommit commits = new();
     private const string Callback = "/callback", Marker = "CAPACITY_READS ", Exchanges = "CAPACITY_EXCHANGE ";
     private const string Mixed = "CAPACITY_MIXED ", Overload = "CAPACITY_OVERLOAD ", Recovery = "CAPACITY_RECOVERY ";
-    private const string TokenPath = "/connect/token";
+    private const string TokenPath = "/connect/token", Retained = "CAPACITY_RETAINED ";
     private const int Concurrency = 16, Primary = 0;
     private const int PhaseSeconds = 2, Phases = 2, Streams = 2;
     private const int MaximumOffers = Phases * PhaseSeconds * Streams;
@@ -32,7 +32,8 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
     public async Task Given_PopulatedPlatform_When_SchedulingAuthenticatedTraffic_Then_BothWarmPeersEnforceCurrentAuthority(string provider)
     {
         var token = TestContext.Current.CancellationToken;
-        await using var prepared = fixture.WithPreparation(PrepareAsync);
+        var history = CapacityHistory.Selected();
+        await using var prepared = fixture.WithPreparation(history.PrepareAsync);
         var cookies = new CookieContainer();
         await using var http = await ApplicationHttpFixture.CreateAsync(prepared, provider, managed: true, distinctSites: true,
             sharedCookies: cookies, clock: new FactorClock(TimeProvider.System), configureIssuer: commits.Register, configureApi: commits.Register);
@@ -53,6 +54,8 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
         Assert.Equal(requests, environment.TokenRequests);
         await ExchangesAsync(provider, http, catalogue, token);
         await CapacityPermission.CheckAsync(http, peer, commits, output, token);
+        var retained = await history.RequireRetainedAsync(journey.Lease.Runtime, token);
+        output.WriteLine(Retained + JsonSerializer.Serialize(retained));
     }
 
     /// <summary>Use two independently hosted issuers sharing the original identity, signing keys and persistent authority.</summary>
@@ -111,19 +114,6 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
 
     /// <summary>Keep both authenticated routes, node counters and the native ID ledger across the entire rehearsal.</summary>
     private sealed record Pair(BrowserHttpsFixture Environment, BrowserHttpsEndpoint Endpoint, CapacityCatalogue Catalogue, CapacityMachine Machine);
-
-    /// <summary>Populate a pristine database before adding the real administrator, system registration and ceremony records.</summary>
-    internal static async Task PrepareAsync(BootstrapDatabase lease)
-    {
-        var token = TestContext.Current.CancellationToken;
-        await using var scope = lease.Runtime.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
-        await CapacityUsers.SeedAsync(db, CapacityUsers.Small, token);
-        await CapacityApplications.SeedAsync(lease.Runtime, CapacityApplications.Small, token);
-        var history = new CapacityHistory(CapacityUsers.Small);
-        await history.SeedAsync(lease.Runtime, token);
-        await history.VerifyAsync(lease.Runtime, token);
-    }
 
     /// <summary>Both routes must reject anonymous access independently of the authenticated clients and prohibit response storage.</summary>
     private static async Task RequireAnonymousAsync(Uri address, CancellationToken token)

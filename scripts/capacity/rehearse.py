@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAX_TRX = 16 * 1024 * 1024
 BOOTSTRAP = "IdentityPlatform.Administrator.Tests.Features.Bootstrap."
 MARKERS = {"CapacityDatasetTests": {"DATASET"}, "CapacityReplayTests": {"REPLAY"},
-           "CapacityTrafficTests": set(compare.STAGES) | {"WITHDRAWAL", "PERMISSION"}}
+           "CapacityTrafficTests": set(compare.STAGES) | {"WITHDRAWAL", "PERMISSION", "RETAINED"}}
 SMALL = {"Users": 257, "Applications": 27, "Policies": 27, "Tokens": 54, "Events": 5346}
 VERSIONS = {"PostgreSql": r"18\.[0-9]{1,3}", "SqlServer": r"16\.0\.[0-9]{3,5}(?:\.[0-9]{1,4})?"}
 
@@ -117,6 +117,8 @@ def extract(path, provider, revision, *, full):
     dataset = stages.pop("DATASET")
     require(type(dataset) is dict and type(dataset["engine"]) is str and re.fullmatch(VERSIONS[provider], dataset["engine"]))
     require(dataset["rows"] == SMALL and all(type(count) is int for count in dataset["rows"].values()))
+    retained = stages.pop("RETAINED")
+    require(retained == dataset["rows"] and all(type(count) is int for count in retained.values()))
     check_budget(dataset.get("budget"), provider)
     migrations = compare.number(dataset["migrations"], 1)
     export = {"format": 1, "provider": provider, "revision": revision, "stages": stages}
