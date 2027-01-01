@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.Accounts;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
+using IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 using IdentityPlatform.Administrator.Tests.Features.Factors;
 using IdentityPlatform.Administrator.Tests.Fixtures;
 using IdentityPlatform.Core.Features.Applications;
@@ -72,6 +73,27 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         await UserDirectoryHttpTests.RequireProblemAsync(deletion, HttpStatusCode.Unauthorized);
         await RevokeAsync(test, probe, machineAccess);
         await RequireLifecycleAsync(test, scopeId, probe, machineAccess, service);
+    }
+
+    /// <summary>Reconcile every issued token and audit independently of whether the caller obtained a response or credit.</summary>
+    [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
+    public async Task Given_LastAttempt_When_MachinePublicationIsInterrupted_Then_OnlyCommittedWorkSurvivesWithoutCredit(string provider)
+    {
+        const int AfterDisconnect = 1, AfterCancellation = AfterDisconnect + 1, AfterRollover = AfterCancellation + 1;
+        var fault = new MachinePublicationFault();
+        await using var http = await ApplicationHttpFixture.CreateAsync(fixture, provider, managed: true,
+            configureIssuer: fault.Register, clock: new FactorClock(TimeProvider.System));
+        var machine = await CapacityMachine.RegisterAsync(http, Client, TestContext.Current.CancellationToken);
+        await ManagedConsentTest.SeedAsync(machine, machine: true);
+        var history = new MachineRetentionEvidence();
+        await fault.RollbackAsync(machine);
+        await history.RequireAsync(machine, 0);
+        await fault.DisconnectAsync(machine);
+        await history.RequireAsync(machine, AfterDisconnect);
+        await fault.CancelAsync(machine);
+        await history.RequireAsync(machine, AfterCancellation);
+        await fault.RolloverAsync(machine);
+        await history.RequireAsync(machine, AfterRollover);
     }
 
     /// <summary>One Basic request revokes exactly one access token and retains other current credentials.</summary>
