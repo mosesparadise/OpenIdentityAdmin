@@ -9,6 +9,16 @@ internal sealed class CapacityCommand : DbCommandInterceptor
     private const string Select = "SELECT ", Explain = "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ";
     private const string Enable = "SET STATISTICS XML ON", Disable = "SET STATISTICS XML OFF";
     private const int Reads = 3, MaxCharacters = 1_048_576;
+    private const string Authorizations = "OpenIddictAuthorizations", Tokens = "OpenIddictTokens", Aggregate = "COUNT(";
+    private const string BigAggregate = "COUNT_BIG(";
+    internal enum BudgetQuery
+    {
+        AuthorizationTotal,
+        TokenTotals,
+        OtherMetadata
+    }
+
+    internal sealed record BudgetPlan(BudgetQuery Query, CapacityPlan Plan);
     private readonly List<(string Sql, DbParameter[] Parameters)> commands = [];
     private readonly List<int> expected = [];
 
@@ -26,10 +36,33 @@ internal sealed class CapacityCommand : DbCommandInterceptor
         return ValueTask.FromResult(result);
     }
 
-    /// <summary>Detect omitted or additional statements before replaying any query.</summary>
-    internal void ExpectRows(int count)
+    /// <summary>Classify the three fixed synthetic reads by table and aggregate before binding their summaries.</summary>
+    internal BudgetQuery[] ExpectBudget()
     {
-        expected.Add(count);
+        BudgetQuery[] expectedQueries = [BudgetQuery.AuthorizationTotal, BudgetQuery.TokenTotals, BudgetQuery.OtherMetadata];
+        ExpectRows(1, 1, 0);
+        var queries = commands.Select(command => Classify(command.Sql)).ToArray();
+        Assert.Equal(expectedQueries, queries);
+        return queries;
+    }
+
+    /// <summary>Reject ambiguous or unrecognized sources without including SQL in the failure.</summary>
+    private static BudgetQuery Classify(string sql)
+    {
+        var count = sql.Contains(Aggregate, StringComparison.OrdinalIgnoreCase) || sql.Contains(BigAggregate, StringComparison.OrdinalIgnoreCase);
+        return (sql.Contains(Authorizations, StringComparison.Ordinal), sql.Contains(Tokens, StringComparison.Ordinal), count) switch
+        {
+            (true, false, true) => BudgetQuery.AuthorizationTotal,
+            (false, true, true) => BudgetQuery.TokenTotals,
+            (false, true, false) => BudgetQuery.OtherMetadata,
+            _ => throw new InvalidOperationException()
+        };
+    }
+
+    /// <summary>Detect omitted or additional statements before replaying any query.</summary>
+    internal void ExpectRows(params int[] counts)
+    {
+        expected.AddRange(counts);
         Assert.Equal(expected.Count, commands.Count);
     }
 
@@ -57,6 +90,7 @@ internal sealed class CapacityCommand : DbCommandInterceptor
                 Assert.Equal(rows, plan.Rows);
                 Assert.True(plan.Operators > 0);
                 Assert.True(plan.MaxExecutions > 0);
+                Assert.True(plan.MaxOperatorRows >= rows);
                 plans.Add(plan);
             }
             return plans;

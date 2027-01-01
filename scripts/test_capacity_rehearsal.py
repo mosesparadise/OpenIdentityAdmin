@@ -24,6 +24,9 @@ def receipt(provider=PG, *, full=False):
         "Samples": [dict(LockTicks=1, FirstTicks=2, SecondTicks=3, CleanupTicks=4, FirstReads=5, SecondReads=5)
                     for _ in range(6)],
         "Resources": dict(doc["MIXED"]["resources"], ElapsedTicks=60),
+        "Plans": [dict(Query=i, Plan=dict(Rows=rows, Operators=2, Scans=1, Seeks=0, Sorts=0,
+                                         MaxExecutions=1, MaxOperatorRows=54))
+                  for i, rows in enumerate((1, 1, 0))],
     }
     names, owners = rehearse.expected(provider, full)
     root = ET.Element("TestRun")
@@ -62,6 +65,15 @@ class RehearsalTests(unittest.TestCase):
         save(root, self.trx)
         with self.assertRaises(ValueError):
             rehearse.extract(self.trx, PG, REVISION, full=False)
+
+    def reject_dataset(self, change):
+        root = receipt()
+        output = next(o for o in root.findall(".//StdOut") if "CAPACITY_DATASET" in o.text)
+        prefix, marker, body = output.text.partition("CAPACITY_DATASET ")
+        data = json.loads(body)
+        change(data)
+        output.text = prefix + marker + json.dumps(data)
+        self.reject(root)
 
     def test_Given_ExactProviderCases_When_Extracting_Then_OnlyAllowlistedFieldsSurvive(self):
         runs = {}
@@ -128,13 +140,18 @@ class RehearsalTests(unittest.TestCase):
                        lambda data: data["budget"]["Expected"].update(MachineTokens=1),
                        lambda data: data["budget"]["Resources"].update(ElapsedTicks=59),
                        lambda data: data["budget"]["Resources"].update(Complete=False)):
-            root = receipt()
-            output = next(o for o in root.findall(".//StdOut") if "CAPACITY_DATASET" in o.text)
-            prefix, marker, body = output.text.partition("CAPACITY_DATASET ")
-            data = json.loads(body)
-            change(data)
-            output.text = prefix + marker + json.dumps(data)
-            self.reject(root)
+            self.reject_dataset(change)
+
+    def test_Given_InvalidBudgetPlans_When_Extracting_Then_RejectMissingOrImpossibleCounters(self):
+        for change in (lambda plans: plans.pop(),
+                       lambda plans: plans.reverse(),
+                       lambda plans: plans.__setitem__(slice(0, 2), plans[1::-1]),
+                       lambda plans: plans[1].update(Query=0),
+                       lambda plans: plans[0]["Plan"].update(MaxOperatorRows=0),
+                       lambda plans: plans[1]["Plan"].update(Scans=3),
+                       lambda plans: plans[2]["Plan"].update(MaxExecutions=False),
+                       lambda plans: plans[2]["Plan"].update(Text="canary")):
+            self.reject_dataset(lambda data: change(data["budget"]["Plans"]))
 
     def test_Given_JustCapacityCases_When_CapturingHostedRun_Then_RejectPartialBootstrap(self):
         save(receipt(), self.trx)
@@ -174,4 +191,4 @@ class RehearsalTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(10)
+    run(11)

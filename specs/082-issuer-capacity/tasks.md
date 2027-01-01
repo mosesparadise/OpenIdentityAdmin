@@ -20,7 +20,7 @@
 - [x] T010 Budget warm-up, existing occupancy and independent peer traffic in the reference preflight.
 - [x] T011 Check uneven routing, minute boundaries and competing traffic for the full schedule.
 - [x] T012 Measure retained-state read costs against the native reference population on each engine.
-- [ ] T013 Review provider query plans, resource costs and remaining serialized work.
+- [x] T013 Review provider query plans, resource costs and remaining serialized work.
 - [ ] T014 Exercise paired exchanges and management reads with retained history and reconcile issued tokens and audit.
 - [ ] T015 Verify online withdrawal and unaffected authority under retained-state traffic.
 - [ ] T016 Rehearse overload, recovery and contended one-use grants on both providers.
