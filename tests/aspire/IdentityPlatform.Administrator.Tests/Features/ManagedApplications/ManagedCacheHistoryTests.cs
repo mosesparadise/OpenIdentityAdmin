@@ -23,7 +23,7 @@ public sealed class ManagedCacheHistoryTests(BootstrapFixture fixture)
     private const int BatchSize = 250;
     private const int LifetimeSeconds = 300;
 
-    /// <summary>Exactly one final native retained slot fits; another complete native request cannot bypass either historical ceiling.</summary>
+    /// <summary>Exhaust machine capacity first, then prove the independent final interactive slot and request history ceiling.</summary>
     [Theory]
     [InlineData("PostgreSql", false, Traits = ["Provider", "PostgreSql"])]
     [InlineData("SqlServer", false, Traits = ["Provider", "SqlServer"])]
@@ -61,10 +61,10 @@ public sealed class ManagedCacheHistoryTests(BootstrapFixture fixture)
     {
         var machine = await CapacityMachine.RegisterAsync(test.Http, Machine, TestContext.Current.CancellationToken);
         const string access = OpenIddictConstants.TokenTypeIdentifiers.AccessToken;
-        await FillAsync(machine, 1, access);
+        await MachineTokenHistory.RequireBoundaryAsync(machine);
         await FillAsync(machine, 1, access + TrailingSpace);
         await FillAsync(machine, 1, access.ToUpperInvariant());
-        Assert.Equal(1 + MalformedTypes, (await machine.SnapshotAsync()).Tokens.Length);
+        await MachineTokenHistory.RequireRetainedAsync(machine, MalformedTypes);
     }
 
     /// <summary>Existing managed authorizations at the limit allow request-only creation; an extra authorization denies the next cache.</summary>
