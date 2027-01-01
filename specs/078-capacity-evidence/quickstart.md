@@ -136,6 +136,8 @@ The runtime role executes each query once on an open connection, with intercepti
 
 The same dataset line now includes [issuer accounting measurements](../082-issuer-capacity/measurements.md) in `budget`. Inspect `Expected`, the six entries in `Samples` and the separate `Resources` interval. Divide `LockTicks`, `FirstTicks`, `SecondTicks` and `CleanupTicks` by 10,000 for milliseconds. Keep the first observation separate. Require five reader advances per check. The [paired receipt checker](../../scripts/capacity/rehearse.py) validates this series on the small profile. Keep the opt-in population result separate from CI receipts.
 
+In `budget.Plans`, check roles 0, 1 and 2 for the authorization total, token totals and remaining non-access metadata respectively. Expect one row, one row and zero rows on the two historical profiles. This separate [replay](../082-issuer-capacity/measurements.md#t013--work-behind-each-result) runs after all timed samples and outside the lock. Compare the operator summaries within each engine.
+
 ## Generate the arrival schedule
 
 The [shared schedule](../../tests/shared/Capacity/CapacitySchedule.cs) uses a single monotonic origin and two adjacent half-open windows. Warm-up occupies the first 0 to 300 whole seconds. A reference schedule requires positive warm-up, 1,800 measurement seconds and the specified 20 and 50 offers per second. A shorter window, disabled stream or different rate is diagnostic. Each stream is bounded at 100 offers per second in the test harness.

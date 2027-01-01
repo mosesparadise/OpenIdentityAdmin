@@ -9,6 +9,7 @@ using IdentityPlatform.Infrastructure.Features.ProtocolStorage;
 using IdentityPlatform.Infrastructure.Persistence;
 using IdentityPlatform.Testing.Capacity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -21,18 +22,44 @@ internal static class CapacityBudget
     private const long ReaderAdvances = 5;
     internal sealed record Sample(long LockTicks, long FirstTicks, long SecondTicks, long CleanupTicks, long FirstReads, long SecondReads);
 
-    internal sealed record Series(ManagedNativeBudget Expected, Sample[] Samples, CapacityResources Resources);
+    internal sealed record Series(ManagedNativeBudget Expected, Sample[] Samples, CapacityResources Resources, CapacityCommand.BudgetPlan[] Plans);
+
+    /// <summary>Use the same provider and runtime grants for separate timing and plan capture scopes.</summary>
+    private static ServiceProvider Runtime(BootstrapDatabase lease, PlatformDbContext admin, DbCommandInterceptor interceptor)
+    {
+        var services = new ServiceCollection().AddLogging(logging => logging.ClearProviders())
+            .AddIdentityPersistence(admin.GetDatabaseProvider(), lease.RuntimeConnection)
+            .AddProtocolStorageOwnership();
+        services.ConfigureDbContext<PlatformDbContext>(options => options.AddInterceptors(interceptor));
+        return services.BuildServiceProvider(validateScopes: true);
+    }
+
+    /// <summary>Capture one additional accounting pass, then replay its three selects after releasing the governance lock.</summary>
+    private static async Task<CapacityCommand.BudgetPlan[]> PlansAsync(BootstrapDatabase lease, PlatformDbContext admin,
+        ManagedNativeBudget expected, CancellationToken token)
+    {
+        var capture = new CapacityCommand();
+        await using var runtime = Runtime(lease, admin, capture);
+        var factory = runtime.GetRequiredService<IServiceScopeFactory>();
+        CapacityCommand.BudgetQuery[] queries;
+        await using (var scope = await ProtocolStorageScope.OpenAsync(factory, token))
+        {
+            await using var transaction = await ProtocolStorageTransaction.OpenAsync(scope.Owner);
+            await ManagedRegistration.LockAsync(scope, token);
+            Assert.Equal(expected, await ManagedNativeBudget.ReadAsync(scope, CapacityJournal.End, token));
+            queries = capture.ExpectBudget();
+        }
+        var plans = await capture.PlansAsync(admin.Database.GetDbConnection(), admin.Database.IsNpgsql(), token);
+        Assert.Equal(queries.Length, plans.Count);
+        return queries.Zip(plans, (query, plan) => new CapacityCommand.BudgetPlan(query, plan)).ToArray();
+    }
 
     /// <summary>Use runtime grants and production ownership for every sample. The observer brackets the entire series.</summary>
     internal static async Task<Series> RecordAsync(BootstrapDatabase lease, PlatformDbContext admin, CapacityStorageProbe probe,
         int applications, CancellationToken token)
     {
         var reads = new ManagedHistoryReads();
-        var services = new ServiceCollection().AddLogging(logging => logging.ClearProviders())
-            .AddIdentityPersistence(admin.GetDatabaseProvider(), lease.RuntimeConnection)
-            .AddProtocolStorageOwnership();
-        services.ConfigureDbContext<PlatformDbContext>(options => options.AddInterceptors(reads));
-        await using var runtime = services.BuildServiceProvider(validateScopes: true);
+        await using var runtime = Runtime(lease, admin, reads);
         var factory = runtime.GetRequiredService<IServiceScopeFactory>();
         var revisions = admin.Set<AdministratorGovernance>().Select(row => row.Revision);
         var revision = await revisions.SingleAsync(token);
@@ -47,8 +74,9 @@ internal static class CapacityBudget
             return results;
         }, probe.ReadAsync, token);
         Assert.True(resources.Complete);
+        var plans = await PlansAsync(lease, admin, expected, token);
         Assert.Equal(revision, await revisions.SingleAsync(token));
-        return new(expected, samples, resources);
+        return new(expected, samples, resources, plans);
     }
 
     /// <summary>Time lock acquisition, each budget read and rollback separately. Count two single-row results and three end probes.</summary>

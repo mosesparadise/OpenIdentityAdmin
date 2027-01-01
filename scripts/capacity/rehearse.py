@@ -67,9 +67,27 @@ def encode(value):
     return (json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
 
 
+def check_plans(plans):
+    """Require authorization, retained token and non-access results without pinning optimizer choices."""
+    roots = (1, 1, 0)
+    require(type(plans) is list and len(plans) == len(roots))
+    for query, (entry, rows) in enumerate(zip(plans, roots)):
+        compare.fields(entry, "Query Plan")
+        require(compare.number(entry["Query"]) == query)
+        plan = entry["Plan"]
+        compare.fields(plan, "Rows Operators Scans Seeks Sorts MaxExecutions MaxOperatorRows")
+        require(compare.number(plan["Rows"]) == rows)
+        operators = compare.number(plan["Operators"], 1)
+        for name in ("Scans", "Seeks", "Sorts"):
+            compare.number(plan[name], maximum=operators)
+        compare.number(plan["MaxExecutions"], 1)
+        compare.number(plan["MaxOperatorRows"], rows)
+
+
 def check_budget(series, provider):
     """Bind the two issuer reads to the CI history, native counters and enclosing observation."""
-    compare.fields(series, "Expected Samples Resources")
+    compare.fields(series, "Expected Samples Resources Plans")
+    check_plans(series["Plans"])
     expected = series["Expected"]
     compare.fields(expected, "Tokens Authorizations Requests LiveRequests MachineTokens")
     for key, value in expected.items():

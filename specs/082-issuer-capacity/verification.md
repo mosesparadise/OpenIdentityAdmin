@@ -129,3 +129,11 @@ Architecture and test review caught a proposed second output marker that would h
 Run the T002 command with filter `FullyQualifiedName~CapacityDatasetTests&Provider=PostgreSql` and repeat with SqlServer. Use `--report-trx` with a fresh private results directory for each. Run once with `IDENTITY_CAPACITY_DATASET` unset and repeat with `IDENTITY_CAPACITY_DATASET=population`. The [component results](measurements.md) separate first use from repeats and the acquisition commands from work performed after the lock.
 
 All four fresh leases passed, one per engine and profile, without skips. Verified exact row counts, five advances per read, two equal production budgets on every sample, complete counters and rollback of governance revisions. Checked both small series using the paired receipt validator and independently reconciled population counts before interpreting their timings. The machine pool remained empty.
+
+[PR #405](https://github.com/mosesparadise/OpenIdentityAdmin/pull/405) passed [155 jobs](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53188894430) on attempt one. Verified the squash `ac7946d8`.
+
+## T013 · Scenario 3 · FR-09/17/21/24, NFR-02–05/08/11
+
+Architecture and security review confirmed the separate, post-rollback replay of trusted synthetic reads. The prefix and role checks apply only to these known fixture queries. They cannot authorize arbitrary statements. Test review identified a possible swap between the two one-row results. Bound each to its table and aggregate role and added swapped and repeated query controls. The updated review passed.
+
+The initial small captures passed on both engines. After binding query roles, rebuilt on SDK 10.0.405 and repeated the T012 command on all four fresh fixtures. Each ran one case with no skips. Verified ordered summaries, counts and profile-specific occupancy in the result files. Code quality, eleven receipt tests and eight paired comparison tests passed. The [results and call sequence](measurements.md#t013--work-behind-each-result) distinguish plan work from transferred rows. No change to production permissions, queries or lock ordering.
