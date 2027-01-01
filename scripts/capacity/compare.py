@@ -76,13 +76,13 @@ def stream(row, stage, elapsed):
                                 "successful_in_window": timely, "errors": throttled, "below_limits": row["BelowLimits"]}
 
 
-def resources(source, provider):
+def resources(source, provider, *, minimum_ticks=4 * SECOND):
     fields(source, "Runtime Processors ElapsedTicks ProbeTicks Process Storage Complete")
     require(source["Complete"] is True)
     require(type(source["Runtime"]) is str and re.fullmatch(r"10\.0\.[1-9][0-9]{0,2}", source["Runtime"]))
     number(source["Processors"], 1)
     number(source["ProbeTicks"])
-    elapsed = number(source["ElapsedTicks"], 4 * SECOND)
+    elapsed = number(source["ElapsedTicks"], minimum_ticks)
     process = source["Process"]
     fields(process, PROCESS)
     for key, value in process.items():

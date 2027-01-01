@@ -19,6 +19,12 @@ PG, SQL = "PostgreSql", "SqlServer"
 def receipt(provider=PG, *, full=False):
     doc = sample(provider)["stages"]
     doc["DATASET"] = {"rows": rehearse.SMALL, "migrations": 42, "engine": "18.6" if provider == PG else "16.0.4295"}
+    doc["DATASET"]["budget"] = {
+        "Expected": dict(Tokens=54, Authorizations=0, Requests=0, LiveRequests=0, MachineTokens=0),
+        "Samples": [dict(LockTicks=1, FirstTicks=2, SecondTicks=3, CleanupTicks=4, FirstReads=5, SecondReads=5)
+                    for _ in range(6)],
+        "Resources": dict(doc["MIXED"]["resources"], ElapsedTicks=60),
+    }
     names, owners = rehearse.expected(provider, full)
     root = ET.Element("TestRun")
     summary = ET.SubElement(root, "ResultSummary", outcome="Completed")
@@ -114,6 +120,22 @@ class RehearsalTests(unittest.TestCase):
             stdout.text = stdout.text.replace("CAPACITY_PERMISSION {", "CAPACITY_PERMISSION " + replacement)
             self.reject(root)
 
+    def test_Given_InvalidBudgetSeries_When_Extracting_Then_RejectIncompleteOrInconsistentSamples(self):
+        for change in (lambda data: data.pop("budget"),
+                       lambda data: data["budget"]["Samples"].pop(),
+                       lambda data: data["budget"]["Samples"][0].update(FirstReads=6),
+                       lambda data: data["budget"]["Samples"][-1].update(SecondReads=True),
+                       lambda data: data["budget"]["Expected"].update(MachineTokens=1),
+                       lambda data: data["budget"]["Resources"].update(ElapsedTicks=59),
+                       lambda data: data["budget"]["Resources"].update(Complete=False)):
+            root = receipt()
+            output = next(o for o in root.findall(".//StdOut") if "CAPACITY_DATASET" in o.text)
+            prefix, marker, body = output.text.partition("CAPACITY_DATASET ")
+            data = json.loads(body)
+            change(data)
+            output.text = prefix + marker + json.dumps(data)
+            self.reject(root)
+
     def test_Given_JustCapacityCases_When_CapturingHostedRun_Then_RejectPartialBootstrap(self):
         save(receipt(), self.trx)
         with self.assertRaises(ValueError):
@@ -152,4 +174,4 @@ class RehearsalTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(9)
+    run(10)

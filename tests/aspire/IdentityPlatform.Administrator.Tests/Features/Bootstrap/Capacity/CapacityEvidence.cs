@@ -52,6 +52,7 @@ internal static class CapacityEvidence
             () => ReadsAsync(db, capture, applications, token), probe.ReadAsync, token);
         Assert.True(resources.Complete);
         var plans = await capture.PlansAsync(observer, postgres, token);
+        var budget = await CapacityBudget.RecordAsync(lease, admin, probe, applications, token);
         var rows = await CountsAsync(lease, token);
         var engine = (observer is NpgsqlConnection pg ? pg.PostgreSqlVersion : Version.Parse(observer.ServerVersion)).ToString();
         var migrations = (await admin.Database.GetAppliedMigrationsAsync(token)).Count();
@@ -66,7 +67,8 @@ internal static class CapacityEvidence
             reads.finalPage,
             reads.journal,
             resources,
-            plans
+            plans,
+            budget
         }));
     }
 

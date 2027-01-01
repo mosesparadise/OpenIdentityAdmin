@@ -67,6 +67,27 @@ def encode(value):
     return (json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
 
 
+def check_budget(series, provider):
+    """Bind the two issuer reads to the CI history, native counters and enclosing observation."""
+    compare.fields(series, "Expected Samples Resources")
+    expected = series["Expected"]
+    compare.fields(expected, "Tokens Authorizations Requests LiveRequests MachineTokens")
+    for key, value in expected.items():
+        require(compare.number(value) == (SMALL["Tokens"] if key == "Tokens" else 0))
+    elapsed = compare.resources(series["Resources"], provider, minimum_ticks=1)
+    samples = series["Samples"]
+    require(type(samples) is list and len(samples) == 6)
+    observed = 0
+    for sample in samples:
+        compare.fields(sample, "LockTicks FirstTicks SecondTicks CleanupTicks FirstReads SecondReads")
+        for key, value in sample.items():
+            if key.endswith("Reads"):
+                require(compare.number(value) == 5)
+            else:
+                observed += compare.number(value, 1)
+    require(observed <= elapsed)
+
+
 def extract(path, provider, revision, *, full):
     """Check native counters, names, outcomes, definitions and execution bindings against one immutable byte snapshot."""
     require(provider in compare.ENGINES and re.fullmatch("[0-9a-f]{40}", revision))
@@ -78,6 +99,7 @@ def extract(path, provider, revision, *, full):
     dataset = stages.pop("DATASET")
     require(type(dataset) is dict and type(dataset["engine"]) is str and re.fullmatch(VERSIONS[provider], dataset["engine"]))
     require(dataset["rows"] == SMALL and all(type(count) is int for count in dataset["rows"].values()))
+    check_budget(dataset.get("budget"), provider)
     migrations = compare.number(dataset["migrations"], 1)
     export = {"format": 1, "provider": provider, "revision": revision, "stages": stages}
     compare.validate(export, provider, revision)
