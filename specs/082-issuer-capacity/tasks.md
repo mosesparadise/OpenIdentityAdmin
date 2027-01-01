@@ -6,7 +6,7 @@
 - [x] T002 Remove the per-exchange transfer of access-token history from managed request accounting.
 - [x] T003 Separate machine token capacity from interactive quotas and reconcile the source-bound preflight.
 - [x] T004 Exercise final-slot issuance, denial and independent interactive headroom on both providers.
-- [ ] T005 Verify retained machine history through credential and lifecycle changes on both providers.
+- [x] T005 Verify retained machine history through credential and lifecycle changes on both providers.
 
 ## Admission · Scenario 2 · FR-01/02/03/09/12, NFR-04/05/08
 

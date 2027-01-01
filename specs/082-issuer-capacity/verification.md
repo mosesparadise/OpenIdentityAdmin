@@ -39,3 +39,15 @@ The paired `ManagedCacheHistoryTests.Given_LastRetainedNativeSlot_When_CacheThen
 An independent arithmetic check gave four 25,000-row batches and one 9,999-row batch. Limits one below and one above 110,000 would deny both requests or accept both, respectively. The Cloud executor became unavailable after T003. Require the hosted PostgreSQL and SQL Server jobs and the complete workflow before merging. No local provider result is claimed for T004.
 
 Architecture and test review confirmed the bounded inserts and control cases. Strengthened the denial check to compare the committed token and audit identities in memory as well as checking counts.
+
+### Follow-up runs for T003 and T004
+
+The separate [T003 push run](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53101137791) had a host cancellation callback timeout and a failed PostgreSQL image pull. Keep that run as failed. After Cloud recovery the T004 tree `4992416b` built with SDK 10.0.405 and passed the quality gate. Two `Given_LastRetainedNativeSlot` cases passed per provider in the T002 harness. [PR #397](https://github.com/mosesparadise/OpenIdentityAdmin/pull/397) passed [155 jobs on attempt one](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53101554108), including the two previously affected jobs. The squash `823d9ad1` matched the tested tree.
+
+## T005 · Scenario 1 · FR-01/02/03/09/12/17, NFR-02/03/05/10
+
+The shared-secret and signed-assertion journeys reconcile each native entry, its original properties and expiry, the identities of the issuance events and the actual machine budget. Each lease contains one machine. The secret journey retains six tokens after credential replacement, scope withdrawal, reassignment and disablement. The keyed journey retains three after retirement and a completed grant worker job. This includes a committed third issuance for which publication was withheld. The worker must revoke all three while preserving history and occupancy.
+
+Architecture review caught an extra positive exchange in the replacement helper and a governance write in the observer. Account for that exchange and roll back the observation transaction on disposal. Test review covered both credential paths and retained audit identity. The initial quality check rejected method size and unnamed expectations. Extracted the retirement check and named each milestone. The quality check and administrator build then passed.
+
+With the T002 test command and filter `(FullyQualifiedName~MachineClientJourneyTests|FullyQualifiedName~KeyedMachineJourneyTests)&Provider=PostgreSql`, then SqlServer, two cases passed on each engine with no skips. These cases exercise the real local grant worker with a small history. Large revocation backlog drain time remains unmeasured.

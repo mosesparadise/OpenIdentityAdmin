@@ -24,6 +24,11 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
     private const string InvalidScope = "invalid_scope";
     private const string Access = "access_token";
 
+    // Invoice, original order and separately surrendered order tokens precede the rotation.
+    private const int BeforeRotation = 3;
+    private const int AfterCredentialProbe = BeforeRotation + 1;
+    private const int AfterFreshOrder = AfterCredentialProbe + 1;
+    private const int AfterReassignment = AfterFreshOrder + 1;
     private const int AssignedRevision = 2;
     private const int ClearedRevision = 4;
     private const int ReassignedRevision = 5;
@@ -89,23 +94,30 @@ public sealed class MachineClientJourneyTests(BootstrapFixture fixture)
         ApplicationCredentialOutput service)
     {
         var http = test.Http;
+        var history = new MachineRetentionEvidence();
+        await history.RequireAsync(test, BeforeRotation);
         var replacement = await RotateAsync(http, service);
+        await history.RequireAsync(test, AfterCredentialProbe);
         await probe.InactiveAsync(machineAccess);
         using var fresh = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, replacement);
         using var payload = JsonDocument.Parse(await fresh.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         var access = payload.RootElement.GetProperty(Access).GetString()!;
         await probe.ActiveAsync(access);
+        await history.RequireAsync(test, AfterFreshOrder);
         await RequireRetainedScopeAsync(test, scopeId, probe, access);
+        await history.RequireAsync(test, AfterFreshOrder);
         await probe.InactiveAsync(access);
         using var final = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, replacement);
         using var content = JsonDocument.Parse(await final.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         var latest = content.RootElement.GetProperty(Access).GetString()!;
         await probe.ActiveAsync(latest);
+        await history.RequireAsync(test, AfterReassignment);
         await ManagedLifecycleJourneyTests.TransitionAsync(test, enabled: false, revision: ReassignedRevision);
         await probe.InactiveAsync(latest);
         await probe.DisableAsync();
         using var disabled = await MachineClientProtocol.TokenAsync(http.IssuerClient, Client, Scope, replacement);
         await MachineClientProtocol.RequireErrorAsync(disabled, HttpStatusCode.Unauthorized, InvalidClient);
+        await history.RequireAsync(test, AfterReassignment);
     }
 
     /// <summary>Checks separate signed tokens for distinct audiences and the issuer's refusal of a combined request.</summary>
