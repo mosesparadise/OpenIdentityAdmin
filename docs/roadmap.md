@@ -2,7 +2,7 @@
 
 ## M09-C follow-up · Issuer capacity and token retention
 
-[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 5 of 20 engineering items complete.
+[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 6 of 20 engineering items complete.
 
 Managed machine access now has a separate 110,000-row pool. Other managed tokens retain 20,000 slots. No expired or revoked history is reclaimed. Admission still blocks the reference workload. R1 remains internal.
 
