@@ -12,7 +12,9 @@ POLICY = HOST / "Accounts/Shared/AccountPolicy.cs"
 WINDOW = HOST / "Accounts/Shared/IssuerAdmissionWindow.cs"
 TRANSPORT = STORAGE.parent.parent / "ProtocolTransport"
 LIMITS = STORAGE / "ManagedLoginRules.cs"
+SCHEDULE = Path("tests/shared/Capacity/CapacitySchedule.cs")
 REVIEWED = (
+    SCHEDULE,
     Path("src/core/IdentityPlatform.Core/Features/Applications/MachineClientRules.cs"),
     STORAGE.parent.parent / "Applications/ApplicationPolicyModel.cs",
     POLICY, WINDOW, HOST / "Accounts/Shared/AccountProtection.cs", HOST / "Accounts/Setup.cs", HOST / "Setup.cs",
@@ -26,12 +28,15 @@ REVIEWED = (
     HOST / "Protocol/ManagedApplications/MachineIssuance.cs", LIMITS, STORAGE / "ManagedNativeBudget.cs",
 )
 # Bind the arithmetic to the reviewed admission, grant and storage semantics, including their wiring.
-REVIEW_DIGEST = "45e523f04d2b4cec31e49140b75d31707e6d5b10ee35f5469bf85113e5c2dca4"
+REVIEW_DIGEST = "c80814878a9dd1b71898a6ffab03abe955a242d165511edec0b062f4568b9531"
 INSTANCES = 2
 MINUTES = 30
 READ_RATE = 20
 EXCHANGE_RATE = 50
-SECONDS = 60 * MINUTES
+MINUTE = 60
+SECONDS = MINUTE * MINUTES
+MAX_WARMUP = 300
+NO_COMPETITION = (0, 0)
 
 
 def reviewed_sources(root):
@@ -58,8 +63,31 @@ def minimum_successes(offers):
     return offers - (offers - 1) // 1000
 
 
-def evaluate(occupied, authorizations, machine, *, root=ROOT):
-    """Model uninterrupted processes and no reclamation. Machine history is a subset of total managed occupancy."""
+def peer_budget(attempts, permits, competing_attempts, competing_machines, committed_attempts):
+    """Reserve competing work first in every intersecting minute. Never lend permits across peers."""
+    if committed_attempts > competing_attempts:
+        raise ValueError("Committed attempts must be a subset of uncredited attempts")
+    charges = max(0, attempts - competing_attempts)
+    available = max(0, permits - competing_attempts - competing_machines) if charges else 0
+    offers = SECONDS * EXCHANGE_RATE // INSTANCES
+    return {
+        "competing_attempts": competing_attempts, "competing_machines": competing_machines,
+        "committed_attempts": committed_attempts,
+        "uncredited_slots_left": charges, "exchange_permits_left": available,
+        "exchange_offers": offers,
+        "exchange_upper_bound": min(offers, (MINUTES + 1) * available),
+    }
+
+
+def evaluate(occupied, authorizations, machine, *, warmup_seconds=MAX_WARMUP,
+             competing_attempts=NO_COMPETITION, competing_machines=NO_COMPETITION,
+             committed_attempts=NO_COMPETITION, root=ROOT):
+    """Count pre-warm-up history and reserve one native row per planned warm-up or competing issuance."""
+    if type(warmup_seconds) is not int or not 1 <= warmup_seconds <= MAX_WARMUP:
+        raise ValueError("Reference warm-up outside the reviewed schedule")
+    for counts in competing_attempts, competing_machines, committed_attempts:
+        if type(counts) not in (tuple, list) or len(counts) != INSTANCES or any(type(n) is not int or n < 0 for n in counts):
+            raise ValueError("Expected nonnegative whole counts for each issuer")
     if any(type(count) is not int or count < 0 for count in (occupied, authorizations, machine)):
         raise ValueError("Nonnegative integer occupancy required")
     if machine > occupied:
@@ -73,12 +101,22 @@ def evaluate(occupied, authorizations, machine, *, root=ROOT):
     grant_capacity = constant(sources[LIMITS], "AuthorizationLimit")
     # A half-open interval can span a partial window at each end.
     admissions = INSTANCES * (MINUTES + 1) * permits
+    peers = [peer_budget(attempts, permits, charged, issued, lost)
+             for charged, issued, lost in zip(competing_attempts, competing_machines, committed_attempts, strict=True)]
+    # Budget shared storage across the continuous run. Do not count a shared phase boundary twice.
+    windows = (SECONDS + warmup_seconds + MINUTE - 1) // MINUTE + 1
+    competing = windows * (sum(competing_machines) + sum(committed_attempts))
+    warmup = warmup_seconds * EXCHANGE_RATE
     eligible = other <= capacity and authorizations <= grant_capacity
     remaining = max(0, machine_capacity - machine) if eligible else 0
     needed = minimum_successes(SECONDS * EXCHANGE_RATE)
-    ceiling = min(admissions, remaining, SECONDS * EXCHANGE_RATE)
+    headroom = max(0, remaining - warmup - competing)
+    ceiling = min(headroom, sum(peer["exchange_upper_bound"] for peer in peers))
     return {
         "model": "no-reclamation",
+        "warmup_seconds": warmup_seconds, "warmup_machine_reservation": warmup,
+        "warmup_read_offers": warmup_seconds * READ_RATE, "run_window_limit_per_issuer": windows,
+        "competing_machine_reservation": competing, "measurement_headroom": headroom, "issuers": peers,
         "status": "blocked" if ceiling < needed else "measurement-required",
         "read_offers": SECONDS * READ_RATE, "read_successes_required": minimum_successes(SECONDS * READ_RATE),
         "exchange_offers": SECONDS * EXCHANGE_RATE, "exchange_successes_required": needed,
@@ -94,12 +132,22 @@ def evaluate(occupied, authorizations, machine, *, root=ROOT):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--managed-tokens", required=True, type=int, help="All managed tokens including machine access tokens")
+    parser.add_argument("--managed-tokens", required=True, type=int, help="All pre-warm-up managed tokens including machine access tokens")
     parser.add_argument("--machine-tokens", required=True, type=int, help="Machine access subset of the managed total")
     parser.add_argument("--managed-authorizations", required=True, type=int)
+    parser.add_argument("--warmup-seconds", type=int, default=MAX_WARMUP, help="Whole seconds before measurement (1 to 300, default 300)")
+    parser.add_argument("--competing-attempts", type=int, nargs=INSTANCES, default=NO_COMPETITION,
+                        metavar=("FIRST", "SECOND"), help="Other uncredited attempts per minute on each peer")
+    parser.add_argument("--competing-machines", type=int, nargs=INSTANCES, default=NO_COMPETITION,
+                        metavar=("FIRST", "SECOND"), help="Other published machine exchanges per minute on each peer")
+    parser.add_argument("--committed-attempts", type=int, nargs=INSTANCES, default=NO_COMPETITION,
+                        metavar=("FIRST", "SECOND"), help="Subset of competing attempts retaining machine tokens per minute")
     options = parser.parse_args()
     try:
-        report = evaluate(options.managed_tokens, options.managed_authorizations, options.machine_tokens)
+        report = evaluate(options.managed_tokens, options.managed_authorizations, options.machine_tokens,
+                          warmup_seconds=options.warmup_seconds, competing_attempts=options.competing_attempts,
+                          competing_machines=options.competing_machines,
+                          committed_attempts=options.committed_attempts)
     except (OSError, ValueError):
         parser.exit(2, "Capacity inputs unavailable or outside the reviewed contract.\n")
     print(json.dumps(report, sort_keys=True))

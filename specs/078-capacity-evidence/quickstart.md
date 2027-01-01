@@ -37,11 +37,20 @@ Keep these controls intact. Report constraints before authorizing a long run. Do
 
 ## Review admission and storage before running
 
-Run the [offline check](../../scripts/capacity/preflight.py) from the candidate checkout. Supply the machine access subset within the total managed token count. Use observed managed token and authorization counts across all application policies, including expired and revoked entries and warm-up effects. An empty store gives the most optimistic example.
+Run the [offline check](../../scripts/capacity/preflight.py) from the candidate checkout. Supply the machine access subset within the total managed token count. Use observed managed token and authorization counts across all application policies **before warm-up**, including expired and revoked entries. Recheck these counts after warm-up and after drain. An empty store gives the most optimistic example.
 
 ```sh
 python3 scripts/test_capacity_preflight.py
 python3 -m scripts.capacity.preflight --managed-tokens 0 --machine-tokens 0 --managed-authorizations 0
+```
+
+Choose 1–300 whole seconds with `--warmup-seconds`. The default reserves five minutes of traffic, or 15,000 native token writes before measurement. Do not include these planned writes in the starting counts. With no competing work, 5,000 existing machine rows leave room for all 90,000 measured exchanges. At 5,089 existing rows there is room for exactly the required 89,911 successes.
+
+Specify two counts in issuer order for each competing workload. The default assumes zero on both peers. Reserve other uncredited attempts with `--competing-attempts` and other published machine grants with `--competing-machines`. If some uncredited attempts also commit machine tokens, specify this subset with `--committed-attempts`. Never count these again as published grants. Review the [budget assumptions](../082-issuer-capacity/bounds.md#t010--planning-the-reference-run) before use.
+
+```sh
+python3 -m scripts.capacity.preflight --managed-tokens 10000 --machine-tokens 0 --managed-authorizations 0 \
+  --warmup-seconds 300 --competing-attempts 120 40 --competing-machines 80 60
 ```
 
 A blocked model exits 1, invalid inputs or unreviewed source drift exit 2 and an inconclusive model requiring measurement exits 0. Review the full listed source set before updating its digest. A matching source digest cannot attest to deployed binaries or configuration.

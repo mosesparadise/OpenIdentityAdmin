@@ -59,7 +59,7 @@ def layout(nodes, kind):
 def verify(declaration, package, revision, digest):
     result = classify(declaration, revision, digest)
     manifest.verify(package, revision, digest)
-    # Compare the ten reviewed policy sources with the trusted package commit.
+    # Compare the reviewed policy and schedule sources with the trusted package commit.
     for path, body in preflight.reviewed_sources(preflight.ROOT).items():
         original = subprocess.run(["git", "--no-replace-objects", "show", f"{revision}:{path.as_posix()}"],
                                   cwd=preflight.ROOT, timeout=15, capture_output=True, text=True, check=False)

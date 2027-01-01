@@ -17,7 +17,7 @@
 
 ## Capacity verification · Scenario 3 · FR-09/17/21/24, NFR-02–05/08/11
 
-- [ ] T010 Budget warm-up, existing occupancy and independent peer traffic in the reference preflight.
+- [x] T010 Budget warm-up, existing occupancy and independent peer traffic in the reference preflight.
 - [ ] T011 Check uneven routing, minute boundaries and competing traffic for the full schedule.
 - [ ] T012 Measure retained-state read costs against the native reference population on each engine.
 - [ ] T013 Review provider query plans, resource costs and remaining serialized work.
