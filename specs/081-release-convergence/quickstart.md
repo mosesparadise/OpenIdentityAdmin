@@ -85,7 +85,7 @@ Use the [journey register](human.md) and its separate observer worksheets for th
 
 ## Operations
 
-Review the [deployment and capacity evidence](operations-review.md). Run `python3 -m scripts.capacity.preflight --managed-tokens 10000 --machine-tokens 0 --managed-authorizations 0` for the modeled historical population. Exit 1 reports the known capacity blocker. Use measured occupancy and approved deployment evidence for a real review.
+Review the [deployment and capacity evidence](operations-review.md). Run `python3 -m scripts.capacity.preflight --managed-tokens 10000 --machine-tokens 0 --managed-authorizations 0` for the modeled historical population. The [revised bounds](../082-issuer-capacity/bounds.md) give exit 0 for this example, which requires measurement. Exit 1 still blocks insufficient headroom. Use measured occupancy and approved deployment evidence for a real review.
 
 ## Findings and authority
 

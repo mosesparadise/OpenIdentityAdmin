@@ -21,7 +21,7 @@ internal sealed class ManagedIssuanceCoordinator(IServiceScopeFactory factory)
             if (ManagedTokenAdmission.Find(context.Transaction)?.Machine is { } machine)
             {
                 await new MachineIssuance(context, machine).RunAsync(scope, response, token);
-                return true;
+                return Grant.Machine;
             }
             await using var issuance = new ManagedIssuance(scope, context);
             context.Transaction.SetProperty(typeof(ManagedIssuance).FullName!, issuance);
@@ -36,7 +36,7 @@ internal sealed class ManagedIssuanceCoordinator(IServiceScopeFactory factory)
                 }
                 await response.SealAsync();
                 await issuance.CommitAsync(token);
-                return true;
+                return Grant.Interactive;
             }
             finally
             {
@@ -46,12 +46,13 @@ internal sealed class ManagedIssuanceCoordinator(IServiceScopeFactory factory)
         });
         var output = result.Output ?? throw ProtocolStorageOwner.Unavailable();
         await output.CopyAndSealParentAsync(context.CancellationToken);
-        http.Items.Add(Key, new Publication(original, context, decision, output));
+        http.Items.Add(Key, new Publication(original, context, decision, output, result.Result));
     }
 
     /// <summary>Consumes the separate managed permit once only after actual native completion and every child has disposed.</summary>
-    internal static bool Claim(HttpContext http, OpenIddictServerEvents.ProcessRequestContext outer)
+    internal static bool Claim(HttpContext http, OpenIddictServerEvents.ProcessRequestContext outer, out bool machine)
     {
+        machine = false;
         if (!http.Items.Remove(Key, out var value))
         {
             return false;
@@ -63,12 +64,18 @@ internal sealed class ManagedIssuanceCoordinator(IServiceScopeFactory factory)
         }
         permit.Output.RequireFrozenParent();
         permit.Request.RequirePublication(ProtocolResponseOutcome.Committed);
+        machine = permit.Issued == Grant.Machine;
         return true;
+    }
+
+    private enum Grant
+    {
+        Interactive, Machine
     }
 
     /// <summary>Retains only original native identities and frozen bytes after actual child cleanup.</summary>
     private sealed record Publication(ProtocolStorageRequest Request, OpenIddictServerEvents.ProcessSignInContext Context,
-        ManagedEndpointDecision Decision, ProtocolResponseOutput Output);
+        ManagedEndpointDecision Decision, ProtocolResponseOutput Output, Grant Issued);
 }
 
 /// <summary>Opens fresh managed authority after actual native redemption and internal-claim restoration.</summary>
