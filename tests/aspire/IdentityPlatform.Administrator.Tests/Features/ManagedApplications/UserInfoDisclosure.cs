@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using IdentityPlatform.Administrator.Tests.Features.Applications;
+using IdentityPlatform.Administrator.Tests.Features.BrowserSessions;
 using IdentityPlatform.Core.Features.Applications;
 
 namespace IdentityPlatform.Administrator.Tests.Features.ManagedApplications;
@@ -43,7 +44,9 @@ internal static class UserInfoDisclosure
     /// <summary>Check each independently consented identity scope against both issued tokens and live UserInfo.</summary>
     private static async Task<string> ApproveAsync(ManagedCacheTestContext test, string subject, string requested, string? email)
     {
-        var flow = new ManagedTokenFlow(test, requested);
+        // Select an unused proof valid through the next counter transition.
+        var proof = await IssuerContinuationProviderFixture.PrepareStableCodeAsync(test.Http.Environment.Issuer.Account.Journey);
+        var flow = new ManagedTokenFlow(test, requested, preparedFactor: proof);
         await flow.ApproveAsync();
         using var response = await flow.ExchangeAsync(await flow.CodeAsync());
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
