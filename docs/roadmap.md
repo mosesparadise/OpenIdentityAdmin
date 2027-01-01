@@ -2,9 +2,9 @@
 
 ## M09-C follow-up · Issuer capacity and token retention
 
-[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 2 of 20 engineering items complete.
+[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 3 of 20 engineering items complete.
 
-The reference workload remains blocked. Preserve history, audit, online revocation and bounded admission while separating machine exchanges from interactive capacity. R1 remains internal.
+Managed machine access now has a separate 110,000-row pool. Other managed tokens retain 20,000 slots. No expired or revoked history is reclaimed. Admission still blocks the reference workload. R1 remains internal.
 
 ## M09-F release convergence · R1 remains internal
 
@@ -28,7 +28,7 @@ The [engineering handoff](../specs/079-assurance-evidence/handoff.md) accounts f
 
 [Engineering tasks](../specs/078-capacity-evidence/tasks.md) · [Reference workload](../specs/078-capacity-evidence/quickstart.md) · [Evidence](../specs/078-capacity-evidence/verification.md) · 20 of 20 engineering items complete.
 
-The [paired rehearsal](../specs/078-capacity-evidence/findings.md) passed on PostgreSQL and SQL Server. The two issuers can admit at most 37,200 protected requests in the reference window. At least 89,911 successful exchanges are required. Review admission and retained-token capacity before the full run. Existing safeguards remain enabled. Monthly availability still requires deployment monitoring.
+The [paired rehearsal](../specs/078-capacity-evidence/findings.md) passed on PostgreSQL and SQL Server. The two issuers can admit at most 37,200 protected requests in the reference window. At least 89,911 successful exchanges are required. Follow the [capacity tasks](../specs/082-issuer-capacity/tasks.md) before the full run. Monthly availability still requires deployment monitoring.
 
 ## M09-B release packaging and production readiness
 
@@ -1175,7 +1175,7 @@ This table assigns every FR/NFR to planned work; it does not mark a whole produc
 | FR-25 assurance | M01-C, M07-D, M09-D/E/F | [M09-D evidence checks](../specs/079-assurance-evidence/handoff.md) and [M09-E integrity checks](../specs/080-release-integrity/handoff.md) delivered. Official results and independent assessment remain open |
 | NFR-01 security findings | M01-C, feature controls/reviews, M09-D/E | [Triage and retest checks](../specs/080-release-integrity/response.md) delivered. The [Scalar browser parser fix](../eng/contracts/README.md#selected-documentation-viewers) covers the selected protected viewer. Independent assessment remains pending. |
 | NFR-02 equal providers | Every persistence/E2E task, M09-F | [Provider inventory](../specs/081-release-convergence/providers.md) reconciled. Complete scenario and observation mapping remains open. |
-| NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) and [full population](../specs/078-capacity-evidence/dataset.md) recorded. Admission and retention constraints block the reference workload. |
+| NFR-03 reference workload | M08-A, M09-C | [Component measurements](../specs/068-audit-workloads/verification.md) and [full population](../specs/078-capacity-evidence/dataset.md) recorded. Admission blocks the reference workload. Verify separate retained quotas and sustained operation on each engine. |
 | NFR-04 latency/error targets | M08-A, M09-C | [Short diagnostic timings and errors](../specs/078-capacity-evidence/findings.md#authenticated-traffic) recorded. The 30-minute reference run remains open. |
 | NFR-05 five-second enforcement | M02-D, M06-C, M09-C | Two-instance checks cover application reads and [subject withdrawal at UserInfo](../specs/052-subject-revocation/verification.md) on both providers. [Short traffic checks](../specs/078-capacity-evidence/findings.md#authority-and-contention) cover revocation, disablement and permission removal. Other APIs and reference-load acceptance remain open. |
 | NFR-06 RPO/RTO | M01-B/E, M09-B | [Timed native restore and reconciliation drills](../specs/077-release-packaging/verification.md) cover isolated copies. Production objectives remain unverified. |

@@ -11,13 +11,15 @@ STORAGE = Path("src/persistence/IdentityPlatform.Infrastructure/Features/Identit
 POLICY = HOST / "Accounts/Shared/AccountPolicy.cs"
 LIMITS = STORAGE / "ManagedLoginRules.cs"
 REVIEWED = (
+    Path("src/core/IdentityPlatform.Core/Features/Applications/MachineClientRules.cs"),
+    STORAGE.parent.parent / "Applications/ApplicationPolicyModel.cs",
     POLICY, HOST / "Accounts/Shared/AccountProtection.cs", HOST / "Accounts/Setup.cs", HOST / "Setup.cs",
     HOST / "Protocol/Hosting/ProtocolOptions.cs", HOST / "Protocol/Token/Setup.cs",
     HOST / "Protocol/ManagedApplications/ManagedIssuanceCoordinator.cs",
     HOST / "Protocol/ManagedApplications/MachineIssuance.cs", LIMITS, STORAGE / "ManagedNativeBudget.cs",
 )
 # Bind the arithmetic to the reviewed admission, grant and storage semantics, including their wiring.
-REVIEW_DIGEST = "7e8aa2607af0e3b162ba7a5b2a64f60c1318b7bd300929f6f0e970df1c7a7929"
+REVIEW_DIGEST = "40794dd7ae096857d0dca0224b5f6301a1dbde94a0fb33f9df01fdac9e1cadf3"
 INSTANCES = 2
 MINUTES = 30
 READ_RATE = 20
@@ -49,17 +51,22 @@ def minimum_successes(offers):
     return offers - (offers - 1) // 1000
 
 
-def evaluate(occupied, authorizations, *, root=ROOT):
-    """Model uninterrupted processes and no reclamation. Occupancy is global across managed clients."""
-    if any(type(count) is not int or count < 0 for count in (occupied, authorizations)):
+def evaluate(occupied, authorizations, machine, *, root=ROOT):
+    """Model uninterrupted processes and no reclamation. Machine history is a subset of total managed occupancy."""
+    if any(type(count) is not int or count < 0 for count in (occupied, authorizations, machine)):
         raise ValueError("Nonnegative integer occupancy required")
+    if machine > occupied:
+        raise ValueError("Machine tokens must be included in the total")
+    other = occupied - machine
     sources = reviewed_sources(root)
     permits = constant(sources[POLICY], "RequestsPerMinute")
     capacity = constant(sources[LIMITS], "TokenLimit")
+    machine_capacity = constant(sources[LIMITS], "MachineTokenLimit")
     grant_capacity = constant(sources[LIMITS], "AuthorizationLimit")
     # A half-open interval can span a partial window at each end.
     admissions = INSTANCES * (MINUTES + 1) * permits
-    remaining = max(0, capacity - occupied) if authorizations <= grant_capacity else 0
+    eligible = other <= capacity and authorizations <= grant_capacity
+    remaining = max(0, machine_capacity - machine) if eligible else 0
     needed = minimum_successes(SECONDS * EXCHANGE_RATE)
     ceiling = min(admissions, remaining)
     return {
@@ -69,18 +76,21 @@ def evaluate(occupied, authorizations, *, root=ROOT):
         "exchange_offers": SECONDS * EXCHANGE_RATE, "exchange_successes_required": needed,
         "protected_per_minute": INSTANCES * permits, "in_window_upper_bound": admissions,
         "managed_tokens": occupied, "managed_authorizations": authorizations,
-        "token_limit": capacity, "authorization_limit": grant_capacity, "retained_headroom": remaining,
+        "machine_tokens": machine, "machine_token_limit": machine_capacity,
+        "other_managed_tokens": other, "other_token_limit": capacity,
+        "authorization_limit": grant_capacity, "retained_headroom": remaining,
         "in_window_success_upper_bound": ceiling,
     }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--managed-tokens", required=True, type=int)
+    parser.add_argument("--managed-tokens", required=True, type=int, help="All managed tokens including machine access tokens")
+    parser.add_argument("--machine-tokens", required=True, type=int, help="Machine access subset of the managed total")
     parser.add_argument("--managed-authorizations", required=True, type=int)
     options = parser.parse_args()
     try:
-        report = evaluate(options.managed_tokens, options.managed_authorizations)
+        report = evaluate(options.managed_tokens, options.managed_authorizations, options.machine_tokens)
     except (OSError, ValueError):
         parser.exit(2, "Capacity inputs unavailable or outside the reviewed contract.\n")
     print(json.dumps(report, sort_keys=True))

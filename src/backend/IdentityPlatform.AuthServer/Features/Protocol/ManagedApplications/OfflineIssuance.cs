@@ -120,8 +120,7 @@ internal sealed class OfflineIssuance(ProtocolStorageScope scope, OpenIddictServ
         }
         await scope.Owner.RunAsync(currentToken => SaveAsync(current.Family, currentToken), token, write: true);
         var actual = await ManagedNativeBudget.ReadAsync(scope, cutoff, token);
-        if (actual.Tokens != budget.Tokens + Count || actual.Authorizations != budget.Authorizations || actual.Requests != budget.Requests ||
-            actual.LiveRequests != budget.LiveRequests || proof is null || !await proof.VerifyAsync(current.Family.ApplicationId, token))
+        if (actual != budget.WithIssuance(Count) || proof is null || !await proof.VerifyAsync(current.Family.ApplicationId, token))
         {
             throw ProtocolStorageOwner.Unavailable();
         }

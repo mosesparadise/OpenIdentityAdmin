@@ -250,8 +250,7 @@ internal sealed class ManagedIssuance(ProtocolStorageScope scope, OpenIddictServ
             throw ProtocolStorageOwner.Unavailable();
         }
         var actual = await ManagedNativeBudget.ReadAsync(scope, cutoff, token);
-        if (!await ManagedConsentGrant.CurrentAsync(scope, registration!, row!, token) || actual.Tokens != budget.Tokens + TokenCount || actual.Authorizations != budget.Authorizations + (Authorization ? 1 : 0) ||
-            actual.Requests != budget.Requests || actual.LiveRequests != budget.LiveRequests || !await proof!.VerifyAsync(registration!.ApplicationId, token) ||
+        if (!await ManagedConsentGrant.CurrentAsync(scope, registration!, row!, token) || actual != budget.WithIssuance(TokenCount, Authorization ? 1 : 0) || !await proof!.VerifyAsync(registration!.ApplicationId, token) ||
             !registration.Matches(await ManagedRegistration.ReadAsync(scope, registration.ClientId, token)) ||
             ManagedLoginRules.Observe(scope.Owner.Clock, Math.Max(row!.ObservedAt, registration.ObservedAt)) >= Math.Min(row.ExpiresAt, registration.ExpiresAt) ||
             Prepared().Any(value => value?.GetExpirationDate() is not { } expiration || expiration <= scope.Owner.Clock.GetUtcNow() || expiration.ToUnixTimeSeconds() >

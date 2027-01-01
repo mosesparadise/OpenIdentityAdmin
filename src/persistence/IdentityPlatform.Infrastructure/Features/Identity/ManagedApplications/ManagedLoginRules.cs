@@ -14,6 +14,8 @@ internal static class ManagedLoginRules
     internal const int LiveLimit = 128;
     internal const int RetainedLimit = 10000;
     internal const int CleanupLimit = 100;
+    // Separate retained access history for managed machine profiles. Neither pool lends slots to the other.
+    internal const int MachineTokenLimit = 110000;
     internal const int TokenLimit = 20000;
     internal const int AuthorizationLimit = 2000;
     internal const int RequestLimit = 10000;
