@@ -27,3 +27,15 @@ With SDK 10.0.405 the locked build and code quality passed after naming the test
 Rebuilt `81235ef6` in isolation with only the new history test. On PostgreSQL it returned 503 instead of the expected final redirect and the separate request-history case passed. This reproduced the old combined quota independently of the host crash.
 
 Five preflight tests passed after binding the profile rules, schema, limits and issuance. With `--managed-tokens 10000 --machine-tokens 0 --managed-authorizations 0` the revised [command](../078-capacity-evidence/quickstart.md#review-admission-and-storage-before-running) reported 110,000 available machine slots and exit 1 because admission still caps exchanges at 37,200. Omitting the machine subset returned exit 2. No database performance claim follows from the split.
+
+### T003 hosted history
+
+[PR #396](https://github.com/mosesparadise/OpenIdentityAdmin/pull/396) merged as `5070a138` with [155 successful jobs](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53079873800/attempts/5) on the final reported attempt. Preserve the original attempts on unchanged `eac89a1b`. A pinned action download timed out before a browser job ran. Rerunning failed jobs produced mismatched coverage attempts, which the gate rejected. A complete rerun hit Chromium ERR_NETWORK_CHANGED on the SQL Server sample home after cookie restoration. The next complete run passed coverage but one restored SQL Server browser-session control failed after all eight mutations were detected. All eight controls passed locally on the same PR commit. The hosted mutation job and final acceptance passed on rerun. The intermittent outcomes remain open for release review.
+
+## T004 · Scenario 1 · FR-01/02/03/09/12/17, NFR-02/03/05/10
+
+The paired `ManagedCacheHistoryTests.Given_LastRetainedNativeSlot_When_CacheThenOverflowRun_Then_ExactHistoricalTokenAndRequestLimitsHold` cases with requests disabled now exercise both pools on the same disposable lease. Require genuine client authentication, one signed machine token accepted by its API, a bounded unavailable response on overflow, retained history and a single committed issuance event. The next interactive request still has its own slot. Check both the final redirect and the subsequent denial.
+
+An independent arithmetic check gave four 25,000-row batches and one 9,999-row batch. Limits one below and one above 110,000 would deny both requests or accept both, respectively. The Cloud executor became unavailable after T003. Require the hosted PostgreSQL and SQL Server jobs and the complete workflow before merging. No local provider result is claimed for T004.
+
+Architecture and test review confirmed the bounded inserts and control cases. Strengthened the denial check to compare the committed token and audit identities in memory as well as checking counts.
