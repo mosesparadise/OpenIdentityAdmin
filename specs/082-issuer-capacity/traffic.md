@@ -37,3 +37,25 @@ After all stages the [history verifier](../../tests/aspire/IdentityPlatform.Admi
 | SQL Server 16.0.4295 | `8fa090e66b93f89ebee10bb5650201cea1f7cd790055a5c579e664c508de975e` |
 
 These digests identify the local TRX bytes. They provide no external attestation. Keep the original reports private.
+
+## T015 · Online withdrawal with both peers warm
+
+Each change ran during twelve authenticated catalogue reads offered one second apart. Both routes completed a successful read before each action. Each also began a successful read after the action and its timed checks. This establishes continued access around the change. It does not establish lock contention at the instant of commit.
+
+The [observer](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityCommit.cs) timestamps the native committed transaction callback for the matching audit target and action. The interval ends after the successful mutation response and the last required online decision on both peers. It excludes work before that callback and the subsequent post-drain checks. The callback can follow the database commit. The deployment still needs measurements against its own commit and enforcement clocks.
+
+| Observed interval in ms | PostgreSQL | SQL Server |
+| --- | ---: | ---: |
+| Revoke one target token | 304.340 | 287.555 |
+| Disable the target application | 300.015 | 298.033 |
+| Remove Auditor directory permission | 181.331 | 240.838 |
+
+All six observations met the five-second bound in this paired diagnostic. Each is a single trial on the retained population. Each provider completed all 36 background reads.
+
+- [Revocation](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityWithdrawal.cs) made the first credential inactive on both issuers. The sibling issued on the second peer and the separate application stayed active.
+- Disablement made both target credentials inactive and both new target exchanges returned 401 with `invalid_client`. The two initial target tokens and two issuance audit records remained. Online authorization rejected the sibling even though its native status was still valid. Both issuers continued to accept the original control credential.
+- [Permission removal](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityPermission.cs) changed both Auditor directory reads to the expected 403 while the operator still read the same user and the Auditor retained catalogue access. The session, source session, access expiry and observed token request count were unchanged.
+
+After each schedule drained the same decisions held on both peers. The affected and control machine credentials had more than five seconds of signed lifetime remaining when checked. Each issuer issued a new control token after disablement, and the other peer accepted it through authenticated introspection. These online decisions do not change the lifetime of offline signature validation.
+
+The private population receipt SHA-256 values are `4deb5acdfbb722f106be53795678c7a4a522100b18b6ad7465a33988a6ddda3f` for PostgreSQL and `180040687f5d69c694f4f7ca68fa41b82f1811b1fdac7f528ca29ce72f7d765e` for SQL Server.

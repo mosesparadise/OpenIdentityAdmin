@@ -22,7 +22,7 @@
 - [x] T012 Measure retained-state read costs against the native reference population on each engine.
 - [x] T013 Review provider query plans, resource costs and remaining serialized work.
 - [x] T014 Exercise paired exchanges and management reads with retained history and reconcile issued tokens and audit.
-- [ ] T015 Verify online withdrawal and unaffected authority under retained-state traffic.
+- [x] T015 Verify online withdrawal and unaffected authority under retained-state traffic.
 - [ ] T016 Rehearse overload, recovery and contended one-use grants on both providers.
 
 ## Operational decisions · Scenario 4 · FR-21/22/25, NFR-10–12/14
