@@ -20,7 +20,7 @@ public sealed class CapacityReplayTests(BootstrapFixture fixture, ITestOutputHel
     public async Task Given_TwoIssuersUnderTraffic_When_CodeAndRefreshAreReplayed_Then_OnlyTheAffectedCredentialsAreLost(string provider)
     {
         var token = TestContext.Current.CancellationToken;
-        await using var prepared = fixture.WithPreparation(CapacityTrafficTests.PrepareAsync);
+        await using var prepared = fixture.WithPreparation(new CapacityHistory(CapacityUsers.Small).PrepareAsync);
         var cookies = new CookieContainer();
         await using var http = await ApplicationHttpFixture.CreateAsync(prepared, provider, managed: true, distinctSites: true,
             sharedCookies: cookies, clock: new FactorClock(TimeProvider.System), configureIssuer: CapacityRace.Primary, configureApi: CapacityRace.Api);

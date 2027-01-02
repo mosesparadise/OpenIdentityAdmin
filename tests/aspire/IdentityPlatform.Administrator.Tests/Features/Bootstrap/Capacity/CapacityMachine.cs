@@ -30,6 +30,7 @@ internal sealed class CapacityMachine
     private const string Issued = "machine-token-issued", Application = "application", Accepted = "accepted";
     private const string Revision = "managed_revision_2", Scope = "managed_scope_", Audience = "managed_audience_";
     private const int Lifetime = 300, ResponseFields = 3, MaxBytes = 32_768;
+    private readonly HashSet<Guid> audits = [];
     private readonly ManagedCacheTestContext context;
     internal ManagedCacheTestContext Context => context;
     private readonly string scopeId;
@@ -167,7 +168,12 @@ internal sealed class CapacityMachine
             Assert.True(markers.SetEquals(properties.Keys) && properties.Values.All(value => value.ValueKind == JsonValueKind.True));
         }
         Assert.False(await tokens.AnyAsync(row => row.Authorization != null, token));
-        Assert.Equal(expected, await db.Set<SecurityAuditIntent>().CountAsync(row => row.ActorId == id && row.TargetId == id &&
-            row.Event == Issued && row.ActorType == MachineClientRules.Machine && row.TargetType == Application && row.Outcome == Accepted, token));
+        var issuance = db.Set<SecurityAuditIntent>().Where(row => row.Event == Issued);
+        Assert.Equal(expected, await issuance.CountAsync(token));
+        var events = await issuance.Where(row => row.ActorId == id && row.TargetId == id && row.ActorType == MachineClientRules.Machine &&
+            row.TargetType == Application && row.Outcome == Accepted).Select(row => row.Id).Take(expected + 1).ToArrayAsync(token);
+        Assert.Equal(expected, events.Length);
+        audits.UnionWith(events);
+        Assert.Equal(expected, audits.Count);
     }
 }

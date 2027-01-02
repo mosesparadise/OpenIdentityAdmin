@@ -19,6 +19,7 @@ PG, SQL = "PostgreSql", "SqlServer"
 def receipt(provider=PG, *, full=False):
     doc = sample(provider)["stages"]
     doc["DATASET"] = {"rows": rehearse.SMALL, "migrations": 42, "engine": "18.6" if provider == PG else "16.0.4295"}
+    doc["RETAINED"] = dict(Users=257, Applications=27, Policies=27, Tokens=54, Events=5346)
     doc["DATASET"]["budget"] = {
         "Expected": dict(Tokens=54, Authorizations=0, Requests=0, LiveRequests=0, MachineTokens=0),
         "Samples": [dict(LockTicks=1, FirstTicks=2, SecondTicks=3, CleanupTicks=4, FirstReads=5, SecondReads=5)
@@ -153,6 +154,15 @@ class RehearsalTests(unittest.TestCase):
                        lambda plans: plans[2]["Plan"].update(Text="canary")):
             self.reject_dataset(lambda data: change(data["budget"]["Plans"]))
 
+    def test_Given_DifferentTrafficHistory_When_Extracting_Then_RejectBeforeExport(self):
+        changed = dict(rehearse.SMALL, Tokens=53)
+        for replacement in ("", "CAPACITY_RETAINED {}", f"CAPACITY_RETAINED {json.dumps(changed)}"):
+            root = receipt()
+            output = next(o for o in root.findall(".//StdOut") if "CAPACITY_RETAINED" in o.text)
+            output.text = "\n".join(replacement if line.startswith("CAPACITY_RETAINED ") else line
+                                    for line in output.text.splitlines())
+            self.reject(root)
+
     def test_Given_JustCapacityCases_When_CapturingHostedRun_Then_RejectPartialBootstrap(self):
         save(receipt(), self.trx)
         with self.assertRaises(ValueError):
@@ -191,4 +201,4 @@ class RehearsalTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(11)
+    run(12)

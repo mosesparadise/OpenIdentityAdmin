@@ -41,11 +41,15 @@ internal static class CapacityJournal
     }
 
     /// <summary>Match actor and target frequencies using grouped counts so the million rows stay in the engine.</summary>
-    internal static async Task VerifyAsync(PlatformDbContext database, int users, string[] policies, CancellationToken token)
+    internal static async Task<int> VerifyAsync(PlatformDbContext database, int users, string[] policies, CancellationToken token, bool historicalOnly = false)
     {
         var rows = database.Set<SecurityAuditIntent>().AsNoTracking();
-        var total = policies.Length * PerApplication;
-        Assert.Equal(total, await rows.CountAsync(token));
+        if (historicalOnly)
+        {
+            rows = rows.Where(row => row.OccurredAt <= End);
+        }
+        var total = await rows.CountAsync(token);
+        Assert.Equal(policies.Length * PerApplication, total);
         Assert.False(await rows.AnyAsync(row => row.Id == Guid.Empty || row.CorrelationId == Guid.Empty || row.RelatedCorrelationId != null ||
             row.Event != Action || row.ActorType != Actor || row.ActorId == null || row.TargetType != Target ||
             row.TargetId == null || row.Outcome != Outcome, token));
@@ -64,5 +68,6 @@ internal static class CapacityJournal
             var id = FormattableString.Invariant($"{CapacityUsers.Prefix}{index}");
             Assert.Equal(total / users + (index <= total % users ? 1 : 0), actors[id].Count);
         }
+        return total;
     }
 }
