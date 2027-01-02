@@ -2,15 +2,17 @@
 
 ## M09-C follow-up · Issuer capacity and token retention
 
-[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Operator procedure](operations/issuer-capacity.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 19 of 20 engineering items complete.
+[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Operator procedure](operations/issuer-capacity.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 20 of 20 engineering items complete.
 
 Managed machine access now has a separate 110,000-row pool. Other managed tokens retain 20,000 slots. No expired or revoked history is reclaimed. Each issuer now limits protected work to 1,800 requests with at most 600 uncredited attempts per fixed minute. Only a verified machine commit followed by successful server publication earns credit. [Retained-state reads](../specs/082-issuer-capacity/measurements.md) alone exceeded the serialized time allowance on this worker. [Reference throughput and enforcement](../specs/082-issuer-capacity/assessment.md) still require measurement. R1 remains internal.
+
+The [engineering handoff](../specs/082-issuer-capacity/handoff.md) lists the evidence and next work. Resolve historical migration verification before the 9 January 2027 deadline, investigate intermittent CI failures and reduce serialized accounting cost. At 50 successful exchanges per second an initially empty machine pool lasts 2,200 seconds. Repeated runs require a sustainable storage plan.
 
 ## M09-F release convergence · R1 remains internal
 
 [Engineering tasks](../specs/081-release-convergence/tasks.md) · [Requirements](../specs/081-release-convergence/requirements.md) · [Verification](../specs/081-release-convergence/verification.md) · 20 of 20 engineering items complete.
 
-The [convergence assessment](../specs/081-release-convergence/handoff.md) records the tested revision, remaining work and responsible roles. The [2 January reassessment](../specs/082-issuer-capacity/fixture.md) found the approved warnings still present. Resolve the historical fixture before the exception expires at 00:00 UTC on 9 January 2027. Address issuer admission and retained token capacity before the reference workload. Browser, human, deployment, independent assurance and certification decisions remain open. M10 stays outside R1.
+The [convergence assessment](../specs/081-release-convergence/handoff.md) records the tested revision, remaining work and responsible roles. The [2 January reassessment](../specs/082-issuer-capacity/fixture.md) found the approved warnings still present. Resolve the historical fixture before the exception expires at 00:00 UTC on 9 January 2027. The [capacity follow-up](../specs/082-issuer-capacity/assessment.md) updates the original admission and storage estimates. The reference workload remains open. Browser, human, deployment, independent assurance and certification decisions remain open. M10 stays outside R1.
 
 ## M09-E software supply chain, privacy and evidence retention
 
