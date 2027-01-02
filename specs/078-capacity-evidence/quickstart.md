@@ -29,7 +29,7 @@ Measure monthly service availability against 99.9% with explicit observation gap
 
 ## Known constraints
 
-The [issuer policy](../../src/backend/IdentityPlatform.AuthServer/Features/Accounts/Shared/AccountPolicy.cs) and [fixed window](../../src/backend/IdentityPlatform.AuthServer/Features/Accounts/Shared/AccountProtection.cs) share 600 protected requests per minute per process across account, protocol and metadata traffic. Two processes sustain at most 20/s on average even if every permit goes to exchanges. Fixed-window boundaries can allow short bursts.
+The [current issuer limits](../../docs/operations/issuer-capacity.md) permit at most 1,800 total and 600 uncredited attempts per process per fixed minute. Other protected work reduces exchange headroom. Two peers can have at most 32 concurrent protected requests between them. Measure the shared governance lock and storage costs separately.
 
 [Machine issuance](../../src/backend/IdentityPlatform.AuthServer/Features/Protocol/ManagedApplications/MachineIssuance.cs) now uses a separate [110,000-row pool](../082-issuer-capacity/bounds.md) for exact machine access tokens, shared across issuers. The 20,000-token pool still covers interactive, device and other managed rows. Count both pools even for expired, revoked, disabled and retired history. More clients cannot expand either budget.
 

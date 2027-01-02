@@ -179,3 +179,21 @@ The [2 January reassessment](fixture.md) keeps the existing exception scope, fre
 Restored and built `tests/persistence/IdentityPlatform.Persistence.Tests` in locked mode and supplied the prepared executable and manifest via `PROVIDER_BASELINE_PRODUCER` and `PROVIDER_BASELINE_MANIFEST`. Ran `dotnet test --project tests/persistence/IdentityPlatform.Persistence.Tests --no-build --no-restore --parallel none --filter 'FullyQualifiedName~MigrationCompatibilityTests&Provider=PostgreSql'` and repeated with SqlServer. Both [upgrade cases](../../tests/persistence/IdentityPlatform.Persistence.Tests/Features/ProviderCompatibility/MigrationCompatibilityTests.cs) passed without skips on the pinned disposable engines. Rechecked hashes and removed the temporary historical checkout.
 
 In a separate clean archive of the active revision, ran `dotnet restore IdentityPlatform.slnx --locked-mode --force --no-http-cache` with audit enabled on all dependencies at low severity and warnings as errors. Generated the advisory report with `dotnet list IdentityPlatform.slnx package --no-restore --vulnerable --include-transitive --format json`. Both `scripts/check_supply_chain.py` modes passed. Architecture and security review confirmed the decision boundary. Test review independently reconciled the local receipts, package counts, manifest hashes and date controls. No fixture replacement or new approval was made.
+
+[PR #410](https://github.com/mosesparadise/OpenIdentityAdmin/pull/410) passed [all four selected documentation checks](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53242954492) on attempt one. Verified the squash `81999a4a`.
+
+## T018 · Scenario 4 · FR-21/22/25, NFR-10–12/14
+
+Architecture, security and test review checked the [operator procedure](../../docs/operations/issuer-capacity.md) against production joins, classifications, limits, revocation and rollback. Corrected two older published descriptions of the 600-attempt ceiling. Clarified that the concurrent limit covers protected routes. The aggregates observe occupancy. Their results cannot reserve capacity.
+
+Extracted the exact two SQL blocks into private scratch files. In an isolated archive of `60ae3cac` with the same executable sources as `81999a4a`, added temporary query assertions to [ManagedCacheHistoryTests](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/ManagedApplications/ManagedCacheHistoryTests.cs). Built on SDK 10.0.405 and ran the T002 command for each engine. All three cases per engine passed without skips. Each query returned one row, three 64-bit counts and no identifiers. The temporary assertions ran on the native migrated leases under the test runtime connection. They are local verification only.
+
+| Point in the fixture | All managed | Machine | Authorizations |
+| --- | ---: | ---: | ---: |
+| Before adding history | 0 | 0 | 0 |
+| Before last request cache | 9,999 | 0 | 0 |
+| Full machine history plus 19,997 other rows and two noncanonical access types | 129,999 | 110,000 | 0 |
+| Authorization limit | 0 | 0 | 2,000 |
+| One cached request and one excess authorization | 1 | 0 | 2,001 |
+
+Both shell examples matched their expected statuses and storage ceilings. Verified the 89,911 boundary, a full machine pool, excess other tokens, excess authorizations and equality on both independent limits. Ran `python3 scripts/test_capacity_preflight.py` and `python3 scripts/test_capacity_topology.py`. All 23 controls passed. Rechecked local links and confirmed the tested SQL bytes still matched the documented commands.
