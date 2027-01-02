@@ -21,7 +21,8 @@ internal sealed class CapacityWithdrawal(ManagedCacheTestContext target, Managed
 {
     private const string Target = "capacity-withdrawal", Assignment = """{"scopes":["orders.read"]}""";
     private const string Result = "CAPACITY_WITHDRAWAL ";
-    private const int Assigned = 2;
+    private const string Issued = "machine-token-issued", Cookie = "Set-Cookie";
+    private const int Assigned = 2, TargetTokens = 2;
     private static readonly TimeSpan Bound = TimeSpan.FromSeconds(5);
 
     /// <summary>Provision a second machine against the same API resource. No registration or key is replaced during a probe.</summary>
@@ -41,9 +42,9 @@ internal sealed class CapacityWithdrawal(ManagedCacheTestContext target, Managed
     /// <summary>Prove selective revocation before disabling the sibling's entire registration under background reads.</summary>
     private async Task ObserveAsync(CapacityCatalogue catalogue, ITestOutputHelper output, CancellationToken token)
     {
-        var first = await IssueAsync(target, token);
-        var sibling = await IssueAsync(target, token);
-        var other = await IssueAsync(control, token);
+        var first = await IssueAsync(primary, target, token);
+        var sibling = await IssueAsync(peer, target, token);
+        var other = await IssueAsync(primary, control, token);
         Assert.True(first != sibling && first != other && sibling != other);
         await ObserveBothAsync(first, sibling, other, true, true);
         var revoke = TimeSpan.Zero;
@@ -56,17 +57,21 @@ internal sealed class CapacityWithdrawal(ManagedCacheTestContext target, Managed
             await ObserveBothAsync(first, sibling, other, false, true);
             revoke = Stopwatch.GetElapsedTime(start);
             Assert.True(revoke <= Bound);
-            await RequireStateAsync(first, sibling, true, token);
         }, token);
+        await ObserveBothAsync(first, sibling, other, false, true);
+        await RequireStateAsync(first, sibling, other, true, token);
         reads += await CapacityBackground.AroundAsync(catalogue.ReadAsync, async () =>
         {
             await ManagedLifecycleJourneyTests.TransitionAsync(target, enabled: false, revision: Assigned);
             var start = commits.Take(target.Id, CapacityCommit.Disable);
-            await ObserveBothAsync(first, sibling, other, false, false);
+            await Task.WhenAll(ObserveBothAsync(first, sibling, other, false, false),
+                RequireDisabledAsync(primary, token), RequireDisabledAsync(peer, token));
             disable = Stopwatch.GetElapsedTime(start);
             Assert.True(disable <= Bound);
-            await RequireStateAsync(first, sibling, false, token);
         }, token);
+        await ObserveBothAsync(first, sibling, other, false, false);
+        await RequireControlAsync(other, token);
+        await RequireStateAsync(first, sibling, other, false, token);
         output.WriteLine(Result + JsonSerializer.Serialize(new
         {
             revokeTicks = revoke.Ticks,
@@ -75,10 +80,39 @@ internal sealed class CapacityWithdrawal(ManagedCacheTestContext target, Managed
         }));
     }
 
-    /// <summary>Obtain distinct credentials through actual native issuance. Keep the raw values only for introspection and revocation.</summary>
-    private async Task<string> IssueAsync(ManagedCacheTestContext client, CancellationToken token)
+    /// <summary>Exclude a blanket exchange outage by issuing fresh control tokens and checking each on the opposite peer.</summary>
+    private async Task RequireControlAsync(string previous, CancellationToken token)
     {
-        using var response = await MachineClientProtocol.TokenAsync(primary, client.ClientIdentifier, ManagedConsentTest.ApiScope, client.Secret, token);
+        var direct = await IssueAsync(primary, control, token);
+        var second = await IssueAsync(peer, control, token);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var value in new[] { previous, direct, second })
+        {
+            var id = new JsonWebToken(value).GetClaim(OpenIddictConstants.Claims.Private.TokenId).Value;
+            Assert.True(!string.IsNullOrEmpty(id) && ids.Add(id));
+        }
+        var subject = MachineClientRules.Subject(control.Id);
+        await Task.WhenAll(resource.ActiveAsync(direct, subject, peer, control.ClientIdentifier),
+            resource.ActiveAsync(second, subject, primary, control.ClientIdentifier));
+    }
+
+    /// <summary>Require a genuine client denial on each previously successful issuer with no credentials or redirect.</summary>
+    private async Task RequireDisabledAsync(HttpClient issuer, CancellationToken token)
+    {
+        using var denied = await MachineClientProtocol.TokenAsync(issuer, Target, ManagedConsentTest.ApiScope, target.Secret, token);
+        await MachineClientProtocol.RequireErrorAsync(denied, HttpStatusCode.Unauthorized, OpenIddictConstants.Errors.InvalidClient);
+        Assert.True(denied.Headers.CacheControl?.NoStore);
+        Assert.Null(denied.Headers.Location);
+        Assert.False(denied.Headers.Contains(Cookie));
+        using var body = JsonDocument.Parse(await denied.Content.ReadAsByteArrayAsync(token));
+        Assert.False(body.RootElement.TryGetProperty(OpenIddictConstants.Parameters.RefreshToken, out _));
+        Assert.False(body.RootElement.TryGetProperty(OpenIddictConstants.Parameters.IdToken, out _));
+    }
+
+    /// <summary>Obtain distinct credentials through actual native issuance. Keep the raw values only for introspection and revocation.</summary>
+    private static async Task<string> IssueAsync(HttpClient issuer, ManagedCacheTestContext client, CancellationToken token)
+    {
+        using var response = await MachineClientProtocol.TokenAsync(issuer, client.ClientIdentifier, ManagedConsentTest.ApiScope, client.Secret, token);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(token));
         return body.RootElement.GetProperty(OpenIddictConstants.Parameters.AccessToken).GetString()!;
@@ -103,18 +137,23 @@ internal sealed class CapacityWithdrawal(ManagedCacheTestContext target, Managed
             resource.ActiveAsync(other, MachineClientRules.Subject(control.Id), issuer, control.ClientIdentifier));
 
     /// <summary>Check the affected native IDs and committed events separately so a successful revocation no-op cannot pass.</summary>
-    private async Task RequireStateAsync(string first, string sibling, bool enabled, CancellationToken token)
+    private async Task RequireStateAsync(string first, string sibling, string other, bool enabled, CancellationToken token)
     {
         await using var scope = target.Http.Environment.Issuer.Account.Journey.Lease.Runtime.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
         var id = target.Id;
         var rows = db.Set<OpenIddictEntityFrameworkCoreToken>().Where(row => row.Application!.Id == id);
+        Assert.Equal(TargetTokens, await rows.CountAsync(token));
+        var unaffected = new JsonWebToken(other).GetClaim(OpenIddictConstants.Claims.Private.TokenId).Value;
+        Assert.True(await db.Set<OpenIddictEntityFrameworkCoreToken>().AnyAsync(row => row.Application!.Id == control.Id &&
+            row.Id == unaffected && row.Status == OpenIddictConstants.Statuses.Valid, token));
         var revoked = new JsonWebToken(first).GetClaim(OpenIddictConstants.Claims.Private.TokenId).Value;
         var retained = new JsonWebToken(sibling).GetClaim(OpenIddictConstants.Claims.Private.TokenId).Value;
         Assert.True(await rows.AnyAsync(row => row.Id == revoked && row.Status == OpenIddictConstants.Statuses.Revoked, token));
         Assert.True(await rows.AnyAsync(row => row.Id == retained && row.Status == OpenIddictConstants.Statuses.Valid, token));
         Assert.True(await db.Set<ApplicationPolicy>().AnyAsync(row => row.ApplicationId == id && row.Enabled == enabled, token));
         var audits = db.Set<SecurityAuditIntent>().Where(row => row.TargetId == id);
+        Assert.Equal(TargetTokens, await audits.CountAsync(row => row.Event == Issued, token));
         Assert.Equal(1, await audits.CountAsync(row => row.Event == CapacityCommit.Revocation, token));
         Assert.Equal(enabled ? 0 : 1, await audits.CountAsync(row => row.Event == CapacityCommit.Disable, token));
     }

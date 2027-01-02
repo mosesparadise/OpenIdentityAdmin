@@ -147,3 +147,13 @@ Architecture review confirmed the preparation and final verification run outside
 The first build flagged property formatting. The revised SDK 10.0.405 build and code quality passed. Ran `python3 scripts/test_capacity_rehearsal.py` (12 checks including missing and mismatched retained counts) and `python3 scripts/test_capacity_compare.py` (eight checks). All passed. With `IDENTITY_CAPACITY_DATASET=population`, ran the T012 provider commands with `CapacityTrafficTests` as the filter class. One passed on each engine and the five stage reports validated separately. The [mixed-stage table](traffic.md) includes the observed PostgreSQL latency miss.
 
 Unset the override and repeated with `(FullyQualifiedName~CapacityDatasetTests|FullyQualifiedName~CapacityTrafficTests|FullyQualifiedName~CapacityReplayTests)&Provider=PostgreSql` and SqlServer. Three cases passed per engine with no skips and both small TRX files passed local `rehearse.extract` validation. The local runs used the working tree with the base revision as a local label. Hosted evidence binds the actual build. Corrected the quickstart to match the existing eight-slot driver.
+
+[PR #407](https://github.com/mosesparadise/OpenIdentityAdmin/pull/407) passed [155 jobs](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53212215890) on attempt one. Verified the squash `86f60154`.
+
+## T015 · Scenario 3 · FR-09/17/21/24, NFR-02–05/08/11
+
+Architecture review confirmed the start and end conditions for both peers. Authenticated reads bracket each action. There is no requirement that a particular read be blocked on the commit itself. Security and test review identified that existing control access alone would allow a blanket refusal of new machine requests. After disablement and drain, require distinct fresh control exchanges on both issuers and authenticate each on the opposite peer. Both reviewers confirmed the change. The additional controls are outside the five-second measurement.
+
+The first population pair and six small cases passed. Assembly inspection showed that compilation began before the added positive issuance controls. Excluded that pass from the final control evidence.
+
+Rebuilt on SDK 10.0.405, verified the `CapacityWithdrawal.RequireControlAsync` state machine in the assembly and repeated the T014 commands on both engines. All eight final cases passed with no skips. Both small TRX reports passed the extractor. The [observed intervals](traffic.md#t015--online-withdrawal-with-both-peers-warm) include the two additional disabled-target exchanges. Code quality, 12 receipt controls and eight comparison controls passed.
