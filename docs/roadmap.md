@@ -1,5 +1,11 @@
 # Delivery roadmap and task register
 
+## Migration continuity, verification reliability and issuer capacity
+
+[Engineering tasks](../specs/083-migration-continuity/tasks.md) · [Historical controls](../specs/083-migration-continuity/baseline.md) · [Verification](../specs/083-migration-continuity/verification.md) · 1 of 20 engineering items complete.
+
+Keep the pre-provider implementation and service its dependencies separately. The historical warning exception expires at 00:00 UTC on 9 January 2027. Verify both native upgrades without exceptions, investigate intermittent checks and measure issuer contention before changing accounting. R1 remains internal.
+
 ## M09-C follow-up · Issuer capacity and token retention
 
 [Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Operator procedure](operations/issuer-capacity.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 20 of 20 engineering items complete.
