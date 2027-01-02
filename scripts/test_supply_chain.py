@@ -1,20 +1,20 @@
 import copy
-from datetime import date
 import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import prepare_provider_baseline as producer
 from check_supply_chain import require_no_vulnerabilities, inventory_licenses
 from prepare_provider_baseline import require_frozen_packages
 from frozen_producer_audit import review_assets
 
 
 class FrozenProducerAdvisoryTests(unittest.TestCase):
-    """Bind the temporary historical exception to exact native findings and its UTC lifetime."""
+    """Reject diagnostics in the serviced build, including all previously permitted findings."""
 
     def setUp(self):
-        self.today = date(2026, 12, 12)
         self.findings = [
             ("Microsoft.AspNetCore.Identity.EntityFrameworkCore", "10.0.12", "NU1902", "moderate", "GHSA-47j5-f64q-w7xc"),
             ("Microsoft.Extensions.Identity.Core", "10.0.12", "NU1902", "moderate", "GHSA-47j5-f64q-w7xc"),
@@ -32,35 +32,22 @@ class FrozenProducerAdvisoryTests(unittest.TestCase):
                 "message": f"Package '{package}' {version} has a known {severity} severity vulnerability, "
                            f"https://github.com/advisories/{advisory}"}
 
-    def test_exact_native_findings_are_retained_without_changing_input(self):
+    def test_previously_approved_set_is_rejected_without_changing_input(self):
         original = copy.deepcopy(self.assets)
-        for today in (self.today, date(2027, 1, 8)):
-            with self.subTest(today=today):
-                accepted = review_assets(self.assets, today)
-                self.assertIsInstance(accepted, list)
-                self.assertEqual(4, len(accepted))
+        with self.assertRaises(ValueError):
+            review_assets(self.assets)
         self.assertEqual(original, self.assets)
 
-    def test_each_exact_finding_can_be_reviewed_without_requiring_removed_findings(self):
+    def test_single_historical_finding_is_rejected(self):
         for warning in self.assets["logs"]:
-            with self.subTest(package=warning["libraryId"]):
+            with self.subTest(package=warning["libraryId"], code=warning["code"]):
                 assets = {"libraries": self.assets["libraries"], "logs": [warning]}
-                self.assertEqual(1, len(review_assets(assets, self.today)))
+                with self.assertRaises(ValueError):
+                    review_assets(assets)
 
-    def test_additional_identity_advisory_only_applies_from_approval_until_original_expiry(self):
-        original = copy.deepcopy(self.assets)
-        warning = original["logs"].pop(2)
-        current = {"libraries": original["libraries"], "logs": [warning]}
-        for day in (date(2026, 12, 10), date(2026, 12, 11)):
-            self.assertEqual(3, len(review_assets(original, day)))
-            with self.assertRaises(ValueError):
-                review_assets(self.assets, day)
-        for day in (date(2026, 12, 12), date(2027, 1, 8)):
-            self.assertEqual([{"package": "Microsoft.Extensions.Identity.Core", "version": "10.0.12",
-                               "severity": "high", "advisory": "https://github.com/advisories/GHSA-fq9x-gv3c-8fxr"}],
-                             review_assets(current, day))
+    def test_ordinary_restore_warning_cannot_be_silently_accepted(self):
         with self.assertRaises(ValueError):
-            review_assets(current, date(2027, 1, 9))
+            review_assets({"libraries": {}, "logs": [{"code": "NU1603", "level": "Warning"}]})
 
     def test_changed_package_version_advisory_and_severity_are_rejected(self):
         variants = [
@@ -79,37 +66,40 @@ class FrozenProducerAdvisoryTests(unittest.TestCase):
                 assets = {"libraries": {f"{package}/{version}": {"type": "package"}},
                           "logs": [self.warning(*finding)]}
                 with self.assertRaises(ValueError):
-                    review_assets(assets, self.today)
+                    review_assets(assets)
 
-    def test_warning_code_level_and_library_identity_must_match_message(self):
+    def single_warning(self):
+        return {"libraries": copy.deepcopy(self.assets["libraries"]), "logs": [self.assets["logs"][-1].copy()]}
+
+    def test_inconsistent_warning_fields_are_rejected(self):
         for field, value in (("code", "NU1902"), ("level", "Error"),
                              ("libraryId", "Microsoft.Extensions.Identity.Core")):
             with self.subTest(field=field):
-                assets = copy.deepcopy(self.assets)
+                assets = self.single_warning()
                 assets["logs"][-1][field] = value
                 with self.assertRaises(ValueError):
-                    review_assets(assets, self.today)
+                    review_assets(assets)
 
     def test_dependency_advisory_retrieval_failure_is_not_a_clean_result(self):
-        assets = copy.deepcopy(self.assets)
+        assets = {"libraries": {}, "logs": []}
         assets["logs"].append({"code": "NU1900", "level": "Warning",
                                "message": "Error occurred while getting package vulnerability data: source unavailable."})
         with self.assertRaises(ValueError):
-            review_assets(assets, self.today)
+            review_assets(assets)
 
     def test_missing_or_malformed_native_warning_fields_are_rejected(self):
         for field in ("code", "level", "libraryId", "message"):
             for value in (None, "", [], 1):
                 with self.subTest(field=field, value=value):
-                    assets = copy.deepcopy(self.assets)
+                    assets = self.single_warning()
                     assets["logs"][-1][field] = value
                     with self.assertRaises(ValueError):
-                        review_assets(assets, self.today)
+                        review_assets(assets)
             with self.subTest(missing=field):
-                assets = copy.deepcopy(self.assets)
+                assets = self.single_warning()
                 del assets["logs"][-1][field]
                 with self.assertRaises(ValueError):
-                    review_assets(assets, self.today)
+                    review_assets(assets)
 
     def test_malformed_assets_and_supplied_log_collections_are_rejected(self):
         cases = [None, [], {}, {"libraries": None}, {"libraries": []}]
@@ -118,9 +108,9 @@ class FrozenProducerAdvisoryTests(unittest.TestCase):
         for assets in cases:
             with self.subTest(assets=assets):
                 with self.assertRaises(ValueError):
-                    review_assets(assets, self.today)
+                    review_assets(assets)
 
-    def test_advisory_message_must_be_complete_and_have_the_exact_public_url(self):
+    def test_unrecognized_advisory_messages_are_rejected(self):
         message = self.assets["logs"][-1]["message"]
         variants = [message.replace("https://github.com/", "http://github.com/"),
                     message.replace("github.com/", "github.com.example/"),
@@ -128,43 +118,68 @@ class FrozenProducerAdvisoryTests(unittest.TestCase):
                     message.replace("10.0.2", ""), "Known vulnerability"]
         for value in variants:
             with self.subTest(message=value):
-                assets = copy.deepcopy(self.assets)
+                assets = self.single_warning()
                 assets["logs"][-1]["message"] = value
                 with self.assertRaises(ValueError):
-                    review_assets(assets, self.today)
+                    review_assets(assets)
 
-    def test_warning_requires_the_exact_resolved_package_library(self):
+    def test_unbound_package_warning_is_rejected(self):
         key = "Microsoft.Bcl.Cryptography/10.0.2"
         for replacement in (None, {"type": "project"}, {}, "package"):
             with self.subTest(library=replacement):
-                assets = copy.deepcopy(self.assets)
+                assets = self.single_warning()
                 if replacement is None:
                     del assets["libraries"][key]
                 else:
                     assets["libraries"][key] = replacement
                 with self.assertRaises(ValueError):
-                    review_assets(assets, self.today)
+                    review_assets(assets)
 
-    def test_clean_native_assets_accept_absent_or_empty_logs_during_policy(self):
+    def test_clean_native_assets_accept_absent_or_empty_logs(self):
         for assets in ({"libraries": self.assets["libraries"]},
                        {"libraries": self.assets["libraries"], "logs": []},
                        {"libraries": {}}, {"libraries": {}, "logs": []}):
-            self.assertEqual([], review_assets(assets, self.today))
+            self.assertEqual([], review_assets(assets))
 
-    def test_affected_findings_are_rejected_before_policy_start_and_at_expiry(self):
-        for today in (date(2026, 12, 9), date(2027, 1, 9), date(2027, 1, 10)):
-            with self.subTest(today=today):
-                with self.assertRaises(ValueError):
-                    review_assets(self.assets, today)
+    def test_restore_errors_are_rejected_even_without_a_package(self):
+        with self.assertRaises(ValueError):
+            review_assets({"libraries": {}, "logs": [{"code": "NU1100", "level": "Error"}]})
 
-    def test_clean_audit_remains_accepted_outside_exception_lifetime(self):
-        for today in (date(2026, 12, 9), date(2027, 1, 9), date(2027, 1, 10)):
-            for logs in (None, []):
-                with self.subTest(today=today, logs=logs):
-                    assets = {"libraries": self.assets["libraries"]}
-                    if logs is not None:
-                        assets["logs"] = logs
-                    self.assertEqual([], review_assets(assets, today))
+    def test_unclassified_restore_diagnostics_are_rejected(self):
+        for log in ({}, {"code": "other"}, {"message": "unclassified"}):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                review_assets({"libraries": {}, "logs": [log]})
+
+
+class ProducerPreparationTests(unittest.TestCase):
+    """Old evidence cannot survive an aborted preparation."""
+
+    def test_failed_checkout_removes_previous_build_and_audit_evidence(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(producer, "ROOT", Path(directory)):
+            evidence = Path(directory, "artifacts/provider-compatibility")
+            evidence.mkdir(parents=True)
+            for name in ("baseline-build.json", "baseline-audit.json"):
+                (evidence / name).write_text("prior")
+            with patch.object(producer, "require_checkout", side_effect=ValueError("dirty")):
+                with self.assertRaisesRegex(ValueError, "dirty"):
+                    producer.prepare()
+            self.assertEqual([], list(evidence.iterdir()))
+
+    def test_servicing_input_change_during_restore_invalidates_receipts(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(producer, "ROOT", Path(directory)):
+            def restore(_, evidence, build, restore_only):
+                self.assertTrue(restore_only and build.is_dir())
+                evidence.mkdir(parents=True)
+                (evidence / "baseline-audit.json").write_text("audit")
+
+            with patch.object(producer, "PROJECT", Path(directory, "wrapper.csproj")), \
+                    patch.object(producer, "servicing_digest", side_effect=["first", "changed"]), \
+                    patch.object(producer, "require_checkout", return_value=Path(directory)), \
+                    patch.object(producer, "build_producer", side_effect=restore):
+                with self.assertRaisesRegex(ValueError, "servicing inputs changed"):
+                    producer.prepare(restore_only=True)
+            self.assertEqual([], list(Path(directory, "artifacts/provider-compatibility").iterdir()))
+            self.assertEqual([], list(Path(directory, "bin/baseline").iterdir()))
 
 
 class FrozenProducerEvidenceTests(unittest.TestCase):

@@ -4,3 +4,5 @@ eng/contracts/vendor/selected-viewer-notices-*.txt -text -whitespace
 eng/contracts/vendor/swagger-wrapper/PACKAGE.md text eol=lf
 # Capacity evidence digests cover canonical JSON with its terminating LF.
 specs/078-capacity-evidence/results/*.json text eol=lf
+# The historical producer manifest binds the bytes of all servicing inputs.
+eng/IdentityPlatform.ProviderCompatibility.Baseline/Servicing/* text eol=lf

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Set after the original wrapper's lock selection. Never update a historical lock. -->
+  <PropertyGroup>
+    <NuGetLockFilePath>$(MSBuildThisFileDirectory)$(MSBuildProjectName).lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>

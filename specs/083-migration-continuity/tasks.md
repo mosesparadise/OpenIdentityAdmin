@@ -3,7 +3,7 @@
 ## Historical migration fixture · Scenario 1 · A-008, FR-21/22/25, NFR-01/02/11/12/14
 
 - [x] T001 Establish the original two-provider migration, schema and seed observations before the exception expires.
-- [ ] T002 Service the historical producer with separately locked dependencies and retire the advisory exception from active preparation.
+- [x] T002 Service the historical producer with separately locked dependencies and retire the advisory exception from active preparation.
 - [ ] T003 Require the exact project, restore policy and resolved package inventory for each audited preparation.
 - [ ] T004 Bind the compatibility launcher to the serviced build inputs and reject missing, stale or inconsistent receipts.
 - [ ] T005 Pin the historical migration identifiers and writer versions independently on both stores and engines.
