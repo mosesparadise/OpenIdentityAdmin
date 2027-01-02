@@ -7,6 +7,8 @@ import re
 from . import evidence
 
 ENGINES = ("PostgreSql", "SqlServer")
+SMALL = {"Users": 257, "Applications": 27, "Policies": 27, "Tokens": 54, "Events": 5346}
+POPULATION = {"Users": 100_000, "Applications": 5_000, "Policies": 5_000, "Tokens": 10_000, "Events": 990_000}
 STAGES = {"READS": (0,), "EXCHANGE": (1,), "MIXED": (0, 1), "OVERLOAD": (0, 1), "RECOVERY": (0, 1)}
 PROCESS = "CpuTicks AllocatedBytes Gen0 Gen1 Gen2 InitialWorkingSetBytes FinalWorkingSetBytes"
 POSTGRES = "BlockReads BlockHits TempBytes Deadlocks"
@@ -132,8 +134,13 @@ def authority(data):
 
 
 def validate(document, provider, revision):
-    fields(document, "format revision provider stages")
-    require(number(document["format"]) == 1 and document["provider"] == provider and document["revision"] == revision)
+    require(type(document) is dict)
+    version = number(document.get("format"), 1, 2)
+    fields(document, "format revision provider stages" + (" dataset" if version == 2 else ""))
+    require(document["provider"] == provider and document["revision"] == revision)
+    if version == 2:
+        counts = document["dataset"]
+        require(counts in (SMALL, POPULATION) and all(type(n) is int for n in counts.values()))
     data = document["stages"]
     require(type(data) is dict and set(data) == set(STAGES) | {"WITHDRAWAL", "PERMISSION", "REPLAY"})
     reports = {stage: stage_report(stage, data[stage], provider) for stage in STAGES}
@@ -145,7 +152,12 @@ def compare(postgres, sql_server, revision):
     require(type(revision) is str and re.fullmatch("[0-9a-f]{40}", revision))
     runs = {key: validate(doc, key, revision) for key, doc in zip(ENGINES, (postgres, sql_server))}
     require(len({run["traffic"]["MIXED"]["resources"]["Runtime"] for run in runs.values()}) == 1)
-    return {"scope": "diagnostic", "reference_measured": False, "providers": runs}
+    require(postgres["format"] == sql_server["format"])
+    result = {"scope": "diagnostic", "reference_measured": False, "providers": runs}
+    if postgres["format"] == 2:
+        require(postgres["dataset"] == sql_server["dataset"])
+        result["dataset"] = postgres["dataset"]
+    return result
 
 
 def main():

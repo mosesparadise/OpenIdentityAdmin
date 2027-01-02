@@ -107,9 +107,31 @@ public sealed class CapacityTrafficTests(BootstrapFixture fixture, ITestOutputHe
         var exchanges = run.Samples.Where(sample => sample.Offer.Stream == CapacityStream.Exchange).ToArray();
         var reads = run.Samples.Where(sample => sample.Offer.Stream == CapacityStream.Management);
         Assert.Contains(reads, read => exchanges.Any(exchange => read.Started < exchange.Finished && exchange.Started < read.Finished));
+        foreach (var phase in Enum.GetValues<CapacityPhase>())
+        {
+            RequirePair(reads, phase, false);
+            RequirePair(exchanges, phase, overloaded);
+        }
         var total = issued + (overloaded ? PhaseSeconds : PhaseSeconds + PhaseSeconds);
         await pair.Machine.VerifyAsync(total, token);
         return total;
+    }
+
+    /// <summary>Require one scheduled result per peer in each phase, including after releasing the primary limiter.</summary>
+    private static void RequirePair(IEnumerable<CapacitySample> samples, CapacityPhase phase, bool overloaded)
+    {
+        const int Peer = 1;
+        Assert.Collection(samples.Where(sample => sample.Offer.Phase == phase).OrderBy(sample => sample.Offer.Node),
+            first =>
+            {
+                Assert.Equal(Primary, first.Offer.Node);
+                Assert.Equal(overloaded ? CapacityOutcome.Throttled : CapacityOutcome.Success, first.Outcome);
+            },
+            second =>
+            {
+                Assert.Equal(Peer, second.Offer.Node);
+                Assert.Equal(CapacityOutcome.Success, second.Outcome);
+            });
     }
 
     /// <summary>Keep both authenticated routes, node counters and the native ID ledger across the entire rehearsal.</summary>

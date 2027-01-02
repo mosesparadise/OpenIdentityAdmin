@@ -16,12 +16,15 @@ BUILD = {"commit": REVISION, "runId": "123", "runAttempt": "1"}
 PG, SQL = "PostgreSql", "SqlServer"
 
 
-def receipt(provider=PG, *, full=False):
+def receipt(provider=PG, *, full=False, population=False):
     doc = sample(provider)["stages"]
-    doc["DATASET"] = {"rows": rehearse.SMALL, "migrations": 42, "engine": "18.6" if provider == PG else "16.0.4295"}
-    doc["RETAINED"] = dict(Users=257, Applications=27, Policies=27, Tokens=54, Events=5346)
+    rows = (dict(Users=100000, Applications=5000, Policies=5000, Tokens=10000, Events=990000) if population else
+            dict(Users=257, Applications=27, Policies=27, Tokens=54, Events=5346))
+    doc["DATASET"] = {"rows": rows, "migrations": 42, "engine": "18.6" if provider == PG else "16.0.4295"}
+    doc["RETAINED"] = rows
+    doc["REPLAY_RETAINED"] = rows
     doc["DATASET"]["budget"] = {
-        "Expected": dict(Tokens=54, Authorizations=0, Requests=0, LiveRequests=0, MachineTokens=0),
+        "Expected": dict(Tokens=rows["Tokens"], Authorizations=0, Requests=0, LiveRequests=0, MachineTokens=0),
         "Samples": [dict(LockTicks=1, FirstTicks=2, SecondTicks=3, CleanupTicks=4, FirstReads=5, SecondReads=5)
                     for _ in range(6)],
         "Resources": dict(doc["MIXED"]["resources"], ElapsedTicks=60),
@@ -81,7 +84,7 @@ class RehearsalTests(unittest.TestCase):
         for provider in (PG, SQL):
             save(receipt(provider), self.trx)
             runs[provider] = rehearse.extract(self.trx, provider, REVISION, full=False)
-            self.assertEqual(sample(provider), runs[provider][0])
+            self.assertEqual(dict(sample(provider), format=2, dataset=rehearse.compare.SMALL), runs[provider][0])
         folder = self.root / "exports"
         rehearse.publish(runs, folder, {"commit": REVISION})
         self.assertEqual({"PostgreSql.json", "SqlServer.json", "comparison.json"}, {p.name for p in folder.iterdir()})
@@ -155,13 +158,47 @@ class RehearsalTests(unittest.TestCase):
             self.reject_dataset(lambda data: change(data["budget"]["Plans"]))
 
     def test_Given_DifferentTrafficHistory_When_Extracting_Then_RejectBeforeExport(self):
-        changed = dict(rehearse.SMALL, Tokens=53)
+        changed = dict(rehearse.compare.SMALL, Tokens=53)
         for replacement in ("", "CAPACITY_RETAINED {}", f"CAPACITY_RETAINED {json.dumps(changed)}"):
             root = receipt()
             output = next(o for o in root.findall(".//StdOut") if "CAPACITY_RETAINED" in o.text)
             output.text = "\n".join(replacement if line.startswith("CAPACITY_RETAINED ") else line
                                     for line in output.text.splitlines())
             self.reject(root)
+
+    def test_Given_PopulationReceipts_When_OptingIn_Then_ReportTheActualProfileOnlyLocally(self):
+        runs = {}
+        for provider in (PG, SQL):
+            save(receipt(provider, population=True), self.trx)
+            with self.assertRaises(ValueError):
+                rehearse.extract(self.trx, provider, REVISION, full=False)
+            runs[provider] = rehearse.extract(self.trx, provider, REVISION, full=False, population=True)
+        out = self.root / "pair"
+        rehearse.publish(runs, out, BUILD)
+        report = json.loads((out / "comparison.json").read_bytes())
+        self.assertEqual(990000, report["dataset"]["Events"])
+        self.assertFalse(report["reference_measured"])
+        save(receipt(full=True, population=True), self.trx)
+        for population in (False, True):
+            with self.assertRaises(ValueError):
+                rehearse.extract(self.trx, PG, REVISION, full=True, population=population)
+
+    def test_Given_ConflictingPopulation_When_Pairing_Then_RejectPartialOrMixedHistory(self):
+        runs = {}
+        for provider in (PG, SQL):
+            save(receipt(provider, population=provider == SQL), self.trx)
+            runs[provider] = rehearse.extract(self.trx, provider, REVISION, full=False, population=provider == SQL)
+        with self.assertRaises(ValueError):
+            rehearse.publish(runs, self.root / "mixed", BUILD)
+        self.assertFalse((self.root / "mixed").exists())
+        for marker in ("CAPACITY_RETAINED ", "CAPACITY_REPLAY_RETAINED ", "CAPACITY_DATASET "):
+            root = receipt(population=True)
+            output = next(o for o in root.findall(".//StdOut") if marker in o.text)
+            output.text = output.text.replace('"Events": 990000', '"Events": 5346')
+            save(root, self.trx)
+            with self.assertRaises(ValueError):
+                rehearse.extract(self.trx, PG, REVISION, full=False, population=True)
+        self.reject_dataset(lambda data: data["budget"]["Expected"].update(Tokens=10000))
 
     def test_Given_JustCapacityCases_When_CapturingHostedRun_Then_RejectPartialBootstrap(self):
         save(receipt(), self.trx)
@@ -201,4 +238,4 @@ class RehearsalTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(12)
+    run(14)

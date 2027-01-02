@@ -20,9 +20,8 @@ else:
 ROOT = Path(__file__).resolve().parents[2]
 MAX_TRX = 16 * 1024 * 1024
 BOOTSTRAP = "IdentityPlatform.Administrator.Tests.Features.Bootstrap."
-MARKERS = {"CapacityDatasetTests": {"DATASET"}, "CapacityReplayTests": {"REPLAY"},
+MARKERS = {"CapacityDatasetTests": {"DATASET"}, "CapacityReplayTests": {"REPLAY", "REPLAY_RETAINED"},
            "CapacityTrafficTests": set(compare.STAGES) | {"WITHDRAWAL", "PERMISSION", "RETAINED"}}
-SMALL = {"Users": 257, "Applications": 27, "Policies": 27, "Tokens": 54, "Events": 5346}
 VERSIONS = {"PostgreSql": r"18\.[0-9]{1,3}", "SqlServer": r"16\.0\.[0-9]{3,5}(?:\.[0-9]{1,4})?"}
 
 
@@ -84,14 +83,14 @@ def check_plans(plans):
         compare.number(plan["MaxOperatorRows"], rows)
 
 
-def check_budget(series, provider):
-    """Bind the two issuer reads to the CI history, native counters and enclosing observation."""
+def check_budget(series, provider, tokens):
+    """Bind the two issuer reads to the declared history, native counters and enclosing observation."""
     compare.fields(series, "Expected Samples Resources Plans")
     check_plans(series["Plans"])
     expected = series["Expected"]
     compare.fields(expected, "Tokens Authorizations Requests LiveRequests MachineTokens")
     for key, value in expected.items():
-        require(compare.number(value) == (SMALL["Tokens"] if key == "Tokens" else 0))
+        require(compare.number(value) == (tokens if key == "Tokens" else 0))
     elapsed = compare.resources(series["Resources"], provider, minimum_ticks=1)
     samples = series["Samples"]
     require(type(samples) is list and len(samples) == 6)
@@ -106,9 +105,11 @@ def check_budget(series, provider):
     require(observed <= elapsed)
 
 
-def extract(path, provider, revision, *, full):
+def extract(path, provider, revision, *, full, population=False):
     """Check native counters, names, outcomes, definitions and execution bindings against one immutable byte snapshot."""
     require(provider in compare.ENGINES and re.fullmatch("[0-9a-f]{40}", revision))
+    require(type(population) is bool and not (full and population))
+    profile = compare.POPULATION if population else compare.SMALL
     raw = evidence.read_bytes(path, MAX_TRX)
     require(b"\x00" not in raw and b"<!DOCTYPE" not in raw)
     names, sources = expected(provider, full)
@@ -116,16 +117,15 @@ def extract(path, provider, revision, *, full):
     stages = markers(ET.fromstring(raw), sources)
     dataset = stages.pop("DATASET")
     require(type(dataset) is dict and type(dataset["engine"]) is str and re.fullmatch(VERSIONS[provider], dataset["engine"]))
-    require(dataset["rows"] == SMALL and all(type(count) is int for count in dataset["rows"].values()))
-    retained = stages.pop("RETAINED")
-    require(retained == dataset["rows"] and all(type(count) is int for count in retained.values()))
-    check_budget(dataset.get("budget"), provider)
+    for counts in (dataset["rows"], stages.pop("RETAINED"), stages.pop("REPLAY_RETAINED")):
+        require(counts == profile and all(type(count) is int for count in counts.values()))
+    check_budget(dataset.get("budget"), provider, profile["Tokens"])
     migrations = compare.number(dataset["migrations"], 1)
-    export = {"format": 1, "provider": provider, "revision": revision, "stages": stages}
+    export = {"format": 2, "dataset": dataset["rows"], "provider": provider, "revision": revision, "stages": stages}
     compare.validate(export, provider, revision)
     body = encode(export)
     require(len(body) <= compare.MAX_BYTES)
-    return export, {"engine": dataset["engine"], "migrations": migrations, "receipt_sha256": sha256(raw).hexdigest(),
+    return export, {"dataset": dataset["rows"], "engine": dataset["engine"], "migrations": migrations, "receipt_sha256": sha256(raw).hexdigest(),
                     "export_sha256": sha256(body).hexdigest()}
 
 
@@ -151,7 +151,8 @@ def publish(runs, destination, build):
     require(set(runs) == set(compare.ENGINES))
     require(len({facts["migrations"] for _, facts in runs.values()}) == 1)
     report = compare.compare(*(runs[key][0] for key in compare.ENGINES), build["commit"])
-    report.update(build=build, dataset=SMALL, sources={key: facts for key, (_, facts) in runs.items()})
+    require("dataset" in report and all(facts["dataset"] == report["dataset"] for _, facts in runs.values()))
+    report.update(build=build, sources={key: facts for key, (_, facts) in runs.items()})
     destination.mkdir(parents=True, exist_ok=False)
     for provider, (export, _) in runs.items():
         (destination / (provider + ".json")).write_bytes(encode(export))
@@ -172,13 +173,14 @@ def main():
     modes.add_parser("pair")
     local = modes.add_parser("local")
     local.add_argument("--revision", required=True)
+    local.add_argument("--population", action="store_true", help="Require the full historical profile on all six local leases.")
     local.add_argument("--postgres", required=True, type=Path)
     local.add_argument("--sql-server", required=True, type=Path)
     local.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     try:
         if args.mode == "local":
-            runs = {key: extract(path, key, args.revision, full=False)
+            runs = {key: extract(path, key, args.revision, full=False, population=args.population)
                     for key, path in zip(compare.ENGINES, (args.postgres, args.sql_server))}
             publish(runs, args.output, {"commit": args.revision, "source": "local-declaration"})
         elif args.mode == "capture":
