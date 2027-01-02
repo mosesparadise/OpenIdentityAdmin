@@ -29,5 +29,5 @@
 
 - [x] T017 Reassess the isolated migration producer, frozen inputs and exception deadline without extending the waiver.
 - [x] T018 Publish operator guidance for occupancy monitoring, exhaustion, continuity and version rollback.
-- [ ] T019 Reconcile both engines against the approved reference topology, latency, error and enforcement gates.
+- [x] T019 Reconcile both engines against the approved reference topology, latency, error and enforcement gates.
 - [ ] T020 Publish the residual capacity assessment, evidence links and ordered next engineering work.

@@ -197,3 +197,13 @@ Extracted the exact two SQL blocks into private scratch files. In an isolated ar
 | One cached request and one excess authorization | 1 | 0 | 2,001 |
 
 Both shell examples matched their expected statuses and storage ceilings. Verified the 89,911 boundary, a full machine pool, excess other tokens, excess authorizations and equality on both independent limits. Ran `python3 scripts/test_capacity_preflight.py` and `python3 scripts/test_capacity_topology.py`. All 23 controls passed. Rechecked local links and confirmed the tested SQL bytes still matched the documented commands.
+
+[PR #411](https://github.com/mosesparadise/OpenIdentityAdmin/pull/411) passed [four selected documentation checks](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53244098660) on attempt one. Verified the squash `53d6d72e`.
+
+## T019 · Scenario 4 · FR-21/22/25, NFR-02–05/07/10–12/14
+
+Reconciled both stores against the [reference gates](assessment.md). Ran `python3 -m scripts.capacity.topology worker` and confirmed the shared worker limit of 4,000 millicpu and 17,179,869,184 bytes. Ran the five `scripts/test_capacity_*.py` modules. All 55 controls passed, including invalid placement, unsuitable build, admission boundaries, paired receipt integrity and incomplete observation. Repeated the T018 procedure checks. Ran the T003 preflight inputs with default routing and with `--first-peer-percent 61`. The first returned exit 0 and a ceiling of 90,000. The second returned exit 1 and 89,100.
+
+Rechecked the private T016 population digests against the [published values](traffic.md#contended-one-use-credentials). Repeated the local extraction and comparison commands in T016 for both dataset sizes with `--revision 16531af24ab58f2305a1896b3380eb52e0e791aa`, the final T016 feature commit. Verified the source tree against the squash and no differences under src, tests, scripts or eng through T018. This is a local revision declaration. It does not authenticate the original binaries. Both pairs passed validation and reported diagnostic scope with `reference_measured` false. Recomputed paired read medians from the five repeats in each population dataset. No new service or native database run was made.
+
+Architecture and test reviewers checked the mixed latencies, accounting medians and withdrawal intervals against the private evidence. Security review confirmed the separation of saturation, containment, service failures and online withdrawal from release decisions. The diagnostic does not clear the topology, performance, deployment enforcement or availability gates.
