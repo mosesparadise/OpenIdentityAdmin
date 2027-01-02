@@ -8,6 +8,8 @@ internal static class BaselineArtifactManifest
 {
     private const string Baseline = "38eb41e06d40b6addbe57e3af839f912645e6dea";
     private const string BaselineProperty = "baseline";
+    private const string ServicingProperty = "servicingSha256";
+    private const string Servicing = "d661c883a32e31cdeb6d2354ffbacb6d78aa9d0a0a5e2cd44801484598ec2094";
     private const string FilesProperty = "files";
     private const string InvalidManifest = "Frozen baseline executable evidence is invalid.";
     private const int MaximumManifestBytes = 1024 * 1024;
@@ -23,7 +25,9 @@ internal static class BaselineArtifactManifest
             throw new InvalidOperationException(InvalidManifest);
         }
         using var document = JsonDocument.Parse(File.ReadAllText(manifestPath));
-        if (document.RootElement.GetProperty(BaselineProperty).GetString() != Baseline)
+        if (document.RootElement.GetProperty(BaselineProperty).GetString() != Baseline ||
+            !document.RootElement.TryGetProperty(ServicingProperty, out var servicing) ||
+            servicing.ValueKind != JsonValueKind.String || servicing.GetString() != Servicing)
         {
             throw new InvalidOperationException(InvalidManifest);
         }

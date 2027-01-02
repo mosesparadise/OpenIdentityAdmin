@@ -13,6 +13,7 @@ public sealed class BaselineManifestTests
     }
 
     private const string Baseline = "38eb41e06d40b6addbe57e3af839f912645e6dea";
+    private const string Servicing = "d661c883a32e31cdeb6d2354ffbacb6d78aa9d0a0a5e2cd44801484598ec2094";
     private const string Executable = "producer.dll";
     private const string Manifest = "manifest.json";
     private const string Original = "synthetic original artifact";
@@ -45,6 +46,7 @@ public sealed class BaselineManifestTests
             File.WriteAllText(manifest, JsonSerializer.Serialize(new
             {
                 baseline = variant == ManifestChange.Baseline ? Changed : Baseline,
+                servicingSha256 = Servicing,
                 files
             }));
             if (variant == ManifestChange.Oversize)
@@ -56,6 +58,7 @@ public sealed class BaselineManifestTests
             if (variant == ManifestChange.Valid)
             {
                 BaselineArtifactManifest.Require(executable, manifest);
+                RejectPriorInputs(executable, manifest, files);
             }
             else
             {
@@ -63,6 +66,24 @@ public sealed class BaselineManifestTests
             }
         }
         finally { root.Delete(recursive: true); }
+    }
+
+    /// <summary>A complete executable tree from the previous graph still lacks current servicing evidence.</summary>
+    private static void RejectPriorInputs(string executable, string manifest, Dictionary<string, string> files)
+    {
+        File.WriteAllText(manifest, JsonSerializer.Serialize(new
+        {
+            baseline = Baseline,
+            files
+        }));
+        Assert.Throws<InvalidOperationException>(() => BaselineArtifactManifest.Require(executable, manifest));
+        File.WriteAllText(manifest, JsonSerializer.Serialize(new
+        {
+            baseline = Baseline,
+            servicingSha256 = Changed,
+            files
+        }));
+        Assert.Throws<InvalidOperationException>(() => BaselineArtifactManifest.Require(executable, manifest));
     }
 
     /// <summary>An expired operation cannot inspect configuration or launch the baseline child.</summary>

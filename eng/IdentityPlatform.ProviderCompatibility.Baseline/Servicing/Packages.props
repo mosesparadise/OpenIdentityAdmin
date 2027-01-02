@@ -1,0 +1,17 @@
+<Project>
+  <!-- Loaded only when preparing the pre-provider implementation. Keep its non-serviced pins. -->
+  <Import Project="$(ProviderCompatibilityBaselineRoot)/Directory.Packages.props" />
+  <PropertyGroup>
+    <OutDir>$(ArtifactsPath)/bin/$(MSBuildProjectName)/</OutDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Update="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+    <PackageVersion Update="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageVersion Update="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
+    <PackageVersion Update="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Condition="'$(MSBuildProjectName)' == 'IdentityPlatform.Infrastructure'" />
+  </ItemGroup>
+</Project>
