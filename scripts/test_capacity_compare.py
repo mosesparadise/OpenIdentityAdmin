@@ -140,6 +140,18 @@ class ComparisonTests(unittest.TestCase):
         data["stages"]["OVERLOAD"]["report"]["Streams"][1]["Outcomes"] = {"Success": 1, "Denied": 1}
         self.reject(data)
 
+    def test_Given_ProfiledExports_When_Comparing_Then_RequireMatchingExplicitScale(self):
+        small = dict(Users=257, Applications=27, Policies=27, Tokens=54, Events=5346)
+        population = dict(Users=100000, Applications=5000, Policies=5000, Tokens=10000, Events=990000)
+        pg = dict(sample(), format=2, dataset=population)
+        sql = dict(sample("SqlServer"), format=2, dataset=population)
+        self.assertEqual(population, compare(pg, sql, REVISION)["dataset"])
+        for second in (sample("SqlServer"), dict(sql, dataset=small), dict(sql, format=1),
+                       dict(sample("SqlServer"), format=2), dict(sql, dataset=dict(population, Users=100000.0))):
+            with self.assertRaises(ValueError):
+                compare(pg, second, REVISION)
+        self.assertNotIn("dataset", compare(sample(), sample("SqlServer"), REVISION))
+
     def test_Given_UntrustedFiles_When_BindingDigests_Then_RejectChangesWithoutEcho(self):
         with TemporaryDirectory() as root:
             args = [sys.executable, "-m", "scripts.capacity.compare", "--revision", REVISION]
@@ -156,4 +168,4 @@ class ComparisonTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    run(8)
+    run(9)

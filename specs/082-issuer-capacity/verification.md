@@ -157,3 +157,15 @@ Architecture review confirmed the start and end conditions for both peers. Authe
 The first population pair and six small cases passed. Assembly inspection showed that compilation began before the added positive issuance controls. Excluded that pass from the final control evidence.
 
 Rebuilt on SDK 10.0.405, verified the `CapacityWithdrawal.RequireControlAsync` state machine in the assembly and repeated the T014 commands on both engines. All eight final cases passed with no skips. Both small TRX reports passed the extractor. The [observed intervals](traffic.md#t015--online-withdrawal-with-both-peers-warm) include the two additional disabled-target exchanges. Code quality, 12 receipt controls and eight comparison controls passed.
+
+[PR #408](https://github.com/mosesparadise/OpenIdentityAdmin/pull/408) passed [155 jobs](https://github.com/mosesparadise/OpenIdentityAdmin/actions/runs/53223802547) on attempt one. Verified the squash `41642b3d`.
+
+## T016 · Scenario 3 · FR-09/17/21/24, NFR-02–05/08/11
+
+Both mixed streams must reach each peer once in each phase. The primary alone rejects exchanges while its concurrent permits are held. On release, both issuers must issue again in warm-up and measurement. The replay test uses an independent lease of the chosen size. Reconcile the retained token and audit history after contention. The local receipt checker binds dataset, traffic and replay histories on each engine. Hosted receipts remain restricted to the small profile.
+
+Architecture and test review identified that legacy standalone exports did not describe their dataset. New format 2 exports require exact matching counts. The [comparison](../../scripts/capacity/compare.py) rejects mixed versions and profiles and preserves the existing historical comparison of two format 1 exports without attributing a scale.
+
+Built the administrator project on SDK 10.0.405 and passed code quality, 14 receipt and nine comparison controls. Both reviewers confirmed the new export binding. Ran the T014 combined commands first with `IDENTITY_CAPACITY_DATASET=population` then unset. All twelve native cases passed with no skips. Ran `python3 -m scripts.capacity.rehearse local` with `--population` for the first pair and without it for the second. Rechecked both pairs with `python3 -m scripts.capacity.compare` and independent file digests. The local working tree used the base revision as a declaration. The first small export destination collided with a scratch script. Discarded the resulting missing-file rejection, selected a fresh destination and verified both exports before repeating the negative checks. A mixed pair with correct digests and a population receipt supplied as small both returned exit 2.
+
+The [overload and race results](traffic.md#t016--overload-recovery-and-concurrent-grants) retain both deliberate 429s and three 503s per engine. The latter are induced availability failures. No reference run was attempted.

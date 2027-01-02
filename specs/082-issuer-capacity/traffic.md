@@ -59,3 +59,35 @@ All six observations met the five-second bound in this paired diagnostic. Each i
 After each schedule drained the same decisions held on both peers. The affected and control machine credentials had more than five seconds of signed lifetime remaining when checked. Each issuer issued a new control token after disablement, and the other peer accepted it through authenticated introspection. These online decisions do not change the lifetime of offline signature validation.
 
 The private population receipt SHA-256 values are `4deb5acdfbb722f106be53795678c7a4a522100b18b6ad7465a33988a6ddda3f` for PostgreSQL and `180040687f5d69c694f4f7ca68fa41b82f1811b1fdac7f528ca29ce72f7d765e` for SQL Server.
+
+## T016 · Overload, recovery and concurrent grants
+
+Ran [all three fixtures together](../078-capacity-evidence/quickstart.md#rehearse-both-engines-and-retain-the-evidence) on each store with the population override. The six disposable leases agreed on the full historical profile before the active ceremonies and on retained counts afterwards. The traffic and replay tests also verified the original revoked token bindings. Their histories are independent. No one-use grants were included in the machine exchange rate.
+
+### Issuer saturation
+
+Each warm-up and measurement phase offered one authenticated read and one exchange to each peer. During overload all 16 slots on the primary were occupied deliberately. That issuer returned its exact non-cacheable 429 twice, once per phase. All four reads and both peer exchanges succeeded. All eight recovery offers succeeded after release on the same hosts and credentials. Per provider the successful exchanges and matching native token and audit counts rose from eight after mixed traffic to ten after overload and fourteen after recovery. Neither refusal added an issuance event.
+
+| Engine | Stage | Measured read p95 in ms | Measured exchange p95 in ms | Measured exchange errors / offers |
+| --- | --- | ---: | ---: | ---: |
+| PostgreSQL | Overload | 353.451 | 436.594 | 1 / 2 |
+| PostgreSQL | Recovery | 313.546 | 434.811 | 0 / 2 |
+| SQL Server | Overload | 88.027 | 236.155 | 1 / 2 |
+| SQL Server | Recovery | 110.409 | 269.217 | 0 / 2 |
+
+These are scheduled latencies and the higher of two samples in each cell. The overload percentile includes the fast refusal. In this fresh run mixed exchange p95 was 234.080 ms for PostgreSQL and 338.796 ms for SQL Server. Preserve the earlier 503.018 ms PostgreSQL observation. Variation across short samples cannot establish the sustained target or the natural onset of saturation.
+
+### Contended one-use credentials
+
+The [replay fixture](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityReplayTests.cs) observed a real authenticated management query and both issuer commands waiting behind one governance lock before releasing it. Twelve authenticated reads succeeded around each contest per store.
+
+| Engine | Grant | Competing requests | Published | Unavailable (503) | Invalid grant (400) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PostgreSQL | Authorization code | 2 | 0 | 2 | 0 |
+| PostgreSQL | Refresh | 2 | 0 | 1 | 1 |
+| SQL Server | Authorization code | 2 | 0 | 2 | 0 |
+| SQL Server | Refresh | 2 | 0 | 1 | 1 |
+
+Three unavailable responses per store are availability failures under forced contention. The tests require independent durable evidence. The code was spent, final replay returned `invalid_grant`, the authorization was preserved and no linked credential remained valid. For refresh, the affected family was blocked and its authorization revoked. A subsequent use was rejected. An unrelated family could still rotate and its access worked on both issuers. A transaction may still have committed even when neither request received credentials. The tests allow at most one matching issuance or rotation and verify containment even if publication fails. Do not resubmit a one-use credential after an ambiguous response in operational traffic.
+
+Private population receipt SHA-256 values were `7fc25866ae5a155a4c59aa56267fa40b29a34f54cb75bb3698e2bb77a695dd0b` for PostgreSQL and `34863ddf12d3fae315388edf090ca247074ba172678a50410ab12ec677bce52e` for SQL Server.

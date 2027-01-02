@@ -13,14 +13,15 @@ namespace IdentityPlatform.Administrator.Tests.Features.Bootstrap;
 [Collection("administrator-bootstrap")]
 public sealed class CapacityReplayTests(BootstrapFixture fixture, ITestOutputHelper output)
 {
-    private const string Marker = "CAPACITY_REPLAY ", Callback = "/callback";
+    private const string Marker = "CAPACITY_REPLAY ", Retained = "CAPACITY_REPLAY_RETAINED ", Callback = "/callback";
 
     /// <summary>Observe a real catalogue read waiting with both issuer requests during each single-use race.</summary>
     [Theory, MemberData(nameof(StoreTests.Providers), MemberType = typeof(StoreTests))]
     public async Task Given_TwoIssuersUnderTraffic_When_CodeAndRefreshAreReplayed_Then_OnlyTheAffectedCredentialsAreLost(string provider)
     {
         var token = TestContext.Current.CancellationToken;
-        await using var prepared = fixture.WithPreparation(new CapacityHistory(CapacityUsers.Small).PrepareAsync);
+        var history = CapacityHistory.Selected();
+        await using var prepared = fixture.WithPreparation(history.PrepareAsync);
         var cookies = new CookieContainer();
         await using var http = await ApplicationHttpFixture.CreateAsync(prepared, provider, managed: true, distinctSites: true,
             sharedCookies: cookies, clock: new FactorClock(TimeProvider.System), configureIssuer: CapacityRace.Primary, configureApi: CapacityRace.Api);
@@ -43,6 +44,8 @@ public sealed class CapacityReplayTests(BootstrapFixture fixture, ITestOutputHel
         var test = new ManagedCacheTestContext(http, await ApplicationHttpTests.CreatedAsync(response));
         var (codeReads, codePublished, codeUnavailable) = await CodeAsync(test, catalogue, peer, token);
         var (refreshReads, refreshPublished, refreshUnavailable) = await CapacityRefresh.CheckAsync(test, catalogue, peer, token);
+        var retained = await history.RequireRetainedAsync(journey.Lease.Runtime, token);
+        output.WriteLine(Retained + JsonSerializer.Serialize(retained));
         output.WriteLine(Marker + JsonSerializer.Serialize(new
         {
             codeReads,

@@ -134,7 +134,7 @@ Run the dataset commands above with `--report-trx` and a separate private `--res
 
 The runtime role executes each query once on an open connection, with interception and materialization included. The [interceptor](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityCommand.cs) copies only those three native selects and their typed parameters for separate execution on a dedicated fixture administrator connection. PostgreSQL uses EXPLAIN ANALYZE with buffers. SQL Server uses STATISTICS XML. The [plan summary](../../tests/aspire/IdentityPlatform.Administrator.Tests/Features/Bootstrap/Capacity/CapacityPlan.cs) requires actual root row counts and retains operator counts by native label only. No execution plan, SQL text, parameters or connection strings belong in the report. See the [diagnostic results](dataset.md) for interpretation.
 
-The same dataset line now includes [issuer accounting measurements](../082-issuer-capacity/measurements.md) in `budget`. Inspect `Expected`, the six entries in `Samples` and the separate `Resources` interval. Divide `LockTicks`, `FirstTicks`, `SecondTicks` and `CleanupTicks` by 10,000 for milliseconds. Keep the first observation separate. Require five reader advances per check. The [paired receipt checker](../../scripts/capacity/rehearse.py) validates this series on the small profile. Keep the opt-in population result separate from CI receipts.
+The same dataset line now includes [issuer accounting measurements](../082-issuer-capacity/measurements.md) in `budget`. Inspect `Expected`, the six entries in `Samples` and the separate `Resources` interval. Divide `LockTicks`, `FirstTicks`, `SecondTicks` and `CleanupTicks` by 10,000 for milliseconds. Keep the first observation separate. Require five reader advances per check. The [paired receipt checker](../../scripts/capacity/rehearse.py) validates this series on the declared profile. Keep the opt-in population result separate from CI receipts.
 
 In `budget.Plans`, check roles 0, 1 and 2 for the authorization total, token totals and remaining non-access metadata respectively. Expect one row, one row and zero rows on the two historical profiles. This separate [replay](../082-issuer-capacity/measurements.md#t013--work-behind-each-result) runs after all timed samples and outside the lock. Compare the operator summaries within each engine.
 
@@ -216,7 +216,7 @@ Measure from the matching grant removal commit through both exact no-store 403 r
 
 ## Observe native replay during reads
 
-Run `CapacityReplayTests` alongside the traffic test on each engine. Use an isolated disposable lease. Enable the development offline profile on both test issuers, perform a reviewed web client registration and explicit offline consent, and retain the normal operator cookie and server-side access checks. This exercise is separate from the machine exchange rate.
+Run `CapacityReplayTests` alongside the traffic test on each engine. Use an isolated disposable lease with the same dataset profile. After the races require `CAPACITY_REPLAY_RETAINED` to match the traffic and dataset history counts. Enable the development offline profile on both test issuers, perform a reviewed web client registration and explicit offline consent, and retain the normal operator cookie and server-side access checks. This exercise is separate from the machine exchange rate.
 
 Race two requests for one genuine PKCE code. In a second stage race one rotating refresh token from one of two independent approvals. For each race hold the governance row until the provider wait graph shows the primary issuer, second issuer and a catalogue reader waiting behind that exact transaction. The test adds a distinct constant SQL comment to each host's governance update for attribution. Release the lock and join both requests, including on observation failure. Require twelve successful scheduled reads around each race.
 
@@ -252,7 +252,7 @@ Exit 0 means within budget. Exit 1 means known excess downtime or incomplete cov
 
 Use the [paired comparator](../../scripts/capacity/compare.py) with two separately retained exports from the same source revision and runtime. Each must come from the passing traffic and replay cases on its own engine. The private test records and trusted job identity remain the authority for execution, provider version, dataset, configuration and placement.
 
-Use UTF-8 JSON of at most 64 KiB per provider. Set `format` to 1, `revision` to the 40-character lowercase commit hash and `provider` to `PostgreSql` or `SqlServer`. The only remaining field is `stages`. Use the eight marker names without the `CAPACITY_` prefix as its keys and the unchanged JSON objects emitted after each marker as values. Include READS, EXCHANGE, MIXED, OVERLOAD, RECOVERY, WITHDRAWAL, PERMISSION and REPLAY exactly once. Never include request text, raw test logs or credentials. Record the export digests independently with the run provenance.
+Use UTF-8 JSON of at most 64 KiB per provider. Use the rehearsal extractor below to generate format 2. It binds `revision` to the declared 40-character lowercase commit hash, `provider` to `PostgreSql` or `SqlServer` and `dataset` to the five checked population counts. Both exports must have the same format and population. Existing format 1 pairs remain readable without population information. The remaining field is `stages`. Use the eight marker names without the `CAPACITY_` prefix as its keys and the unchanged JSON objects emitted after each marker as values. Include READS, EXCHANGE, MIXED, OVERLOAD, RECOVERY, WITHDRAWAL, PERMISSION and REPLAY exactly once. Never include request text, raw test logs or credentials. Record the export digests independently with the run provenance.
 
 ```sh
 python3 scripts/test_capacity_compare.py
@@ -287,6 +287,8 @@ python3 -m scripts.capacity.rehearse local --revision "$revision" \
   --postgres "$evidence/PostgreSql/Administrator.trx" \
   --sql-server "$evidence/SqlServer/Administrator.trx" --output "$evidence/summary"
 ```
+
+For the [full population diagnostic](../082-issuer-capacity/traffic.md), repeat the entire procedure with `export IDENTITY_CAPACITY_DATASET=population` in place of the unset command. Add `--population` immediately after `local` in the rehearsal command. Use new private results directories. The paired check requires the selected history on all six leases. The offer schedule remains short. Leave the variable unset for CI.
 
 The [extractor](../../scripts/capacity/rehearse.py) requires a fresh output directory and one complete TRX file per provider, each at most 16 MiB. It checks the expected test names, pass counters and execution identities. Each marker must occur once in the owning test's standard output. Record the receipt and export digests in `comparison.json` with the private run record. Retain the two provider JSON exports to repeat the comparison. A local revision is an operator declaration. A digest alone cannot establish who produced a result.
 

@@ -2,7 +2,7 @@
 
 ## M09-C follow-up · Issuer capacity and token retention
 
-[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 15 of 20 engineering items complete.
+[Engineering tasks](../specs/082-issuer-capacity/tasks.md) · [Capacity decisions](../specs/082-issuer-capacity/bounds.md) · [Verification](../specs/082-issuer-capacity/verification.md) · 16 of 20 engineering items complete.
 
 Managed machine access now has a separate 110,000-row pool. Other managed tokens retain 20,000 slots. No expired or revoked history is reclaimed. Each issuer now limits protected work to 1,800 requests with at most 600 uncredited attempts per fixed minute. Only a verified machine commit followed by successful server publication earns credit. [Retained-state reads](../specs/082-issuer-capacity/measurements.md) alone exceeded the serialized time allowance on this worker. Reference throughput and enforcement still require measurement. R1 remains internal.
 
